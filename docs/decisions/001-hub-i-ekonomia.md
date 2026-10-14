@@ -92,3 +92,23 @@ Przeniesione do F (decyzja 002): bez wariantów broni nagrody byłyby puste (Agn
 - E1: `git revert` commitu 0.97.29 (save wróci do wersji 4 tylko w starszym buildzie; nowy save w wersji 5 starszy build wyzeruje – dlatego reset jest jeden).
 - E2: `CONFIG.forge.on = false` (Kuźnia i Odłamki znikają) albo revert.
 - E3: `CONFIG.run.curve` na 1 / 40% / 25 albo revert.
+
+## Aneks (po E2): E3 wstrzymane, DO DECYZJI MAĆKA
+
+Przed kodem E3 sprawdziłem krzywę naiwnym replayem logów (17 runów z logiem 2: Maciej 0.97.7–0.97.23, kolega, kolega 2; te same trafienia × mnożnik biomu,
+leczenie bez zmian, bez adaptacji gracza; policzone, model pesymistyczny):
+
+| Wariant (biomy 1–4) | Bow / Staff (7 runów): HP na wejściu do bossów | Blade (9 runów): ile replayów kończy się śmiercią |
+|---|---|---|
+| dziś | zwykle 75–100% | 3 (prawdziwe śmierci) |
+| obrażenia ×1 / 1.1 / 1.15 / 1.2 | prawie bez zmian (Kingowi 60–93%) | 8 z 9 |
+| obrażenia ×1 / 1.15 / 1.25 / 1.3 | 47–96% | 8 z 9 |
+| leczenie ×0.85 (drzwi / fontanna) | 52–98% | 8 z 9 |
+
+Wniosek: każda globalna zmiana trudności Paktu 0 uderza prawie wyłącznie w miecz (broń startowa nowych graczy, kończy bossów z kilkoma HP),
+a łuku i kostura prawie nie rusza (Maciej dochodzi nimi do bossów z 85–100% HP, bo czyści komnaty bez obrażeń i leczy się w drodze).
+Zgodnie z czerwoną flagą Oli i obawą Kuby (utrudniać Pakt 0 = karać nowicjusza) **E3 nie wchodzi tej nocy**. Gra bazowa zostaje.
+Częściowo zadanie E3 i tak spełnia E1: Might / Vigor przycięte (max +15% / +30 HP zamiast +25% / +50), więc hub daje mniej pionowej siły.
+
+**DO DECYZJI MAĆKA:** (a) globalna krzywa (wyżej, kosztem miecza); (b) balans broni w 0.98 (łuk / kostur czyszczą komnaty za łatwo) – moja rekomendacja,
+razem z (c) Pakt jako jedyna dźwignia trudności dla doświadczonych. Marta (soulslike) zgłasza zdanie odrębne: chce (a) od razu.

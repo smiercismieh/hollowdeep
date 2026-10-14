@@ -9,7 +9,7 @@
 
 - [x] 0. Repo, gałąź, wznowienia, lektura docs
 - [x] 1. Rada: `docs/council/` (5 person)
-- [ ] A. E: hub i ekonomia: rada → decyzja 001 (zrobione) → E1 0.97.29 (zrobione) → E2 0.97.30 Odłamki + Kuźnia → E3 0.97.31 krzywa Paktu 0
+- [ ] A. E: hub i ekonomia: rada → decyzja 001 (zrobione) → E1 0.97.29 (zrobione) → E2 0.97.30 (zrobione) → E3 wstrzymane (aneks decyzji 001, DO DECYZJI MAĆKA). FAZA A ZAMKNIĘTA
 - [ ] B. F: warianty broni
 - [ ] C. D.2: Wrathful Lords III
 - [ ] D. (opcjonalnie) karta wyniku / seed tygodnia / siatka celów
@@ -22,11 +22,13 @@ UWAGA: proxy sesji odrzuca push tagów (HTTP 403, także przez API). Tagi są ty
 | Wersja | Commit | Co |
 |---|---|---|
 | 0.97.29 | a5879e2 | E1: hub 12 miejsc, Augury, Exile, bramki Paktu, saveVersion 5 |
+| 0.97.30 | dd0ceda | E2: Odłamki + Kuźnia, Shard Purse, Wider Stock |
 
 ## Następne
 
-E2 (0.97.30): Odłamki + Kuźnia w Threshold według decyzji 001.
+Faza B (F, warianty broni): rada → decyzja 002 → build 0.97.31.
 
 ## Otwarte decyzje / DO DECYZJI MAĆKA
 
-(brak)
+- Mnożnik Emberów Paktu 0.10 → 0.03 i boss ×1.35 tylko na Embery z biomu (Tomasz, decyzja 001).
+- Krzywa Paktu 0 (aneks decyzji 001): (a) globalnie / (b) balans broni 0.98 / (c) tylko Pakt.
