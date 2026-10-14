@@ -120,7 +120,7 @@ ENEMY_DEFS.kiln = {
     if (e.fis) {
       const f = e.fis; f.t += dt;
       if (f.t >= K.slam.delay && f.t < K.slam.delay + K.slam.active && !p.dead && !p.dash) {
-        for (const ln of f.lines) if (kilnInFissure(f, ln, p.x, p.y, CONFIG.player.hurtRadius * 0.6)) { G.hurtSrc = 'The Kiln Colossus: fissure'; hurtPlayer(K.slam.fissureDamage, f.x, f.y); break; }
+        for (const ln of f.lines) if (kilnInFissure(f, ln, p.x, p.y, CONFIG.player.hurtRadius * 0.6)) { G.hurtSrc = 'The Kiln Colossus: fissure'; hurtGround(K.slam.fissureDamage, f.x, f.y); break; }
       }
       if (f.t >= K.slam.delay && !f.burst) {
         f.burst = true; shake(0.3); Sfx.play('slam');
@@ -138,7 +138,7 @@ ENEMY_DEFS.kiln = {
         m.t += dt;
         if (m.t >= M.stepEvery) { m.t = 0; m.frac = Math.min(M.maxFrac, m.frac + M.stepFrac); shake(0.35); Sfx.play('boom'); }
       }
-      if (!p.dead && !p.dash && kilnInLava(e, p.x, p.y, CONFIG.player.hurtRadius * 0.5)) { const r = kilnSafeRect(m.frac); G.hurtSrc = 'The Kiln Colossus: meltdown'; hurtPlayer(M.damage, clamp(p.x, r.x0, r.x1), clamp(p.y, r.y0, r.y1)); }
+      if (!p.dead && !p.dash && kilnInLava(e, p.x, p.y, CONFIG.player.hurtRadius * 0.5)) { const r = kilnSafeRect(m.frac); G.hurtSrc = 'The Kiln Colossus: meltdown'; hurtGround(M.damage, clamp(p.x, r.x0, r.x1), clamp(p.y, r.y0, r.y1)); }
     }
     // Phase 2: Stokers come in from the side walls (the clock runs all phase; the call waits for a free moment)
     if (active && kilnUses(e, 'stokers')) e.stokeT -= dt;

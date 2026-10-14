@@ -23,7 +23,7 @@ function hitEnemy(e, base, o) {
   const kind = o.kind || 'attack', s = G.stats;
   if (e.def.blocks && !(s.sunder && kind === 'attack') && e.def.blocks(e, o, kind)) return 0;   // e.g. Bulwark shield (Sunder: attacks pass)
   const isBurn = kind === 'burn';
-  const crit = !isBurn && G.rng.chance(s.critChance + (e.slow ? s.slowCrit : 0));
+  const crit = !isBurn && (o.crit || G.rng.chance(s.critChance + (e.slow ? s.slowCrit : 0)));   // 0.97.31: o.crit = a forced crit (the Riposte strike), no roll
   const hm = e.def.hitMult ? e.def.hitMult(e, o, kind) : 1;   // 0.97.2: per-hit multiplier (the Kiln's valves on its back)
   let dmg = base * damageMult(e, kind) * (crit ? CONFIG.player.critMult + s.critBonus + (e.slow ? s.fractureBonus : 0) : 1) * augVuln(e, kind) * hm;
   dmg = isBurn ? Math.max(0.5, dmg) : Math.max(1, Math.round(dmg));
@@ -232,6 +232,7 @@ function healPlayer(amount, quiet = false, gain = false) {   // gain: filling ne
 function hurtPlayer(dmg, sx, sy) {
   const p = G.player, P = CONFIG.player;
   if (!p || p.dead || G.god || p.invulnT > 0 || p.hurtT > 0) return false;
+  if (G.variant && tryParry(p, sx, sy)) return true;   // 0.97.31: Riposte (10b)
   if (augBlockHit(p)) return true;   // Glacier Skin
   dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult()));   // 0.97.23: Hard Hits
   const hpBefore = p.hp;

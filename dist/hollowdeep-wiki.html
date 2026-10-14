@@ -171,7 +171,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.30';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.31';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -317,6 +317,15 @@ const CONFIG = {
     mendPct: 0.30, whetHp: 15,
     wares: { boon: { price: 120, w: 1 }, temper: { price: 90, w: 1 }, augment: { price: 140, w: 1 }, mend: { price: 70, w: 0.8 }, whet: { price: 80, w: 0.8 }, reroll: { price: 40, w: 0.6 } },   // prices guessed (decision 001)
   },
+  // 0.97.31 (night decision 002, build F): one weapon variant each, rules not numbers (10b_variants.js). Base weapons untouched.
+  variants: {
+    on: true,
+    unlockPact: 2,   // a victory with that weapon at Pact >= this unlocks its variant (council median: 0 / 2 / 4)
+    riposte: { window: 0.22, reach: 110, okInvuln: 0.25, okCd: 0.3, missLock: 0.4, missCd: 1.2, strikeT: 1.5, moveMult: 0.35 },   // guessed (Marta 0.18, Kuba 0.25); the strike is a forced crit of kind 'special'
+    volley: { damage: 14, interval: 0.3, maxPlanted: 6, life: 6, recallDamage: 12, recallSpeed: 1300, lift: 0.15, cooldown: 4, hitR: 12, knockback: 150 },   // 14 / 0.3 s = 47 DPS (base 45, calculated)
+    glyphs: { max: 3, arm: 0.6, life: 10, cooldown: 2.5, trigger: 0.75 },   // trigger = share of the blast radius; guessed
+  },
+
 
   boss: {
     hp: 3000,              // brief said ~1500; raised after bot tests (a face-tanking boon build nearly won at 2400)
@@ -1246,7 +1255,7 @@ function clearRoomEntities() {
   G.clearReq = 0;
   G.enemies.length = 0; G.projectiles.length = 0; G.spawns.length = 0;
   G.hazards.length = 0; G.rings.length = 0; G.fires.length = 0; G.pickups.length = 0; G.ghosts.length = 0;
-  G.corpses.length = 0; G.arrows.length = 0; G.runes.length = 0; G.firePools.length = 0; G.zones.length = 0; G.shafts = []; G.fountain = null; G.shrine = null; G.forge = null;
+  G.corpses.length = 0; G.arrows.length = 0; G.runes.length = 0; G.firePools.length = 0; G.zones.length = 0; G.shafts = []; G.planted = []; G.recalls = []; G.fountain = null; G.shrine = null; G.forge = null;
 }
 
 function newRun(seed) {
@@ -1300,7 +1309,7 @@ const UPGRADES = [
   { id: 'stock', name: 'Wider Stock', fam: '255,200,120', per: () => `The Forge offers ${CONFIG.forge.stock + 1} wares`, step: () => `The Forge offers ${CONFIG.forge.stock + 1} wares, not ${CONFIG.forge.stock}` },   // 0.97.30
 ];
 // 0.97.29: the highest Pact level won with any weapon (records in the Pact's own key), -1 = no victory yet
-function pactBestWon() { let b = -1; if (Pact.data) for (const w in Pact.data.best) b = Math.max(b, Pact.data.best[w].lv); return b; }
+function pactBestWon() { let b = -1; if (Pact.data) for (const T of [Pact.data.best, Pact.data.bestV || {}]) for (const w in T) b = Math.max(b, T[w].lv); return b; }
 const upgradeGate = id => (CONFIG.meta.pactGate || {})[id] || 0;
 const upgradeOpen = id => !upgradeGate(id) || pactBestWon() >= upgradeGate(id);
 // Weapons and the upgrade that unlocks each (0.96: the Staff takes the 9th slot).
@@ -1314,7 +1323,7 @@ const upgradeCosts = id => CONFIG.meta.upgrades[id];
 
 const Save = {
   data: null, persistent: true, wasReset: false,
-  defaults() { return { version: CONFIG.meta.saveVersion, embers: 0, upgrades: {}, weapon: 'blade', stats: { runs: 0, wins: 0, bestDepth: 0, totalEmbers: 0 }, settings: defaultSettings() }; },
+  defaults() { return { version: CONFIG.meta.saveVersion, embers: 0, upgrades: {}, weapon: 'blade', variants: {}, stats: { runs: 0, wins: 0, bestDepth: 0, totalEmbers: 0 }, settings: defaultSettings() }; },
   load() {
     const d = this.defaults();
     try {
@@ -1330,6 +1339,7 @@ const Save = {
             for (const u of UPGRADES) { const t = o.upgrades[u.id]; if (Number.isInteger(t) && t > 0) d.upgrades[u.id] = Math.min(t, upgradeCosts(u.id).length); }
           }
           if (typeof o.weapon === 'string' && o.weapon in WEAPON_UNLOCK) d.weapon = o.weapon;
+          if (o.variants && typeof o.variants === 'object') for (const w in WEAPON_UNLOCK) { const v = o.variants[w]; if (typeof v === 'string' && VARIANT_BY_ID[v] && VARIANT_BY_ID[v].weapon === w) d.variants[w] = v; }   // 0.97.31
           if (o.stats && typeof o.stats === 'object') {
             for (const k in d.stats) if (Number.isFinite(o.stats[k]) && o.stats[k] >= 0) d.stats[k] = o.stats[k];
             // pre-biome saves: bestChamber counted 8 crypt chambers (+1 for the Warden)
@@ -1419,6 +1429,7 @@ function applyMeta() {
   G.metaAug = t('augury') * M.auguryAug;   // 0.97.29
   G.banishes = G.banishMax = t('exile') * M.exileBanish; G.banished = [];   // 0.97.29: Exile
   G.weapon = G.lab && G.lab.opts.weapon ? G.lab.opts.weapon : weaponUnlocked(Save.data.weapon) ? Save.data.weapon : 'blade';   // 0.97.26: a Lab run names its weapon
+  G.variant = G.lab ? null : chosenVariant(G.weapon);   // 0.97.31: weapon variant (10b), never in the Lab
 }
 // Moves the run's Embers into the bank exactly once per run (death, victory or abandon).
 function bankRun(victory) {
@@ -1494,7 +1505,7 @@ const RunLog = {
   begin() {
     if (this.cur) this.end('restart');   // a run restarted from the pause menu never banked
     this.cur = {
-      v: VERSION, date: new Date().toISOString(), weapon: G.weapon, seed: G.seed,
+      v: VERSION, date: new Date().toISOString(), weapon: G.weapon, variant: G.variant || undefined, seed: G.seed,   // 0.97.31: weapon variant
       upgrades: Object.assign({}, Save.data.upgrades), bot: !!G.bot, log: 2,   // log 2 (0.97.6): per room dealt / heal / ev / killsBy, boss fight detail
       rooms: [], picks: [], revives: [], rerolls: 0,
       env: Object.assign(this.envInfo(), { hz: screenHz(), cap: opt('fpsCap') || 0 }),   // 0.97.17: browser, GPU, canvas size (for the per-room frame times); 0.97.24: screen refresh, frame cap
@@ -1760,7 +1771,7 @@ const PACT_WEAPONS = ['blade', 'bow', 'staff'];
 
 const Pact = {
   data: null, persistent: true,
-  defaults() { return { ranks: {}, best: {}, wins: 0 }; },   // best[weapon] = { lv, time, ranks, v, date }; wins = victories at Pact 1+
+  defaults() { return { ranks: {}, best: {}, bestV: {}, wins: 0 }; },   // 0.97.31: bestV[variant] = the same record for weapon variants   // best[weapon] = { lv, time, ranks, v, date }; wins = victories at Pact 1+
   load() {
     const d = this.defaults();
     let raw = null;
@@ -1770,6 +1781,7 @@ const Pact = {
     if (o && typeof o === 'object') {
       if (o.ranks && typeof o.ranks === 'object') for (const m of PACT) { const r = o.ranks[m.id]; if (Number.isInteger(r) && r > 0) d.ranks[m.id] = Math.min(r, m.max); }
       if (o.best && typeof o.best === 'object') for (const w of PACT_WEAPONS) { const b = this.cleanRecord(o.best[w]); if (b) d.best[w] = b; }
+      if (o.bestV && typeof o.bestV === 'object') for (const v of VARIANTS) { const b = this.cleanRecord(o.bestV[v.id]); if (b) d.bestV[v.id] = b; }   // 0.97.31
       if (Number.isFinite(o.wins) && o.wins >= 0) d.wins = Math.floor(o.wins);
       this.data = d;
     } else {
@@ -1791,10 +1803,10 @@ const Pact = {
       this.offer(r.weapon, { lv, time: r.time, ranks: (r.pact && r.pact.ranks) || {}, v: r.v || '?', date: r.date || '' });
     }
   },
-  offer(w, rec) {   // keeps the better record: higher level, then the faster win
-    const b = this.data.best[w];
+  offer(w, rec, table = 'best') {   // keeps the better record: higher level, then the faster win (0.97.31: table 'bestV' for variants)
+    const T = this.data[table] || (this.data[table] = {}), b = T[w];
     if (b && (b.lv > rec.lv || (b.lv === rec.lv && b.time <= rec.time))) return false;
-    this.data.best[w] = rec; return true;
+    T[w] = rec; return true;
   },
   write() {
     if (!this.persistent || WIKI_MODE) return;
@@ -1878,10 +1890,14 @@ function deadlineLeft() { return G.deadline && pr('deadline') ? G.deadline.limit
 
 // --- end of a run: the record for the weapon ------------------------------------------------
 function pactRecordRun(victory) {
-  G.pactRecord = false;
+  G.pactRecord = false; G.variantFirst = false; G.variantNew = null;
   if (!victory || G.bot || G.god || WIKI_MODE || !Pact.data) return;
   if (G.pactLevel > 0) Pact.data.wins++;
-  G.pactRecord = Pact.offer(G.weapon, { lv: G.pactLevel, time: +G.runTime.toFixed(1), ranks: Object.assign({}, G.pact), v: VERSION, date: new Date().toISOString() });
+  const vBefore = variantUnlocked(G.weapon);
+  const rec = { lv: G.pactLevel, time: +G.runTime.toFixed(1), ranks: Object.assign({}, G.pact), v: VERSION, date: new Date().toISOString() };
+  if (G.variant) { G.variantFirst = !Pact.data.bestV[G.variant]; G.pactRecord = Pact.offer(G.variant, rec, 'bestV'); }   // 0.97.31: a variant keeps its own record (first win: the crest on the weapon card)
+  else G.pactRecord = Pact.offer(G.weapon, rec);
+  G.variantNew = !vBefore && variantUnlocked(G.weapon) ? variantOf(G.weapon).id : null;   // 0.97.31: this win opened the weapon's variant
   Pact.write();
 }
 // =====================================================================================
@@ -1994,7 +2010,7 @@ function hitEnemy(e, base, o) {
   const kind = o.kind || 'attack', s = G.stats;
   if (e.def.blocks && !(s.sunder && kind === 'attack') && e.def.blocks(e, o, kind)) return 0;   // e.g. Bulwark shield (Sunder: attacks pass)
   const isBurn = kind === 'burn';
-  const crit = !isBurn && G.rng.chance(s.critChance + (e.slow ? s.slowCrit : 0));
+  const crit = !isBurn && (o.crit || G.rng.chance(s.critChance + (e.slow ? s.slowCrit : 0)));   // 0.97.31: o.crit = a forced crit (the Riposte strike), no roll
   const hm = e.def.hitMult ? e.def.hitMult(e, o, kind) : 1;   // 0.97.2: per-hit multiplier (the Kiln's valves on its back)
   let dmg = base * damageMult(e, kind) * (crit ? CONFIG.player.critMult + s.critBonus + (e.slow ? s.fractureBonus : 0) : 1) * augVuln(e, kind) * hm;
   dmg = isBurn ? Math.max(0.5, dmg) : Math.max(1, Math.round(dmg));
@@ -2203,6 +2219,7 @@ function healPlayer(amount, quiet = false, gain = false) {   // gain: filling ne
 function hurtPlayer(dmg, sx, sy) {
   const p = G.player, P = CONFIG.player;
   if (!p || p.dead || G.god || p.invulnT > 0 || p.hurtT > 0) return false;
+  if (G.variant && tryParry(p, sx, sy)) return true;   // 0.97.31: Riposte (10b)
   if (augBlockHit(p)) return true;   // Glacier Skin
   dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult()));   // 0.97.23: Hard Hits
   const hpBefore = p.hp;
@@ -3113,6 +3130,7 @@ function updatePlayer(dt, inp) {
   p.comboT = Math.max(0, p.comboT - dt);
   if (p.rushT > 0) { p.rushT -= dt; if (p.rushT <= 0) p.rush = 0; }   // Bloodrush stacks
   augUpdate(p, dt, inp);
+  if (G.variant) updateVariantPlayer(p, dt);   // 0.97.31 (10b)
 
   // dash recharge (one charge at a time)
   if (p.dashCharges < p.maxDashCharges) {
@@ -3121,11 +3139,11 @@ function updatePlayer(dt, inp) {
   } else p.dashRechargeT = 0;
 
   // --- action starts. Dash has top priority and cancels anything. ---
-  if (!p.dash && p.dashCharges > 0 && G.clock - inp.dashAt <= D.buffer) { startDash(p, inp); inp.dashAt = -1e9; RunLog.ev('dash'); }
-  if (!p.dash && !p.spec && p.specialCd <= 0 && G.clock - inp.specialAt <= B.inputBuffer) { startSpecial(p, inp); inp.specialAt = -1e9; RunLog.ev('special'); }
-  if (G.weapon === 'bow') updateBowInput(p, inp, dt);
+  if (!p.dash && p.dashCharges > 0 && !(G.variant && parryBusy(p)) && G.clock - inp.dashAt <= D.buffer) { startDash(p, inp); inp.dashAt = -1e9; RunLog.ev('dash'); }
+  if (!p.dash && !p.spec && p.specialCd <= 0 && !(G.variant && parryBusy(p)) && G.clock - inp.specialAt <= B.inputBuffer) { startSpecial(p, inp); inp.specialAt = -1e9; RunLog.ev('special'); }
+  if (G.weapon === 'bow') { if (G.variant === 'volley') updateVolleyInput(p, inp, dt); else updateBowInput(p, inp, dt); }   // 0.97.31: Volley (10b)
   else if (G.weapon === 'staff') updateStaffInput(p, inp, dt);
-  else if (!p.dash && !p.spec && !p.atk) {
+  else if (!p.dash && !p.spec && !p.atk && !(G.variant && parryBusy(p))) {
     const want = inp.lmb || (G.clock - inp.attackAt <= B.inputBuffer);
     if (want) { startAttack(p, p.comboT > 0 ? (p.lastHit + 1) % B.combo.length : 0); inp.attackAt = -1e9; }
   }
@@ -3164,7 +3182,7 @@ function updatePlayer(dt, inp) {
     if (pl.t <= 0) p.pull = null;
   } else {
     let tvx = inp.mx * speed, tvy = inp.my * speed;
-    if (p.atk) { tvx *= B.moveMultWhileAttacking; tvy *= B.moveMultWhileAttacking; }
+    if (p.atk || p.parry) { tvx *= B.moveMultWhileAttacking; tvy *= B.moveMultWhileAttacking; }   // 0.97.31: the Riposte guard too
     if (p.bow && p.bow.charging) { tvx *= CONFIG.bow.moveMultCharging; tvy *= CONFIG.bow.moveMultCharging; }
     if (p.staff && p.staff.n > 0) { tvx *= CONFIG.staff.moveMultFiring; tvy *= CONFIG.staff.moveMultFiring; }
     const k = 1 - Math.exp(-P.accel * dt);
@@ -3317,6 +3335,7 @@ function updateArrows(dt) {
       }
     }
     if (!dead) G.arrows[w++] = a;
+    else if (a.plant) plantArrow(a);   // 0.97.31: Volley
   }
   G.arrows.length = w;
 }
@@ -3443,6 +3462,7 @@ function updateRunes(dt) {
   const R = CONFIG.staff.rune;
   let w = 0;
   for (const u of G.runes) {
+    if (u.glyph) { if (updateGlyph(u, dt)) G.runes[w++] = u; continue; }   // 0.97.31: Glyphs (10b)
     u.t += dt;
     if (u.t < u.delay) { G.runes[w++] = u; continue; }
     runeBlast(u, R);
@@ -3490,6 +3510,7 @@ function startAttack(p, i) {
       if (d < p.r + e.r + 14 && Math.abs(angDiff(atk.dir, Math.atan2(e.y - p.y, e.x - p.x))) < 0.9) { atk.blocked = true; break; }
     }
   }
+  if (p.riposteT > 0) { atk.riposte = true; p.riposteT = 0; RunLog.ev('riposte'); }   // 0.97.31: the swing after a good parry
   p.atk = atk;
 }
 
@@ -3507,7 +3528,7 @@ function bladeHit(p, h) {
     if (!hasLoS(p.x, p.y, e.x, e.y)) continue;
     let kx = Math.cos(a) * 0.6 + Math.cos(dir) * 0.4, ky = Math.sin(a) * 0.6 + Math.sin(dir) * 0.4;
     const kl = Math.hypot(kx, ky) || 1;
-    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1), { kind: 'attack', kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
+    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1), { kind: p.atk.riposte ? 'special' : 'attack', crit: !!p.atk.riposte, kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
     any = true;
   }
   slashFx(p.x, p.y, dir, h.arcDeg * Math.PI / 180, p.r + 6, h.range + 6, heavy ? 0.2 : 0.14, heavy);
@@ -3517,6 +3538,7 @@ function bladeHit(p, h) {
 }
 
 function startSpecial(p, inp) {
+  if (G.variant && variantSpecial(p, inp)) return;   // 0.97.31: Riposte / Volley / Glyphs (10b)
   augOnSpecial(p);   // Discharge
   boonOnSpecial(p);   // 0.97.8: Updraft, Cold Snap (Hoarfrost)
   if (G.weapon === 'bow') { fireFan(p); return; }
@@ -3553,6 +3575,197 @@ function spinBurst(p) {
   Sfx.play('special');
 }
 
+// =====================================================================================
+// §10b WEAPON VARIANTS (0.97.31, night decision 002, build F): one per weapon, rules not numbers
+// =====================================================================================
+// G.variant is null for the base weapons, and every hook below returns early then, so the plain game is untouched.
+//   Blade · Riposte: RMB parries blows from close and shots; the next swing is a forced crit of kind 'special'.
+//   Bow · Volley: no charge; arrows stay planted where they land (max 6); RMB calls them back through foes.
+//   Staff · Glyphs: RMB sets a trap rune (max 3) that erupts when a foe steps in.
+const VARIANTS = [
+  { id: 'riposte', weapon: 'blade', name: 'Riposte', line: 'RMB parries; the next swing is a Special crit.', long: 'RMB parries blows from close and shots (not marks on the ground); the next swing within a moment is a critical Special.' },
+  { id: 'volley', weapon: 'bow', name: 'Volley', line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
+  { id: 'glyphs', weapon: 'staff', name: 'Glyphs', line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
+];
+const VARIANT_BY_ID = Object.fromEntries(VARIANTS.map(v => [v.id, v]));
+const variantOf = w => VARIANTS.find(v => v.weapon === w) || null;
+const VC = () => CONFIG.variants;
+function variantUnlocked(w) {   // a victory with that weapon (base or variant) at Pact >= unlockPact
+  if (!VC().on || !Pact.data) return false;
+  const v = variantOf(w); if (!v) return false;
+  const b = Pact.data.best[w], bv = (Pact.data.bestV || {})[v.id];
+  return Math.max(b ? b.lv : -1, bv ? bv.lv : -1) >= VC().unlockPact;
+}
+function chosenVariant(w) {   // what the hub has selected for this weapon (null = base)
+  const id = Save.data && Save.data.variants ? Save.data.variants[w] : null;
+  return id && VARIANT_BY_ID[id] && VARIANT_BY_ID[id].weapon === w && variantUnlocked(w) ? id : null;
+}
+function setVariant(w, id) {
+  if (!Save.data) return;
+  if (id && !variantUnlocked(w)) { Sfx.play('block'); return; }
+  (Save.data.variants || (Save.data.variants = {}))[w] = id || null;
+  Save.write(); Sfx.play('ui');
+}
+
+// RMB for a variant: true when handled (startSpecial then does nothing else)
+function variantSpecial(p, inp) {
+  if (G.variant === 'riposte') { startParry(p); return true; }
+  if (G.variant === 'volley') { startRecall(p); return true; }
+  if (G.variant === 'glyphs') { castGlyph(p, inp); return true; }
+  return false;
+}
+
+// --- Riposte -------------------------------------------------------------------------------
+function startParry(p) {
+  p.parry = { t: 0 }; p.atk = null; p.comboT = 0;
+  Sfx.play('swing');
+}
+function updateVariantPlayer(p, dt) {
+  if (G.variant !== 'riposte') return;
+  const R = VC().riposte;
+  if (p.parryLag > 0) p.parryLag = Math.max(0, p.parryLag - dt);
+  if (p.riposteT > 0) p.riposteT = Math.max(0, p.riposteT - dt);
+  if (p.parry) {
+    p.parry.t += dt;
+    if (p.parry.t >= R.window) { p.parry = null; p.parryLag = R.missLock; p.specialCd = R.missCd * G.stats.specCdMult; RunLog.ev('parryMiss'); }
+  }
+}
+const parryBusy = p => !!(p.parry || p.parryLag > 0);   // no attack or dash while guarding or after a miss
+// called from hurtPlayer: a parryable blow lands during the guard
+function tryParry(p, sx, sy) {
+  if (G.variant !== 'riposte' || !p.parry || G.noParry || !Number.isFinite(sx) || dist(p.x, p.y, sx, sy) > p.r + VC().riposte.reach) return false;
+  const R = VC().riposte;
+  p.parry = null; p.riposteT = R.strikeT; p.invulnT = Math.max(p.invulnT, R.okInvuln); p.specialCd = R.okCd * G.stats.specCdMult;
+  augOnSpecial(p); boonOnSpecial(p);   // the Special slot answers a good parry, not a pressed button
+  const a = Math.atan2(sy - p.y, sx - p.x);
+  ringFx(p.x, p.y, 8, 46, 0.22, '#ffe08a', 5);
+  sparks(p.x + Math.cos(a) * 18, p.y + Math.sin(a) * 18, a, 0.8, 16, 520, '#fff1a8', 0.28, 2.4);
+  Sfx.play('block'); hitstop(0.08); shake(0.2);
+  RunLog.ev('parry');
+  return true;
+}
+// a ground mark (ring, zone, pool, hazard, root line, fissure, lava) can never be parried
+function hurtGround(dmg, x, y) { G.noParry = true; const r = hurtPlayer(dmg, x, y); G.noParry = false; return r; }
+
+// --- Volley --------------------------------------------------------------------------------
+function updateVolleyInput(p, inp, dt) {
+  const V = VC().volley;
+  p.bowCd = Math.max(0, (p.bowCd || 0) - dt);
+  if (p.dash || p.spec || p.bowCd > 0) return;
+  if (inp.lmb || G.clock - inp.attackAt <= CONFIG.blade.inputBuffer) {
+    inp.attackAt = -1e9;
+    spawnArrow(p, p.aim, V.damage * augAttackStart(p), 'attack', 0, false, V.knockback);
+    G.arrows[G.arrows.length - 1].plant = true;
+    p.bowCd = V.interval / atkSpeedNow();
+    p.kvx -= Math.cos(p.aim) * 30; p.kvy -= Math.sin(p.aim) * 30;
+    Sfx.play('bowShot');
+  }
+}
+function plantArrow(a) {   // from updateArrows when a Volley arrow stops (hit, wall, end of flight)
+  const F = CONFIG.arena.floor, V = VC().volley;
+  const sp = Math.hypot(a.vx, a.vy) || 1;
+  let x = a.x, y = a.y;
+  for (let k = 0; k < 8 && pointInRects(x, y); k++) { x -= a.vx / sp * 6; y -= a.vy / sp * 6; }
+  G.planted.push({ x: clamp(x, F.x0 + 6, F.x1 - 6), y: clamp(y, F.y0 + 6, F.y1 - 6), a: Math.atan2(a.vy, a.vx), t: 0, life: V.life });
+  if (G.planted.length > V.maxPlanted) G.planted.shift();
+}
+function startRecall(p) {
+  if (!G.planted.length) return;   // nothing to call back: no cooldown spent
+  const V = VC().volley;
+  augOnSpecial(p); boonOnSpecial(p);
+  for (const q of G.planted) G.recalls.push({ x: q.x, y: q.y, px: q.x, py: q.y, t: -V.lift, hit: new Set() });
+  G.planted.length = 0;
+  p.specialCd = V.cooldown * G.stats.specCdMult;
+  RunLog.ev('recall');
+  Sfx.play('bowFan');
+}
+function updateVolley(dt) {
+  if (!G.planted || (!G.planted.length && !G.recalls.length)) return;
+  const V = VC().volley, p = G.player;
+  let w = 0;
+  for (const q of G.planted) { q.t += dt; if (q.t < q.life) G.planted[w++] = q; }
+  G.planted.length = w;
+  w = 0;
+  for (const r of G.recalls) {
+    r.px = r.x; r.py = r.y; r.t += dt;
+    if (r.t < 0 || !p) { G.recalls[w++] = r; continue; }   // the telegraph line first
+    const dx = p.x - r.x, dy = p.y - r.y, d = Math.hypot(dx, dy) || 1, step = V.recallSpeed * dt;
+    const ux = dx / d, uy = dy / d;
+    let done = d <= step + p.r;
+    for (let s = 0; s < 2; s++) {
+      r.x += ux * step / 2; r.y += uy * step / 2;
+      for (const e of G.enemies) {
+        if (e.dead || e.untargetable || e.airborne || r.hit.has(e.id)) continue;
+        if (dist2(r.x, r.y, e.x, e.y) < (e.r + V.hitR) ** 2) { r.hit.add(e.id); hitEnemy(e, V.recallDamage, { kind: 'special', kx: ux, ky: uy, kb: V.knockback, shake: 0.04 }); }
+      }
+    }
+    r.ux = ux; r.uy = uy;
+    if (!done && r.t < 3) G.recalls[w++] = r;
+  }
+  G.recalls.length = w;
+}
+function drawVariantFx(alpha) {   // floor layer: planted arrows, recalls, the Riposte guard
+  const p = G.player;
+  if (p && !p.dead && (p.parry || p.riposteT > 0)) {   // a gold arc in front while guarding; a gold glint on the blade while the strike is ready
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    if (p.parry) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 16, p.aim - 1.1, p.aim + 1.1); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,224,138,0.85)'; ctx.stroke(); }
+    else glow(p.x, p.y - 20, 26, '255,224,138', 0.35 + 0.2 * Math.sin(AT * 12));
+    ctx.restore();
+  }
+  if (!G.planted || (!G.planted.length && !G.recalls.length)) return;
+  const V = VC().volley;
+  ctx.save(); ctx.lineCap = 'round';
+  for (const q of G.planted) {   // stands upright in the floor: white shaft, cyan fletching, a soft floor ring (never red: not a foe's shot)
+    const fade = clamp((q.life - q.t) / 1, 0.25, 1), lean = Math.cos(q.a) * 7;
+    ctx.globalAlpha = fade;
+    ctx.beginPath(); ctx.ellipse(q.x, q.y, 9, 4, 0, 0, TAU); ctx.fillStyle = 'rgba(120,235,255,0.22)'; ctx.fill();
+    ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - lean, q.y - 22); ctx.stroke();
+    ctx.strokeStyle = '#f4feff'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.strokeStyle = '#5ff3ff'; ctx.lineWidth = 1.6;
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(q.x - lean * 0.85, q.y - 18); ctx.lineTo(q.x - lean + s * 4, q.y - 25); ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+  for (const r of G.recalls) {
+    if (r.t < 0 && p) {   // telegraph: a thin line to you
+      ctx.strokeStyle = `rgba(160,245,255,${0.35 + 0.4 * (1 + r.t / V.lift)})`; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(r.x, r.y - 12); ctx.lineTo(p.x, p.y - 12); ctx.stroke();
+      continue;
+    }
+    const x = ix(r, alpha), y = iy(r, alpha) - 12, ux = r.ux || 0, uy = r.uy || 0;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(140,240,255,0.6)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - ux * 30, y - uy * 30); ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - ux * 20, y - uy * 20); ctx.stroke();
+    ctx.strokeStyle = '#f4feff'; ctx.lineWidth = 1.8; ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// --- Glyphs --------------------------------------------------------------------------------
+function castGlyph(p, inp) {
+  const R = CONFIG.staff.rune, Gl = VC().glyphs, f = staffState(p), at = runeSpot(p, inp.aimX, inp.aimY), rs = runeStats(f.charge);
+  augOnSpecial(p); boonOnSpecial(p);
+  const mine = G.runes.filter(u => u.glyph);
+  if (mine.length >= Gl.max) G.runes.splice(G.runes.indexOf(mine[0]), 1);   // the oldest makes room
+  G.runes.push({ x: at.x, y: at.y, t: 0, delay: Gl.arm, life: Gl.life, glyph: true, charge: f.charge, r: rs.r, dmg: rs.dmg, full: rs.full, seed: fxRand(0, TAU) });
+  f.charge = 0; f.n = 0; f.cd = Math.max(f.cd, CONFIG.staff.recovery * 0.5); f.castT = 0.28;
+  p.specialCd = Gl.cooldown * G.stats.specCdMult;
+  ringFx(at.x, at.y, rs.r * 0.3, rs.r, 0.25, rs.full ? '#f0e0ff' : '#b88cff', 3);
+  RunLog.ev('glyph');
+  Sfx.play('runeCast');
+}
+// from updateRunes: true = keep the glyph
+function updateGlyph(u, dt) {
+  u.t += dt;
+  if (u.t >= u.life) { RunLog.ev('glyphFade'); return false; }
+  if (u.t < u.delay) return true;
+  const tr = u.r * VC().glyphs.trigger;
+  for (const e of G.enemies) {
+    if (e.dead || e.airborne || e.untargetable || e.def.part) continue;
+    if (dist2(u.x, u.y, e.x, e.y) < (tr + e.r) ** 2) { runeBlast(u, CONFIG.staff.rune); RunLog.ev('glyphBlast'); return false; }
+  }
+  return true;
+}
 // =====================================================================================
 // §11 ENEMIES — shared steering + per-type AI
 // =====================================================================================
@@ -5106,7 +5319,7 @@ function updateHazards(dt) {
     h.t += dt;
     if (!h.done && h.t >= h.delay) {
       h.done = true;
-      if (!p.dead && dist(h.x, h.y, p.x, p.y) < h.r + hr) { G.hurtSrc = h.src || '?'; hurtPlayer(h.dmg, h.x, h.y); }
+      if (!p.dead && dist(h.x, h.y, p.x, p.y) < h.r + hr) { G.hurtSrc = h.src || '?'; hurtGround(h.dmg, h.x, h.y); }
       if (h.kind === 'sun') sunFlare(h);   // the court's sunshafts (16p): foes in the light burn too
       else if (h.look === 'seed') {   // 0.97.4: the Thornmother's seeds and brood pods burst green
         ringFx(h.x, h.y, h.r * 0.25, h.r * 1.15, 0.34, '#b8e07a', 9);
@@ -5146,7 +5359,7 @@ function updateRings(dt) {
     r.r += r.speed * dt;
     if (!r.hit && !p.dead && Math.abs(dist(r.x, r.y, p.x, p.y) - r.r) < r.thick / 2 + hr) {
       G.hurtSrc = r.src || '?';
-      if (hurtPlayer(r.dmg, r.x, r.y)) r.hit = true;
+      if (hurtGround(r.dmg, r.x, r.y)) r.hit = true;
     }
     if (r.r < r.maxR) G.rings[w++] = r;
     else if (!r.hit) RunLog.ev((r.kind || 'ring') + ':missed');   // 0.97.6: e.g. a pollen wave dashed through
@@ -5163,7 +5376,7 @@ function updateFirePools(dt) {
   for (const f of G.firePools) {
     f.t += dt;
     if (f.t >= f.life) continue;
-    if (p && !p.dead && !p.dash && f.t > 0.15 && dist(p.x, p.y, f.x, f.y) < f.r + hr * 0.4) { G.hurtSrc = f.src || 'burning ground'; hurtPlayer(f.dmg, f.x, f.y); }
+    if (p && !p.dead && !p.dash && f.t > 0.15 && dist(p.x, p.y, f.x, f.y) < f.r + hr * 0.4) { G.hurtSrc = f.src || 'burning ground'; hurtGround(f.dmg, f.x, f.y); }
     if (f.kind === 'spore') { if (f.t > 0 && Math.random() < dt * 5) addP({ type: 'dot', x: f.x + fxRand(-f.r, f.r) * 0.7, y: f.y + fxRand(-f.r, f.r) * 0.5, vx: fxRand(-10, 10), vy: fxRand(-25, -8), life: fxRand(0.6, 1.1), size: fxRand(2, 3.5), color: '#c8f08a', drag: 0.8 }); }
     else if (Math.random() < dt * 4) addP({ type: 'cinder', x: f.x + fxRand(-f.r, f.r) * 0.6, y: f.y - 4, vx: fxRand(-12, 12), vy: fxRand(-80, -45), life: fxRand(0.4, 0.7), size: fxRand(1.2, 2), drag: 0.6, grav: -15, wob: fxRand(0, TAU) });
     G.firePools[w++] = f;
@@ -5182,7 +5395,7 @@ function updateZones(dt) {
   for (const z of G.zones) {
     z.t += dt;
     if (z.t >= z.delay + z.life) continue;
-    if (z.t >= z.delay && p && !p.dead && !p.dash && inZone(z, p.x, p.y, hr * 0.5)) { G.hurtSrc = z.src || '?'; hurtPlayer(z.dmg, z.x, z.y); }
+    if (z.t >= z.delay && p && !p.dead && !p.dash && inZone(z, p.x, p.y, hr * 0.5)) { G.hurtSrc = z.src || '?'; hurtGround(z.dmg, z.x, z.y); }
     if (z.t >= z.delay && Math.random() < dt * 10) {
       const a = z.a + fxRand(-z.half, z.half), d = fxRand(z.r0 + 10, 600), x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d;
       if (x > FLOOR.x0 && x < FLOOR.x1 && y > FLOOR.y0 && y < FLOOR.y1) addP({ type: 'cinder', x, y, vx: fxRand(-15, 15), vy: fxRand(-90, -40), life: fxRand(0.4, 0.8), size: fxRand(1.4, 2.4), drag: 0.6, grav: -15, wob: fxRand(0, TAU) });
@@ -5408,6 +5621,7 @@ function makeSummary(victory) {
     biomeName: biomeDef().name, bossName: biomeDef().bossName, bossTimes: G.bossTimes.slice(), bosses: G.bossesSlain,
     bossHp: (() => { const b = bossOf(); return b ? b.hp / b.maxHp : 0; })(),
     pactLevel: G.pactLevel || 0, pactEmbers: G.embersPact || 0, pactRecord: !!G.pactRecord, weapon: G.weapon,   // 0.97.23
+    variant: G.variant, variantFirst: !!G.variantFirst, variantNew: G.variantNew,   // 0.97.31
   };
 }
 
@@ -5993,6 +6207,7 @@ function update(dt) {
       for (const e of G.enemies) if (!e.airborne) collideWorld(e, e.r);
       updateProjectiles(dt); flushClears();
       updateArrows(dt); flushClears();
+      if (G.variant === 'volley') updateVolley(dt);   // 0.97.31 (10b)
       updateRunes(dt); flushClears();
       updateHazards(dt); flushClears();
       updateRings(dt); flushClears();
@@ -7168,7 +7383,7 @@ ENEMY_DEFS.kiln = {
     if (e.fis) {
       const f = e.fis; f.t += dt;
       if (f.t >= K.slam.delay && f.t < K.slam.delay + K.slam.active && !p.dead && !p.dash) {
-        for (const ln of f.lines) if (kilnInFissure(f, ln, p.x, p.y, CONFIG.player.hurtRadius * 0.6)) { G.hurtSrc = 'The Kiln Colossus: fissure'; hurtPlayer(K.slam.fissureDamage, f.x, f.y); break; }
+        for (const ln of f.lines) if (kilnInFissure(f, ln, p.x, p.y, CONFIG.player.hurtRadius * 0.6)) { G.hurtSrc = 'The Kiln Colossus: fissure'; hurtGround(K.slam.fissureDamage, f.x, f.y); break; }
       }
       if (f.t >= K.slam.delay && !f.burst) {
         f.burst = true; shake(0.3); Sfx.play('slam');
@@ -7186,7 +7401,7 @@ ENEMY_DEFS.kiln = {
         m.t += dt;
         if (m.t >= M.stepEvery) { m.t = 0; m.frac = Math.min(M.maxFrac, m.frac + M.stepFrac); shake(0.35); Sfx.play('boom'); }
       }
-      if (!p.dead && !p.dash && kilnInLava(e, p.x, p.y, CONFIG.player.hurtRadius * 0.5)) { const r = kilnSafeRect(m.frac); G.hurtSrc = 'The Kiln Colossus: meltdown'; hurtPlayer(M.damage, clamp(p.x, r.x0, r.x1), clamp(p.y, r.y0, r.y1)); }
+      if (!p.dead && !p.dash && kilnInLava(e, p.x, p.y, CONFIG.player.hurtRadius * 0.5)) { const r = kilnSafeRect(m.frac); G.hurtSrc = 'The Kiln Colossus: meltdown'; hurtGround(M.damage, clamp(p.x, r.x0, r.x1), clamp(p.y, r.y0, r.y1)); }
     }
     // Phase 2: Stokers come in from the side walls (the clock runs all phase; the call waits for a free moment)
     if (active && kilnUses(e, 'stokers')) e.stokeT -= dt;
@@ -8618,6 +8833,7 @@ function drawWorld(alpha) {
   drawBossTelegraphs(alpha);
   drawGroundTelegraphs(alpha);
   drawRunes(); drawRunePreview();   // the Staff's runes (0.96, 16o)
+  if (G.variant) drawVariantFx(alpha);   // 0.97.31 (10b)
   drawPickups(alpha);
   drawAimMarker(alpha);
   drawEntities(alpha);
@@ -8879,7 +9095,7 @@ ENEMY_DEFS.thorn = {
         }
         break;
       case 'roots_a':
-        if (!p.dead && !p.dash) for (const ln of e.lines) if (inRootLine(e, ln, p.x, p.y, CONFIG.player.hurtRadius * 0.6)) { G.hurtSrc = 'The Thornmother: roots'; hurtPlayer(T.roots.damage, e.x + Math.cos(ln.a) * e.r, e.y + Math.sin(ln.a) * e.r); break; }
+        if (!p.dead && !p.dash) for (const ln of e.lines) if (inRootLine(e, ln, p.x, p.y, CONFIG.player.hurtRadius * 0.6)) { G.hurtSrc = 'The Thornmother: roots'; hurtGround(T.roots.damage, e.x + Math.cos(ln.a) * e.r, e.y + Math.sin(ln.a) * e.r); break; }
         if (e.t >= T.roots.active) {
           if (T.roots.secondWave[ph] && e.wave === 0) { e.wave = 1; aimLines(toP + T.roots.spread / 2); e.state = 'roots_w'; e.t = 0; }
           else { e.lines = []; idleNext(); }
@@ -9121,7 +9337,7 @@ ENEMY_DEFS.thornroot = {
     }
     if (r.lines && r.t >= R.delay + W) {
       if (!r.erupted) { r.erupted = true; Sfx.play('slam'); shake(0.25); }
-      if (!p.dead && !p.dash) for (const ln of r.lines) if (inLane(e.x, e.y, ln.a, e.r * 0.6, ln.len, CONFIG.thorn.roots.width, p.x, p.y, CONFIG.player.hurtRadius * 0.6)) { G.hurtSrc = 'The Thornmother: root reply'; hurtPlayer(R.damage, e.x, e.y); break; }
+      if (!p.dead && !p.dash) for (const ln of r.lines) if (inLane(e.x, e.y, ln.a, e.r * 0.6, ln.len, CONFIG.thorn.roots.width, p.x, p.y, CONFIG.player.hurtRadius * 0.6)) { G.hurtSrc = 'The Thornmother: root reply'; hurtGround(R.damage, e.x, e.y); break; }
       if (r.t >= R.delay + W + R.active) { e.reply = null; e.replyCd = R.cooldown; }
     }
   },
@@ -12327,7 +12543,7 @@ ENEMY_DEFS.king = {
         brake(e, dt, 20); e.face = e.dir;
         if (e.t >= bossT(e, K.rend.windup)) {
           const R = K.rend;
-          if (!p.dead && !p.dash && inRend(e, p.x, p.y, hr * 0.6)) hurtPlayer(R.damage, e.rendX, e.rendY);
+          if (!p.dead && !p.dash && inRend(e, p.x, p.y, hr * 0.6)) hurtGround(R.damage, e.rendX, e.rendY);
           for (const a of [e.rendA, e.rendA + Math.PI / 2]) for (let s = -1; s <= 1; s += 0.25) sparks(e.rendX + Math.cos(a) * R.len / 2 * s, e.rendY + Math.sin(a) * R.len / 2 * s, a + Math.PI / 2, 0.6, 2, 260, '#cfd8ff', 0.3, 2);
           depthBurst(e.rendX, e.rendY, 60, '200,215,255', '#e8eeff'); Sfx.play('slam'); shake(0.4);
           e.state = 'rend'; e.t = 0; e.rendLeft--;
@@ -13284,9 +13500,23 @@ function drawHub() {
     ctx.lineWidth = sel ? 2.5 : 1.5; ctx.strokeStyle = sel ? COLORS.cyan : 'rgba(130,110,210,0.35)'; ctx.stroke();
     ctx.save(); ctx.globalAlpha = w.locked ? 0.45 : 1;
     drawWeaponArt(w.id, wx + 44, y + h / 2, 1, sel && !w.locked);   // 0.96: proper illustrations
-    text(w.name, wx + 84, y + 29, 20, '#ffffff', 'left', '700', FONT_TITLE);
-    fitText(w.desc, wx + 84, y + 54, ww - 100, 12, COLORS.uiDim, 'left', '500');
+    const V = CONFIG.variants.on && !w.locked ? variantOf(w.id) : null, vOn = V && chosenVariant(w.id) === V.id;   // 0.97.31: weapon variants (10b)
+    text(w.name, wx + 84, y + (V ? 24 : 29), 20, '#ffffff', 'left', '700', FONT_TITLE);
+    fitText(vOn ? V.line : w.desc, wx + 84, y + (V ? 45 : 54), ww - 100, 12, vOn ? '#ffe08a' : COLORS.uiDim, 'left', '500');
     ctx.restore();
+    if (V) {   // Base / variant switch on the card's bottom row
+      const open = variantUnlocked(w.id), won = Pact.data && Pact.data.bestV && Pact.data.bestV[V.id];
+      const segs = [[null, 'Base', 64], [V.id, open ? V.name + (won ? '  ✦' : '') : `${V.name} · win at Pact ${CONFIG.variants.unlockPact}`, open ? 104 : 176]];
+      let sx = wx + 84;
+      for (const [id, label, sw] of segs) {
+        const on = (id === null && !vOn) || (id && vOn), lock = id && !open, sy = y + 56, sh = 20;
+        roundRectPath(ctx, sx, sy, sw, sh, 6); ctx.fillStyle = on ? 'rgba(255,224,138,0.18)' : 'rgba(255,255,255,0.04)'; ctx.fill();
+        ctx.lineWidth = 1.2; ctx.strokeStyle = on ? 'rgba(255,224,138,0.85)' : lock ? 'rgba(190,140,255,0.4)' : 'rgba(255,255,255,0.18)'; ctx.stroke();
+        fitText(label, sx + sw / 2, sy + sh / 2 + 1, sw - 8, 11, on ? '#ffe08a' : lock ? '#c9a8ff' : COLORS.ui, 'center', '700');
+        if (!lock) UI.buttons.unshift({ x: sx, y: sy, w: sw, h: sh, onClick: () => { setWeapon(w.id); setVariant(w.id, id); } });
+        sx += sw + 6;
+      }
+    }
     if (w.locked) text('Requires ' + w.req, wx + ww - 16, y + 28, 11, '#ffc56b', 'right', '800');
     else if (sel) text('EQUIPPED', wx + ww - 16, y + 28, 11, COLORS.cyan, 'right', '800');
   });
@@ -13946,10 +14176,12 @@ function drawSummary() {
   const shrineTxt = sm.shrine ? `${sm.shrine} banked at the shrine  ·  ` : '';
   text(sm.victory || !sm.lost ? `${shrineTxt}${sm.kept} carried Embers banked  ·  ${sm.bank} in the bank`
     : `${shrineTxt}${sm.kept} of ${sm.kept + sm.lost} carried Embers kept, ${sm.lost} lost  ·  ${sm.bank} in the bank`, 640, 322, 12, '#ffc56b', 'center', '600');
-  const pd = sm.pactLevel ? 12 : 0;   // 0.97.23: one more line for the Pact
+  let pd = sm.pactLevel ? 12 : 0;   // 0.97.23: one more line for the Pact
   if (sm.pactLevel) fitText(sm.pactRecord ? `Pact ${sm.pactLevel}  ·  Embers ×${pactEmberMultOf(sm.pactLevel).toFixed(1)} (+${sm.pactEmbers})  ·  New record for the ${WEAPON_NAMES[sm.weapon]}!`
     : `Pact ${sm.pactLevel}  ·  Embers ×${pactEmberMultOf(sm.pactLevel).toFixed(1)} (+${sm.pactEmbers})`, 640, 340, 1000, 12, sm.pactRecord ? '#ffe08a' : '#ffb8ad', 'center', '700');
   else if (sm.victory && Save.data.stats.wins === 1) text('The Pact is open: set it in the hub before the next descent.', 640, 340, 12, '#ffe08a', 'center', '700');
+  if (sm.variantNew || sm.variantFirst) text(sm.variantNew ? `${VARIANT_BY_ID[sm.variantNew].name} unlocked: pick it on the ${WEAPON_NAMES[sm.weapon]} card in the hub.` : `First victory with ${VARIANT_BY_ID[sm.variant].name}: its crest is on the ${WEAPON_NAMES[sm.weapon]} card.`, 640, 340 + pd, 12, '#ffe08a', 'center', '700');   // 0.97.31
+  if (sm.variantNew || sm.variantFirst) pd += 14;
   text(sm.boons.length ? 'Boons taken' : 'No boons taken', 640, 352 + pd, 13, COLORS.uiDim, 'center', '700');
   let hover = null;
   const n = sm.boons.length, size = 40, gap = 10;
@@ -15456,6 +15688,7 @@ const Wiki = (() => {
           ${kv(CONFIG.staff, [['bolt.damage', 'obrażenia pocisku'], ['burst', 'pociski w serii'], ['burstGap', 'odstęp w serii [s]'], ['recovery', 'przerwa po serii [s]'], ['bolt.speed', 'prędkość pocisku'], ['bolt.life', 'czas lotu [s]'], ['moveMultFiring', 'ruch przy strzelaniu'], ['chargeMax', 'maks. ładunek']])}
           <h4>Specjal (runa)</h4>${kv(CONFIG.staff.rune, [['damage', 'obrażenia (0 ład.)'], ['damagePerCharge', '+ za ładunek'], ['radius', 'promień (0 ład.)'], ['radiusPerCharge', '+ px za ładunek'], ['delay', 'opóźnienie [s]'], ['range', 'zasięg [px]'], ['cooldown', 'odnowienie [s]']])}</div>
         <div class="card"><h3>Ulepszenia huba</h3><div class="tbl-wrap"><table><thead><tr><th>Ulepszenie</th><th>Poziom</th><th class="n">Koszty</th><th class="n">Razem</th></tr></thead><tbody>${ups}</tbody></table></div><p class="g" style="margin-top:6px;color:var(--dim)">Wszystkie razem: <span class="num">${total}</span> Emberów. Od 0.97.29 część kafelków otwiera wygrana na danym poziomie Paktu: ${Object.entries(M.pactGate || {}).map(([k, v]) => esc((UPGRADES.find(u => u.id === k) || { name: k }).name) + ' ' + v).join(', ')}.</p></div>
+        <div class="card"><h3>Warianty broni (0.97.31)</h3><p class="g">Odblokowanie: wygrana daną bronią na Pakcie ≥ ${CONFIG.variants.unlockPact}. Wariant ma własny rekord; pierwsza wygrana daje znak ✦ na karcie broni. Liczby: <code>CONFIG.variants</code>.</p><div class="tbl-wrap"><table><thead><tr><th>Broń</th><th>Wariant</th><th>Zasada</th></tr></thead><tbody>${VARIANTS.map(v => `<tr><td>${esc(WEAPON_NAMES[v.weapon])}</td><td>${esc(v.name)}</td><td>${esc(v.long)}</td></tr>`).join('')}</tbody></table></div></div>
         <div class="card"><h3>Kuźnia i Odłamki (0.97.30)</h3><p class="g">Odłamki to waluta tylko na run (bez mnożnika Paktu, przepadają na końcu). Za komnatę: ${CONFIG.forge.clear} + ${CONFIG.forge.perBiome} × numer biomu, komnata z elitą +${CONFIG.forge.elite}, boss +${CONFIG.forge.boss}. Kuźnia (kowadło w każdym Threshold) pokazuje ${CONFIG.forge.stock} towary (Wider Stock: +1), każdy do kupienia raz; oferta z własnego seeda, nie rusza losowania runu.</p><div class="tbl-wrap"><table><thead><tr><th>Towar</th><th>Działanie</th><th class="n">Cena</th><th class="n">Waga</th></tr></thead><tbody>${Object.entries(CONFIG.forge.wares).map(([k, w]) => `<tr><td>${esc(FORGE_WARES[k].name)}</td><td>${esc(k === 'temper' ? 'posiadany boon Common → Rare' : k === 'augment' ? 'augment do posiadanego boona (pokazany na karcie)' : FORGE_WARES[k].desc({}))}</td><td class="n">${w.price}</td><td class="n">${w.w}</td></tr>`).join('')}</tbody></table></div></div>
       </div></section>`;
   }

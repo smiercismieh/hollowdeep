@@ -181,10 +181,12 @@ function drawSummary() {
   const shrineTxt = sm.shrine ? `${sm.shrine} banked at the shrine  ·  ` : '';
   text(sm.victory || !sm.lost ? `${shrineTxt}${sm.kept} carried Embers banked  ·  ${sm.bank} in the bank`
     : `${shrineTxt}${sm.kept} of ${sm.kept + sm.lost} carried Embers kept, ${sm.lost} lost  ·  ${sm.bank} in the bank`, 640, 322, 12, '#ffc56b', 'center', '600');
-  const pd = sm.pactLevel ? 12 : 0;   // 0.97.23: one more line for the Pact
+  let pd = sm.pactLevel ? 12 : 0;   // 0.97.23: one more line for the Pact
   if (sm.pactLevel) fitText(sm.pactRecord ? `Pact ${sm.pactLevel}  ·  Embers ×${pactEmberMultOf(sm.pactLevel).toFixed(1)} (+${sm.pactEmbers})  ·  New record for the ${WEAPON_NAMES[sm.weapon]}!`
     : `Pact ${sm.pactLevel}  ·  Embers ×${pactEmberMultOf(sm.pactLevel).toFixed(1)} (+${sm.pactEmbers})`, 640, 340, 1000, 12, sm.pactRecord ? '#ffe08a' : '#ffb8ad', 'center', '700');
   else if (sm.victory && Save.data.stats.wins === 1) text('The Pact is open: set it in the hub before the next descent.', 640, 340, 12, '#ffe08a', 'center', '700');
+  if (sm.variantNew || sm.variantFirst) text(sm.variantNew ? `${VARIANT_BY_ID[sm.variantNew].name} unlocked: pick it on the ${WEAPON_NAMES[sm.weapon]} card in the hub.` : `First victory with ${VARIANT_BY_ID[sm.variant].name}: its crest is on the ${WEAPON_NAMES[sm.weapon]} card.`, 640, 340 + pd, 12, '#ffe08a', 'center', '700');   // 0.97.31
+  if (sm.variantNew || sm.variantFirst) pd += 14;
   text(sm.boons.length ? 'Boons taken' : 'No boons taken', 640, 352 + pd, 13, COLORS.uiDim, 'center', '700');
   let hover = null;
   const n = sm.boons.length, size = 40, gap = 10;

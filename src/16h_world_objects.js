@@ -855,6 +855,7 @@ function drawWorld(alpha) {
   drawBossTelegraphs(alpha);
   drawGroundTelegraphs(alpha);
   drawRunes(); drawRunePreview();   // the Staff's runes (0.96, 16o)
+  if (G.variant) drawVariantFx(alpha);   // 0.97.31 (10b)
   drawPickups(alpha);
   drawAimMarker(alpha);
   drawEntities(alpha);

@@ -167,7 +167,7 @@ ENEMY_DEFS.thorn = {
         }
         break;
       case 'roots_a':
-        if (!p.dead && !p.dash) for (const ln of e.lines) if (inRootLine(e, ln, p.x, p.y, CONFIG.player.hurtRadius * 0.6)) { G.hurtSrc = 'The Thornmother: roots'; hurtPlayer(T.roots.damage, e.x + Math.cos(ln.a) * e.r, e.y + Math.sin(ln.a) * e.r); break; }
+        if (!p.dead && !p.dash) for (const ln of e.lines) if (inRootLine(e, ln, p.x, p.y, CONFIG.player.hurtRadius * 0.6)) { G.hurtSrc = 'The Thornmother: roots'; hurtGround(T.roots.damage, e.x + Math.cos(ln.a) * e.r, e.y + Math.sin(ln.a) * e.r); break; }
         if (e.t >= T.roots.active) {
           if (T.roots.secondWave[ph] && e.wave === 0) { e.wave = 1; aimLines(toP + T.roots.spread / 2); e.state = 'roots_w'; e.t = 0; }
           else { e.lines = []; idleNext(); }
@@ -409,7 +409,7 @@ ENEMY_DEFS.thornroot = {
     }
     if (r.lines && r.t >= R.delay + W) {
       if (!r.erupted) { r.erupted = true; Sfx.play('slam'); shake(0.25); }
-      if (!p.dead && !p.dash) for (const ln of r.lines) if (inLane(e.x, e.y, ln.a, e.r * 0.6, ln.len, CONFIG.thorn.roots.width, p.x, p.y, CONFIG.player.hurtRadius * 0.6)) { G.hurtSrc = 'The Thornmother: root reply'; hurtPlayer(R.damage, e.x, e.y); break; }
+      if (!p.dead && !p.dash) for (const ln of r.lines) if (inLane(e.x, e.y, ln.a, e.r * 0.6, ln.len, CONFIG.thorn.roots.width, p.x, p.y, CONFIG.player.hurtRadius * 0.6)) { G.hurtSrc = 'The Thornmother: root reply'; hurtGround(R.damage, e.x, e.y); break; }
       if (r.t >= R.delay + W + R.active) { e.reply = null; e.replyCd = R.cooldown; }
     }
   },

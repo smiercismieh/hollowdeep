@@ -82,6 +82,10 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 86 | Kuźnia | Ceny, wagi i przychód Odłamków zgadnięte (decyzja 001). Niewydane Odłamki przepadają bez rekompensaty; podatku bossa (−30%, propozycja rady) nie ma. | 0.97.30 | Ś |
 | 87 | Kuźnia | Ekran Kuźni ukrywa toasty, więc zakup potwierdza tylko napis SOLD i zmiana licznika. Kowadło to prosty rysunek (bez animacji). | 0.97.30 | N |
 | 88 | Bot | Bot nie korzysta z Kuźni, więc tabela `--balance` nie liczy jej mocy. | 0.97.30 | N |
+| 89 | Warianty | Liczby zgadnięte (okno parowania 0.22 s, Volley 14 / 0.3 s, 6 strzał, powrót 12, glify 3 × 10 s). Bot ich nie używa (gra bazą); okna parowania nie stroimy botem (paruje idealnie). | 0.97.31 | W |
+| 90 | Riposte | Sparowany pocisk znika (bez odbicia). „Z bliska” to źródło ciosu w promieniu 110 px: duże ciosy obszarowe z ciała bossa (tupnięcie Wardena, wydech Kilna z bliska) też da się sparować. Animacja zasłony to tylko złoty łuk przed postacią. | 0.97.31 | Ś |
+| 91 | Volley | Wbite strzały i powroty rysowane w warstwie podłogi (pod postaciami). Strzała, która trafiła wroga, wbija się w miejscu trafienia. Bench w Labie nie ma sceny z Volley. | 0.97.31 | N |
+| 92 | Pakt | Starszy build zapisujący klucz Paktu nie zna `bestV` (rekordy wariantów) i je usunie. | 0.97.31 | N |
 
 ## Naprawione
 

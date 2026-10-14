@@ -169,9 +169,23 @@ function drawHub() {
     ctx.lineWidth = sel ? 2.5 : 1.5; ctx.strokeStyle = sel ? COLORS.cyan : 'rgba(130,110,210,0.35)'; ctx.stroke();
     ctx.save(); ctx.globalAlpha = w.locked ? 0.45 : 1;
     drawWeaponArt(w.id, wx + 44, y + h / 2, 1, sel && !w.locked);   // 0.96: proper illustrations
-    text(w.name, wx + 84, y + 29, 20, '#ffffff', 'left', '700', FONT_TITLE);
-    fitText(w.desc, wx + 84, y + 54, ww - 100, 12, COLORS.uiDim, 'left', '500');
+    const V = CONFIG.variants.on && !w.locked ? variantOf(w.id) : null, vOn = V && chosenVariant(w.id) === V.id;   // 0.97.31: weapon variants (10b)
+    text(w.name, wx + 84, y + (V ? 24 : 29), 20, '#ffffff', 'left', '700', FONT_TITLE);
+    fitText(vOn ? V.line : w.desc, wx + 84, y + (V ? 45 : 54), ww - 100, 12, vOn ? '#ffe08a' : COLORS.uiDim, 'left', '500');
     ctx.restore();
+    if (V) {   // Base / variant switch on the card's bottom row
+      const open = variantUnlocked(w.id), won = Pact.data && Pact.data.bestV && Pact.data.bestV[V.id];
+      const segs = [[null, 'Base', 64], [V.id, open ? V.name + (won ? '  ✦' : '') : `${V.name} · win at Pact ${CONFIG.variants.unlockPact}`, open ? 104 : 176]];
+      let sx = wx + 84;
+      for (const [id, label, sw] of segs) {
+        const on = (id === null && !vOn) || (id && vOn), lock = id && !open, sy = y + 56, sh = 20;
+        roundRectPath(ctx, sx, sy, sw, sh, 6); ctx.fillStyle = on ? 'rgba(255,224,138,0.18)' : 'rgba(255,255,255,0.04)'; ctx.fill();
+        ctx.lineWidth = 1.2; ctx.strokeStyle = on ? 'rgba(255,224,138,0.85)' : lock ? 'rgba(190,140,255,0.4)' : 'rgba(255,255,255,0.18)'; ctx.stroke();
+        fitText(label, sx + sw / 2, sy + sh / 2 + 1, sw - 8, 11, on ? '#ffe08a' : lock ? '#c9a8ff' : COLORS.ui, 'center', '700');
+        if (!lock) UI.buttons.unshift({ x: sx, y: sy, w: sw, h: sh, onClick: () => { setWeapon(w.id); setVariant(w.id, id); } });
+        sx += sw + 6;
+      }
+    }
     if (w.locked) text('Requires ' + w.req, wx + ww - 16, y + 28, 11, '#ffc56b', 'right', '800');
     else if (sel) text('EQUIPPED', wx + ww - 16, y + 28, 11, COLORS.cyan, 'right', '800');
   });

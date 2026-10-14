@@ -6,6 +6,7 @@ Techniczny opis zmian (po angielsku): `docs/CHANGELOG.md`. Lista do sprawdzenia 
 
 | Wersja | Temat |
 |---|---|
+| [0.97.31](v0.97.31.md) | Noc F: warianty broni Riposte (miecz), Volley (łuk), Glyphs (kostur); odblokowanie za Pakt 2 |
 | [0.97.30](v0.97.30.md) | Noc E2: Odłamki (waluta runu) i Kuźnia w każdym Threshold; Shard Purse, Wider Stock |
 | [0.97.29](v0.97.29.md) | Noc E1: hub 12 miejsc, mniej płaskich bonusów, nowe Augury i Exile (za Pakt 2 / 4), reset save'a 5 |
 | [0.97.28](v0.97.28.md) | Tryby zabarwienia (dokładne / 60 Hz / pół rozdzielczości / oba) i bench Tint A/B w Labie |

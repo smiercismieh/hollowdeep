@@ -17,7 +17,7 @@ const UPGRADES = [
   { id: 'stock', name: 'Wider Stock', fam: '255,200,120', per: () => `The Forge offers ${CONFIG.forge.stock + 1} wares`, step: () => `The Forge offers ${CONFIG.forge.stock + 1} wares, not ${CONFIG.forge.stock}` },   // 0.97.30
 ];
 // 0.97.29: the highest Pact level won with any weapon (records in the Pact's own key), -1 = no victory yet
-function pactBestWon() { let b = -1; if (Pact.data) for (const w in Pact.data.best) b = Math.max(b, Pact.data.best[w].lv); return b; }
+function pactBestWon() { let b = -1; if (Pact.data) for (const T of [Pact.data.best, Pact.data.bestV || {}]) for (const w in T) b = Math.max(b, T[w].lv); return b; }
 const upgradeGate = id => (CONFIG.meta.pactGate || {})[id] || 0;
 const upgradeOpen = id => !upgradeGate(id) || pactBestWon() >= upgradeGate(id);
 // Weapons and the upgrade that unlocks each (0.96: the Staff takes the 9th slot).
@@ -31,7 +31,7 @@ const upgradeCosts = id => CONFIG.meta.upgrades[id];
 
 const Save = {
   data: null, persistent: true, wasReset: false,
-  defaults() { return { version: CONFIG.meta.saveVersion, embers: 0, upgrades: {}, weapon: 'blade', stats: { runs: 0, wins: 0, bestDepth: 0, totalEmbers: 0 }, settings: defaultSettings() }; },
+  defaults() { return { version: CONFIG.meta.saveVersion, embers: 0, upgrades: {}, weapon: 'blade', variants: {}, stats: { runs: 0, wins: 0, bestDepth: 0, totalEmbers: 0 }, settings: defaultSettings() }; },
   load() {
     const d = this.defaults();
     try {
@@ -47,6 +47,7 @@ const Save = {
             for (const u of UPGRADES) { const t = o.upgrades[u.id]; if (Number.isInteger(t) && t > 0) d.upgrades[u.id] = Math.min(t, upgradeCosts(u.id).length); }
           }
           if (typeof o.weapon === 'string' && o.weapon in WEAPON_UNLOCK) d.weapon = o.weapon;
+          if (o.variants && typeof o.variants === 'object') for (const w in WEAPON_UNLOCK) { const v = o.variants[w]; if (typeof v === 'string' && VARIANT_BY_ID[v] && VARIANT_BY_ID[v].weapon === w) d.variants[w] = v; }   // 0.97.31
           if (o.stats && typeof o.stats === 'object') {
             for (const k in d.stats) if (Number.isFinite(o.stats[k]) && o.stats[k] >= 0) d.stats[k] = o.stats[k];
             // pre-biome saves: bestChamber counted 8 crypt chambers (+1 for the Warden)
@@ -136,6 +137,7 @@ function applyMeta() {
   G.metaAug = t('augury') * M.auguryAug;   // 0.97.29
   G.banishes = G.banishMax = t('exile') * M.exileBanish; G.banished = [];   // 0.97.29: Exile
   G.weapon = G.lab && G.lab.opts.weapon ? G.lab.opts.weapon : weaponUnlocked(Save.data.weapon) ? Save.data.weapon : 'blade';   // 0.97.26: a Lab run names its weapon
+  G.variant = G.lab ? null : chosenVariant(G.weapon);   // 0.97.31: weapon variant (10b), never in the Lab
 }
 // Moves the run's Embers into the bank exactly once per run (death, victory or abandon).
 function bankRun(victory) {

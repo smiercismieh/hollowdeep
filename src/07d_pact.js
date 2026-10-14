@@ -34,7 +34,7 @@ const PACT_WEAPONS = ['blade', 'bow', 'staff'];
 
 const Pact = {
   data: null, persistent: true,
-  defaults() { return { ranks: {}, best: {}, wins: 0 }; },   // best[weapon] = { lv, time, ranks, v, date }; wins = victories at Pact 1+
+  defaults() { return { ranks: {}, best: {}, bestV: {}, wins: 0 }; },   // 0.97.31: bestV[variant] = the same record for weapon variants   // best[weapon] = { lv, time, ranks, v, date }; wins = victories at Pact 1+
   load() {
     const d = this.defaults();
     let raw = null;
@@ -44,6 +44,7 @@ const Pact = {
     if (o && typeof o === 'object') {
       if (o.ranks && typeof o.ranks === 'object') for (const m of PACT) { const r = o.ranks[m.id]; if (Number.isInteger(r) && r > 0) d.ranks[m.id] = Math.min(r, m.max); }
       if (o.best && typeof o.best === 'object') for (const w of PACT_WEAPONS) { const b = this.cleanRecord(o.best[w]); if (b) d.best[w] = b; }
+      if (o.bestV && typeof o.bestV === 'object') for (const v of VARIANTS) { const b = this.cleanRecord(o.bestV[v.id]); if (b) d.bestV[v.id] = b; }   // 0.97.31
       if (Number.isFinite(o.wins) && o.wins >= 0) d.wins = Math.floor(o.wins);
       this.data = d;
     } else {
@@ -65,10 +66,10 @@ const Pact = {
       this.offer(r.weapon, { lv, time: r.time, ranks: (r.pact && r.pact.ranks) || {}, v: r.v || '?', date: r.date || '' });
     }
   },
-  offer(w, rec) {   // keeps the better record: higher level, then the faster win
-    const b = this.data.best[w];
+  offer(w, rec, table = 'best') {   // keeps the better record: higher level, then the faster win (0.97.31: table 'bestV' for variants)
+    const T = this.data[table] || (this.data[table] = {}), b = T[w];
     if (b && (b.lv > rec.lv || (b.lv === rec.lv && b.time <= rec.time))) return false;
-    this.data.best[w] = rec; return true;
+    T[w] = rec; return true;
   },
   write() {
     if (!this.persistent || WIKI_MODE) return;
@@ -152,9 +153,13 @@ function deadlineLeft() { return G.deadline && pr('deadline') ? G.deadline.limit
 
 // --- end of a run: the record for the weapon ------------------------------------------------
 function pactRecordRun(victory) {
-  G.pactRecord = false;
+  G.pactRecord = false; G.variantFirst = false; G.variantNew = null;
   if (!victory || G.bot || G.god || WIKI_MODE || !Pact.data) return;
   if (G.pactLevel > 0) Pact.data.wins++;
-  G.pactRecord = Pact.offer(G.weapon, { lv: G.pactLevel, time: +G.runTime.toFixed(1), ranks: Object.assign({}, G.pact), v: VERSION, date: new Date().toISOString() });
+  const vBefore = variantUnlocked(G.weapon);
+  const rec = { lv: G.pactLevel, time: +G.runTime.toFixed(1), ranks: Object.assign({}, G.pact), v: VERSION, date: new Date().toISOString() };
+  if (G.variant) { G.variantFirst = !Pact.data.bestV[G.variant]; G.pactRecord = Pact.offer(G.variant, rec, 'bestV'); }   // 0.97.31: a variant keeps its own record (first win: the crest on the weapon card)
+  else G.pactRecord = Pact.offer(G.weapon, rec);
+  G.variantNew = !vBefore && variantUnlocked(G.weapon) ? variantOf(G.weapon).id : null;   // 0.97.31: this win opened the weapon's variant
   Pact.write();
 }

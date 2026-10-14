@@ -68,7 +68,7 @@ function updateHazards(dt) {
     h.t += dt;
     if (!h.done && h.t >= h.delay) {
       h.done = true;
-      if (!p.dead && dist(h.x, h.y, p.x, p.y) < h.r + hr) { G.hurtSrc = h.src || '?'; hurtPlayer(h.dmg, h.x, h.y); }
+      if (!p.dead && dist(h.x, h.y, p.x, p.y) < h.r + hr) { G.hurtSrc = h.src || '?'; hurtGround(h.dmg, h.x, h.y); }
       if (h.kind === 'sun') sunFlare(h);   // the court's sunshafts (16p): foes in the light burn too
       else if (h.look === 'seed') {   // 0.97.4: the Thornmother's seeds and brood pods burst green
         ringFx(h.x, h.y, h.r * 0.25, h.r * 1.15, 0.34, '#b8e07a', 9);
@@ -108,7 +108,7 @@ function updateRings(dt) {
     r.r += r.speed * dt;
     if (!r.hit && !p.dead && Math.abs(dist(r.x, r.y, p.x, p.y) - r.r) < r.thick / 2 + hr) {
       G.hurtSrc = r.src || '?';
-      if (hurtPlayer(r.dmg, r.x, r.y)) r.hit = true;
+      if (hurtGround(r.dmg, r.x, r.y)) r.hit = true;
     }
     if (r.r < r.maxR) G.rings[w++] = r;
     else if (!r.hit) RunLog.ev((r.kind || 'ring') + ':missed');   // 0.97.6: e.g. a pollen wave dashed through
@@ -125,7 +125,7 @@ function updateFirePools(dt) {
   for (const f of G.firePools) {
     f.t += dt;
     if (f.t >= f.life) continue;
-    if (p && !p.dead && !p.dash && f.t > 0.15 && dist(p.x, p.y, f.x, f.y) < f.r + hr * 0.4) { G.hurtSrc = f.src || 'burning ground'; hurtPlayer(f.dmg, f.x, f.y); }
+    if (p && !p.dead && !p.dash && f.t > 0.15 && dist(p.x, p.y, f.x, f.y) < f.r + hr * 0.4) { G.hurtSrc = f.src || 'burning ground'; hurtGround(f.dmg, f.x, f.y); }
     if (f.kind === 'spore') { if (f.t > 0 && Math.random() < dt * 5) addP({ type: 'dot', x: f.x + fxRand(-f.r, f.r) * 0.7, y: f.y + fxRand(-f.r, f.r) * 0.5, vx: fxRand(-10, 10), vy: fxRand(-25, -8), life: fxRand(0.6, 1.1), size: fxRand(2, 3.5), color: '#c8f08a', drag: 0.8 }); }
     else if (Math.random() < dt * 4) addP({ type: 'cinder', x: f.x + fxRand(-f.r, f.r) * 0.6, y: f.y - 4, vx: fxRand(-12, 12), vy: fxRand(-80, -45), life: fxRand(0.4, 0.7), size: fxRand(1.2, 2), drag: 0.6, grav: -15, wob: fxRand(0, TAU) });
     G.firePools[w++] = f;
@@ -144,7 +144,7 @@ function updateZones(dt) {
   for (const z of G.zones) {
     z.t += dt;
     if (z.t >= z.delay + z.life) continue;
-    if (z.t >= z.delay && p && !p.dead && !p.dash && inZone(z, p.x, p.y, hr * 0.5)) { G.hurtSrc = z.src || '?'; hurtPlayer(z.dmg, z.x, z.y); }
+    if (z.t >= z.delay && p && !p.dead && !p.dash && inZone(z, p.x, p.y, hr * 0.5)) { G.hurtSrc = z.src || '?'; hurtGround(z.dmg, z.x, z.y); }
     if (z.t >= z.delay && Math.random() < dt * 10) {
       const a = z.a + fxRand(-z.half, z.half), d = fxRand(z.r0 + 10, 600), x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d;
       if (x > FLOOR.x0 && x < FLOOR.x1 && y > FLOOR.y0 && y < FLOOR.y1) addP({ type: 'cinder', x, y, vx: fxRand(-15, 15), vy: fxRand(-90, -40), life: fxRand(0.4, 0.8), size: fxRand(1.4, 2.4), drag: 0.6, grav: -15, wob: fxRand(0, TAU) });

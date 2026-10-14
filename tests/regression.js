@@ -108,6 +108,50 @@ const check = (name, ok, info) => {
     return r;
   });
   check('forge 0.97.30: Shard Purse, Shards per chamber, the stock uses its own seed (run RNG untouched), Wider Stock, stand to open, wares bought once, no reopen until you step off, never for the bot', Object.values(forge).every(v => v === true), forge);
+  // --- 0.97.31 (decision 002, F): weapon variants ---
+  const vari = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1;
+    HD.setGod(false);
+    r.locked = !variantUnlocked('blade') && (setVariant('blade', 'riposte'), chosenVariant('blade') === null);
+    HD.Pact.data.best.blade = { lv: 2, time: 900, ranks: {}, v: 't', date: '' }; HD.Pact.data.best.bow = { lv: 3, time: 900, ranks: {}, v: 't', date: '' }; HD.Pact.data.best.staff = { lv: 2, time: 900, ranks: {}, v: 't', date: '' };
+    setVariant('blade', 'riposte'); setVariant('bow', 'volley'); setVariant('staff', 'glyphs');
+    HD.Save.load(); r.saved = HD.Save.data.variants.blade === 'riposte' && HD.Save.data.variants.bow === 'volley';
+    const room = () => { HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5); };
+    const inp = { mx: 0, my: 0, aimX: 900, aimY: 400, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+    const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+    // Riposte: a blow from close is parried (no damage), a ring is not; a miss locks; the next swing is a Special crit
+    HD.setWeapon('blade'); HD.newRun(51); G.state = 'play'; room();
+    const p = G.player; r.v1 = G.variant === 'riposte'; p.x = 400; p.y = 400; p.hurtT = 0; p.invulnT = 0;
+    inp.specialAt = G.clock; HD.step(2); const hp0 = p.hp;
+    const ok = hurtPlayer(20, p.x + 30, p.y); r.parry = ok && p.hp === hp0 && p.riposteT > 0 && !p.parry;
+    HD.step(30); p.hurtT = 0; p.invulnT = 0; inp.specialAt = G.clock; HD.step(2);
+    hurtGround(20, p.x + 10, p.y); r.ground = p.hp < hp0;
+    p.hp = p.maxHp; HD.step(100); p.hurtT = 0; p.invulnT = 0; inp.specialAt = G.clock; HD.step(2); HD.step(20); r.miss = p.parryLag > 0 && p.specialCd > 0.5;
+    HD.step(80); HD.spawn('husk'); HD.step(70); const e = G.enemies[0]; e.hp = e.maxHp = 9999; e.x = p.x + 40; e.y = p.y; e.cd = 9; p.riposteT = 1;
+    inp.aimX = e.x; inp.aimY = e.y; const lk = []; const oh = hitEnemy; window.hitEnemy = (en, b, o) => { lk.push(o.kind + ':' + !!o.crit); return oh(en, b, o); };
+    inp.attackAt = G.clock; HD.step(20); window.hitEnemy = oh; r.strike = lk[0] === 'special:true';
+    // Volley: quick arrows plant (max 6), RMB recalls them through foes as Special hits
+    HD.setWeapon('bow'); HD.newRun(52); G.state = 'play'; room(); const q = G.player; q.x = 300; q.y = 400; inp.aimX = 1100; inp.aimY = 400;
+    r.v2 = G.variant === 'volley';
+    inp.lmb = true; HD.step(150); inp.lmb = false; HD.step(60);
+    r.planted = G.planted.length === HD.CONFIG.variants.volley.maxPlanted && !G.player.bow;
+    HD.spawn('husk'); HD.step(70); const f = G.enemies[0]; f.hp = f.maxHp = 9999; f.x = 700; f.y = 400; f.cd = 9; const fh = f.hp;
+    q.specialCd = 0; inp.specialAt = G.clock; HD.step(60); r.recall = G.planted.length === 0 && f.hp < fh && q.specialCd > 0;
+    // Glyphs: up to 3 trap runes, armed, erupt on a foe
+    HD.setWeapon('staff'); HD.newRun(53); G.state = 'play'; room(); const s = G.player; s.x = 300; s.y = 400;
+    r.v3 = G.variant === 'glyphs';
+    for (let k = 0; k < 4; k++) { s.specialCd = 0; inp.aimX = 400 + k * 60; inp.aimY = 200; inp.specialAt = G.clock; HD.step(3); }
+    r.glyphMax = G.runes.filter(u => u.glyph).length === 3;
+    HD.step(60); HD.spawn('husk'); HD.step(70); const g = G.enemies[0]; g.hp = g.maxHp = 9999; const gh = g.hp; g.x = G.runes[0].x; g.y = G.runes[0].y; g.cd = 9; HD.step(3);
+    r.glyphBlast = g.hp < gh && G.runes.filter(u => u.glyph).length < 3;
+    HD.step(700); r.glyphFade = G.runes.length === 0;
+    // the base weapons never see a variant; records go to bestV
+    HD.Bot.think = real; HD.setBot(false);
+    setVariant('blade', null); HD.setWeapon('blade'); HD.newRun(54); r.base = G.variant === null;
+    HD.Save.reset(); HD.Pact.reset();
+    return r;
+  });
+  check('variants 0.97.31: locked until a Pact 2 win, saved; Riposte parries a blow (not a ground mark), a miss locks, the next swing is a Special crit; Volley plants up to 6 and recalls them through foes; Glyphs: max 3, erupt on a foe, fade', Object.values(vari).every(v => v === true), vari);
   check('hub 0.97.29: Pact gates (Augury Pact 2, Exile Pact 4), Augury raises the augment chance, Exile banishes a boon for the run (gone from rerolls), Keen Eye gone', Object.values(hub2).every(v => v === true), hub2);
 
   // --- bow ---------------------------------------------------------------------------------

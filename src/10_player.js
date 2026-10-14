@@ -17,6 +17,7 @@ function updatePlayer(dt, inp) {
   p.comboT = Math.max(0, p.comboT - dt);
   if (p.rushT > 0) { p.rushT -= dt; if (p.rushT <= 0) p.rush = 0; }   // Bloodrush stacks
   augUpdate(p, dt, inp);
+  if (G.variant) updateVariantPlayer(p, dt);   // 0.97.31 (10b)
 
   // dash recharge (one charge at a time)
   if (p.dashCharges < p.maxDashCharges) {
@@ -25,11 +26,11 @@ function updatePlayer(dt, inp) {
   } else p.dashRechargeT = 0;
 
   // --- action starts. Dash has top priority and cancels anything. ---
-  if (!p.dash && p.dashCharges > 0 && G.clock - inp.dashAt <= D.buffer) { startDash(p, inp); inp.dashAt = -1e9; RunLog.ev('dash'); }
-  if (!p.dash && !p.spec && p.specialCd <= 0 && G.clock - inp.specialAt <= B.inputBuffer) { startSpecial(p, inp); inp.specialAt = -1e9; RunLog.ev('special'); }
-  if (G.weapon === 'bow') updateBowInput(p, inp, dt);
+  if (!p.dash && p.dashCharges > 0 && !(G.variant && parryBusy(p)) && G.clock - inp.dashAt <= D.buffer) { startDash(p, inp); inp.dashAt = -1e9; RunLog.ev('dash'); }
+  if (!p.dash && !p.spec && p.specialCd <= 0 && !(G.variant && parryBusy(p)) && G.clock - inp.specialAt <= B.inputBuffer) { startSpecial(p, inp); inp.specialAt = -1e9; RunLog.ev('special'); }
+  if (G.weapon === 'bow') { if (G.variant === 'volley') updateVolleyInput(p, inp, dt); else updateBowInput(p, inp, dt); }   // 0.97.31: Volley (10b)
   else if (G.weapon === 'staff') updateStaffInput(p, inp, dt);
-  else if (!p.dash && !p.spec && !p.atk) {
+  else if (!p.dash && !p.spec && !p.atk && !(G.variant && parryBusy(p))) {
     const want = inp.lmb || (G.clock - inp.attackAt <= B.inputBuffer);
     if (want) { startAttack(p, p.comboT > 0 ? (p.lastHit + 1) % B.combo.length : 0); inp.attackAt = -1e9; }
   }
@@ -68,7 +69,7 @@ function updatePlayer(dt, inp) {
     if (pl.t <= 0) p.pull = null;
   } else {
     let tvx = inp.mx * speed, tvy = inp.my * speed;
-    if (p.atk) { tvx *= B.moveMultWhileAttacking; tvy *= B.moveMultWhileAttacking; }
+    if (p.atk || p.parry) { tvx *= B.moveMultWhileAttacking; tvy *= B.moveMultWhileAttacking; }   // 0.97.31: the Riposte guard too
     if (p.bow && p.bow.charging) { tvx *= CONFIG.bow.moveMultCharging; tvy *= CONFIG.bow.moveMultCharging; }
     if (p.staff && p.staff.n > 0) { tvx *= CONFIG.staff.moveMultFiring; tvy *= CONFIG.staff.moveMultFiring; }
     const k = 1 - Math.exp(-P.accel * dt);
@@ -221,6 +222,7 @@ function updateArrows(dt) {
       }
     }
     if (!dead) G.arrows[w++] = a;
+    else if (a.plant) plantArrow(a);   // 0.97.31: Volley
   }
   G.arrows.length = w;
 }
@@ -347,6 +349,7 @@ function updateRunes(dt) {
   const R = CONFIG.staff.rune;
   let w = 0;
   for (const u of G.runes) {
+    if (u.glyph) { if (updateGlyph(u, dt)) G.runes[w++] = u; continue; }   // 0.97.31: Glyphs (10b)
     u.t += dt;
     if (u.t < u.delay) { G.runes[w++] = u; continue; }
     runeBlast(u, R);
@@ -394,6 +397,7 @@ function startAttack(p, i) {
       if (d < p.r + e.r + 14 && Math.abs(angDiff(atk.dir, Math.atan2(e.y - p.y, e.x - p.x))) < 0.9) { atk.blocked = true; break; }
     }
   }
+  if (p.riposteT > 0) { atk.riposte = true; p.riposteT = 0; RunLog.ev('riposte'); }   // 0.97.31: the swing after a good parry
   p.atk = atk;
 }
 
@@ -411,7 +415,7 @@ function bladeHit(p, h) {
     if (!hasLoS(p.x, p.y, e.x, e.y)) continue;
     let kx = Math.cos(a) * 0.6 + Math.cos(dir) * 0.4, ky = Math.sin(a) * 0.6 + Math.sin(dir) * 0.4;
     const kl = Math.hypot(kx, ky) || 1;
-    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1), { kind: 'attack', kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
+    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1), { kind: p.atk.riposte ? 'special' : 'attack', crit: !!p.atk.riposte, kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
     any = true;
   }
   slashFx(p.x, p.y, dir, h.arcDeg * Math.PI / 180, p.r + 6, h.range + 6, heavy ? 0.2 : 0.14, heavy);
@@ -421,6 +425,7 @@ function bladeHit(p, h) {
 }
 
 function startSpecial(p, inp) {
+  if (G.variant && variantSpecial(p, inp)) return;   // 0.97.31: Riposte / Volley / Glyphs (10b)
   augOnSpecial(p);   // Discharge
   boonOnSpecial(p);   // 0.97.8: Updraft, Cold Snap (Hoarfrost)
   if (G.weapon === 'bow') { fireFan(p); return; }

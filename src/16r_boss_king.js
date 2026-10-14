@@ -253,7 +253,7 @@ ENEMY_DEFS.king = {
         brake(e, dt, 20); e.face = e.dir;
         if (e.t >= bossT(e, K.rend.windup)) {
           const R = K.rend;
-          if (!p.dead && !p.dash && inRend(e, p.x, p.y, hr * 0.6)) hurtPlayer(R.damage, e.rendX, e.rendY);
+          if (!p.dead && !p.dash && inRend(e, p.x, p.y, hr * 0.6)) hurtGround(R.damage, e.rendX, e.rendY);
           for (const a of [e.rendA, e.rendA + Math.PI / 2]) for (let s = -1; s <= 1; s += 0.25) sparks(e.rendX + Math.cos(a) * R.len / 2 * s, e.rendY + Math.sin(a) * R.len / 2 * s, a + Math.PI / 2, 0.6, 2, 260, '#cfd8ff', 0.3, 2);
           depthBurst(e.rendX, e.rendY, 60, '200,215,255', '#e8eeff'); Sfx.play('slam'); shake(0.4);
           e.state = 'rend'; e.t = 0; e.rendLeft--;

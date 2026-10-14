@@ -19,7 +19,7 @@ const RunLog = {
   begin() {
     if (this.cur) this.end('restart');   // a run restarted from the pause menu never banked
     this.cur = {
-      v: VERSION, date: new Date().toISOString(), weapon: G.weapon, seed: G.seed,
+      v: VERSION, date: new Date().toISOString(), weapon: G.weapon, variant: G.variant || undefined, seed: G.seed,   // 0.97.31: weapon variant
       upgrades: Object.assign({}, Save.data.upgrades), bot: !!G.bot, log: 2,   // log 2 (0.97.6): per room dealt / heal / ev / killsBy, boss fight detail
       rooms: [], picks: [], revives: [], rerolls: 0,
       env: Object.assign(this.envInfo(), { hz: screenHz(), cap: opt('fpsCap') || 0 }),   // 0.97.17: browser, GPU, canvas size (for the per-room frame times); 0.97.24: screen refresh, frame cap

@@ -1,0 +1,191 @@
+// =====================================================================================
+// §10b WEAPON VARIANTS (0.97.31, night decision 002, build F): one per weapon, rules not numbers
+// =====================================================================================
+// G.variant is null for the base weapons, and every hook below returns early then, so the plain game is untouched.
+//   Blade · Riposte: RMB parries blows from close and shots; the next swing is a forced crit of kind 'special'.
+//   Bow · Volley: no charge; arrows stay planted where they land (max 6); RMB calls them back through foes.
+//   Staff · Glyphs: RMB sets a trap rune (max 3) that erupts when a foe steps in.
+const VARIANTS = [
+  { id: 'riposte', weapon: 'blade', name: 'Riposte', line: 'RMB parries; the next swing is a Special crit.', long: 'RMB parries blows from close and shots (not marks on the ground); the next swing within a moment is a critical Special.' },
+  { id: 'volley', weapon: 'bow', name: 'Volley', line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
+  { id: 'glyphs', weapon: 'staff', name: 'Glyphs', line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
+];
+const VARIANT_BY_ID = Object.fromEntries(VARIANTS.map(v => [v.id, v]));
+const variantOf = w => VARIANTS.find(v => v.weapon === w) || null;
+const VC = () => CONFIG.variants;
+function variantUnlocked(w) {   // a victory with that weapon (base or variant) at Pact >= unlockPact
+  if (!VC().on || !Pact.data) return false;
+  const v = variantOf(w); if (!v) return false;
+  const b = Pact.data.best[w], bv = (Pact.data.bestV || {})[v.id];
+  return Math.max(b ? b.lv : -1, bv ? bv.lv : -1) >= VC().unlockPact;
+}
+function chosenVariant(w) {   // what the hub has selected for this weapon (null = base)
+  const id = Save.data && Save.data.variants ? Save.data.variants[w] : null;
+  return id && VARIANT_BY_ID[id] && VARIANT_BY_ID[id].weapon === w && variantUnlocked(w) ? id : null;
+}
+function setVariant(w, id) {
+  if (!Save.data) return;
+  if (id && !variantUnlocked(w)) { Sfx.play('block'); return; }
+  (Save.data.variants || (Save.data.variants = {}))[w] = id || null;
+  Save.write(); Sfx.play('ui');
+}
+
+// RMB for a variant: true when handled (startSpecial then does nothing else)
+function variantSpecial(p, inp) {
+  if (G.variant === 'riposte') { startParry(p); return true; }
+  if (G.variant === 'volley') { startRecall(p); return true; }
+  if (G.variant === 'glyphs') { castGlyph(p, inp); return true; }
+  return false;
+}
+
+// --- Riposte -------------------------------------------------------------------------------
+function startParry(p) {
+  p.parry = { t: 0 }; p.atk = null; p.comboT = 0;
+  Sfx.play('swing');
+}
+function updateVariantPlayer(p, dt) {
+  if (G.variant !== 'riposte') return;
+  const R = VC().riposte;
+  if (p.parryLag > 0) p.parryLag = Math.max(0, p.parryLag - dt);
+  if (p.riposteT > 0) p.riposteT = Math.max(0, p.riposteT - dt);
+  if (p.parry) {
+    p.parry.t += dt;
+    if (p.parry.t >= R.window) { p.parry = null; p.parryLag = R.missLock; p.specialCd = R.missCd * G.stats.specCdMult; RunLog.ev('parryMiss'); }
+  }
+}
+const parryBusy = p => !!(p.parry || p.parryLag > 0);   // no attack or dash while guarding or after a miss
+// called from hurtPlayer: a parryable blow lands during the guard
+function tryParry(p, sx, sy) {
+  if (G.variant !== 'riposte' || !p.parry || G.noParry || !Number.isFinite(sx) || dist(p.x, p.y, sx, sy) > p.r + VC().riposte.reach) return false;
+  const R = VC().riposte;
+  p.parry = null; p.riposteT = R.strikeT; p.invulnT = Math.max(p.invulnT, R.okInvuln); p.specialCd = R.okCd * G.stats.specCdMult;
+  augOnSpecial(p); boonOnSpecial(p);   // the Special slot answers a good parry, not a pressed button
+  const a = Math.atan2(sy - p.y, sx - p.x);
+  ringFx(p.x, p.y, 8, 46, 0.22, '#ffe08a', 5);
+  sparks(p.x + Math.cos(a) * 18, p.y + Math.sin(a) * 18, a, 0.8, 16, 520, '#fff1a8', 0.28, 2.4);
+  Sfx.play('block'); hitstop(0.08); shake(0.2);
+  RunLog.ev('parry');
+  return true;
+}
+// a ground mark (ring, zone, pool, hazard, root line, fissure, lava) can never be parried
+function hurtGround(dmg, x, y) { G.noParry = true; const r = hurtPlayer(dmg, x, y); G.noParry = false; return r; }
+
+// --- Volley --------------------------------------------------------------------------------
+function updateVolleyInput(p, inp, dt) {
+  const V = VC().volley;
+  p.bowCd = Math.max(0, (p.bowCd || 0) - dt);
+  if (p.dash || p.spec || p.bowCd > 0) return;
+  if (inp.lmb || G.clock - inp.attackAt <= CONFIG.blade.inputBuffer) {
+    inp.attackAt = -1e9;
+    spawnArrow(p, p.aim, V.damage * augAttackStart(p), 'attack', 0, false, V.knockback);
+    G.arrows[G.arrows.length - 1].plant = true;
+    p.bowCd = V.interval / atkSpeedNow();
+    p.kvx -= Math.cos(p.aim) * 30; p.kvy -= Math.sin(p.aim) * 30;
+    Sfx.play('bowShot');
+  }
+}
+function plantArrow(a) {   // from updateArrows when a Volley arrow stops (hit, wall, end of flight)
+  const F = CONFIG.arena.floor, V = VC().volley;
+  const sp = Math.hypot(a.vx, a.vy) || 1;
+  let x = a.x, y = a.y;
+  for (let k = 0; k < 8 && pointInRects(x, y); k++) { x -= a.vx / sp * 6; y -= a.vy / sp * 6; }
+  G.planted.push({ x: clamp(x, F.x0 + 6, F.x1 - 6), y: clamp(y, F.y0 + 6, F.y1 - 6), a: Math.atan2(a.vy, a.vx), t: 0, life: V.life });
+  if (G.planted.length > V.maxPlanted) G.planted.shift();
+}
+function startRecall(p) {
+  if (!G.planted.length) return;   // nothing to call back: no cooldown spent
+  const V = VC().volley;
+  augOnSpecial(p); boonOnSpecial(p);
+  for (const q of G.planted) G.recalls.push({ x: q.x, y: q.y, px: q.x, py: q.y, t: -V.lift, hit: new Set() });
+  G.planted.length = 0;
+  p.specialCd = V.cooldown * G.stats.specCdMult;
+  RunLog.ev('recall');
+  Sfx.play('bowFan');
+}
+function updateVolley(dt) {
+  if (!G.planted || (!G.planted.length && !G.recalls.length)) return;
+  const V = VC().volley, p = G.player;
+  let w = 0;
+  for (const q of G.planted) { q.t += dt; if (q.t < q.life) G.planted[w++] = q; }
+  G.planted.length = w;
+  w = 0;
+  for (const r of G.recalls) {
+    r.px = r.x; r.py = r.y; r.t += dt;
+    if (r.t < 0 || !p) { G.recalls[w++] = r; continue; }   // the telegraph line first
+    const dx = p.x - r.x, dy = p.y - r.y, d = Math.hypot(dx, dy) || 1, step = V.recallSpeed * dt;
+    const ux = dx / d, uy = dy / d;
+    let done = d <= step + p.r;
+    for (let s = 0; s < 2; s++) {
+      r.x += ux * step / 2; r.y += uy * step / 2;
+      for (const e of G.enemies) {
+        if (e.dead || e.untargetable || e.airborne || r.hit.has(e.id)) continue;
+        if (dist2(r.x, r.y, e.x, e.y) < (e.r + V.hitR) ** 2) { r.hit.add(e.id); hitEnemy(e, V.recallDamage, { kind: 'special', kx: ux, ky: uy, kb: V.knockback, shake: 0.04 }); }
+      }
+    }
+    r.ux = ux; r.uy = uy;
+    if (!done && r.t < 3) G.recalls[w++] = r;
+  }
+  G.recalls.length = w;
+}
+function drawVariantFx(alpha) {   // floor layer: planted arrows, recalls, the Riposte guard
+  const p = G.player;
+  if (p && !p.dead && (p.parry || p.riposteT > 0)) {   // a gold arc in front while guarding; a gold glint on the blade while the strike is ready
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    if (p.parry) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 16, p.aim - 1.1, p.aim + 1.1); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,224,138,0.85)'; ctx.stroke(); }
+    else glow(p.x, p.y - 20, 26, '255,224,138', 0.35 + 0.2 * Math.sin(AT * 12));
+    ctx.restore();
+  }
+  if (!G.planted || (!G.planted.length && !G.recalls.length)) return;
+  const V = VC().volley;
+  ctx.save(); ctx.lineCap = 'round';
+  for (const q of G.planted) {   // stands upright in the floor: white shaft, cyan fletching, a soft floor ring (never red: not a foe's shot)
+    const fade = clamp((q.life - q.t) / 1, 0.25, 1), lean = Math.cos(q.a) * 7;
+    ctx.globalAlpha = fade;
+    ctx.beginPath(); ctx.ellipse(q.x, q.y, 9, 4, 0, 0, TAU); ctx.fillStyle = 'rgba(120,235,255,0.22)'; ctx.fill();
+    ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - lean, q.y - 22); ctx.stroke();
+    ctx.strokeStyle = '#f4feff'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.strokeStyle = '#5ff3ff'; ctx.lineWidth = 1.6;
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(q.x - lean * 0.85, q.y - 18); ctx.lineTo(q.x - lean + s * 4, q.y - 25); ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+  for (const r of G.recalls) {
+    if (r.t < 0 && p) {   // telegraph: a thin line to you
+      ctx.strokeStyle = `rgba(160,245,255,${0.35 + 0.4 * (1 + r.t / V.lift)})`; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(r.x, r.y - 12); ctx.lineTo(p.x, p.y - 12); ctx.stroke();
+      continue;
+    }
+    const x = ix(r, alpha), y = iy(r, alpha) - 12, ux = r.ux || 0, uy = r.uy || 0;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(140,240,255,0.6)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - ux * 30, y - uy * 30); ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - ux * 20, y - uy * 20); ctx.stroke();
+    ctx.strokeStyle = '#f4feff'; ctx.lineWidth = 1.8; ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// --- Glyphs --------------------------------------------------------------------------------
+function castGlyph(p, inp) {
+  const R = CONFIG.staff.rune, Gl = VC().glyphs, f = staffState(p), at = runeSpot(p, inp.aimX, inp.aimY), rs = runeStats(f.charge);
+  augOnSpecial(p); boonOnSpecial(p);
+  const mine = G.runes.filter(u => u.glyph);
+  if (mine.length >= Gl.max) G.runes.splice(G.runes.indexOf(mine[0]), 1);   // the oldest makes room
+  G.runes.push({ x: at.x, y: at.y, t: 0, delay: Gl.arm, life: Gl.life, glyph: true, charge: f.charge, r: rs.r, dmg: rs.dmg, full: rs.full, seed: fxRand(0, TAU) });
+  f.charge = 0; f.n = 0; f.cd = Math.max(f.cd, CONFIG.staff.recovery * 0.5); f.castT = 0.28;
+  p.specialCd = Gl.cooldown * G.stats.specCdMult;
+  ringFx(at.x, at.y, rs.r * 0.3, rs.r, 0.25, rs.full ? '#f0e0ff' : '#b88cff', 3);
+  RunLog.ev('glyph');
+  Sfx.play('runeCast');
+}
+// from updateRunes: true = keep the glyph
+function updateGlyph(u, dt) {
+  u.t += dt;
+  if (u.t >= u.life) { RunLog.ev('glyphFade'); return false; }
+  if (u.t < u.delay) return true;
+  const tr = u.r * VC().glyphs.trigger;
+  for (const e of G.enemies) {
+    if (e.dead || e.airborne || e.untargetable || e.def.part) continue;
+    if (dist2(u.x, u.y, e.x, e.y) < (tr + e.r) ** 2) { runeBlast(u, CONFIG.staff.rune); RunLog.ev('glyphBlast'); return false; }
+  }
+  return true;
+}

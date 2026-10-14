@@ -214,6 +214,7 @@ function makeSummary(victory) {
     biomeName: biomeDef().name, bossName: biomeDef().bossName, bossTimes: G.bossTimes.slice(), bosses: G.bossesSlain,
     bossHp: (() => { const b = bossOf(); return b ? b.hp / b.maxHp : 0; })(),
     pactLevel: G.pactLevel || 0, pactEmbers: G.embersPact || 0, pactRecord: !!G.pactRecord, weapon: G.weapon,   // 0.97.23
+    variant: G.variant, variantFirst: !!G.variantFirst, variantNew: G.variantNew,   // 0.97.31
   };
 }
 

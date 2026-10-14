@@ -16,6 +16,7 @@ _head.html
 09c_combos.js
 09d_augments.js
 10_player.js
+10b_variants.js
 11_enemies.js
 11b_boss_warden.js
 11c_enemies_roots.js

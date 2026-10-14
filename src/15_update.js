@@ -48,6 +48,7 @@ function update(dt) {
       for (const e of G.enemies) if (!e.airborne) collideWorld(e, e.r);
       updateProjectiles(dt); flushClears();
       updateArrows(dt); flushClears();
+      if (G.variant === 'volley') updateVolley(dt);   // 0.97.31 (10b)
       updateRunes(dt); flushClears();
       updateHazards(dt); flushClears();
       updateRings(dt); flushClears();

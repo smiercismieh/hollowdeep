@@ -4,6 +4,13 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
+### 0.97.31 – noc: warianty broni (F)
+- [ ] Odblokowanie: wygraj bronią na Pakcie ≥ 2 → podsumowanie mówi „Riposte unlocked”, na karcie broni przełącznik Base / wariant.
+- [ ] Riposte: czy okno 0.22 s jest uczciwe (dwór, King: seria, riposta Oathknighta; strzały Bonecallera)? Czy jasne, co da się parować (ciosy, pociski), a czego nie (kręgi, strefy, linie na ziemi)? Czy kara za pudło (0.4 s) jest za ostra / za lekka? Log: `parry` / `parryMiss`.
+- [ ] Volley: czy wbite strzały odróżniają się od pocisków wrogów? Czy przywołanie przez tłum nie jest za mocne (12 × 6 strzał)? Czy brak ładowanego strzału boli na bossach?
+- [ ] Glyphs: czy pułapki zmieniają sposób grania kosturem (ustawianie pola przed falą, na trasie bossa)? Czy na Kilnie (stoi) to nie jest kampa?
+- [ ] Boony Special: przy Riposte odpalają się przy udanym parowaniu i na ciosie kontry; przy Volley na przywołaniu; przy Glyphs przy postawieniu i na wybuchu. Czy to czytelne?
+
 ### 0.97.30 – noc: Odłamki i Kuźnia (E2)
 - [ ] Kuźnia w każdym Threshold: czy wiadomo bez czytania, że to sklep (kowadło, napis, licznik Odłamków w HUD obok Emberów)? Czy otwieranie przez stanięcie na kowadle jest wygodne, a nie przypadkowe?
 - [ ] Ceny: ile kupujesz na Threshold (cel 1–2 rzeczy) i czy oszczędzasz na później (np. augment przed Kingiem)? Co kupujesz najczęściej, a czego nigdy? Log: `forge:<towar>`, niewydane `shardsLeft`.

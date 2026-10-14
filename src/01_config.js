@@ -142,6 +142,15 @@ const CONFIG = {
     mendPct: 0.30, whetHp: 15,
     wares: { boon: { price: 120, w: 1 }, temper: { price: 90, w: 1 }, augment: { price: 140, w: 1 }, mend: { price: 70, w: 0.8 }, whet: { price: 80, w: 0.8 }, reroll: { price: 40, w: 0.6 } },   // prices guessed (decision 001)
   },
+  // 0.97.31 (night decision 002, build F): one weapon variant each, rules not numbers (10b_variants.js). Base weapons untouched.
+  variants: {
+    on: true,
+    unlockPact: 2,   // a victory with that weapon at Pact >= this unlocks its variant (council median: 0 / 2 / 4)
+    riposte: { window: 0.22, reach: 110, okInvuln: 0.25, okCd: 0.3, missLock: 0.4, missCd: 1.2, strikeT: 1.5, moveMult: 0.35 },   // guessed (Marta 0.18, Kuba 0.25); the strike is a forced crit of kind 'special'
+    volley: { damage: 14, interval: 0.3, maxPlanted: 6, life: 6, recallDamage: 12, recallSpeed: 1300, lift: 0.15, cooldown: 4, hitR: 12, knockback: 150 },   // 14 / 0.3 s = 47 DPS (base 45, calculated)
+    glyphs: { max: 3, arm: 0.6, life: 10, cooldown: 2.5, trigger: 0.75 },   // trigger = share of the blast radius; guessed
+  },
+
 
   boss: {
     hp: 3000,              // brief said ~1500; raised after bot tests (a face-tanking boon build nearly won at 2400)
