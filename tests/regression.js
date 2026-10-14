@@ -1121,6 +1121,22 @@ const check = (name, ok, info) => {
     const sil = bodySilhouette(k);
     return { slowCalls, cols: sil.cols.length, noOutlineFill: typeof drawTintSil === 'undefined' };
   });
+  // 0.97.28: tint modes (#83): 'cached' redraws a foe's tint at most tintHz times a second, 'half' paints at half resolution; the cache empties when foes are gone
+  const tm = await page.evaluate(() => {
+    const G = HD.G, out = {}, realP = paintTint; let n = 0, sc = [];
+    paintTint = function () { n++; sc.push(arguments[6]); return realP.apply(this, arguments); };
+    for (const m of ['exact', 'cached', 'half', 'cachedHalf']) {
+      HD.CONFIG.perf.tintMode = m; n = 0; sc = [];
+      for (let i = 0; i < 8; i++) { AT += 1 / 240; HD.renderOnce(); }
+      out[m] = { paints: n, sc: Math.max(...sc) };
+    }
+    HD.CONFIG.perf.tintMode = 'cached'; G.enemies.length = 0; AT += 2; HD.renderOnce(); AT += 1; HD.renderOnce();
+    out.left = tintCache.size;
+    HD.CONFIG.perf.tintMode = 'exact'; paintTint = realP;
+    return out;
+  });
+  check('tint modes (0.97.28): exact paints every frame, cached at most 60 per second per foe (8 frames at 240 Hz: <= 3 each), half at half scale; the cache empties when foes are gone',
+    tm.exact.paints === 32 && tm.cached.paints <= 12 && tm.cached.paints >= 4 && tm.half.paints === 32 && Math.abs(tm.half.sc - tm.exact.sc / 2) < 1e-9 && tm.cachedHalf.paints <= 12 && tm.left === 0, tm);
   check('tint (0.97.27): slowed foes tinted exactly (one offscreen pass each, as in 0.97.24), no outline fill; the outline scan sees a body the player stands behind',
     tint.slowCalls === 4 && tint.cols > 30 && tint.noOutlineFill, tint);
 
@@ -1312,7 +1328,7 @@ const check = (name, ok, info) => {
       localStorage.setItem('hollowdeep.log.v1', log0); HD.RunLog.n = -1;
       // the bench: six fixed scenes in a row with the bot in god mode, then the hub; bot and god off again
       HD.CONFIG.lab.bench.forEach(sc => { sc.keepT = sc.t; sc.t = 3; });
-      HD.labBench(true); let steps = 0; const seen = [];
+      HD.labBench('quick'); let steps = 0; const seen = [];
       while (HD.Lab.bench && steps < 60 * 120) { if (G.state === 'boon') HD.pickBoon(0); HD.step(1); HD.labTick(); steps++; if (HD.Lab.bench && !seen.includes(HD.Lab.bench.i)) seen.push(HD.Lab.bench.i); }
       HD.CONFIG.lab.bench.forEach(sc => { sc.t = sc.keepT; delete sc.keepT; });
       const lb = HD.Lab.lastBench;

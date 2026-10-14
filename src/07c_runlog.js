@@ -83,7 +83,7 @@ const RunLog = {
   perfReset() {
     const P = CONFIG.perf;
     this.pf = { h: new Uint32Array(P.bins + 1), c: new Uint32Array(P.bins + 1), n: 0, sum: 0, cpuSum: 0, max: 0, slow: 0, stall: 0, gap: 0,
-      win: 0, winN: 0, low: 0, ent: 0, fx: 0, shots: 0, cpuMax: 0, sl: [], tintSum: 0, tintMax: 0 };
+      win: 0, winN: 0, low: 0, ent: 0, fx: 0, shots: 0, cpuMax: 0, sl: [], tintSum: 0, tintMax: 0, paints: 0 };
   },
   perfFrame(ms, cpu, tk) {
     const f = this.pf, P = CONFIG.perf; if (!f || !this.room || !(ms > 0)) return;
@@ -122,7 +122,8 @@ const RunLog = {
     const pct = (h, q) => { const want = q * f.n; let acc = 0; for (let i = 0; i <= P.bins; i++) { acc += h[i]; if (acc >= want) return Math.min((i + 1) * P.binMs, r1(h === f.h ? f.max : 1e9)); } return P.bins * P.binMs; };   // upper edge of the bin (never above the slowest frame)
     const o = { n: f.n, fps: r1(f.n * 1000 / f.sum), p50: pct(f.h, 0.5), p95: pct(f.h, 0.95), p99: pct(f.h, 0.99), max: r1(f.max),
       slow: f.slow, stall: f.stall, cpu: r1(f.cpuSum / f.n), cpu95: pct(f.c, 0.95), cpuMax: r1(f.cpuMax), ent: f.ent, fx: f.fx, shots: f.shots };
-    if (f.tintMax) { o.tintMax = f.tintMax; o.tint = r1(f.tintSum / f.n); }   // 0.97.27: tinted bodies per frame, peak and mean
+    if (f.tintMax) { o.tintMax = f.tintMax; o.tint = r1(f.tintSum / f.n); }
+    if (f.paints) o.tintPaints = r1(f.paints / f.n);   // 0.97.28: cached tint redraws per frame   // 0.97.27: tinted bodies per frame, peak and mean
     if (f.sl.length) o.sl = f.sl;   // 0.97.21: the long frames themselves
     if (f.low) o.low = r1(f.low);
     if (f.gap) o.gap = f.gap;
@@ -151,6 +152,7 @@ const RunLog = {
   // r.dealt: damage the player dealt by kind (burn split by source); r.heal: HP healed;
   // r.killsBy: kills by foe type; r.fight (boss rooms and the court duel): states entered
   // (attacks started, windows opened), damage to the boss by armoured / normal / exposed, phase lengths.
+  tintPaint() { if (this.pf) this.pf.paints++; },
   ev(name, n = 1) { const r = this.room; if (!r) return; const e = r.ev || (r.ev = {}); e[name] = (e[name] || 0) + n; },
   kill(e) { const r = this.room; if (!r) return; const k = r.killsBy || (r.killsBy = {}); k[e.type] = (k[e.type] || 0) + 1; },
   healed(n) { const r = this.room; if (!r || !(n > 0)) return; r.heal = (r.heal || 0) + n; },

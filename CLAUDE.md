@@ -50,6 +50,13 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   `device_commit_files`, passing `expectedMtimeMs` so you never overwrite his own edits.
   Stage `src/`, `tools/`, `tests/` and `docs/` once per session (about 450 KB). Never stage
   `dist/`; rebuild it instead.
+- **GitHub (since 2026-10-14):** private repo `smiercismieh/hollowdeep`, branch `main`, remote `origin`. It is a copy with history;
+  the folder on his PC stays the source of truth, so edit only in the folder (never on github.com). Maciej runs git himself in Git Bash
+  (`cd /c/Users/Runpecik/Hollowdeep`); a session has no shell on his PC unless `device_bash` is present, so don't claim to have committed
+  or pushed. `safe.directory` is already set for the folder (it belongs to another Windows account than the one Git Bash runs as).
+  Committed on purpose: all of `dist/` (`dist/versions/` is needed by the regression suite, `PACT0_BASE`) and `playtests/` (private repo only:
+  before the repo ever goes public, strip `playtests/` from the history first). `.gitignore` holds `node_modules/`, `dist/_check.js`, `Claude outputs/`;
+  `.gitattributes` sets `* text=auto` and `dist/versions/* -text` so archives keep their exact bytes (the build refuses to replace an archive with other content).
 
 ## Workflow (keeps every change cheap)
 
@@ -76,6 +83,10 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 9. The folder is the source of truth. When STATUS / PLAYTESTS / TEST_BACKLOG / KNOWN_ISSUES / ARCHITECTURE / CLAUDE.md
    change, also update the copies in the claude.ai Project (`project_write`) so new chats
    start informed. Never upload code or dist to the Project: it costs tokens on every message.
+10. Git (since 2026-10-14): in the build report, after "Następny krok", give Maciej a ready commit message and the routine, in Polish:
+    `git add -A`, `git status --short` (check what goes in: no `node_modules`, `Claude outputs`, files over 2 MB), `git commit -m "v<VERSION>: <short description>"`, `git push`.
+    Commit once per delivered build, after the archive copy exists. Also commit doc-only changes (e.g. after a playtest report) with a message saying so.
+    If `git status` shows an unexpected or large file, tell him before the commit: history can't be cleaned cheaply afterwards.
 
 ## Gotchas learned the hard way
 
@@ -127,6 +138,9 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   playtest log: `bankRun` returns early, `RunLog` files it under `CONFIG.lab.logKey`. Normal code never branches on `G.lab` except those guards,
   `applyMeta` (weapon), `pactBeginRun` (ranks) and `startGame` (Restart repeats the stage). A new bench scene goes in `CONFIG.lab.bench`;
   changing a scene breaks comparisons with older bench exports, so add a new id instead.
+- Frost / burn tint (0.97.28): status tints go through `drawStatusTint` (mode `CONFIG.perf.tintMode`: exact / cached / half / cachedHalf,
+  the Lab can override it per run); hit flash and corpses call `drawTinted` (always exact). 0.97.25's outline fill was rejected by Maciej
+  (pixel steps on edges): a cheaper tint must keep the exact body shape.
 - Burn stacks (0.94): call `applyBurn(e, dps, src, dur)` with a `src` key of its own for every new fire source (sources with
   the same key refresh each other instead of stacking); read `e.burn.dps` / `e.burn.n`, never write `e.burn` by hand.
 - Boon slots (0.97.8): a boon's `slot` decides exclusivity. Attack / Special / Dash (`CONFIG.boons.slots`) hold one boon each, so a

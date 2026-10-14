@@ -168,7 +168,7 @@ def bench_table(bench, full):
                 print(f"   {r['lab'].get('scene', '?'):8} no frames"); continue
             line = perf_line(x)   # room name dropped; the long frames only with --perf
             body = line.split(' ', 2)[2].strip() if full else line.split('\n')[0].split(' ', 2)[2].strip()
-            print(f"   {r['lab'].get('scene', '?'):8} {x.get('dur', 0):5.1f} s  " + body)
+            print(f"   {(r['lab'].get('scene', '?') + ('/' + r['lab']['tint'] if r['lab'].get('tint') else '')):18} {x.get('dur', 0):5.1f} s  " + body)
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:

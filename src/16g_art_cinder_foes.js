@@ -62,12 +62,19 @@ function silhouetteRoots(e, n, inset = 0.1) {
   }
   return out;
 }
-function drawTinted(e, x, y, color, alpha, style) {
+function drawTinted(e, x, y, color, alpha, style, sc = Math.min(2, View.scale * View.dpr)) {
   if (alpha <= 0.01) return;
-  const sc = Math.min(2, View.scale * View.dpr), half = Math.ceil(Math.max(e.r * 2.6 + 16, sideArtOn(e) ? y - profileTopY(e, y) + 24 : 0)), S = Math.ceil(half * 2 * sc);   // tall side-view bodies need a taller box
-  if (tintCanvas.width < S) { tintCanvas.width = S; tintCanvas.height = S; }
+  const r = paintTint(tintCanvas, tintCtx, e, y, color, style, sc, true);
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.drawImage(tintCanvas, 0, 0, r.S, r.S, x - r.half, y - r.half, r.half * 2, r.half * 2);
+  ctx.restore();
+}
+// The body drawn into cv at scale sc and coloured (source-atop); returns the box: S device px for 2 * half world px.
+function paintTint(cv, g, e, y, color, style, sc, grow) {
+  const half = Math.ceil(Math.max(e.r * 2.6 + 16, sideArtOn(e) ? y - profileTopY(e, y) + 24 : 0)), S = Math.ceil(half * 2 * sc);   // tall side-view bodies need a taller box
+  if (cv.width < S || (!grow && cv.width > S * 1.5)) { cv.width = S; cv.height = S; }
   const main = ctx;
-  ctx = tintCtx;
+  ctx = g;
   try {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, S, S);
@@ -76,19 +83,48 @@ function drawTinted(e, x, y, color, alpha, style) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-atop';
     if (style === 'frost' && sideArtOn(e)) {   // side view: rime, pale at the top of the body, bluer below
-      const g = ctx.createLinearGradient(0, (half - y0Top(e)) * sc, 0, S); g.addColorStop(0, '#f4fdff'); g.addColorStop(1, '#7cc2f0'); ctx.fillStyle = g;
+      const gr = ctx.createLinearGradient(0, (half - y0Top(e)) * sc, 0, S); gr.addColorStop(0, '#f4fdff'); gr.addColorStop(1, '#7cc2f0'); ctx.fillStyle = gr;
     } else if (style === 'burn' && sideArtOn(e)) {   // side view: the heat glows up from below
-      const g = ctx.createLinearGradient(0, S, 0, (half - y0Top(e)) * sc); g.addColorStop(0, '#ffb040'); g.addColorStop(1, '#ff4a1a'); ctx.fillStyle = g;
+      const gr = ctx.createLinearGradient(0, S, 0, (half - y0Top(e)) * sc); gr.addColorStop(0, '#ffb040'); gr.addColorStop(1, '#ff4a1a'); ctx.fillStyle = gr;
     } else ctx.fillStyle = color;
     ctx.fillRect(0, 0, S, S);
     ctx.globalCompositeOperation = 'source-over';
   } finally { ctx = main; }
+  return { S, half };
+}
+// 0.97.28 (#83, Maciej's benches: the exact tint costs on big bodies: Kiln JS p95 1.5 -> 11 ms at 238 Hz, 2560x1440): how the
+// frost / burn tint is made, chosen by CONFIG.perf.tintMode (the Lab can override it to compare on one PC):
+// 'exact' every frame at full resolution (0.97.24); 'cached' redrawn per foe at most tintHz times a second (exact pixels,
+// the pose may lag up to 1/tintHz s); 'half' the offscreen body at tintHalf of the resolution (softer edge); 'cachedHalf' both.
+// Hit flash and dissolving corpses always stay exact.
+const TINT_MODES = ['exact', 'cached', 'half', 'cachedHalf'];
+const tintCache = new Map(), tintFree = [];
+let tintSweepAt = 0;
+const tintMode = () => (G.lab && G.lab.opts.tint) || CONFIG.perf.tintMode;
+function drawStatusTint(e, x, y, color, alpha, style) {
+  const mode = tintMode(), P = CONFIG.perf;
+  const sc = Math.min(2, View.scale * View.dpr) * (mode === 'half' || mode === 'cachedHalf' ? P.tintHalf : 1);
+  if (mode !== 'cached' && mode !== 'cachedHalf') { drawTinted(e, x, y, color, alpha, style, sc); return; }
+  if (alpha <= 0.01) return;
+  let c = tintCache.get(e);
+  if (!c) { c = tintFree.pop(); if (!c) { const cv = document.createElement('canvas'); c = { cv, g: cv.getContext('2d') }; } c.at = -1e9; tintCache.set(e, c); }
+  c.used = AT;
+  if (AT - c.at >= 1 / P.tintHz || AT < c.at || c.style !== style || c.sc !== sc) {
+    const r = paintTint(c.cv, c.g, e, y, color, style, sc, false);
+    c.S = r.S; c.half = r.half; c.at = AT; c.style = style; c.sc = sc; RunLog.tintPaint();
+  }
   ctx.save(); ctx.globalAlpha = alpha;
-  ctx.drawImage(tintCanvas, 0, 0, S, S, x - half, y - half, half * 2, half * 2);
+  ctx.drawImage(c.cv, 0, 0, c.S, c.S, x - c.half, y - c.half, c.half * 2, c.half * 2);
   ctx.restore();
+}
+function sweepTintCache() {   // foes no longer tinted (or gone) give their canvas back; a few are kept for reuse
+  if (Math.abs(AT - tintSweepAt) < 0.5) return;
+  tintSweepAt = AT;
+  for (const [e, c] of tintCache) if (AT - c.used > 0.5 || AT < c.used) { tintCache.delete(e); if (tintFree.length < 6) tintFree.push(c); }
 }
 // Killed enemies dissolve for a moment instead of vanishing.
 function drawCorpses() {
+  sweepTintCache();   // 0.97.28: once per frame, from the world draw
   for (const c of G.corpses) {
     const k = c.t / c.life, e = c.e;
     ctx.save(); ctx.globalAlpha = (1 - k) * 0.8; ctx.translate(e.x, e.y);
@@ -108,8 +144,8 @@ function drawEnemy(e, x, y) {
   drawEnemyBody(e);
   ctx.restore();
   if (e.flash > 0) drawTinted(e, x, y, '#ffffff', clamp(e.flash / CONFIG.feel.enemyFlash, 0, 1) * 0.85);
-  else if (e.slow && ART_DETAIL) drawTinted(e, x, y, '#cdf0ff', 0.42, 'frost');   // crystals keep it readable in crowds
-  else if (e.burn && ART_DETAIL) drawTinted(e, x, y, '#ff7a2a', 0.16 + 0.06 * Math.sin(AT * 12 + e.id), 'burn');
+  else if (e.slow && ART_DETAIL) drawStatusTint(e, x, y, '#cdf0ff', 0.42, 'frost');   // crystals keep it readable in crowds; 0.97.28: drawStatusTint (tint mode)
+  else if (e.burn && ART_DETAIL) drawStatusTint(e, x, y, '#ff7a2a', 0.16 + 0.06 * Math.sin(AT * 12 + e.id), 'burn');
   drawStatusFx(e, x, y);
   if (e.affixes) drawAffixFront(e, x, y);   // 0.97.23: shield, glyphs, Mortar tell (16t)
   if (e.hp < e.maxHp && !e.def.boss && !(G.duel && e.type === 'champion')) {   // the duel has its own bar at the top

@@ -5,7 +5,8 @@ const CONFIG = {
   view: { w: 1280, h: 720, maxRenderScale: 3 },
   sim: { hz: 60, maxFrameDt: 0.25, maxStepsPerFrame: 8 },
   ui: { doorPlateDy: 26, tipTopY: 114 },   // 0.97.20: door name plate centre below the floor edge (was 58); top of a panel tip (under the plates)
-  perf: { binMs: 0.5, bins: 200, slowMs: 25, stallMs: 50, logMs: 20, gapMs: 1000, minFrames: 10, stallLog: 20, freshS: 1.0 },   // 0.97.17 run log frame times: histogram 0.5 ms × 200 (0-100 ms, more = last bin); slow > 25 ms (< 40 FPS), stall > 50 ms (visible stutter); a gap > 1 s (tab switch, window drag) is counted apart, not in the stats; rooms with fewer frames get no record; 0.97.21: up to stallLog frames > stallMs per room are logged one by one (fresh = the boss state began < freshS ago for the first time this page); 0.97.24 (Maciej: a 30 ms hitch at 240 Hz is visible): frames > logMs are logged one by one (stallLog per room), with the tick's share (tk)
+  perf: { tintMode: 'exact', tintHz: 60, tintHalf: 0.5,   // 0.97.28 frost / burn tint: 'exact' | 'cached' (per foe, at most tintHz redraws a second) | 'half' (offscreen at tintHalf resolution) | 'cachedHalf'; the Lab compares them (Tint A/B)
+    binMs: 0.5, bins: 200, slowMs: 25, stallMs: 50, logMs: 20, gapMs: 1000, minFrames: 10, stallLog: 20, freshS: 1.0 },   // 0.97.17 run log frame times: histogram 0.5 ms × 200 (0-100 ms, more = last bin); slow > 25 ms (< 40 FPS), stall > 50 ms (visible stutter); a gap > 1 s (tab switch, window drag) is counted apart, not in the stats; rooms with fewer frames get no record; 0.97.21: up to stallLog frames > stallMs per room are logged one by one (fresh = the boss state began < freshS ago for the first time this page); 0.97.24 (Maciej: a 30 ms hitch at 240 Hz is visible): frames > logMs are logged one by one (stallLog per room), with the tick's share (tk)
   arena: { floor: { x0: 40, y0: 64, x1: 1240, y1: 656 }, bossDoorX: 640 },   // 0.88: top and bottom walls 64 px each (were 72 / 84); the bottom strip (656-720) holds the HUD; bossDoorX: boss room exit (0.90.1: back in the centre, Maciej: it is shut during the fight, the bar may cover it)
 
   player: {
@@ -363,12 +364,13 @@ const CONFIG = {
       frost: [['frostbite', 1, ['lingering_frost', 'rime_shards']], ['glacial_step', 2, ['cold_front', 'shatterstep']], ['cinder_burst', 1, ['smoulder']], ['brittle', 1, ['permafrost']], ['kindled_spirit', 0], ['vitality', 1], ['thermal_shock', 3]],
       fire: [['searing_edge', 2, ['lingering_heat', 'wildfire']], ['blazing_wake', 1, ['long_embers', 'broad_trail']], ['cinder_burst', 1, ['firebrand']], ['kindled_spirit', 1, ['stoke', 'fan_flames']], ['live_wire', 0], ['funeral_pyre', 3]],
     },
+    tintTest: ['kiln', 'court'],   // 0.97.28 Tint A/B (#83): these scenes once per tint mode (the Kiln and the court cost most in Maciej's 0.97.27 bench)
     bench: [   // fixed scenes: same seed, build and ranks every time, so results compare across builds and settings; t = seconds of room time (a scene also ends when the room is won)
       { id: 'warden', name: 'The Warden', weapon: 'staff', build: 'frost', b: 0, at: 'boss', t: 60, seed: 2601 },
-      { id: 'kiln', name: 'The Kiln Colossus', weapon: 'staff', build: 'frost', b: 1, at: 'boss', t: 60, seed: 2602 },
+      { id: 'kiln', name: 'The Kiln Colossus', short: 'Kiln', weapon: 'staff', build: 'frost', b: 1, at: 'boss', t: 60, seed: 2602 },
       { id: 'thorn', name: 'The Thornmother', weapon: 'staff', build: 'frost', b: 2, at: 'boss', t: 60, seed: 2603 },
       { id: 'king', name: 'The Eclipsed King', weapon: 'staff', build: 'frost', b: 3, at: 'boss', t: 90, seed: 2604 },
-      { id: 'court', name: 'Court, Horde III', weapon: 'staff', build: 'frost', b: 3, at: 5, t: 60, seed: 2605, pact: { horde: 3, anointed: 2 } },
+      { id: 'court', name: 'Court, Horde III', short: 'Court', weapon: 'staff', build: 'frost', b: 3, at: 5, t: 60, seed: 2605, pact: { horde: 3, anointed: 2 } },
       { id: 'vault', name: 'Vault, Horde III', weapon: 'blade', build: 'fire', b: 2, at: 5, t: 60, seed: 2606, pact: { horde: 3 } },
       { id: 'crowd', name: 'Frost crowd', weapon: 'staff', build: 'frost', b: 1, at: 6, t: 60, seed: 2607, pact: { horde: 3, relentless: 1 } },   // 0.97.27: many slowed bodies at once (frost tint)
     ],

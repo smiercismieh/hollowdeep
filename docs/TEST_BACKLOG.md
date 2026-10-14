@@ -4,15 +4,16 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
-### 0.97.27 – zabarwienie jak dawniej, bench porównawczy
-- [ ] Wygląd zamrożonych / podpalonych wrogów jak w 0.97.24 (bez schodków na krawędziach)?
-- [ ] Pełny bench (Frame cap Off), eksport: porównanie z benchem 0.97.26 tej samej karty; nowa scena „Frost crowd” i kolumna tint pokażą, ile kosztuje dokładne zabarwienie przy wielu zamrożonych naraz.
-- [ ] Jeśli się da: ten sam bench u kolegi 2 (słabsza karta, przycięcia na Kingu #62). To jest ważniejszy pomiar niż RTX 4080.
+### 0.97.28 – tryby zabarwienia (Tint A/B)
+- [ ] Lab > **Tint A/B** (ok. 7 min, Frame cap Off, ręce z dala), potem eksport. Tabela: Kiln i dwór w 4 trybach; najważniejsze kolumny JS95, p99 i FPS.
+- [ ] Wygląd: Lab > Boss Kiln (albo Start of Court), w wierszu Tint wybierz „60 Hz”, potem „Half res”, potem „60 Hz + half”; zamroź Kilna frost novą (Staff / Glacial Step albo dowolny mróz). Czy któryś tryb wygląda gorzej niż „exact”? 60 Hz: kolor może minimalnie nie nadążać za ruchem; half res: miększa krawędź.
+- [ ] Bench u kolegi 2, gdy będzie okazja (pełny i Tint A/B).
 
 ### 0.97.26 – Lab (otwórz `hollowdeep.html?lab=1`)
 - [ ] Start od etapu: boss King z buildem „Generated” i z buildem „From a logged run”. Czy build wygląda wiarygodnie (podobny do tego, co miewasz w tym miejscu)? Restart z pauzy / Enter po śmierci powtarza etap.
 - [ ] Izolacja: po kilku runach w Labie Embery w hubie, statystyki, rekordy Paktu i „Export log” (playtestowy) bez zmian.
 - [ ] Pigułka LAB na górze ekranu i linia benchu na dole: czytelne, nie zasłaniają niczego ważnego?
+- [ ] Bench u kolegi 2 (słabsza karta, przycięcia na Kingu #62): pełny i Tint A/B, gdy będzie okazja.
 
 ### 0.97.24 – wymiany z odpoczynkiem, Rare → Epic 15%, log klatek, limit klatek
 - [ ] Wymiany: czy karta wymiany jest wtedy, kiedy jej potrzebujesz (zły boon w gnieździe), i znika, kiedy jesteś zadowolony z gniazda (2 odrzucenia = 4 oferty spokoju)? Czy dalej czekasz z pierwszym wyborem do gniazda?
@@ -174,6 +175,8 @@ Testowane równolegle z pracą nad kosturem maga (decyzja Maćka); wnioski z eks
 
 ## Sprawdzone
 
+- 0.97.27 wygląd zabarwienia: Maciej „jest elegancko” (dokładne zabarwienie jak w 0.97.24).
+- 0.97.27 bench pełny (RTX 4080, 1440p, 238 Hz) vs 0.97.26: dokładne zabarwienie kosztuje na dużych ciałach: Kiln JS p95 1.5 → 11 ms, średnio 210 → 185 FPS, najgorsza sekunda 166 → 128; dwór JS p95 6 → 10, najgorsza sekunda 169 → 138; Frost crowd (9 zamrożonych małych) JS p95 2; King, Warden, Vault bez zmian. Nadal 0 klatek > 25 ms. Plik `playtests/2026-10-14-maciej-lab2.json`.
 - 0.97.26 bench pełny (RTX 4080, 2560×1440, 238 Hz, bez limitu, wersja z zabarwieniem z obrysu): wszystkie 6 scen 210–237 FPS, p95 4.5–8.5 ms, p99 8.5–13 ms, max 16.7–20.9 ms, 0 klatek > 25 ms, JS p95 ≤ 6 ms. Na tej karcie w benchu nie ma przycięć; skoki JS 33–41 ms z Kinga w 0.97.23 (gra człowieka) się nie powtórzyły.
 - 0.97.25 zabarwienie z obrysu: Maciej: „wygląda bardzo źle, widoczne piksele na krawędziach modeli”. Cofnięte w 0.97.27.
 - 0.97.22 karta REPLACES 50% (playtest 2026-10-14 na 0.97.23, Pakt 0, każda broń): Maciej: wymian za mało, kiedy gniazdo ma nie ten boon; wstrzymywał wybór boona do gniazda, czekając na właściwy (log: miecz Dash pusty do 11. komnaty, kostur Special do 16.). Karty wstrzymane 35 razy, pokazane 25, wzięte 3. Wcześniejszy wniosek „wymiany są martwe” dotyczył gniazd z boonem, wokół którego budował.

@@ -14,8 +14,8 @@ const LAB_STAGES = [
 ];
 const labStageName = s => s.at === 'boss' ? CONFIG.biomes[s.b].bossName : 'Start of ' + CONFIG.biomes[s.b].name;
 const Lab = {
-  ui: { stage: 6, src: 'gen', run: 0, hp: 0, clearArm: -1 },   // the Lab screen's choices (this page only)
-  bench: null,       // the bench in progress: { quick, i, results, started, env }
+  ui: { stage: 6, src: 'gen', run: 0, hp: 0, tint: 0, clearArm: -1 },   // the Lab screen's choices (this page only)
+  bench: null,       // the bench in progress: { kind: 'quick' | 'full' | 'tint', list (scenes), i, results, started, env }
   lastBench: null,   // the last one finished (or stopped) on this page
 };
 
@@ -26,7 +26,8 @@ function labStart(opts) {
   Sfx.init();
   G.hubConfirm = false; G.pactOpen = false; G.labOpen = false; G.settingsOpen = false;
   G.lab = { mode: opts.mode, opts, info: { mode: opts.mode, stage: labStageName(opts.stage), hp: opts.hp } };
-  if (opts.scene) Object.assign(G.lab.info, { scene: opts.scene, bench: Lab.bench && Lab.bench.started, quick: Lab.bench && Lab.bench.quick ? 1 : 0 });
+  if (opts.scene) Object.assign(G.lab.info, { scene: opts.scene, bench: Lab.bench && Lab.bench.started, quick: Lab.bench && Lab.bench.kind === 'quick' ? 1 : 0, kind: Lab.bench ? Lab.bench.kind : '' });
+  if (opts.tint) G.lab.info.tint = opts.tint;   // 0.97.28: tint mode override (Tint A/B, or the Lab screen's choice)
   G.lab.info.src = opts.build ? 'fixed' : opts.run ? `run ${opts.run.date}` : 'generated';
   if (opts.mode === 'bench') { G.god = true; G.bot = true; G.lab.botSet = true; Bot.rng = new RNG(99); Bot.strafe = 1; Bot.strafeT = 0; }
   const keepU = Save.data.upgrades;
@@ -148,14 +149,20 @@ function labReplayBuild(r, s) {
 }
 
 // --- the bench -------------------------------------------------------------------------------
-function labBench(quick) {
-  Lab.bench = { quick, i: 0, results: [], started: new Date().toISOString(), env: null };
+// kind 'quick' / 'full': every scene of CONFIG.lab.bench; 'tint' (0.97.28, #83): the scenes of CONFIG.lab.tintTest once per tint mode
+const TINT_LABEL = { exact: 'exact', cached: '60 Hz', half: 'half res', cachedHalf: '60 Hz + half' };
+function labBench(kind) {
+  const list = kind === 'tint'
+    ? CONFIG.lab.tintTest.flatMap(id => TINT_MODES.map(m => Object.assign({}, CONFIG.lab.bench.find(s => s.id === id), { tint: m })))
+    : CONFIG.lab.bench.slice();
+  Lab.bench = { kind, list, i: 0, results: [], started: new Date().toISOString(), env: null };
   labBenchScene();
 }
+const labSceneName = (sc, tint) => tint ? (sc.short || sc.name) + ' · ' + (TINT_LABEL[tint] || tint) : sc.name;
 function labBenchScene() {
-  const B = Lab.bench, sc = CONFIG.lab.bench[B.i];
+  const B = Lab.bench, sc = B.list[B.i];
   labStart({ mode: 'bench', scene: sc.id, stage: { b: sc.b, at: sc.at }, weapon: sc.weapon, seed: sc.seed, pact: sc.pact || {}, upgrades: {},
-    build: CONFIG.lab.builds[sc.build], hp: 1, limit: sc.t * (B.quick ? CONFIG.lab.benchQuick : 1) });
+    build: CONFIG.lab.builds[sc.build], hp: 1, limit: sc.t * (B.kind === 'quick' ? CONFIG.lab.benchQuick : 1), tint: sc.tint });
 }
 // from tick(): a scene ends when its room is won (boss down 1.5 s ago, chamber cleared) or its time is up
 function labTick() {
@@ -163,12 +170,12 @@ function labTick() {
   if (!L || L.mode !== 'bench' || !B || G.state !== 'play') return;
   const room = G.room, won = room.kind === 'boss' ? G.bossDefeatT >= 1.5 : room.phase === 'reward' || room.phase === 'open';
   if (!won && room.t < L.opts.limit) return;
-  const sc = CONFIG.lab.bench[B.i];
+  const sc = B.list[B.i];
   G.banked = true; RunLog.end('bench');
   const run = RunLog.load(CONFIG.lab.logKey).pop(), rm = run && run.rooms[run.rooms.length - 1];
-  B.results.push({ id: sc.id, name: sc.name, perf: (rm && rm.perf) || null, dur: rm ? rm.dur : 0 });
+  B.results.push({ id: sc.id, name: labSceneName(sc, sc.tint), perf: (rm && rm.perf) || null, dur: rm ? rm.dur : 0 });
   if (!B.env && run) B.env = run.env;
-  if (++B.i < CONFIG.lab.bench.length) { labBenchScene(); return; }
+  if (++B.i < B.list.length) { labBenchScene(); return; }
   B.done = true; Lab.lastBench = B; Lab.bench = null;
   goHub();
 }
@@ -183,8 +190,8 @@ function labBenchTableFromLog() {
   const runs = RunLog.load(CONFIG.lab.logKey), last = runs.filter(r => r.lab && r.lab.mode === 'bench' && r.lab.bench && r.result === 'bench').pop();
   if (!last) return null;
   const set = runs.filter(r => r.lab && r.lab.bench === last.lab.bench && r.result === 'bench');
-  return { started: last.lab.bench, quick: !!last.lab.quick, env: set[0].env, done: set.length === CONFIG.lab.bench.length, fromLog: true,
-    results: set.map(r => { const sc = CONFIG.lab.bench.find(x => x.id === r.lab.scene), rm = r.rooms[r.rooms.length - 1]; return { id: r.lab.scene, name: sc ? sc.name : r.lab.scene, perf: (rm && rm.perf) || null, dur: rm ? rm.dur : 0 }; }) };
+  return { started: last.lab.bench, kind: last.lab.kind || (last.lab.quick ? 'quick' : 'full'), env: set[0].env, fromLog: true,
+    results: set.map(r => { const sc = CONFIG.lab.bench.find(x => x.id === r.lab.scene), rm = r.rooms[r.rooms.length - 1]; return { id: r.lab.scene, name: sc ? labSceneName(sc, r.lab.tint) : r.lab.scene, perf: (rm && rm.perf) || null, dur: rm ? rm.dur : 0 }; }) };
 }
 
 // --- the Lab screen (modal over the hub) ------------------------------------------------------
@@ -212,8 +219,11 @@ function drawLabScreen() {
   const intro = `The autopilot plays ${CONFIG.lab.bench.length} fixed scenes in god mode while this computer records every frame. Same scenes every time, so results compare across builds and settings. Before you start: Settings > Frame cap Off, other tabs closed, hands off. Esc stops.`;
   for (const ln of wrapLines(intro, U.lw)) { y += 17; text(ln, U.lx, y, 12, COLORS.ui, 'left', '500'); }
   const tFull = CONFIG.lab.bench.reduce((n, s) => n + s.t, 0) + CONFIG.lab.bench.length * 6;
-  UI.button('labQuick', U.lx, y + 18, 250, 44, `Quick · up to ${Math.round(tFull * CONFIG.lab.benchQuick / 60)} min`, () => labBench(true));
-  UI.button('labFull', U.lx + 270, y + 18, 250, 44, `Full · up to ${Math.round(tFull / 60)} min`, () => labBench(false), true);
+  const tTint = CONFIG.lab.tintTest.reduce((n, id) => n + CONFIG.lab.bench.find(s => s.id === id).t + 6, 0) * TINT_MODES.length;
+  const bw3 = (U.lw - 20) / 3;
+  UI.button('labQuick', U.lx, y + 18, bw3, 44, `Quick ≤${Math.round(tFull * CONFIG.lab.benchQuick / 60)} min`, () => labBench('quick'));
+  UI.button('labFull', U.lx + bw3 + 10, y + 18, bw3, 44, `Full ≤${Math.round(tFull / 60)} min`, () => labBench('full'), true);
+  UI.button('labTint', U.lx + 2 * (bw3 + 10), y + 18, bw3, 44, `Tint A/B ≤${Math.round(tTint / 60)} min`, () => labBench('tint'));   // 0.97.28 (#83)
   drawLabTable(U.lx, y + 90, U.lw);
   // right: play from a stage
   const rx = U.rx, bx = rx + 92, bw = U.x + U.w - 30 - bx;
@@ -248,9 +258,10 @@ function drawLabScreen() {
   UI.button('labStart', bx, y + 284, bw, 50, can ? 'Start' : 'No run to rebuild', () => {
     if (!can) return;
     const r = S.src === 'run' ? runs[S.run] : null;
-    labStart({ mode: 'play', stage: st, weapon, hp: CONFIG.lab.hp[S.hp], run: r, upgrades: r && r.upgrades && typeof r.upgrades === 'object' ? Object.assign({}, r.upgrades) : undefined });
+    labStart({ mode: 'play', stage: st, weapon, hp: CONFIG.lab.hp[S.hp], run: r, upgrades: r && r.upgrades && typeof r.upgrades === 'object' ? Object.assign({}, r.upgrades) : undefined, tint: S.tint ? TINT_MODES[S.tint] : undefined });
   }, can);
-  fitText(labStageName(st), bx + bw / 2, y + 352, bw, 12, COLORS.uiDim, 'center', '600');
+  text('Tint', rx, y + 363, 12, COLORS.uiDim, 'left', '700');   // 0.97.28: frost / burn tint mode for Lab stages (to judge the look of each)
+  TINT_MODES.forEach((m, i) => labChip(bx + i * (bw + 8) / 4, y + 346, (bw + 8) / 4 - 8, 30, TINT_LABEL[m], S.tint === i, () => { S.tint = i; }));
   // bottom row
   const nLab = RunLog.countLab(), by = U.y + U.h - 62;
   UI.button('labExport', U.lx, by, 230, 40, `Export lab log (${nLab})`, () => RunLog.export(CONFIG.lab.logKey));
@@ -265,7 +276,7 @@ function drawLabTable(x, y, w) {
   const T = labBenchTable();
   if (!T) { text('No bench result yet.', x, y + 14, 12, COLORS.uiDim, 'left', '600'); return; }
   const env = T.env || {}, gpu = String(env.gpu || '').replace(/^ANGLE \(|\)$/g, '').replace(/Direct3D.*$/, '').trim();
-  text(`${T.quick ? 'QUICK' : 'FULL'} BENCH · ${labDate(T.started)}${T.stopped ? ' · stopped' : ''}`, x, y, 11, COLORS.cyan, 'left', '800');
+  text(`${T.kind === 'tint' ? 'TINT A/B' : T.kind === 'quick' ? 'QUICK BENCH' : 'FULL BENCH'} · ${labDate(T.started)}${T.stopped ? ' · stopped' : ''}`, x, y, 11, COLORS.cyan, 'left', '800');
   fitText(`${env.hz ? env.hz + ' Hz' : '? Hz'} · cap ${env.cap ? env.cap : 'off'} · ${gpu || 'GPU unknown'}`, x + w, y, w * 0.55, 11, COLORS.uiDim, 'right', '600');
   const cols = [['Scene', 0, 'left'], ['FPS', 186, 'right'], ['p95', 230, 'right'], ['p99', 274, 'right'], ['max', 318, 'right'], ['>25', 362, 'right'], ['>50', 406, 'right'], ['JS95', 458, 'right'], ['tint', 512, 'right']];
   const yy = y + 24;
@@ -280,6 +291,7 @@ function drawLabTable(x, y, w) {
     vals.forEach(([v, c], k) => text(String(v), x + cols[k + 1][1], ry, 12, c, 'right', '700'));
   });
   const y2 = yy + 22 + T.results.length * 21 + 6;
+  if (T.results.length > 7) return;   // no room for the legend under 8 rows
   ctx.font = `500 11px ${FONT_UI}`;
   wrapLines('ms per frame (p95 = 95% of frames were faster). >25 / >50 = frames longer than 25 / 50 ms. JS95 = our own code per frame; a long frame with short JS is the GPU or the browser. tint = most tinted bodies (frost, fire, hit flash) in one frame.', w).forEach((ln, i) => text(ln, x, y2 + i * 14, 11, COLORS.uiDim, 'left', '500'));
 }
@@ -289,8 +301,8 @@ function drawLabHud() {
   const L = G.lab; if (!L) return;
   let label = 'LAB', x = 930, y = 14, w = 110;   // a Lab stage: a short pill between the boss bar (360-920) and the Embers
   if (L.mode === 'bench' && Lab.bench) {   // the bench: nobody plays, so its line may sit on the floor
-    const sc = CONFIG.lab.bench[Lab.bench.i];
-    label = `LAB BENCH ${Lab.bench.i + 1}/${CONFIG.lab.bench.length} · ${sc.name} · ${Math.max(0, Math.ceil(L.opts.limit - G.room.t))} s · Esc stops`;
+    const sc = Lab.bench.list[Lab.bench.i];
+    label = `LAB BENCH ${Lab.bench.i + 1}/${Lab.bench.list.length} · ${labSceneName(sc, sc.tint)} · ${Math.max(0, Math.ceil(L.opts.limit - G.room.t))} s · Esc stops`;
     w = measureW(label, 11, '800') + 20; x = 640 - w / 2; y = 626;   // the floor's bottom edge, clear of toasts and banners
   }
   roundRectPath(ctx, x, y, w, 20, 10); ctx.fillStyle = 'rgba(8,30,38,0.85)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(95,243,255,0.6)'; ctx.stroke();

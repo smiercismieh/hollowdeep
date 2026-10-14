@@ -171,7 +171,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.27';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.28';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -180,7 +180,8 @@ const CONFIG = {
   view: { w: 1280, h: 720, maxRenderScale: 3 },
   sim: { hz: 60, maxFrameDt: 0.25, maxStepsPerFrame: 8 },
   ui: { doorPlateDy: 26, tipTopY: 114 },   // 0.97.20: door name plate centre below the floor edge (was 58); top of a panel tip (under the plates)
-  perf: { binMs: 0.5, bins: 200, slowMs: 25, stallMs: 50, logMs: 20, gapMs: 1000, minFrames: 10, stallLog: 20, freshS: 1.0 },   // 0.97.17 run log frame times: histogram 0.5 ms × 200 (0-100 ms, more = last bin); slow > 25 ms (< 40 FPS), stall > 50 ms (visible stutter); a gap > 1 s (tab switch, window drag) is counted apart, not in the stats; rooms with fewer frames get no record; 0.97.21: up to stallLog frames > stallMs per room are logged one by one (fresh = the boss state began < freshS ago for the first time this page); 0.97.24 (Maciej: a 30 ms hitch at 240 Hz is visible): frames > logMs are logged one by one (stallLog per room), with the tick's share (tk)
+  perf: { tintMode: 'exact', tintHz: 60, tintHalf: 0.5,   // 0.97.28 frost / burn tint: 'exact' | 'cached' (per foe, at most tintHz redraws a second) | 'half' (offscreen at tintHalf resolution) | 'cachedHalf'; the Lab compares them (Tint A/B)
+    binMs: 0.5, bins: 200, slowMs: 25, stallMs: 50, logMs: 20, gapMs: 1000, minFrames: 10, stallLog: 20, freshS: 1.0 },   // 0.97.17 run log frame times: histogram 0.5 ms × 200 (0-100 ms, more = last bin); slow > 25 ms (< 40 FPS), stall > 50 ms (visible stutter); a gap > 1 s (tab switch, window drag) is counted apart, not in the stats; rooms with fewer frames get no record; 0.97.21: up to stallLog frames > stallMs per room are logged one by one (fresh = the boss state began < freshS ago for the first time this page); 0.97.24 (Maciej: a 30 ms hitch at 240 Hz is visible): frames > logMs are logged one by one (stallLog per room), with the tick's share (tk)
   arena: { floor: { x0: 40, y0: 64, x1: 1240, y1: 656 }, bossDoorX: 640 },   // 0.88: top and bottom walls 64 px each (were 72 / 84); the bottom strip (656-720) holds the HUD; bossDoorX: boss room exit (0.90.1: back in the centre, Maciej: it is shut during the fight, the bar may cover it)
 
   player: {
@@ -538,12 +539,13 @@ const CONFIG = {
       frost: [['frostbite', 1, ['lingering_frost', 'rime_shards']], ['glacial_step', 2, ['cold_front', 'shatterstep']], ['cinder_burst', 1, ['smoulder']], ['brittle', 1, ['permafrost']], ['kindled_spirit', 0], ['vitality', 1], ['thermal_shock', 3]],
       fire: [['searing_edge', 2, ['lingering_heat', 'wildfire']], ['blazing_wake', 1, ['long_embers', 'broad_trail']], ['cinder_burst', 1, ['firebrand']], ['kindled_spirit', 1, ['stoke', 'fan_flames']], ['live_wire', 0], ['funeral_pyre', 3]],
     },
+    tintTest: ['kiln', 'court'],   // 0.97.28 Tint A/B (#83): these scenes once per tint mode (the Kiln and the court cost most in Maciej's 0.97.27 bench)
     bench: [   // fixed scenes: same seed, build and ranks every time, so results compare across builds and settings; t = seconds of room time (a scene also ends when the room is won)
       { id: 'warden', name: 'The Warden', weapon: 'staff', build: 'frost', b: 0, at: 'boss', t: 60, seed: 2601 },
-      { id: 'kiln', name: 'The Kiln Colossus', weapon: 'staff', build: 'frost', b: 1, at: 'boss', t: 60, seed: 2602 },
+      { id: 'kiln', name: 'The Kiln Colossus', short: 'Kiln', weapon: 'staff', build: 'frost', b: 1, at: 'boss', t: 60, seed: 2602 },
       { id: 'thorn', name: 'The Thornmother', weapon: 'staff', build: 'frost', b: 2, at: 'boss', t: 60, seed: 2603 },
       { id: 'king', name: 'The Eclipsed King', weapon: 'staff', build: 'frost', b: 3, at: 'boss', t: 90, seed: 2604 },
-      { id: 'court', name: 'Court, Horde III', weapon: 'staff', build: 'frost', b: 3, at: 5, t: 60, seed: 2605, pact: { horde: 3, anointed: 2 } },
+      { id: 'court', name: 'Court, Horde III', short: 'Court', weapon: 'staff', build: 'frost', b: 3, at: 5, t: 60, seed: 2605, pact: { horde: 3, anointed: 2 } },
       { id: 'vault', name: 'Vault, Horde III', weapon: 'blade', build: 'fire', b: 2, at: 5, t: 60, seed: 2606, pact: { horde: 3 } },
       { id: 'crowd', name: 'Frost crowd', weapon: 'staff', build: 'frost', b: 1, at: 6, t: 60, seed: 2607, pact: { horde: 3, relentless: 1 } },   // 0.97.27: many slowed bodies at once (frost tint)
     ],
@@ -1521,7 +1523,7 @@ const RunLog = {
   perfReset() {
     const P = CONFIG.perf;
     this.pf = { h: new Uint32Array(P.bins + 1), c: new Uint32Array(P.bins + 1), n: 0, sum: 0, cpuSum: 0, max: 0, slow: 0, stall: 0, gap: 0,
-      win: 0, winN: 0, low: 0, ent: 0, fx: 0, shots: 0, cpuMax: 0, sl: [], tintSum: 0, tintMax: 0 };
+      win: 0, winN: 0, low: 0, ent: 0, fx: 0, shots: 0, cpuMax: 0, sl: [], tintSum: 0, tintMax: 0, paints: 0 };
   },
   perfFrame(ms, cpu, tk) {
     const f = this.pf, P = CONFIG.perf; if (!f || !this.room || !(ms > 0)) return;
@@ -1560,7 +1562,8 @@ const RunLog = {
     const pct = (h, q) => { const want = q * f.n; let acc = 0; for (let i = 0; i <= P.bins; i++) { acc += h[i]; if (acc >= want) return Math.min((i + 1) * P.binMs, r1(h === f.h ? f.max : 1e9)); } return P.bins * P.binMs; };   // upper edge of the bin (never above the slowest frame)
     const o = { n: f.n, fps: r1(f.n * 1000 / f.sum), p50: pct(f.h, 0.5), p95: pct(f.h, 0.95), p99: pct(f.h, 0.99), max: r1(f.max),
       slow: f.slow, stall: f.stall, cpu: r1(f.cpuSum / f.n), cpu95: pct(f.c, 0.95), cpuMax: r1(f.cpuMax), ent: f.ent, fx: f.fx, shots: f.shots };
-    if (f.tintMax) { o.tintMax = f.tintMax; o.tint = r1(f.tintSum / f.n); }   // 0.97.27: tinted bodies per frame, peak and mean
+    if (f.tintMax) { o.tintMax = f.tintMax; o.tint = r1(f.tintSum / f.n); }
+    if (f.paints) o.tintPaints = r1(f.paints / f.n);   // 0.97.28: cached tint redraws per frame   // 0.97.27: tinted bodies per frame, peak and mean
     if (f.sl.length) o.sl = f.sl;   // 0.97.21: the long frames themselves
     if (f.low) o.low = r1(f.low);
     if (f.gap) o.gap = f.gap;
@@ -1589,6 +1592,7 @@ const RunLog = {
   // r.dealt: damage the player dealt by kind (burn split by source); r.heal: HP healed;
   // r.killsBy: kills by foe type; r.fight (boss rooms and the court duel): states entered
   // (attacks started, windows opened), damage to the boss by armoured / normal / exposed, phase lengths.
+  tintPaint() { if (this.pf) this.pf.paints++; },
   ev(name, n = 1) { const r = this.room; if (!r) return; const e = r.ev || (r.ev = {}); e[name] = (e[name] || 0) + n; },
   kill(e) { const r = this.room; if (!r) return; const k = r.killsBy || (r.killsBy = {}); k[e.type] = (k[e.type] || 0) + 1; },
   healed(n) { const r = this.room; if (!r || !(n > 0)) return; r.heal = (r.heal || 0) + n; },
@@ -7508,12 +7512,19 @@ function silhouetteRoots(e, n, inset = 0.1) {
   }
   return out;
 }
-function drawTinted(e, x, y, color, alpha, style) {
+function drawTinted(e, x, y, color, alpha, style, sc = Math.min(2, View.scale * View.dpr)) {
   if (alpha <= 0.01) return;
-  const sc = Math.min(2, View.scale * View.dpr), half = Math.ceil(Math.max(e.r * 2.6 + 16, sideArtOn(e) ? y - profileTopY(e, y) + 24 : 0)), S = Math.ceil(half * 2 * sc);   // tall side-view bodies need a taller box
-  if (tintCanvas.width < S) { tintCanvas.width = S; tintCanvas.height = S; }
+  const r = paintTint(tintCanvas, tintCtx, e, y, color, style, sc, true);
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.drawImage(tintCanvas, 0, 0, r.S, r.S, x - r.half, y - r.half, r.half * 2, r.half * 2);
+  ctx.restore();
+}
+// The body drawn into cv at scale sc and coloured (source-atop); returns the box: S device px for 2 * half world px.
+function paintTint(cv, g, e, y, color, style, sc, grow) {
+  const half = Math.ceil(Math.max(e.r * 2.6 + 16, sideArtOn(e) ? y - profileTopY(e, y) + 24 : 0)), S = Math.ceil(half * 2 * sc);   // tall side-view bodies need a taller box
+  if (cv.width < S || (!grow && cv.width > S * 1.5)) { cv.width = S; cv.height = S; }
   const main = ctx;
-  ctx = tintCtx;
+  ctx = g;
   try {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, S, S);
@@ -7522,19 +7533,48 @@ function drawTinted(e, x, y, color, alpha, style) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-atop';
     if (style === 'frost' && sideArtOn(e)) {   // side view: rime, pale at the top of the body, bluer below
-      const g = ctx.createLinearGradient(0, (half - y0Top(e)) * sc, 0, S); g.addColorStop(0, '#f4fdff'); g.addColorStop(1, '#7cc2f0'); ctx.fillStyle = g;
+      const gr = ctx.createLinearGradient(0, (half - y0Top(e)) * sc, 0, S); gr.addColorStop(0, '#f4fdff'); gr.addColorStop(1, '#7cc2f0'); ctx.fillStyle = gr;
     } else if (style === 'burn' && sideArtOn(e)) {   // side view: the heat glows up from below
-      const g = ctx.createLinearGradient(0, S, 0, (half - y0Top(e)) * sc); g.addColorStop(0, '#ffb040'); g.addColorStop(1, '#ff4a1a'); ctx.fillStyle = g;
+      const gr = ctx.createLinearGradient(0, S, 0, (half - y0Top(e)) * sc); gr.addColorStop(0, '#ffb040'); gr.addColorStop(1, '#ff4a1a'); ctx.fillStyle = gr;
     } else ctx.fillStyle = color;
     ctx.fillRect(0, 0, S, S);
     ctx.globalCompositeOperation = 'source-over';
   } finally { ctx = main; }
+  return { S, half };
+}
+// 0.97.28 (#83, Maciej's benches: the exact tint costs on big bodies: Kiln JS p95 1.5 -> 11 ms at 238 Hz, 2560x1440): how the
+// frost / burn tint is made, chosen by CONFIG.perf.tintMode (the Lab can override it to compare on one PC):
+// 'exact' every frame at full resolution (0.97.24); 'cached' redrawn per foe at most tintHz times a second (exact pixels,
+// the pose may lag up to 1/tintHz s); 'half' the offscreen body at tintHalf of the resolution (softer edge); 'cachedHalf' both.
+// Hit flash and dissolving corpses always stay exact.
+const TINT_MODES = ['exact', 'cached', 'half', 'cachedHalf'];
+const tintCache = new Map(), tintFree = [];
+let tintSweepAt = 0;
+const tintMode = () => (G.lab && G.lab.opts.tint) || CONFIG.perf.tintMode;
+function drawStatusTint(e, x, y, color, alpha, style) {
+  const mode = tintMode(), P = CONFIG.perf;
+  const sc = Math.min(2, View.scale * View.dpr) * (mode === 'half' || mode === 'cachedHalf' ? P.tintHalf : 1);
+  if (mode !== 'cached' && mode !== 'cachedHalf') { drawTinted(e, x, y, color, alpha, style, sc); return; }
+  if (alpha <= 0.01) return;
+  let c = tintCache.get(e);
+  if (!c) { c = tintFree.pop(); if (!c) { const cv = document.createElement('canvas'); c = { cv, g: cv.getContext('2d') }; } c.at = -1e9; tintCache.set(e, c); }
+  c.used = AT;
+  if (AT - c.at >= 1 / P.tintHz || AT < c.at || c.style !== style || c.sc !== sc) {
+    const r = paintTint(c.cv, c.g, e, y, color, style, sc, false);
+    c.S = r.S; c.half = r.half; c.at = AT; c.style = style; c.sc = sc; RunLog.tintPaint();
+  }
   ctx.save(); ctx.globalAlpha = alpha;
-  ctx.drawImage(tintCanvas, 0, 0, S, S, x - half, y - half, half * 2, half * 2);
+  ctx.drawImage(c.cv, 0, 0, c.S, c.S, x - c.half, y - c.half, c.half * 2, c.half * 2);
   ctx.restore();
+}
+function sweepTintCache() {   // foes no longer tinted (or gone) give their canvas back; a few are kept for reuse
+  if (Math.abs(AT - tintSweepAt) < 0.5) return;
+  tintSweepAt = AT;
+  for (const [e, c] of tintCache) if (AT - c.used > 0.5 || AT < c.used) { tintCache.delete(e); if (tintFree.length < 6) tintFree.push(c); }
 }
 // Killed enemies dissolve for a moment instead of vanishing.
 function drawCorpses() {
+  sweepTintCache();   // 0.97.28: once per frame, from the world draw
   for (const c of G.corpses) {
     const k = c.t / c.life, e = c.e;
     ctx.save(); ctx.globalAlpha = (1 - k) * 0.8; ctx.translate(e.x, e.y);
@@ -7554,8 +7594,8 @@ function drawEnemy(e, x, y) {
   drawEnemyBody(e);
   ctx.restore();
   if (e.flash > 0) drawTinted(e, x, y, '#ffffff', clamp(e.flash / CONFIG.feel.enemyFlash, 0, 1) * 0.85);
-  else if (e.slow && ART_DETAIL) drawTinted(e, x, y, '#cdf0ff', 0.42, 'frost');   // crystals keep it readable in crowds
-  else if (e.burn && ART_DETAIL) drawTinted(e, x, y, '#ff7a2a', 0.16 + 0.06 * Math.sin(AT * 12 + e.id), 'burn');
+  else if (e.slow && ART_DETAIL) drawStatusTint(e, x, y, '#cdf0ff', 0.42, 'frost');   // crystals keep it readable in crowds; 0.97.28: drawStatusTint (tint mode)
+  else if (e.burn && ART_DETAIL) drawStatusTint(e, x, y, '#ff7a2a', 0.16 + 0.06 * Math.sin(AT * 12 + e.id), 'burn');
   drawStatusFx(e, x, y);
   if (e.affixes) drawAffixFront(e, x, y);   // 0.97.23: shield, glyphs, Mortar tell (16t)
   if (e.hp < e.maxHp && !e.def.boss && !(G.duel && e.type === 'champion')) {   // the duel has its own bar at the top
@@ -13996,8 +14036,8 @@ const LAB_STAGES = [
 ];
 const labStageName = s => s.at === 'boss' ? CONFIG.biomes[s.b].bossName : 'Start of ' + CONFIG.biomes[s.b].name;
 const Lab = {
-  ui: { stage: 6, src: 'gen', run: 0, hp: 0, clearArm: -1 },   // the Lab screen's choices (this page only)
-  bench: null,       // the bench in progress: { quick, i, results, started, env }
+  ui: { stage: 6, src: 'gen', run: 0, hp: 0, tint: 0, clearArm: -1 },   // the Lab screen's choices (this page only)
+  bench: null,       // the bench in progress: { kind: 'quick' | 'full' | 'tint', list (scenes), i, results, started, env }
   lastBench: null,   // the last one finished (or stopped) on this page
 };
 
@@ -14008,7 +14048,8 @@ function labStart(opts) {
   Sfx.init();
   G.hubConfirm = false; G.pactOpen = false; G.labOpen = false; G.settingsOpen = false;
   G.lab = { mode: opts.mode, opts, info: { mode: opts.mode, stage: labStageName(opts.stage), hp: opts.hp } };
-  if (opts.scene) Object.assign(G.lab.info, { scene: opts.scene, bench: Lab.bench && Lab.bench.started, quick: Lab.bench && Lab.bench.quick ? 1 : 0 });
+  if (opts.scene) Object.assign(G.lab.info, { scene: opts.scene, bench: Lab.bench && Lab.bench.started, quick: Lab.bench && Lab.bench.kind === 'quick' ? 1 : 0, kind: Lab.bench ? Lab.bench.kind : '' });
+  if (opts.tint) G.lab.info.tint = opts.tint;   // 0.97.28: tint mode override (Tint A/B, or the Lab screen's choice)
   G.lab.info.src = opts.build ? 'fixed' : opts.run ? `run ${opts.run.date}` : 'generated';
   if (opts.mode === 'bench') { G.god = true; G.bot = true; G.lab.botSet = true; Bot.rng = new RNG(99); Bot.strafe = 1; Bot.strafeT = 0; }
   const keepU = Save.data.upgrades;
@@ -14130,14 +14171,20 @@ function labReplayBuild(r, s) {
 }
 
 // --- the bench -------------------------------------------------------------------------------
-function labBench(quick) {
-  Lab.bench = { quick, i: 0, results: [], started: new Date().toISOString(), env: null };
+// kind 'quick' / 'full': every scene of CONFIG.lab.bench; 'tint' (0.97.28, #83): the scenes of CONFIG.lab.tintTest once per tint mode
+const TINT_LABEL = { exact: 'exact', cached: '60 Hz', half: 'half res', cachedHalf: '60 Hz + half' };
+function labBench(kind) {
+  const list = kind === 'tint'
+    ? CONFIG.lab.tintTest.flatMap(id => TINT_MODES.map(m => Object.assign({}, CONFIG.lab.bench.find(s => s.id === id), { tint: m })))
+    : CONFIG.lab.bench.slice();
+  Lab.bench = { kind, list, i: 0, results: [], started: new Date().toISOString(), env: null };
   labBenchScene();
 }
+const labSceneName = (sc, tint) => tint ? (sc.short || sc.name) + ' · ' + (TINT_LABEL[tint] || tint) : sc.name;
 function labBenchScene() {
-  const B = Lab.bench, sc = CONFIG.lab.bench[B.i];
+  const B = Lab.bench, sc = B.list[B.i];
   labStart({ mode: 'bench', scene: sc.id, stage: { b: sc.b, at: sc.at }, weapon: sc.weapon, seed: sc.seed, pact: sc.pact || {}, upgrades: {},
-    build: CONFIG.lab.builds[sc.build], hp: 1, limit: sc.t * (B.quick ? CONFIG.lab.benchQuick : 1) });
+    build: CONFIG.lab.builds[sc.build], hp: 1, limit: sc.t * (B.kind === 'quick' ? CONFIG.lab.benchQuick : 1), tint: sc.tint });
 }
 // from tick(): a scene ends when its room is won (boss down 1.5 s ago, chamber cleared) or its time is up
 function labTick() {
@@ -14145,12 +14192,12 @@ function labTick() {
   if (!L || L.mode !== 'bench' || !B || G.state !== 'play') return;
   const room = G.room, won = room.kind === 'boss' ? G.bossDefeatT >= 1.5 : room.phase === 'reward' || room.phase === 'open';
   if (!won && room.t < L.opts.limit) return;
-  const sc = CONFIG.lab.bench[B.i];
+  const sc = B.list[B.i];
   G.banked = true; RunLog.end('bench');
   const run = RunLog.load(CONFIG.lab.logKey).pop(), rm = run && run.rooms[run.rooms.length - 1];
-  B.results.push({ id: sc.id, name: sc.name, perf: (rm && rm.perf) || null, dur: rm ? rm.dur : 0 });
+  B.results.push({ id: sc.id, name: labSceneName(sc, sc.tint), perf: (rm && rm.perf) || null, dur: rm ? rm.dur : 0 });
   if (!B.env && run) B.env = run.env;
-  if (++B.i < CONFIG.lab.bench.length) { labBenchScene(); return; }
+  if (++B.i < B.list.length) { labBenchScene(); return; }
   B.done = true; Lab.lastBench = B; Lab.bench = null;
   goHub();
 }
@@ -14165,8 +14212,8 @@ function labBenchTableFromLog() {
   const runs = RunLog.load(CONFIG.lab.logKey), last = runs.filter(r => r.lab && r.lab.mode === 'bench' && r.lab.bench && r.result === 'bench').pop();
   if (!last) return null;
   const set = runs.filter(r => r.lab && r.lab.bench === last.lab.bench && r.result === 'bench');
-  return { started: last.lab.bench, quick: !!last.lab.quick, env: set[0].env, done: set.length === CONFIG.lab.bench.length, fromLog: true,
-    results: set.map(r => { const sc = CONFIG.lab.bench.find(x => x.id === r.lab.scene), rm = r.rooms[r.rooms.length - 1]; return { id: r.lab.scene, name: sc ? sc.name : r.lab.scene, perf: (rm && rm.perf) || null, dur: rm ? rm.dur : 0 }; }) };
+  return { started: last.lab.bench, kind: last.lab.kind || (last.lab.quick ? 'quick' : 'full'), env: set[0].env, fromLog: true,
+    results: set.map(r => { const sc = CONFIG.lab.bench.find(x => x.id === r.lab.scene), rm = r.rooms[r.rooms.length - 1]; return { id: r.lab.scene, name: sc ? labSceneName(sc, r.lab.tint) : r.lab.scene, perf: (rm && rm.perf) || null, dur: rm ? rm.dur : 0 }; }) };
 }
 
 // --- the Lab screen (modal over the hub) ------------------------------------------------------
@@ -14194,8 +14241,11 @@ function drawLabScreen() {
   const intro = `The autopilot plays ${CONFIG.lab.bench.length} fixed scenes in god mode while this computer records every frame. Same scenes every time, so results compare across builds and settings. Before you start: Settings > Frame cap Off, other tabs closed, hands off. Esc stops.`;
   for (const ln of wrapLines(intro, U.lw)) { y += 17; text(ln, U.lx, y, 12, COLORS.ui, 'left', '500'); }
   const tFull = CONFIG.lab.bench.reduce((n, s) => n + s.t, 0) + CONFIG.lab.bench.length * 6;
-  UI.button('labQuick', U.lx, y + 18, 250, 44, `Quick · up to ${Math.round(tFull * CONFIG.lab.benchQuick / 60)} min`, () => labBench(true));
-  UI.button('labFull', U.lx + 270, y + 18, 250, 44, `Full · up to ${Math.round(tFull / 60)} min`, () => labBench(false), true);
+  const tTint = CONFIG.lab.tintTest.reduce((n, id) => n + CONFIG.lab.bench.find(s => s.id === id).t + 6, 0) * TINT_MODES.length;
+  const bw3 = (U.lw - 20) / 3;
+  UI.button('labQuick', U.lx, y + 18, bw3, 44, `Quick ≤${Math.round(tFull * CONFIG.lab.benchQuick / 60)} min`, () => labBench('quick'));
+  UI.button('labFull', U.lx + bw3 + 10, y + 18, bw3, 44, `Full ≤${Math.round(tFull / 60)} min`, () => labBench('full'), true);
+  UI.button('labTint', U.lx + 2 * (bw3 + 10), y + 18, bw3, 44, `Tint A/B ≤${Math.round(tTint / 60)} min`, () => labBench('tint'));   // 0.97.28 (#83)
   drawLabTable(U.lx, y + 90, U.lw);
   // right: play from a stage
   const rx = U.rx, bx = rx + 92, bw = U.x + U.w - 30 - bx;
@@ -14230,9 +14280,10 @@ function drawLabScreen() {
   UI.button('labStart', bx, y + 284, bw, 50, can ? 'Start' : 'No run to rebuild', () => {
     if (!can) return;
     const r = S.src === 'run' ? runs[S.run] : null;
-    labStart({ mode: 'play', stage: st, weapon, hp: CONFIG.lab.hp[S.hp], run: r, upgrades: r && r.upgrades && typeof r.upgrades === 'object' ? Object.assign({}, r.upgrades) : undefined });
+    labStart({ mode: 'play', stage: st, weapon, hp: CONFIG.lab.hp[S.hp], run: r, upgrades: r && r.upgrades && typeof r.upgrades === 'object' ? Object.assign({}, r.upgrades) : undefined, tint: S.tint ? TINT_MODES[S.tint] : undefined });
   }, can);
-  fitText(labStageName(st), bx + bw / 2, y + 352, bw, 12, COLORS.uiDim, 'center', '600');
+  text('Tint', rx, y + 363, 12, COLORS.uiDim, 'left', '700');   // 0.97.28: frost / burn tint mode for Lab stages (to judge the look of each)
+  TINT_MODES.forEach((m, i) => labChip(bx + i * (bw + 8) / 4, y + 346, (bw + 8) / 4 - 8, 30, TINT_LABEL[m], S.tint === i, () => { S.tint = i; }));
   // bottom row
   const nLab = RunLog.countLab(), by = U.y + U.h - 62;
   UI.button('labExport', U.lx, by, 230, 40, `Export lab log (${nLab})`, () => RunLog.export(CONFIG.lab.logKey));
@@ -14247,7 +14298,7 @@ function drawLabTable(x, y, w) {
   const T = labBenchTable();
   if (!T) { text('No bench result yet.', x, y + 14, 12, COLORS.uiDim, 'left', '600'); return; }
   const env = T.env || {}, gpu = String(env.gpu || '').replace(/^ANGLE \(|\)$/g, '').replace(/Direct3D.*$/, '').trim();
-  text(`${T.quick ? 'QUICK' : 'FULL'} BENCH · ${labDate(T.started)}${T.stopped ? ' · stopped' : ''}`, x, y, 11, COLORS.cyan, 'left', '800');
+  text(`${T.kind === 'tint' ? 'TINT A/B' : T.kind === 'quick' ? 'QUICK BENCH' : 'FULL BENCH'} · ${labDate(T.started)}${T.stopped ? ' · stopped' : ''}`, x, y, 11, COLORS.cyan, 'left', '800');
   fitText(`${env.hz ? env.hz + ' Hz' : '? Hz'} · cap ${env.cap ? env.cap : 'off'} · ${gpu || 'GPU unknown'}`, x + w, y, w * 0.55, 11, COLORS.uiDim, 'right', '600');
   const cols = [['Scene', 0, 'left'], ['FPS', 186, 'right'], ['p95', 230, 'right'], ['p99', 274, 'right'], ['max', 318, 'right'], ['>25', 362, 'right'], ['>50', 406, 'right'], ['JS95', 458, 'right'], ['tint', 512, 'right']];
   const yy = y + 24;
@@ -14262,6 +14313,7 @@ function drawLabTable(x, y, w) {
     vals.forEach(([v, c], k) => text(String(v), x + cols[k + 1][1], ry, 12, c, 'right', '700'));
   });
   const y2 = yy + 22 + T.results.length * 21 + 6;
+  if (T.results.length > 7) return;   // no room for the legend under 8 rows
   ctx.font = `500 11px ${FONT_UI}`;
   wrapLines('ms per frame (p95 = 95% of frames were faster). >25 / >50 = frames longer than 25 / 50 ms. JS95 = our own code per frame; a long frame with short JS is the GPU or the browser. tint = most tinted bodies (frost, fire, hit flash) in one frame.', w).forEach((ln, i) => text(ln, x, y2 + i * 14, 11, COLORS.uiDim, 'left', '500'));
 }
@@ -14271,8 +14323,8 @@ function drawLabHud() {
   const L = G.lab; if (!L) return;
   let label = 'LAB', x = 930, y = 14, w = 110;   // a Lab stage: a short pill between the boss bar (360-920) and the Embers
   if (L.mode === 'bench' && Lab.bench) {   // the bench: nobody plays, so its line may sit on the floor
-    const sc = CONFIG.lab.bench[Lab.bench.i];
-    label = `LAB BENCH ${Lab.bench.i + 1}/${CONFIG.lab.bench.length} · ${sc.name} · ${Math.max(0, Math.ceil(L.opts.limit - G.room.t))} s · Esc stops`;
+    const sc = Lab.bench.list[Lab.bench.i];
+    label = `LAB BENCH ${Lab.bench.i + 1}/${Lab.bench.list.length} · ${labSceneName(sc, sc.tint)} · ${Math.max(0, Math.ceil(L.opts.limit - G.room.t))} s · Esc stops`;
     w = measureW(label, 11, '800') + 20; x = 640 - w / 2; y = 626;   // the floor's bottom edge, clear of toasts and banners
   }
   roundRectPath(ctx, x, y, w, 20, 10); ctx.fillStyle = 'rgba(8,30,38,0.85)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(95,243,255,0.6)'; ctx.stroke();
