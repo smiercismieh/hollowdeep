@@ -9,7 +9,7 @@
 
 - [x] 0. Repo, gałąź, wznowienia, lektura docs
 - [x] 1. Rada: `docs/council/` (5 person)
-- [ ] A. E: hub i ekonomia: rada → decyzja 001 → buildy
+- [ ] A. E: hub i ekonomia: rada → decyzja 001 (zrobione) → E1 0.97.29 (zrobione) → E2 0.97.30 Odłamki + Kuźnia → E3 0.97.31 krzywa Paktu 0
 - [ ] B. F: warianty broni
 - [ ] C. D.2: Wrathful Lords III
 - [ ] D. (opcjonalnie) karta wyniku / seed tygodnia / siatka celów
@@ -17,11 +17,15 @@
 
 ## Zrobione (commity, tagi)
 
-(nic jeszcze)
+UWAGA: proxy sesji odrzuca push tagów (HTTP 403, także przez API). Tagi są tylko lokalnie; mapa wersja → commit w tabeli niżej i w REPORT.md (Maciej może je założyć sam).
+
+| Wersja | Commit | Co |
+|---|---|---|
+| 0.97.29 | a5879e2 | E1: hub 12 miejsc, Augury, Exile, bramki Paktu, saveVersion 5 |
 
 ## Następne
 
-Rada nad E (brief w `docs/decisions/001-*.md` po decyzji).
+E2 (0.97.30): Odłamki + Kuźnia w Threshold według decyzji 001.
 
 ## Otwarte decyzje / DO DECYZJI MAĆKA
 
