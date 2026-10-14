@@ -1,0 +1,6 @@
+{
+  "name": "hollowdeep",
+  "private": true,
+  "scripts": { "build": "python tools/build.py --check", "test": "node tests/regression.js", "balance": "node tests/regression.js --balance" },
+  "devDependencies": { "playwright": "^1.48.0" }
+}

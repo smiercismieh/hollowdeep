@@ -1,0 +1,85 @@
+// =====================================================================================
+// §3 INPUT
+// =====================================================================================
+const URLP = new URLSearchParams(location.search);
+const DEBUG = URLP.get('debug') === '1';
+
+const Input = {
+  keys: new Set(),
+  mouseX: 640, mouseY: 360, lmb: false, rmb: false,
+  // press timestamps on G.clock; consumed by setting to -1e9
+  attackAt: -1e9, specialAt: -1e9, dashAt: -1e9,
+  mx: 0, my: 0, aimX: 640, aimY: 360,
+  clear() { this.keys.clear(); this.lmb = false; this.rmb = false; },
+};
+
+function toLogical(clientX, clientY) {
+  return { x: (clientX - View.offX) / View.scale, y: (clientY - View.offY) / View.scale };
+}
+
+window.addEventListener('keydown', e => {
+  if (WIKI_MODE) return;   // the wiki page has its own controls
+  const c = e.code;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(c)) e.preventDefault();
+  if (e.repeat) { Input.keys.add(c); return; }
+  Input.keys.add(c);
+  if (c === 'Space' || c === 'ShiftLeft' || c === 'ShiftRight') Input.dashAt = G.clock;
+  if (c === 'Escape' && G.settingsOpen) { G.settingsOpen = false; return; }
+  if ((c === 'Escape' || c === 'Enter') && G.state === 'hub' && G.pactOpen && !G.hubConfirm) { G.pactOpen = false; Sfx.play('ui'); return; }   // 0.97.23: the Pact screen
+  if ((c === 'Escape' || c === 'Enter') && G.state === 'hub' && G.labOpen && !G.hubConfirm) { if (c === 'Escape') { G.labOpen = false; Sfx.play('ui'); } return; }   // 0.97.26: the Lab screen (Enter does not descend under it)
+  // run summary: Enter = run again, Esc = back to the hub (once the buttons are shown)
+  if ((G.state === 'dead' || G.state === 'complete') && G.summary && G.deathT > (G.summary.victory ? 0.6 : 0.9)) {
+    if (c === 'Enter') { Sfx.play('ui'); startGame(); return; }
+    if (c === 'Escape') { Sfx.play('ui'); goHub(); return; }
+  }
+  if (c === 'Escape') togglePause();
+  if (c === 'KeyM') { Sfx.setMuted(!opt('muted')); toast(opt('muted') ? 'Sound muted' : 'Sound on'); }
+  if (G.settingsOpen) return;   // the settings panel is modal
+  if (c === 'Enter' && G.state === 'title') { Sfx.init(); goHub(); }
+  else if (c === 'Enter' && G.state === 'hub' && !G.hubConfirm) startGame();
+  if (c === 'Escape' && G.state === 'hub' && G.hubConfirm) G.hubConfirm = false;
+  if (G.state === 'boon' && G.boonOffer && G.boonOffer.t > 0.25) {
+    if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3') { Sfx.play('ui'); choosePick(+c.slice(5) - 1); return; }   // 0.97.19: the first swap asks once
+    const asking = G.boonOffer.confirm !== undefined && G.boonOffer.confirm !== null;
+    if (c === 'Escape' && asking) G.boonOffer.confirm = null;
+    if (c === 'KeyR' && !asking) rerollBoons();
+    if (c === 'KeyX' && !asking) skipBoons();   // 0.97.10
+  }
+  if (DEBUG) debugKey(c);
+});
+window.addEventListener('keyup', e => { Input.keys.delete(e.code); });
+window.addEventListener('mousemove', e => {
+  const p = toLogical(e.clientX, e.clientY); Input.mouseX = p.x; Input.mouseY = p.y;
+});
+window.addEventListener('mousedown', e => {
+  if (WIKI_MODE) return;
+  Sfx.init();
+  const p = toLogical(e.clientX, e.clientY); Input.mouseX = p.x; Input.mouseY = p.y;
+  // an open "all boons" panel closes on any click outside it (the click still attacks)
+  if (G.boonsExpanded && G.boonUi) {
+    const inR = q => q && p.x >= q.x && p.x <= q.x + q.w && p.y >= q.y && p.y <= q.y + q.h;
+    if (!inR(G.boonUi.panel) && !inR(G.boonUi.chip)) G.boonsExpanded = false;
+  }
+  if (e.button === 0) {
+    if (UI.click(p.x, p.y)) return;          // menu buttons swallow the click
+    Input.lmb = true; Input.attackAt = G.clock;
+  } else if (e.button === 2) { Input.rmb = true; Input.specialAt = G.clock; }
+  canvas.focus();
+});
+window.addEventListener('mouseup', e => {
+  if (e.button === 0) { Input.lmb = false; if (G.sliderDrag) { G.sliderDrag = false; Sfx.play('ui'); } }
+  if (e.button === 2) Input.rmb = false;
+});
+window.addEventListener('contextmenu', e => { if (!WIKI_MODE) e.preventDefault(); });
+window.addEventListener('blur', () => { if (WIKI_MODE) return; Input.clear(); if (G.state === 'play') pauseGame(); });
+document.addEventListener('visibilitychange', () => { if (!WIKI_MODE && document.hidden) { Input.clear(); if (G.state === 'play') pauseGame(); } });
+
+function readHumanInput() {
+  const k = Input.keys;
+  let mx = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0);
+  let my = (k.has('KeyS') ? 1 : 0) - (k.has('KeyW') ? 1 : 0);
+  const l = Math.hypot(mx, my); if (l > 0) { mx /= l; my /= l; }
+  Input.mx = mx; Input.my = my; Input.aimX = Input.mouseX; Input.aimY = Input.mouseY;
+  return Input;
+}
+

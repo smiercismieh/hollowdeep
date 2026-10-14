@@ -1,0 +1,1388 @@
+// Hollowdeep regression suite (headless Chromium via Playwright).
+//   node tests/regression.js              -> fast suite (~2-3 min)
+//   node tests/regression.js --balance    -> also mortal bot runs (weapon x seed table, slower)
+// Needs: npm i playwright (or a global install). Set CHROMIUM_PATH to use a specific browser.
+// Tests the BUILT file: run `python tools/build.py` first.
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+
+const FILE = 'file://' + path.resolve(__dirname, '..', 'dist', 'hollowdeep.html');
+const BALANCE = process.argv.includes('--balance');
+const exe = process.env.CHROMIUM_PATH || ['/opt/pw-browsers/chromium'].find(p => fs.existsSync(p));
+
+let failures = 0;
+const check = (name, ok, info) => {
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${info !== undefined ? '  ' + JSON.stringify(info) : ''}`);
+  if (!ok) failures++;
+};
+
+(async () => {
+  const browser = await chromium.launch(exe ? { executablePath: exe } : {});
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(FILE + '?seed=5');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload(); await page.waitForTimeout(400);
+
+  // --- boot -------------------------------------------------------------------------------
+  const boot = await page.evaluate(() => ({ state: HD.G.state, version: typeof VERSION === 'string' ? VERSION : null }));
+  check('boot: title screen, VERSION defined', boot.state === 'title' && !!boot.version, boot);
+
+  // --- meta / save ------------------------------------------------------------------------
+  const meta = await page.evaluate(() => {
+    HD.setManual(true); HD.Save.reset(); HD.Save.data.embers = 500;
+    const bought = HD.buyUpgrade('vigor') && HD.buyUpgrade('arsenal');
+    HD.setWeapon('bow'); HD.Save.data.embers = 123; HD.Save.write();
+    HD.Save.load();
+    const persisted = HD.Save.data.embers === 123 && HD.Save.data.upgrades.vigor === 1 && HD.Save.data.weapon === 'bow';
+    localStorage.setItem(HD.CONFIG.meta.saveKey, JSON.stringify({ version: HD.CONFIG.meta.saveVersion, embers: -5, upgrades: { vigor: 99, bogus: 3 }, weapon: 'axe' }));
+    HD.Save.load();
+    const sanitized = HD.Save.data.embers === 0 && HD.Save.data.upgrades.vigor === 5 && !HD.Save.data.upgrades.bogus && HD.Save.data.weapon === 'blade';
+    localStorage.setItem(HD.CONFIG.meta.saveKey, '{garbage'); HD.Save.load();
+    const garbage = HD.Save.data.embers === 0;
+    HD.Save.data.settings.volume = 0.3; HD.Save.data.embers = 50; HD.Save.reset();
+    const resetKeepsSettings = HD.Save.data.embers === 0 && HD.Save.data.settings.volume === 0.3;
+    // an older save version is incompatible: progress restarts, settings stay, the notice shows once
+    localStorage.setItem(HD.CONFIG.meta.saveKey, '{"version":1,"embers":900,"upgrades":{"vigor":3},"settings":{"volume":0.4}}');
+    HD.Save.wasReset = false; HD.Save.load();
+    // version 2 (0.72-0.81) is old now too
+    const v1 = HD.Save.wasReset; localStorage.setItem(HD.CONFIG.meta.saveKey, '{"version":2,"embers":700,"upgrades":{"might":2},"settings":{"volume":0.4}}');
+    HD.Save.wasReset = false; HD.Save.load();
+    const v2 = HD.Save.wasReset; localStorage.setItem(HD.CONFIG.meta.saveKey, '{"version":3,"embers":900,"upgrades":{"arsenal":1,"sorcery":1},"settings":{"volume":0.4}}');   // 0.97.18: version 3 (0.82-0.97.17) is old too
+    HD.Save.wasReset = false; HD.Save.load();
+    const oldVersionReset = v1 && v2 && HD.Save.wasReset && HD.Save.data.embers === 0 && !HD.Save.data.upgrades.vigor && !HD.Save.data.upgrades.arsenal && HD.Save.data.settings.volume === 0.4
+      && JSON.parse(localStorage.getItem(HD.CONFIG.meta.saveKey)).version === HD.CONFIG.meta.saveVersion;
+    HD.Save.wasReset = false;
+    return { bought, persisted, sanitized, garbage, resetKeepsSettings, oldVersionReset };
+  });
+  check('meta: buy, persist, sanitize, garbage, reset keeps settings, old save version resets', Object.values(meta).every(Boolean), meta);
+
+  // --- bow ---------------------------------------------------------------------------------
+  const bow = await page.evaluate(() => {
+    const G = HD.G; HD.Save.reset(); HD.Save.data.embers = 999; HD.buyUpgrade('arsenal'); HD.setWeapon('bow');
+    HD.newRun(7); G.state = 'play'; HD.setGod(true); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5);
+    for (let i = 0; i < 3; i++) HD.spawn('husk'); HD.step(70);
+    const es = G.enemies.slice(0, 3), p = G.player;
+    const pin = () => { es.forEach((e, i) => { e.x = 700 + i * 70; e.y = 400; e.vx = e.vy = e.kvx = e.kvy = 0; if (e.state !== 'chase') { e.state = 'chase'; e.t = 0; } e.cd = 9; }); p.x = 400; p.y = 400; p.kvx = p.kvy = 0; };
+    es.forEach(e => { e.hp = e.maxHp = 5000; });
+    const inp = { mx: 0, my: 0, aimX: 1000, aimY: 400, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+    const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+    const hp = () => es.map(e => e.hp);
+    pin(); HD.step(30);
+    let h0 = hp(); inp.lmb = true; for (let i = 0; i < 60; i++) { pin(); HD.step(1); } inp.lmb = false; HD.step(1);
+    for (let i = 0; i < 40; i++) { pin(); HD.step(1); }
+    const charged = h0.map((v, i) => Math.round(v - hp()[i]));
+    HD.step(30); inp.specialAt = G.clock; HD.step(1); inp.specialAt = -1e9;
+    const fan = G.arrows.length;
+    HD.Bot.think = real; HD.setBot(false);
+    return { charged, fan };
+  });
+  check('bow: full charge pierces all three foes, fan fires 3', bow.charged.every(d => d > 30) && bow.fan === 3, bow);
+
+  // --- staff (0.96) -------------------------------------------------------------------------
+  const staff = await page.evaluate(() => {
+    const G = HD.G, W = HD.CONFIG.staff; HD.Save.reset(); HD.Save.data.embers = 999;
+    HD.setWeapon('staff'); const lockedOut = HD.Save.data.weapon === 'blade';
+    HD.buyUpgrade('sorcery'); HD.setWeapon('staff'); HD.Save.load(); const kept = HD.Save.data.weapon === 'staff';
+    HD.newRun(7); G.state = 'play'; HD.setGod(true); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5);
+    const runWeapon = G.weapon;
+    for (let i = 0; i < 3; i++) HD.spawn('husk'); HD.step(70);
+    const es = G.enemies.slice(0, 3), p = G.player;
+    let spots = [[700, 400], [770, 400], [840, 400]];
+    const pin = () => { es.forEach((e, i) => { e.x = spots[i][0]; e.y = spots[i][1]; e.vx = e.vy = e.kvx = e.kvy = 0; if (e.state !== 'chase') { e.state = 'chase'; e.t = 0; } e.cd = 9; }); p.x = 400; p.y = 400; p.kvx = p.kvy = 0; };
+    es.forEach(e => { e.hp = e.maxHp = 5000; });
+    const inp = { mx: 0, my: 0, aimX: 1000, aimY: 400, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+    const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+    const hp = () => es.map(e => e.hp);
+    pin(); HD.step(30);
+    // hold LMB for 0.95 s = 2 bursts of 3 bolts; only the first foe in line is hit (no pierce)
+    let h0 = hp(); inp.lmb = true; let maxBolts = 0;
+    for (let i = 0; i < 57; i++) { pin(); HD.step(1); maxBolts = Math.max(maxBolts, G.arrows.filter(a => a.bolt).length); }
+    inp.lmb = false; for (let i = 0; i < 50; i++) { pin(); HD.step(1); }
+    const bolts = h0.map((v, i) => Math.round(v - hp()[i])), charge = p.staff.charge;
+    // full-Charge rune on a pack: nothing at first, then all three take the full blast; Charge spent
+    spots = [[700, 400], [745, 400], [700, 445]]; pin(); HD.step(30);
+    p.staff.charge = W.chargeMax; h0 = hp(); inp.aimX = 715; inp.aimY = 415; inp.specialAt = G.clock; pin(); HD.step(1); inp.specialAt = -1e9;
+    const runes = G.runes.length, spent = p.staff.charge === 0, rr = G.runes[0] ? G.runes[0].r : 0;
+    for (let i = 0; i < 20; i++) { pin(); HD.step(1); }
+    const early = hp().every((v, i) => v === h0[i]);
+    for (let i = 0; i < 40; i++) { pin(); HD.step(1); }
+    const blast = h0.map((v, i) => Math.round(v - hp()[i])), want = W.rune.damage + W.rune.damagePerCharge * W.chargeMax;
+    // rune vs a Bulwark facing it: an empty rune is not blocked, a full one breaks the guard (from any side)
+    const B = HD.ENEMY_DEFS.bulwark, bw = { def: B, face: 0, guardDown: 0, x: 0, y: 0, r: 20, state: 'advance' };
+    const notBlocked = !B.blocks(bw, { kx: -1, ky: 0, rune: true, heavy: false }, 'special') && bw.guardDown === 0;
+    const breaks = !B.blocks(bw, { kx: 1, ky: 0, rune: true, heavy: true }, 'special') && bw.guardDown > 0;
+    // Shockwave (heavy hits) is never offered to the Staff
+    const noShock = (() => { const save = G.boons; G.boons = [{ id: 'heavy_hand', rarity: 0, mult: 1, augs: ['sunder'] }];
+      let seen = false; for (let i = 0; i < 200; i++) { const a = rollAugment(); if (a && a.id === 'shockwave') seen = true; } G.boons = save; return !seen; })();
+    HD.Bot.think = real; HD.setBot(false);
+    return { lockedOut, kept, runWeapon, boltDmg: W.bolt.damage, bolts, maxBolts, charge, runes, spent, rr, early, blast, want, notBlocked, breaks, noShock };
+  });
+  check('staff: unlock via Sorcery, bursts of 3 bolts build Charge, rune erupts late and spends it, ignores shields, breaks guard at full, no Shockwave',
+    staff.lockedOut && staff.kept && staff.runWeapon === 'staff' && staff.bolts[0] >= 6 * staff.boltDmg && staff.bolts[0] < 12 * staff.boltDmg && staff.bolts[1] === 0 && staff.charge === 6
+    && staff.runes === 1 && staff.spent && staff.early && staff.blast.every(d => d >= staff.want) && staff.notBlocked && staff.breaks && staff.noShock, staff);
+
+  // --- Cinderworks foes ------------------------------------------------------------------
+  const foes = await page.evaluate(() => {
+    const G = HD.G; HD.Save.reset(); HD.newRun(9); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    G.combatCleared = 6; enterRoom({ kind: 'interlude' }); G.pickups.length = 0; G.room.phase = 'open';
+    enterRoom({ kind: 'combat', reward: 'boon' }); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(2);
+    HD.spawn('bulwark'); HD.spawn('thrall'); HD.step(70);
+    const b = G.enemies.find(e => e.type === 'bulwark'), t = G.enemies.find(e => e.type === 'thrall');
+    b.face = 0; b.state = 'advance';
+    let h = b.hp; hitEnemy(b, 20, { kind: 'attack', kx: -1, ky: 0, kb: 0 }); const front = h - b.hp;
+    h = b.hp; hitEnemy(b, 20, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); const back = h - b.hp;
+    G.weapon = 'blade'; hitEnemy(b, 20, { kind: 'special', kx: -1, ky: 0, kb: 0, heavy: true }); const broken = b.guardDown > 0;
+    t.hp = 1; hitEnemy(t, 10, { kind: 'attack', kx: 0, ky: -1, kb: 0 }); HD.step(45);
+    return { front, back, broken, pools: G.firePools.length };
+  });
+  check('foes: bulwark blocks front / not back, special breaks guard, thrall leaves fire', foes.front === 0 && foes.back > 0 && foes.broken && foes.pools === 1, foes);
+
+  // --- Rootbound foes: Sporecap cloud, Vinelasher pull, Stalker camouflage + pounce ---------
+  const roots = await page.evaluate(() => {
+    const G = HD.G, E = HD.CONFIG.enemies; HD.Save.reset(); HD.newRun(13); G.state = 'play'; HD.setGod(false); HD.setBot(false);
+    G.combatCleared = 6; enterRoom({ kind: 'interlude' }); G.combatCleared = 12; enterRoom({ kind: 'interlude' });
+    const biome = biomeDef().id;
+    G.pickups.length = 0; G.room.phase = 'open'; enterRoom({ kind: 'combat', reward: null }); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(2);
+    const p = G.player, res = { biome }, keepHp = () => { p.hp = p.maxHp = 9999; };
+    const spawnAt = (type, dx, dy) => { G.room.phase = 'open'; G.spawns.length = 0; HD.spawn(type); HD.step(70); const e = G.enemies.filter(o => o.type === type && !o.dead).pop(); e.x = e.px = p.x + dx; e.y = e.py = p.y + dy; return e; };
+    // Sporecap: near the player it swells, then leaves a spore cloud that hurts
+    keepHp(); let e = spawnAt('sporecap', 100, 0); e.cd = 0; e.state = 'walk';
+    for (let i = 0; i < 90 && !G.firePools.some(f => f.kind === 'spore'); i++) { HD.step(1); e.x = p.x + 100; e.y = p.y; }
+    const cloud = G.firePools.find(f => f.kind === 'spore'); res.cloud = !!cloud;
+    if (cloud) { cloud.x = p.x; cloud.y = p.y; p.hurtT = 0; p.invulnT = 0; const h = p.hp; HD.step(20); res.cloudHurts = p.hp < h; }
+    HD.killAll(); HD.step(2); clearHostiles(); HD.step(1);
+    // Vinelasher: aims, locks, lashes; a hit drags the player towards it
+    keepHp(); G.arena.obstacles = []; G.arena.rects = WALL_RECTS.slice(); e = spawnAt('lasher', 0, 0); e.x = e.px = 760; e.y = e.py = 350; e.cd = 0; e.state = 'idle'; p.hurtT = 0; p.invulnT = 0;
+    let pulled = false, aimed = false;
+    for (let i = 0; i < 160 && !pulled; i++) { if (p.hurtT <= 0) { p.x = 540; p.y = 350; } HD.step(1); if (e.state === 'aim') aimed = true; if (p.pull) pulled = true; }
+    if (pulled) { const x0 = p.x; HD.step(20); res.pullDist = Math.round(p.x - x0); }
+    res.lasher = aimed && pulled && res.pullDist > 80; HD.killAll(); HD.step(2);
+    // Stalker: invisible while prowling, visible when revealing, pounce hurts, a hit reveals it
+    keepHp(); e = spawnAt('stalker', 300, 0); res.camo = !stalkerVisible(e);
+    hitEnemy(e, 1, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); res.hitReveals = stalkerVisible(e);
+    e.revealT = 0; e.cd = 0; e.state = 'prowl'; let revealed = false; const h0 = p.hp; p.hurtT = 0; p.invulnT = 0;
+    const st = [];
+    for (let i = 0; i < 240 && p.hp >= h0; i++) { HD.step(1); if (e.state === 'reveal' && stalkerVisible(e)) revealed = true; if (i % 12 === 0) st.push(e.state + Math.round(dist(e.x, e.y, p.x, p.y))); }
+    res.pounce = revealed && p.hp < h0; if (!res.pounce) res.stDbg = st.join(' ');
+    return res;
+  });
+  check('rootbound foes: sporecap cloud hurts, vinelasher pulls, stalker camo/reveal/pounce',
+    roots.biome === 'roots' && roots.cloud && roots.cloudHurts && roots.lasher && roots.camo && roots.hitReveals && roots.pounce, roots);
+
+  // --- 0.97.7: the top view is gone: no camera setting, an old save with the top view still loads ---
+  const view = await page.evaluate(() => {
+    const fresh = !('profileArt' in HD.Save.defaults().settings) && !('viewDefault' in HD.Save.defaults().settings);
+    localStorage.setItem(HD.CONFIG.meta.saveKey, JSON.stringify({ version: HD.CONFIG.meta.saveVersion, embers: 7, settings: { volume: 0.5, profileArt: false, viewDefault: 2 } }));
+    HD.Save.load(); const old = HD.Save.data.embers === 7 && HD.Save.data.settings.volume === 0.5 && !('profileArt' in HD.Save.data.settings);
+    HD.Save.reset(); HD.Save.write();
+    return { fresh, old };
+  });
+  check('settings: no view setting any more; an old save that chose the top view loads (embers and volume kept, the view key dropped)', view.fresh && view.old, view);
+
+  // --- 0.97: the Gloaming Court: guard / parry / riposte, lancer lane, returning crescent, sunshafts, duel, columns ---
+  const court = await page.evaluate(() => {
+    const G = HD.G, res = {}; let ex = null;
+    try {
+      HD.Save.reset(); HD.newRun(31); G.state = 'play'; HD.setGod(false); HD.setBot(false);
+      G.biome = 2; G.biomeCleared = 6; enterRoom({ kind: 'interlude' }); G.pickups.length = 0; G.room.phase = 'open';
+      res.biome = biomeDef().id;
+      enterRoom({ kind: 'combat', reward: 'boon' });
+      res.columns = G.arena.obstacles.length > 0 && G.arena.obstacles.every(o => o.column || o.fallen);
+      res.shafts = G.shafts.length;
+      HD.killAll(); G.spawns.length = 0; G.waveCount = 99; G.waveDelay = 1e9; HD.step(2);
+      const p = G.player, keep = () => { p.hp = p.maxHp = 9999; p.hurtT = 0; p.invulnT = 0; };
+      keep();
+      // Oathknight: front hit into the stance is parried and answered; a side hit lands; the Blade special breaks it
+      const k = makeEnemy('oathknight', 600, 300); k.age = 1; G.enemies.push(k);
+      p.x = p.px = 690; p.y = p.py = 300; k.face = 0; k.state = 'guard'; k.t = 0.5;
+      let h = k.hp; hitEnemy(k, 20, { kind: 'attack', kx: -1, ky: 0, kb: 0 }); res.parried = h - k.hp === 0 && k.state === 'riposte_w';
+      let hp = p.hp; HD.step(Math.ceil((k.def.cfg.riposteWindup + k.def.cfg.riposteTime) * 60) + 4); res.riposteHurts = p.hp < hp;
+      keep(); k.state = 'guard'; k.t = 0.5; k.face = 0; h = k.hp; hitEnemy(k, 20, { kind: 'attack', kx: 0, ky: 1, kb: 0 }); res.sideLands = k.hp < h;
+      k.state = 'guard'; k.t = 0.5; G.weapon = 'blade'; h = k.hp; hitEnemy(k, 20, { kind: 'special', kx: -1, ky: 0, kb: 0, heavy: true }); res.broken = k.state === 'stagger' && k.hp < h;
+      k.state = 'guard'; k.t = 0.05; h = k.hp; hitEnemy(k, 20, { kind: 'attack', kx: -1, ky: 0, kb: 0 }); res.raiseLands = k.hp < h;   // still raising: not parrying yet
+      // a two-cut combo hurts when you stand in the arc
+      keep(); k.state = 'stalk'; k.cd = 0; k.t = 0; k.guardCd = 99; p.x = p.px = 660; p.y = p.py = 300; hp = p.hp;
+      for (let i = 0; i < 120 && p.hp === hp; i++) { p.hurtT = 0; HD.step(1); }
+      res.cutHurts = p.hp < hp; G.enemies.length = 0;
+      // Dusk Lancer: thrust along the locked lane
+      keep(); const l = makeEnemy('lancer', 400, 300); l.age = 1; G.enemies.push(l); p.x = p.px = 640; p.y = p.py = 300; l.state = 'aim'; l.t = 0; l.dir = 0; hp = p.hp;
+      HD.step(Math.ceil((l.def.cfg.aimTime + l.def.cfg.thrustTime) * 60) + 3); res.thrustHurts = p.hp < hp && l.state === 'exposed'; G.enemies.length = 0;
+      // Crescent Adept: out, back, caught; hurts on the way
+      keep(); const a = makeEnemy('adept', 300, 300); a.age = 1; G.enemies.push(a); p.x = p.px = 520; p.y = p.py = 300; a.state = 'aim'; a.t = 0; a.aimDir = 0; hp = p.hp;
+      HD.step(Math.ceil(a.def.cfg.castTime * 60) + 2); res.thrown = G.projectiles.filter(q => q.kind === 'crescent').length === 1;
+      let turned = false; for (let i = 0; i < 60 * 4 && G.projectiles.length; i++) { a.state = 'recover'; a.t = 0; a.x = 300; a.y = 300; HD.step(1); if (G.projectiles[0] && !G.projectiles[0].out) turned = true; }
+      res.crescentReturns = turned && G.projectiles.length === 0; res.crescentHurts = p.hp < hp; G.enemies.length = 0;
+      // sunshaft: the flare hurts the player and the foes standing in it
+      keep(); const f = makeEnemy('oathknight', 900, 400); f.age = 1; G.enemies.push(f); f.state = 'stagger'; f.stunT = 9; p.x = p.px = 900; p.y = p.py = 420; hp = p.hp; h = f.hp;
+      G.room.phase = 'fighting'; G.shafts = [{ x: 900, y: 410, vx: 0, vy: 0, state: 'idle', t: 0, cd: 0, k: 0, fade: 1 }];
+      HD.step(Math.ceil(CONFIG.court.shafts.kindle * 60) + 4); res.sunHurts = p.hp < hp; res.sunBurnsFoes = f.hp < h;
+      res.sunSrc = (RunLog.cur && JSON.stringify(RunLog.cur).includes('Sunshaft')) || null;
+      G.enemies.length = 0; HD.step(30);
+      // columns in side view: drawn with the bodies, see-through when the player is behind
+      const col = G.arena.obstacles.find(o => o.column);
+      if (col) { p.x = p.px = col.x + 20; p.y = p.py = col.y - 30; res.colAlpha = columnAlpha(col, col.y + col.h - columnLook(col).H); HD.renderOnce(); }
+      // the duel: chamber 3 is the Champion alone, with the boss bar
+      G.biomeCleared = 2; enterRoom({ kind: 'combat', reward: 'boon' }); res.duel = G.duel === true;
+      for (let i = 0; i < 200 && !G.enemies.length; i++) HD.step(1);
+      res.duelFoes = G.enemies.map(e => e.type).join(','); HD.renderOnce();
+      // every state renders
+      const ST = { oathknight: ['stalk', 'guard', 'cut_w', 'cut', 'riposte_w', 'riposte', 'recover', 'stagger'], champion: ['stalk', 'guard', 'cut_w', 'cut', 'riposte_w', 'riposte', 'lunge_w', 'lunge', 'flare_w', 'recover', 'stagger'],
+        lancer: ['move', 'aim', 'thrust', 'exposed', 'sweep_w', 'sweep_r', 'stagger'], adept: ['move', 'aim', 'recover', 'stagger'] };
+      G.enemies.length = 0;
+      {
+        for (const [t, list] of Object.entries(ST)) for (const st of list) for (const tt of [0, 0.1, 0.4]) for (const cut of [0, 1, 2]) {
+          const e = makeEnemy(t, 640, 360); e.age = 1; e.state = st; e.t = tt; e.cut = Math.min(cut, (e.def.cfg.cuts || [0]).length - 1); e.face = e.dir = e.aimDir = tt * 5; e.zx = 640; e.zy = 360; e.recT = 0.7;
+          if (tt === 0.4) { e.burn = { t: 1, dps: 5, left: 2 }; e.hp = e.maxHp / 2; }
+          G.enemies.push(e); HD.renderOnce(); G.enemies.length = 0;
+        } }
+    } catch (e) { ex = String(e && e.stack || e); }
+    return { ex, ...res };
+  });
+  check('court: biome 4 layout + sunshafts, guard parries the front (riposte), side / raising / break land, cuts, lancer thrust, crescent out-and-back, sun flare hurts both sides, duel = Champion, columns see-through, all states render',
+    !court.ex && court.biome === 'court' && court.columns && court.shafts >= 1 && court.parried && court.riposteHurts && court.sideLands && court.broken && court.raiseLands && court.cutHurts
+    && court.thrustHurts && court.thrown && court.crescentReturns && court.crescentHurts && court.sunHurts && court.sunBurnsFoes && court.colAlpha < 1 && court.duel && court.duelFoes === 'champion', court);
+
+  // --- 0.97.1: The Eclipsed King: phases, guard (parry -> riposte, break -> ×1.5), Rend X, pillars, waves, crescents, all states ---
+  const king = await page.evaluate(() => {
+    const G = HD.G, res = {}; let ex = null;
+    try {
+      HD.Save.reset(); HD.newRun(41); G.state = 'play'; HD.setGod(false); HD.setBot(false);
+      G.biome = 3; G.biomeCleared = 6; G.combatCleared = 24; enterRoom({ kind: 'boss' });
+      const k = bossOf(), K = CONFIG.king, p = G.player, keep = () => { p.hp = p.maxHp = 9999; p.hurtT = 0; p.invulnT = 0; };
+      res.boss = k && k.type; res.exitDoor = G.doors.length === 1 && G.doors[0].kind === 'exit' && G.doors[0].sealed;
+      HD.step(Math.ceil(K.introTime * 60) + 5); res.awake = !k.untargetable;
+      keep(); k.cds = { combo: 99, lunge: 99, backstep: 99, sunwave: 99, pillars: 99, crescents: 99, rend: 99 }; k.guardCd = 99;
+      // guard: a front hit is parried and answered; the Blade special breaks it and he takes ×1.5
+      p.x = p.px = k.x + 90; p.y = p.py = k.y; k.face = 0; k.state = 'guard'; k.t = 0.5;
+      let h = k.hp; hitEnemy(k, 20, { kind: 'attack', kx: -1, ky: 0, kb: 0 }); res.parried = k.hp === h && k.state === 'riposte_w';
+      let hp = p.hp; HD.step(Math.ceil((K.guard.riposteWindup + K.guard.riposteTime) * 60) + 4); res.riposteHurts = p.hp < hp;
+      keep(); k.state = 'guard'; k.t = 0.5; k.face = Math.atan2(p.y - k.y, p.x - k.x); G.weapon = 'blade';
+      hitEnemy(k, 20, { kind: 'special', kx: Math.cos(k.face + Math.PI), ky: Math.sin(k.face + Math.PI), kb: 0, heavy: true }); res.broken = k.state === 'stagger' && k.vuln === K.guard.breakVuln;
+      h = k.hp; hitEnemy(k, 20, { kind: 'combo', kx: 1, ky: 0, kb: 0 }); res.vulnDmg = h - k.hp;   // a plain 20 hit while broken
+      HD.step(Math.ceil(K.guard.breakStun * 60) + 3); res.vulnEnds = k.vuln === 1;
+      // phases: 66% -> 2, 33% -> 3
+      k.hp = k.maxHp * 0.6; onBossDamaged(k); res.p2 = k.phase === 2; HD.step(Math.ceil(K.phaseTransition * 60) + 2);
+      k.hp = k.maxHp * 0.3; onBossDamaged(k); res.p3 = k.phase === 3; HD.step(Math.ceil(K.phaseTransition * 60) + 2);
+      // the Rend: standing on the X hurts, standing between its arms does not
+      keep(); p.x = p.px = 640; p.y = p.py = 400; k.cds.rend = 0; k.state = 'idle'; k.idleT = 0; for (const c in k.cds) if (c !== 'rend') k.cds[c] = 99;
+      for (let i = 0; i < 40 && k.state !== 'rend_w'; i++) HD.step(1);
+      res.rendStarts = k.state === 'rend_w'; hp = p.hp;
+      HD.step(Math.ceil(bossT(k, K.rend.windup) * 60) + 2); res.rendHurts = p.hp < hp;
+      for (let i = 0; i < 90 && k.state !== 'rend_w'; i++) HD.step(1);
+      keep(); const off = k.rendA + Math.PI / 4; p.x = p.px = k.rendX + Math.cos(off) * 90; p.y = p.py = k.rendY + Math.sin(off) * 90; hp = p.hp;
+      HD.step(Math.ceil(bossT(k, K.rend.windup) * 60) + 2); res.rendMisses = p.hp === hp;
+      for (let i = 0; i < 200 && !(k.state === 'recover' && k.spent); i++) { keep(); HD.step(1); }
+      res.spent = k.spent && k.vuln === K.rend.vulnAfter;
+      // pillars, sunwaves and crescents come out
+      for (const [a, st] of [['pillars', 'pillars_w'], ['sunwave', 'sunwave_w'], ['crescents', 'crescent_w']]) {
+        keep(); k.state = 'idle'; k.idleT = 0; k.spent = false; k.vuln = 1; for (const c in k.cds) k.cds[c] = c === a ? 0 : 99; p.x = p.px = k.x + 320; p.y = p.py = k.y + 40;
+        for (let i = 0; i < 160 && k.state !== 'recover'; i++) HD.step(1);
+        res[a] = a === 'pillars' ? G.hazards.filter(z => z.kind === 'sun').length : G.projectiles.filter(q => q.kind === (a === 'sunwave' ? 'sunwave' : 'crescent')).length;
+        HD.renderOnce();
+      }
+      // every state renders, all phases
+      const ST = ['intro', 'transition', 'idle', 'combo_w', 'combo', 'guard', 'riposte_w', 'riposte', 'lunge_w', 'lunge', 'spin_w', 'backstep', 'sunwave_w', 'pillars_w', 'crescent_w', 'vanish', 'rend_w', 'rend', 'recover', 'stagger'];
+      G.enemies.length = 0;
+      {
+        for (const st of ST) for (const ph of [1, 2, 3]) for (const tt of [0, 0.2, 0.7]) {
+          const e = makeEnemy('king', 640, 330); e.age = 1; e.state = st; e.t = tt; e.phase = ph; e.cut = ph; e.cuts = ph + 2; e.dir = e.face = tt * 4; e.zx = 640; e.zy = 330;
+          e.rendX = 700; e.rendY = 400; e.rendA = 0.5; e.recT = 1; e.spent = tt > 0.5; e.alpha = st === 'vanish' ? 0.5 : 1;
+          G.enemies.push(e); HD.renderOnce(); G.enemies.length = 0;
+        } }
+    } catch (e) { ex = String(e && e.stack || e); }
+    return { ex, ...res };
+  });
+  check('king: final boss of the court (exit door), guard parries -> riposte, special breaks -> ×1.5, phases 2 / 3, Rend X hurts on the cross only, spent ×1.3, pillars / waves / crescents, all states render',
+    !king.ex && king.boss === 'king' && king.exitDoor && king.awake && king.parried && king.riposteHurts && king.broken && king.vulnDmg === 30 && king.vulnEnds && king.p2 && king.p3
+    && king.rendStarts && king.rendHurts && king.rendMisses && king.spent && king.pillars >= 8 && king.sunwave === 5 && king.crescents === 2, king);
+
+  // --- Thornmother (0.97.4): anchors (bark, reply, uproot ×2, regrow elsewhere), parts give nothing on kill,
+  // F2 pods hatch / are crushed by her roots, lash, F3 petals -> bared ×1.5, or the pollen wave (dash i-frames cover it) ---
+  const thorn = await page.evaluate(() => {
+    const G = HD.G, T = HD.CONFIG.thorn; HD.Save.reset(); HD.newRun(17); G.state = 'play'; HD.setGod(false); HD.setBot(false);
+    G.combatCleared = 6; enterRoom({ kind: 'interlude' }); G.combatCleared = 12; enterRoom({ kind: 'interlude' });
+    G.combatCleared = 18; G.biomeCleared = 6; enterRoom({ kind: 'boss' }); HD.step(Math.ceil(T.introTime * 60) + 5);
+    const b = G.enemies.find(e => e.def.boss), p = G.player, res = { type: b && b.type };
+    if (!b || b.type !== 'thorn') return res;
+    G.stats.critChance = 0; p.hp = p.maxHp = 9999;
+    const hold = () => { for (const k in b.cds) b.cds[k] = 99; };
+    const roots = () => G.enemies.filter(e => e.type === 'thornroot' && !e.dead);
+    const fresh = () => { p.hurtT = 0; p.invulnT = 0; };
+    hold();
+    res.anchors = roots().length; res.live = roots().every(a => a.state === 'live' && !a.untargetable);
+    res.clear = T.anchors.layouts.every(L => L.every(([x, y]) => y > b.y || Math.abs(x - b.x) >= 160));   // 0.97.5: no root behind her head in side view
+    let h = b.hp; hitEnemy(b, 20, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); res.bark = Math.round(h - b.hp);
+    // the root you cut answers with lines at you
+    const a0 = roots()[0]; p.x = a0.x + 120; p.y = a0.y; hitEnemy(a0, 10, { kind: 'attack', kx: 1, ky: 0, kb: 0 });
+    const R = HD.CONFIG.enemies.thornroot.reply; fresh(); const h0 = p.hp;
+    for (let i = 0; i < Math.ceil((R.delay + R.windup + R.active) * 60) + 4; i++) { hold(); p.x = a0.x + 120; p.y = a0.y; HD.step(1); }
+    res.replyHurts = p.hp < h0;
+    // parts: no Embers, kills or heal on kill
+    G.stats.healOnKill = 10; p.hp = 5000; const k0 = G.kills, pk0 = G.pickups.length;
+    const pos0 = roots().map(a => Math.round(a.x) + ',' + Math.round(a.y)).sort().join(' ');
+    for (const a of roots()) killEnemy(a, 0);
+    res.noReward = G.kills === k0 && G.pickups.length === pk0 && p.hp === 5000; G.stats.healOnKill = 0;
+    res.uproot = b.state; HD.step(Math.ceil(T.anchors.uproot * 60) + 2); res.uprooted = b.state === 'uprooted' && b.vuln === T.anchors.uprootedMult;
+    h = b.hp; hitEnemy(b, 20, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); res.open = Math.round(h - b.hp);
+    HD.step(Math.ceil(T.anchors.uprootedTime * 60)); res.regrow = b.state === 'reroot' && roots().length === 3 && roots().every(a => a.untargetable);
+    res.moved = roots().map(a => Math.round(a.x) + ',' + Math.round(a.y)).sort().join(' ') !== pos0;
+    HD.step(Math.ceil(T.anchors.reroot * 60) + 2); res.barkBack = b.vuln === T.bark && roots().every(a => a.state === 'live');
+    // phase 2: roots wither, pods land and hatch; her roots crush a pod in their path
+    hold(); b.hp = Math.floor(b.maxHp * T.phaseThresholds[0]) + 5; hitEnemy(b, 50, { kind: 'attack', kx: 1, ky: 0, kb: 0 });
+    HD.step(Math.ceil(T.phaseTransition * 60) + 2); res.p2 = b.phase === 2 && roots().length === 0 && b.vuln === 1;
+    hold(); b.cds.pods = 0; b.state = 'idle'; b.idleT = 0; p.x = b.x + 220; p.y = b.y; let pods = 0; HD.step(1);
+    for (let i = 0; i < 150; i++) { hold(); HD.step(1); pods = Math.max(pods, G.enemies.filter(e => e.type === 'broodpod' && !e.dead).length); }
+    res.pods = pods;
+    for (let i = 0; i < Math.ceil(HD.CONFIG.enemies.broodpod.grow * 60) + 30; i++) { hold(); b.state = 'idle'; b.idleT = 9; HD.step(1); }
+    res.hatched = countType('sporecap'); for (const e of G.enemies) if (e.type === 'sporecap') { e.dead = true; }
+    HD.step(1);
+    const pd = makeEnemy('broodpod', b.x + 200, b.y); G.enemies.push(pd); p.x = b.x + 300; p.y = b.y + 5;
+    hold(); b.cds.roots = 0; b.state = 'idle'; b.idleT = 0; HD.step(1);
+    for (let i = 0; i < 80 && !pd.dead; i++) { hold(); HD.step(1); }
+    res.crushed = pd.dead && pd.crushed === true;
+    // lash
+    for (let i = 0; i < 60; i++) { hold(); b.state = 'idle'; b.idleT = 9; HD.step(1); }
+    hold(); b.cds.lash = 0; b.state = 'idle'; b.idleT = 0; p.x = b.x + 150; p.y = b.y; fresh(); const h1 = p.hp; HD.step(1);
+    for (let i = 0; i < 70; i++) { hold(); p.x = b.x + 150; p.y = b.y; HD.step(1); }
+    res.lashHurts = p.hp < h1;
+    // phase 3: petals -> bared; then a charge runs out -> pollen wave
+    hold(); b.state = 'idle'; b.hp = Math.floor(b.maxHp * T.phaseThresholds[1]) + 5; hitEnemy(b, 50, { kind: 'attack', kx: 1, ky: 0, kb: 0 });
+    HD.step(Math.ceil(T.phaseTransition * 60) + 2); res.p3 = b.phase === 3;
+    hold(); b.cds.bloom = 0; b.state = 'idle'; b.idleT = 0; HD.step(2);
+    const petals = () => G.enemies.filter(e => e.type === 'thornpetal' && !e.dead);
+    res.petals = petals().length; res.charging = !!b.charge && b.vuln === T.bloom.bodyMult;
+    for (const pt of petals()) killEnemy(pt, 0);
+    res.bared = b.state === 'bared' && b.vuln === T.bloom.baredMult && !b.charge;
+    HD.step(Math.ceil(T.bloom.baredTime * 60) + 2); res.after = b.state === 'idle' && b.vuln === 1;
+    hold(); b.cds.bloom = 0; b.state = 'idle'; b.idleT = 0; HD.step(2);
+    p.x = b.x + 300; p.y = b.y; fresh(); const h2 = p.hp; let wave = null;
+    for (let i = 0; i < Math.ceil(T.bloom.charge * 60) + 120 && !(wave && wave.r > 330); i++) { hold(); b.state = b.state === 'burst' ? 'burst' : 'idle'; b.idleT = 9; p.x = b.x + 300; p.y = b.y; HD.step(1); wave = G.rings.find(r => r.kind === 'pollen'); }
+    res.wave = !!wave; res.waveHurts = p.hp < h2;
+    // a dash's i-frames cover the band: invulnerable as the band reaches you = no hit
+    HD.step(90); G.rings.length = 0; fresh(); b.cds.bloom = 0; b.state = 'idle'; b.idleT = 0; HD.step(2); const h3 = p.hp; let dodged = false;
+    for (let i = 0; i < Math.ceil(T.bloom.charge * 60) + 120; i++) {
+      hold(); b.state = b.state === 'burst' ? 'burst' : 'idle'; b.idleT = 9; p.x = b.x - 300; p.y = b.y; const w = G.rings.find(r => r.kind === 'pollen' && dist(p.x, p.y, r.x, r.y) > r.r);
+      if (w && !dodged && dist(p.x, p.y, w.x, w.y) - w.r < w.thick / 2 + 12 + 11) { p.invulnT = HD.CONFIG.dash.invuln; dodged = true; }   // one frame before the band reaches you
+      HD.step(1); if (dodged && !G.rings.some(r => r.kind === 'pollen' && dist(p.x, p.y, r.x, r.y) > r.r - 40)) break;
+    }
+    res.dashSafe = dodged && p.hp === h3;
+    for (let i = 0; i < 90; i++) { hold(); HD.step(1); }   // let the wave reach the walls
+    const lr = RunLog.room, f = lr && lr.fight;   // 0.97.6: the log saw the fight
+    res.log = !!(f && f.who === 'thorn' && f.st.uprooted >= 1 && f.st.bared >= 1 && f.st.burst >= 1 && f.st.lash >= 1 && f.pt[1] !== undefined && f.pt[2] !== undefined
+      && f.dmg.exposed > 0 && f.dmg.armored > 0 && f.dmg.parts > 0 && lr.ev['broke:thornroot'] >= 3 && lr.ev['hatched:broodpod'] >= 1 && lr.ev['crushed:broodpod'] >= 1 && lr.ev['broke:thornpetal'] >= 4 && lr.ev['pollen:missed'] >= 1);
+    return res;
+  });
+  check('thornmother: 3 roots (none behind her head), bark ×0.35, cut root answers, parts give no kill / Embers / heal, all cut = uprooted ×2 then regrow elsewhere; F2 pods hatch, her roots crush pods, lash; F3 petals -> bared ×1.5, pollen wave hurts, dash i-frames cover it; the run log records states, phases, damage classes and part events',
+    thorn.type === 'thorn' && thorn.anchors === 3 && thorn.live && thorn.clear && thorn.bark === 7 && thorn.replyHurts && thorn.noReward && thorn.uproot === 'uproot' && thorn.uprooted && thorn.open === 40
+    && thorn.regrow && thorn.moved && thorn.barkBack && thorn.p2 && thorn.pods === 2 && thorn.hatched >= 1 && thorn.crushed && thorn.lashHurts
+    && thorn.p3 && thorn.petals === 4 && thorn.charging && thorn.bared && thorn.after && thorn.wave && thorn.waveHurts && thorn.dashSafe && thorn.log, thorn);
+
+  // --- run log: an unfinished run (tab closed) is recovered as 'quit' on the next start ----
+  const recov = await page.evaluate(() => {
+    const G = HD.G; localStorage.removeItem(RunLog.key); RunLog.n = -1; RunLog.cur = null;
+    HD.Save.reset(); HD.newRun(23); G.state = 'play'; HD.step(30);
+    RunLog.checkpoint(); RunLog.cur = null;   // as if the page went away mid-run
+    RunLog.recover(); const runs = RunLog.load();
+    return { n: runs.length, result: runs[0] && runs[0].result, rooms: runs[0] && runs[0].rooms.length, left: localStorage.getItem(RunLog.key + '.cur') };
+  });
+  check('run log: unfinished run recovered as quit', recov.n === 1 && recov.result === 'quit' && recov.rooms >= 1 && recov.left === null, recov);
+
+  // --- Kiln (0.97.2): armored front, valves on the back fill Pressure, overheat window, phase floor,
+  // Stokers bleed Pressure, meltdown lava from the walls; never beams while a lava wedge is down -----
+  const kiln = await page.evaluate(() => {
+    const G = HD.G, K = HD.CONFIG.kiln; HD.Save.reset(); HD.newRun(11); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    G.combatCleared = 6; enterRoom({ kind: 'interlude' }); G.pickups.length = 0; G.room.phase = 'open';
+    enterRoom({ kind: 'boss' }); HD.step(Math.ceil(K.introTime * 60) + 10);
+    const k = G.enemies.find(e => e.def.boss);
+    if (!k || k.type !== 'kiln') return { err: 'no kiln', type: k && k.type };
+    G.stats.critChance = 0;
+    const hold = () => { k.state = 'idle'; k.idleT = 99; k.t = 0; for (const c in k.cds) k.cds[c] = 99; k.camp = 0; };
+    hold(); k.face = 0; G.player.x = k.x - 200; G.player.y = k.y;
+    let h = k.hp; hitEnemy(k, 20, { kind: 'attack', kx: -1, ky: 0, kb: 0 }); const front = Math.round(h - k.hp);   // travelling against its facing: a front hit
+    const p0 = k.pressure; h = k.hp; hitEnemy(k, 20, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); const back = Math.round(h - k.hp), gained = k.pressure - p0;
+    k.pressure = 99.9; k.pBudget = 16; hitEnemy(k, 20, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); HD.step(1); const blew = k.state;
+    HD.step(Math.ceil(K.overheat.windup * 60) + 2); const openState = k.state;
+    h = k.hp; hitEnemy(k, 20, { kind: 'attack', kx: -1, ky: 0, kb: 0 }); const core = Math.round(h - k.hp);
+    HD.step(Math.ceil(K.overheat.time * 60) + 2); const after = { state: k.state, vuln: k.vuln, pressure: k.pressure };
+    // phase 2 (as in a run)
+    hold(); k.hp = Math.floor(k.maxHp * K.phaseThresholds[0]) + 5; hitEnemy(k, 50, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); const p2 = k.phase === 2;
+    HD.step(Math.ceil(K.phaseTransition * 60) + 2);
+    // a Stoker that reaches its back bleeds Pressure
+    hold(); k.vx = k.vy = 0; k.pressure = 80; k.lastValveHit = G.time + 99;
+    const s = makeEnemy('stoker', k.x - Math.cos(k.face) * (k.r + 60), k.y - Math.sin(k.face) * (k.r + 60)); G.enemies.push(s);
+    for (let i = 0; i < 240 && !s.dead; i++) { hold(); k.vx = k.vy = 0; HD.step(1); }
+    const drained = { dead: s.dead, pressure: Math.round(k.pressure), n: k.drained, expect: 80 - K.stokers.drain, logged: (RunLog.room && RunLog.room.ev && RunLog.room.ev['fed:stoker']) || 0 };
+    // never beams while a lava wedge is down (phase 1 has beams)
+    k.phase = 1; k.hp = k.maxHp; let beamsDuringLava = 0;
+    for (let i = 0; i < 40; i++) {
+      G.zones.length = 0; G.zones.push({ x: k.x, y: k.y, r0: k.r + 6, a: 0, half: 0.5, t: 0, delay: 0.5, life: 4, dmg: 1, seed: 0.5 });
+      k.state = 'idle'; k.idleT = 0; for (const c in k.cds) k.cds[c] = 0; HD.step(1);
+      if (k.state === 'beams_w') beamsDuringLava++;
+      k.state = 'idle';
+    }
+    G.zones.length = 0; k.untargetable = false;
+    // meltdown: phase 3 = no armor, lava steps in from the walls and hurts
+    hold(); k.hp = Math.floor(k.maxHp * K.phaseThresholds[1]) + 5; k.phase = 2; hitEnemy(k, 50, { kind: 'attack', kx: 1, ky: 0, kb: 0 });
+    HD.step(Math.ceil(K.phaseTransition * 60) + 2);
+    const p3 = { phase: k.phase, vuln: k.vuln, melt: !!k.melt };
+    HD.setGod(false); const P = G.player; P.hp = P.maxHp; P.invulnT = 0; P.hurtT = 0;
+    for (let i = 0; i < Math.ceil(K.meltdown.stepEvery * 60) + 2; i++) { hold(); P.x = FLOOR.x0 + 10; P.y = 360; HD.step(1); }
+    const lava = { frac: k.melt && k.melt.frac, hurt: P.hp < P.maxHp, safe: k.melt && (() => { const r = kilnSafeRect(k.melt.frac); return Math.round((r.x1 - r.x0) / (r.y1 - r.y0) * 100) / 100; })() };
+    HD.setGod(true); P.x = 640; P.y = 500;
+    return { front, back, gained: Math.round(gained * 10) / 10, blew, openState, core, after, p2, drained, beamsDuringLava, p3, lava };
+  });
+  check('kiln: front x0.6, valves x1.25 fill Pressure, full Pressure overheats (core x2), resets after; Stoker bleeds Pressure; no beams while lava; meltdown lava hurts and keeps the floor proportions',
+    kiln.front === 12 && kiln.back === 25 && kiln.gained > 0 && kiln.blew === 'overheat_w' && kiln.openState === 'overheat' && kiln.core === 40 &&
+    kiln.after.state === 'idle' && kiln.after.vuln === 0.6 && kiln.after.pressure === 0 && kiln.p2 && kiln.drained.dead && kiln.drained.pressure === kiln.drained.expect && kiln.drained.n === 1 && kiln.drained.logged === 1 &&
+    kiln.beamsDuringLava === 0 && kiln.p3.phase === 3 && kiln.p3.vuln === 1 && kiln.p3.melt && kiln.lava.frac > 0 && kiln.lava.hurt && Math.abs(kiln.lava.safe - 1200 / 592) < 0.02, kiln);
+
+  // --- combo boons: offered only when ready; each effect fires ------------------------------
+  const combos = await page.evaluate(() => {
+    const G = HD.G, CB = HD.CONFIG.boons; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(41); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    enterRoom({ kind: 'combat', reward: null }); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(2);
+    const give = ids => { G.boons = ids.map(id => ({ id, rarity: 0, mult: 1 })); recalcStats(); };
+    const keep = CB.comboChance; CB.comboChance = 1;
+    give(['gale_force']); const hint = comboUnlocks('last_stand').map(c => c.id).join(',') + '|' + comboUnlocks('vitality').length;
+    give([]); let none = 0; for (let i = 0; i < 30; i++) if (rollOffers().some(c => HD.BOONS.find(b => b.id === c.id).combo)) none++;
+    give(['searing_edge', 'frostbite']); let ts = 0, other = 0;
+    for (let i = 0; i < 30; i++) for (const c of rollOffers()) { if (c.id === 'thermal_shock' && c.rarity === 3) ts++; else if (HD.BOONS.find(b => b.id === c.id).combo) other++; }
+    CB.comboChance = keep;
+    const p = G.player, place = (e, dx, dy) => { e.x = e.px = p.x + dx; e.y = e.py = p.y + dy; e.kvx = e.kvy = 0; },
+      foe = (dx, dy) => { HD.spawn('husk'); HD.step(70); const e = G.enemies[G.enemies.length - 1]; e.hp = e.maxHp = 500; place(e, dx, dy); return e; },
+      two = () => { const a = foe(0, 0), b = foe(0, 0); place(a, 120, 0); place(b, 150, 0); return [a, b]; };
+    const res = { none, ts, other, hint };
+    // Thermal Shock: burning + slowed target shatters, the neighbour takes damage
+    give(['searing_edge', 'frostbite', 'thermal_shock']); G.stats.critChance = 0;
+    let [a, b] = two(); applyBurn(a, 5); applySlow(a, 0.3, 2); let h = b.hp;
+    hitEnemy(a, 5, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); res.shock = h - b.hp;
+    HD.killAll(); HD.step(2);
+    // Arc Furnace: a crit ignites
+    give(['searing_edge', 'live_wire', 'arc_furnace']); G.stats.critChance = 1; a = foe(120, 0); a.burn = null;
+    hitEnemy(a, 5, { kind: 'chain', kx: 1, ky: 0, kb: 0 }); res.arc = !!a.burn; HD.killAll(); HD.step(2);
+    // Superconductor: chain hits slow, slowed foes crit more
+    give(['frostbite', 'static_strike', 'superconductor']); G.stats.critChance = 0; [a, b] = two(); b.slow = null;
+    chainLightning(a, 20); res.cond = !!b.slow && G.stats.slowCrit > 0; HD.killAll(); HD.step(2);
+    // Frozen Heart: getting hit slows nearby foes
+    give(['ice_ward', 'vitality', 'frozen_heart']); a = foe(60, 0); HD.setGod(false); p.hurtT = 0; p.invulnT = 0; p.hp = 200;
+    G.hurtSrc = 'Test'; hurtPlayer(5, p.x + 10, p.y); res.frozen = !!a.slow && p.hurtT > HD.CONFIG.player.hurtInvuln; HD.setGod(true); HD.killAll(); HD.step(2);
+    // Bloodrush: kills stack attack speed
+    give(['gale_force', 'heavy_hand', 'bloodrush']); a = foe(120, 0); const base = atkSpeedNow(); killEnemy(a, 0); res.rush = rushStacks() === 1 && atkSpeedNow() > base; HD.step(2);
+    // Funeral Pyre: a burning foe explodes and ignites its neighbour
+    give(['searing_edge', 'vitality', 'funeral_pyre']); [a, b] = two(); b.burn = null; applyBurn(a, 5); h = b.hp; killEnemy(a, 0);
+    res.pyre = !!b.burn && b.hp < h; HD.killAll(); HD.step(2);
+    // Slipstream: a dash strike refunds half a dash charge
+    give(['dash_strike', 'second_wind', 'slipstream']); p.dashCharges = 0; p.dashRechargeT = 0; const d = { hit: new Set(), dx: 1, dy: 0 };
+    comboOnDashStrike(p, d); comboOnDashStrike(p, d); res.slip = Math.abs(p.dashRechargeT - HD.CONFIG.dash.recharge * G.stats.dashRechargeMult * 0.5) < 1e-6;
+    return res;
+  });
+  check('combos: offered only when ready (rarity Combo), all 7 effects fire',
+    combos.hint === 'bloodrush|0' && combos.none === 0 && combos.ts === 30 && combos.other === 0 && combos.shock > 0 && combos.arc && combos.cond && combos.frozen && combos.rush && combos.pyre && combos.slip, combos);
+
+  // --- Burn stacks (0.94): one Burn per source, strongest 100%, others burnStackShare, cap ---------
+  const burn = await page.evaluate(() => {
+    const G = HD.G, B = HD.CONFIG.boons; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(47); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    enterRoom({ kind: 'combat', reward: null }); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(2);
+    G.boons = []; recalcStats(); G.stats.critChance = 0;
+    const p = G.player, foe = () => { HD.spawn('husk'); HD.step(70); const e = G.enemies[G.enemies.length - 1]; e.hp = e.maxHp = 5000; e.x = e.px = p.x + 200; e.y = e.py = p.y; return e; };
+    const a = foe(), res = { share: B.burnStackShare };
+    applyBurn(a, 10, 'searing'); res.one = [a.burn.dps, a.burn.n].join();
+    applyBurn(a, 12, 'searing'); res.same = [a.burn.dps, a.burn.n].join();
+    applyBurn(a, 6, 'wake'); res.two = [a.burn.dps, a.burn.n].join();
+    applyBurn(a, 5, 'cinder', 1); applyBurn(a, 8, 'arc'); applyBurn(a, 5, 'pyre'); res.cap = a.burn.n;
+    res.capDps = a.burn.dps;
+    HD.step(72); res.expired = !a.burn.src.cinder && !!a.burn.src.searing;
+    const b = foe(); b.burn = null; applyBurn(b, 10, 'searing', 2); applyBurn(b, 6, 'wake', 2); const h0 = b.hp;
+    HD.step(120); res.dealt = Math.round((h0 - b.hp) * 10) / 10; res.gone = (HD.step(30), !b.burn);
+    HD.killAll(); HD.step(2);
+    return res;
+  });
+  check('burn stacks: same source refreshes, other sources add at reduced share, cap, own timers, damage over time',
+    burn.one === '10,1' && burn.same === '12,1' && burn.two === String(12 + 6 * burn.share) + ',2' && burn.cap === 4 &&
+    Math.abs(burn.capDps - (12 + (8 + 6 + 5) * burn.share)) < 1e-6 && burn.expired && Math.abs(burn.dealt - 2 * (10 + 6 * burn.share)) <= (10 + 6 * burn.share) * 0.5 + 1e-6 && burn.gone, burn);
+
+  // --- augments (0.94): offered for owned boons only, one per offer, picked onto the boon, effects ----
+  const aug = await page.evaluate(() => {
+    const G = HD.G, B = HD.CONFIG.boons; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(53); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    enterRoom({ kind: 'combat', reward: null }); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(2);
+    const keep = [B.augmentChance, B.upgradeChance, B.comboChance]; B.augmentChance = 1; B.upgradeChance = 0; B.comboChance = 0;
+    const res = {}, give = list => { G.boons = list.map(([id, augs]) => ({ id, rarity: 0, mult: 1, augs: augs || [] })); recalcStats(); G.stats.critChance = 0; };
+    give([['blazing_wake']]);
+    let ok = 0, wrong = 0;
+    for (let i = 0; i < 30; i++) { const cs = rollOffers(), ac = cs.filter(c => c.aug); if (ac.length === 1 && ac[0].id === 'blazing_wake' && augsFor('blazing_wake').some(a => a.id === ac[0].aug)) ok++; else wrong++; }
+    res.offer = ok + '/' + wrong;
+    res.excl = rollOffers(['long_embers', 'broad_trail']).filter(c => c.aug).map(c => c.aug).join();
+    give([['blazing_wake', ['long_embers', 'broad_trail', 'flare_step']]]);
+    res.noneLeft = [0, 1, 2, 3, 4].every(() => !rollOffers().some(c => c.aug));
+    // picking an augment card
+    give([['blazing_wake']]);
+    G.boonOffer = { cards: [{ id: 'blazing_wake', rarity: 0, mult: 1, aug: 'long_embers' }, { id: 'heavy_hand', rarity: 0, mult: 1 }], onDone: null, t: 1 }; G.state = 'boon';
+    pickBoon(0); res.picked = (G.boons[0].augs || []).join() + '|' + G.boons.length + '|' + G.state + '|' + boonLogId(G.boons[0]);
+    const p = G.player;
+    give([['blazing_wake', ['long_embers', 'broad_trail']]]); G.fires.length = 0;
+    p.dash = { t: 0, dx: 1, dy: 0, hit: new Set(), lastWakeX: p.x, lastWakeY: p.y }; dashEffects(p); p.dash = null;
+    const f = G.fires[G.fires.length - 1]; res.trail = f ? f.life + ',' + f.r : 'none';
+    const foe = (dx, dy) => { HD.spawn('husk'); HD.step(70); const e = G.enemies[G.enemies.length - 1]; e.hp = e.maxHp = 5000; e.x = e.px = p.x + dx; e.y = e.py = p.y + dy; e.kvx = e.kvy = 0; e.burn = null; return e; };
+    // Flare Step
+    give([['blazing_wake', ['flare_step']]]); let a = foe(40, 0), h = a.hp; p.dashCharges = 2; startDash(p, { mx: -1, my: 0 }); res.flare = (h - a.hp) + ',' + !!(a.burn && a.burn.src.wake);
+    HD.step(30); HD.killAll(); HD.step(2);
+    // Lingering Heat, Fan the Flames (Searing + Kindled)
+    give([['searing_edge', ['lingering_heat']], ['kindled_spirit', ['fan_flames', 'stoke']]]); a = foe(150, 0);
+    hitEnemy(a, 5, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); res.linger = a.burn.src.searing.t;
+    applyBurn(a, 6, 'wake', 0.5); hitEnemy(a, 5, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); res.fan = a.burn.src.wake.t >= B.burnDuration;
+    applyBurn(a, 5, 'cinder'); res.stoke = Math.round(damageMult(a, 'attack') * 1000) / 1000;
+    res.stokeWant = Math.round((1 + B.passive.kindled + B.aug.stoke.perBurn * (a.burn.n - 1)) * (G.metaDmg || 1) * 1000) / 1000;
+    HD.killAll(); HD.step(2);
+    // Wildfire
+    give([['searing_edge', ['wildfire']]]); a = foe(150, 0); let b2 = foe(200, 0), c2 = foe(150, 60), far = foe(-300, 0);
+    for (const [e, dx, dy] of [[a, 150, 0], [b2, 200, 0], [c2, 150, 60], [far, -300, 0]]) { e.x = e.px = p.x + dx; e.y = e.py = p.y + dy; }
+    applyBurn(a, 9, 'searing'); killEnemy(a, 0); res.wild = [!!(b2.burn && b2.burn.src.searing), !!(c2.burn && c2.burn.src.searing), !far.burn].join();
+    HD.killAll(); HD.step(2);
+    // Smoulder + Firebrand
+    give([['cinder_burst', ['smoulder', 'firebrand']]]); a = foe(150, 0); b2 = foe(150, 50); a.x = a.px = p.x + 150; a.y = a.py = p.y;
+    hitEnemy(a, 5, { kind: 'special', kx: 1, ky: 0, kb: 0 }); res.smoulder = a.burn.src.cinder.dps + ',' + a.burn.src.cinder.t; res.brand = !!(b2.burn && b2.burn.src.cinder);
+    HD.killAll(); HD.step(2);
+    [B.augmentChance, B.upgradeChance, B.comboChance] = keep;
+    return res;
+  });
+  check('augments: one card per offer for owned boons only, reroll-exclude, picked onto the boon, all 9 Ember effects fire',
+    aug.offer === '30/0' && aug.excl === 'flare_step' && aug.noneLeft && aug.picked === 'long_embers|1|play|blazing_wake:C/long_embers' &&
+    aug.trail === '4,32' && /^14,true$/.test(aug.flare) && aug.linger === 5 && aug.fan && aug.stoke === aug.stokeWant &&
+    aug.wild === 'true,true,true' && aug.smoulder === '10,5' && aug.brand, aug);
+
+  // --- augments for Rime, Volt, Zephyr, Wraith (0.95): every effect fires ----------------------------
+  const aug2 = await page.evaluate(() => {
+    const G = HD.G, B = HD.CONFIG.boons, A = B.aug; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(59); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    enterRoom({ kind: 'combat', reward: null }); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; G.waveDelay = 1e9; HD.step(2);   // 0.96: waveDelay stops real waves (they leaked into the Forked Bolt check)
+    const p = G.player, r = {}; p.x = p.px = 640; p.y = p.py = 400;
+    const give = list => { G.boons = list.map(([id, augs]) => ({ id, rarity: 0, mult: 1, augs: augs || [] })); recalcStats(); G.stats.critChance = 0; };
+    const spawn = () => { HD.spawn('husk'); HD.step(70); const e = G.enemies[G.enemies.length - 1]; e.hp = e.maxHp = 5000; return e; };
+    const place = (e, dx, dy) => { e.x = e.px = p.x + dx; e.y = e.py = p.y + dy; e.kvx = e.kvy = 0; e.slow = null; e.burn = null; e.vuln = 1; };
+    const foes = (...pos) => { const es = pos.map(() => spawn()); es.forEach((e, i) => place(e, pos[i][0], pos[i][1])); return es; };
+    const clear = () => { HD.killAll(); HD.step(2); p.hurtT = p.invulnT = 0; };
+    const hit = (e, dmg, kind, extra) => hitEnemy(e, dmg, Object.assign({ kind, kx: 1, ky: 0, kb: 0 }, extra || {}));
+    let a, b, c, d, h;
+    // Rime
+    give([['frostbite', ['lingering_frost']]]); [a] = foes([150, 0]); hit(a, 5, 'attack'); r.lingering = Math.round(a.slow.t * 10) / 10; clear();
+    give([['frostbite', ['rime_shards']]]); [a, b] = foes([150, 0], [150, 60]); applySlow(a, 0.25, 2); h = b.hp; killEnemy(a, 0); r.shards = (h - b.hp) + ',' + !!b.slow; clear();
+    give([['glacial_step', ['cold_front']]]); [a] = foes([0, 120]); frostNova(p); r.front = !!a.slow; clear();
+    give([['glacial_step', ['shatterstep']]]); [a, b] = foes([50, 0], [-50, 0]); applySlow(a, 0.3, 2); const ha = a.hp, hb = b.hp; frostNova(p); r.shatter = (ha - a.hp) + ',' + (hb - b.hp); clear();
+    give([['brittle', ['permafrost']]]); [a] = foes([150, 0]); applySlow(a, 0.3, 0.2); hit(a, 5, 'attack'); r.perma = a.slow.t >= A.permafrost.duration; clear();
+    give([['brittle', ['fracture']]]); [a] = foes([150, 0]); applySlow(a, 0.3, 2); G.stats.critChance = 1; r.fracture = hit(a, 10, 'attack'); r.fractureWant = Math.round(10 * (1 + HD.CONFIG.boons.passive.brittle) * (HD.CONFIG.player.critMult + A.fracture.critBonus)); clear();
+    give([['ice_ward', ['glacier_skin']]]); HD.setGod(false); p.hp = 100; p.hurtT = p.invulnT = 0; G.room.skinUsed = false; G.hurtSrc = 'Test';
+    const blocked = hurtPlayer(10, p.x + 10, p.y) && p.hp === 100; p.hurtT = p.invulnT = 0; hurtPlayer(10, p.x + 10, p.y); r.skin = blocked + ',' + (p.hp < 100); HD.setGod(true); p.hp = p.maxHp; clear();
+    give([['ice_ward', ['chill_aura']]]); [a] = foes([60, 0]); HD.step(2); r.aura = a.slow ? a.slow.pct : 0; clear();
+    // Volt
+    give([['static_strike', ['forked_bolt']]]); [a, b, c, d] = foes([150, 0], [150, 40], [190, 0], [150, -40]); const hs = [b, c, d].map(e => e.hp); chainLightning(a, 20); r.forked = [b, c, d].filter((e, i) => e.hp < hs[i]).length; clear();
+    give([['static_strike', ['surge']]]); [a, b] = foes([150, 0], [150, 50]); h = b.hp; hit(a, 10, 'special'); r.surge = b.hp < h; clear();
+    give([['overcharge', ['discharge']]]); [a] = foes([80, 0]); h = a.hp; augOnSpecial(p); r.discharge = h - a.hp; clear();
+    give([['overcharge', ['feedback']]]); [a] = foes([150, 0]); p.specialCd = 3; killEnemy(a, 0); r.feedback = p.specialCd; clear();
+    give([['dash_strike', ['static_trail']]]); [a, b] = foes([0, 0], [0, -90]); h = b.hp; p.dash = { t: 0, dx: 1, dy: 0, hit: new Set(), lastWakeX: p.x, lastWakeY: p.y }; dashEffects(p); p.dash = null; r.trail = b.hp < h; clear();
+    give([['dash_strike', ['wide_arc']]]); [a] = foes([0, 0]); place(a, p.r + a.r + 6 + 14, 0); h = a.hp; p.dash = { t: 0, dx: 0, dy: 1, hit: new Set(), lastWakeX: p.x, lastWakeY: p.y }; dashEffects(p); p.dash = null; r.wide = a.hp < h; clear();
+    give([['live_wire', ['high_voltage']]]); [a] = foes([150, 0]); G.stats.critChance = 1; r.volt = hit(a, 10, 'attack'); clear();
+    give([['live_wire', ['spark_gap']]]); [a, b] = foes([150, 0], [150, 50]); G.stats.critChance = 1; h = b.hp; hit(a, 10, 'attack'); r.spark = b.hp < h; clear();
+    // Zephyr
+    give([['fleet_foot', ['tailwind']]]); let base = moveMultNow(); augDashEnd(p); r.tail = Math.round(moveMultNow() / base * 100) / 100; p.tailT = 0;
+    give([['fleet_foot', ['windrunner']]]); p.runT = 1.2; r.wind = augAttackStart(p) + ',' + augAttackStart(p);
+    give([['second_wind', ['gust']]]); [a] = foes([60, 0]); p.dashCharges = 3; p.dashAt = 0; startDash(p, { mx: 0, my: -1 }); r.gust = a.kvx > 100; p.dash = null; clear();
+    give([['second_wind', ['catch_breath']]]); p.dashCharges = 1; p.dashRechargeT = 0; p.breathAt = 0; startDash(p, { mx: 0, my: -1 }); p.dash = null;
+    r.breath = Math.abs(p.dashRechargeT - HD.CONFIG.dash.recharge * G.stats.dashRechargeMult * A.catchBreath.refill) < 1e-6; p.dashCharges = 2; clear();
+    give([['gale_force', ['crosswind']]]); [a] = foes([150, 0]); hit(a, 1, 'attack', { kb: 100 }); const kw = a.kvx; G.stats.crosswind = 0; a.kvx = 0; hit(a, 1, 'attack', { kb: 100 }); r.cross = Math.round(kw / a.kvx * 100) / 100; clear();
+    give([['gale_force', ['rhythm']]]); p.lastHurtAt = G.time - 5; const fast = atkSpeedNow(); p.lastHurtAt = G.time; r.rhythm = Math.round(fast / atkSpeedNow() * 100) / 100;
+    give([['featherlight', ['phase_step']]]); G.projectiles.push({ x: p.x + 5, y: p.y, px: p.x, py: p.y, vx: 0, vy: 0, hitR: 6, vr: 9, dmg: 10, life: 2, age: 0, src: 'Test' });
+    p.dash = { t: 0, dx: 1, dy: 0, hit: new Set(), lastWakeX: p.x, lastWakeY: p.y }; const np = G.projectiles.length; updateProjectiles(1 / 60); p.dash = null; r.phase = G.projectiles.length === np - 1;
+    give([['featherlight', ['lightfoot']]]); augDashEnd(p); r.light = augAttackStart(p) + ',' + augAttackStart(p);
+    // Wraith
+    give([['vitality', ['fortify']]]); G.fortifyHp = 0; recalcStats(); const m0 = p.maxHp; augChamberCleared(); const m1 = p.maxHp; for (let i = 0; i < 10; i++) augChamberCleared(); r.fortify = (m1 - m0) + ',' + (p.maxHp - m0);
+    give([['vitality', ['mend']]]); [a] = foes([400, 0]); p.hp = 50; p.lastHurtAt = G.time - 10; HD.step(130); r.mend = p.hp > 50; p.hp = p.maxHp; clear();
+    give([['bloodletting', ['feast']]]); [a, b] = foes([150, 0], [150, 60]); p.hp = 30; killEnemy(a, 0); const low = p.hp - 30; p.hp = 80; killEnemy(b, 0); r.feast = low + ',' + (p.hp - 80); r.feastWant = (HD.CONFIG.boons.bloodletting[0] * A.feast.mult) + ',' + HD.CONFIG.boons.bloodletting[0]; p.hp = p.maxHp; clear();
+    give([['bloodletting', ['leech']]]); [a] = foes([150, 0]); G.stats.critChance = 1; p.hp = 50; hit(a, 5, 'attack'); r.leech = p.hp - 50; p.hp = p.maxHp; clear();
+    give([['heavy_hand', ['sunder']]]); [a] = foes([150, 0]); a.vuln = 0.5; r.sunder = hit(a, 10, 'attack'); r.sunderWant = Math.round(10 * G.stats.atkDmg * (0.5 + 0.5 * A.sunder.armor)); clear();
+    give([['heavy_hand', ['shockwave']]]); [a, b] = foes([150, 0], [150, 50]); h = b.hp; const dm = hit(a, 20, 'attack', { heavy: true }); r.shock = (h - b.hp) + ',' + Math.round(dm * A.shockwave.share); clear();
+    give([['last_stand', ['defiance']]]); HD.setGod(false); p.hp = 40; p.hurtT = p.invulnT = 0; G.room.defied = false; G.hurtSrc = 'Test'; hurtPlayer(10, p.x + 10, p.y);
+    r.defy = p.invulnT >= A.defiance.invuln - 0.01 && G.room.defied; HD.setGod(true); p.hp = p.maxHp; clear();
+    give([['last_stand', ['adrenaline']]]); p.hp = 20; const ad = atkSpeedNow(); p.hp = p.maxHp; r.adren = Math.round(ad / atkSpeedNow() * 100) / 100;
+    return r;
+  });
+  check('augments 0.95: all 32 Rime / Volt / Zephyr / Wraith effects fire',
+    aug2.lingering === 4 && aug2.shards === '12,true' && aug2.front && aug2.shatter === '30,15' && aug2.perma && aug2.fracture === aug2.fractureWant &&
+    aug2.skin === 'true,true' && aug2.aura === 0.25 && aug2.forked === 3 && aug2.surge && aug2.discharge === 15 && aug2.feedback === 2.5 &&
+    aug2.trail && aug2.wide && aug2.volt === 25 && aug2.spark && aug2.tail === 1.3 && aug2.wind === '1.4,1' && aug2.gust && aug2.breath &&
+    aug2.cross === 1.6 && aug2.rhythm === 1.2 && aug2.phase && aug2.light === '1.35,1' && aug2.fortify === '4,24' && aug2.mend &&
+    aug2.feast === aug2.feastWant && aug2.leech === 1 && aug2.sunder === aug2.sunderWant && /^(\d+),\1$/.test(aug2.shock) && aug2.defy && aug2.adren === 1.25, aug2);
+
+  const HD_SKIP = await page.evaluate(() => HD.CONFIG.boons.skipEmbers);
+  // --- 0.97.8 slots: one boon in Attack / Special / Dash; replacing keeps the higher rarity, drops augments, keeps combos ---
+  const slots = await page.evaluate(() => {
+    const G = HD.G, B = HD.CONFIG.boons; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(61); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    enterRoom({ kind: 'combat', reward: null }); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; G.waveDelay = 1e9; HD.step(2);
+    const r = {};
+    r.slots = B.slots.join(',') + '|' + BOON_BY_ID.second_wind.slot;
+    for (const s of B.slots) r['n' + s] = HD.BOONS.filter(b => !b.combo && b.slot === s).length;
+    G.boons = [{ id: 'searing_edge', rarity: 1, mult: B.rarities[1].mult, augs: ['wildfire'] }, { id: 'bloodletting', rarity: 0, mult: 1 }, { id: 'funeral_pyre', rarity: 3, mult: 1 }]; recalcStats();
+    const card = markReplace({ id: 'heavy_hand', rarity: 0, mult: 1 }), pas = markReplace({ id: 'second_wind', rarity: 0, mult: 1 }), upg = markReplace({ id: 'searing_edge', rarity: 2, mult: 2.2, upgrade: 1 });
+    r.card = card.replaces + ':' + card.rarity + ':' + card.mult + '|' + (pas.replaces || '-') + '|' + (upg.replaces || '-');
+    r.carry = (card.carry || []).length + ':' + (card.carry || []).every(id => AUG_BY_ID[id].boon === 'heavy_hand');   // 0.97.16
+    G.boonOffer = { cards: [card, pas], onDone: null, t: 1 }; G.state = 'boon';
+    r.bot = botBoonPick();
+    pickBoon(0);
+    const ids = G.boons.map(b => b.id), hh = G.boons.find(b => b.id === 'heavy_hand');
+    r.after = ids.includes('searing_edge') + ',' + (hh && hh.rarity) + ',' + (hh && hh.augs ? hh.augs.join('/') === card.carry.join('/') : false) + ',' + ids.includes('funeral_pyre') + ',' + (G.stats.burnOnHit === 0) + ',' + (G.stats.atkDmg > 1.3);
+    const lp = RunLog.cur && RunLog.cur.picks[RunLog.cur.picks.length - 1];
+    r.log = lp ? lp.offered[0] : null;
+    // every new boon offered for a full slot is marked; none slips through as a second slot boon
+    G.boons = [{ id: 'frostbite', rarity: 0, mult: 1 }, { id: 'overcharge', rarity: 2, mult: 2.2 }, { id: 'blazing_wake', rarity: 0, mult: 1 }]; recalcStats();
+    let bad = 0, marked = 0, epicKept = 0;
+    for (let i = 0; i < 300; i++) for (const c of rollOffers()) {
+      if (c.upgrade !== undefined || c.aug || BOON_BY_ID[c.id].combo) continue;
+      const s = BOON_BY_ID[c.id].slot;
+      if (B.slots.includes(s)) { if (!c.replaces) bad++; else { marked++; if (s === 'Special' && c.rarity === 2) epicKept++; if (s === 'Special' && c.rarity !== 2) bad++; } }
+      else if (c.replaces) bad++;
+    }
+    r.roll = bad + ',' + (marked > 50) + ',' + (epicKept > 0);
+    // 0.97.10: never three REPLACES cards while a non-replacing boon is left; Skip turns an offer down for Embers
+    let triple = 0; for (let i = 0; i < 500; i++) if (rollOffers().filter(c => c.replaces).length > B.maxReplaceCards) triple++;   // 0.97.13: at most one
+    const before = G.boons.map(b => b.id).join(), em = G.runEmbers, nPicks = RunLog.cur ? RunLog.cur.picks.length : 0;
+    G.boonOffer = { cards: rollOffers(), onDone: null, t: 1 }; G.state = 'boon'; HD.skipBoons();
+    const lp2 = RunLog.cur && RunLog.cur.picks[RunLog.cur.picks.length - 1];
+    r.skip = triple + ',' + G.state + ',' + (G.runEmbers - em) + ',' + (G.boons.map(b => b.id).join() === before) + ',' + (lp2 && RunLog.cur.picks.length === nPicks + 1 ? lp2.took : 'nolog');
+    G.boons.push({ id: 'vitality', rarity: 2, mult: 2.2 }); r.hud = sortedBoons().slice(0, 3).map(b => BOON_BY_ID[b.id].slot).join(',');
+    G.boonOffer = null; G.state = 'play';
+    return r;
+  });
+  check('slots (0.97.8): one Attack / Special / Dash boon (5 each), Second Wind is Passive, a new slot boon replaces (higher rarity kept, as many own augments carried (0.97.16), combo kept), every roll marks it, run log + bot + HUD',
+    slots.slots === 'Attack,Special,Dash|Passive' && slots.nAttack === 5 && slots.nSpecial === 5 && slots.nDash === 5 && slots.card === 'searing_edge:1:1.6|-|-' &&
+    slots.bot === 1 && slots.carry === '1:true' && slots.after === 'false,1,true,true,true,true' && slots.log === 'heavy_hand:R>searing_edge^1' && slots.roll === '0,true,true' && slots.skip === `0,play,${HD_SKIP},true,-1` && slots.hud === 'Attack,Special,Dash', slots);
+
+  // --- 0.97.8: the four new slot boons and their eight augments -----------------------------------
+  const nb = await page.evaluate(() => {
+    const G = HD.G, B = HD.CONFIG.boons, A = B.aug; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(62); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    enterRoom({ kind: 'combat', reward: null }); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; G.waveDelay = 1e9; HD.step(2);
+    const p = G.player, r = {}; p.x = p.px = 640; p.y = p.py = 400;
+    const give = list => { G.boons = list.map(([id, augs]) => ({ id, rarity: 0, mult: 1, augs: augs || [] })); recalcStats(); G.stats.critChance = 0; };
+    const spawn = () => { HD.spawn('husk'); HD.step(70); const e = G.enemies[G.enemies.length - 1]; e.hp = e.maxHp = 5000; return e; };
+    const place = (e, dx, dy) => { e.x = e.px = p.x + dx; e.y = e.py = p.y + dy; e.kvx = e.kvy = 0; e.slow = null; e.burn = null; e.vuln = 1; e.markUntil = 0; };
+    const foes = (...pos) => { const es = pos.map(() => spawn()); es.forEach((e, i) => place(e, pos[i][0], pos[i][1])); return es; };
+    const clear = () => { HD.killAll(); HD.step(2); p.hurtT = p.invulnT = 0; p.updraftT = 0; };
+    const hit = (e, dmg, kind, extra) => hitEnemy(e, dmg, Object.assign({ kind, kx: 1, ky: 0, kb: 0 }, extra || {}));
+    const dash = () => { p.dash = p.dash || { t: 0, dx: 1, dy: 0, hit: new Set(), lastWakeX: p.x, lastWakeY: p.y }; dashEffects(p); };
+    let a, b, c, d, h;
+    // Hoarfrost + Cold Snap + Glacial Edge
+    give([['hoarfrost']]); [a] = foes([150, 0]); hit(a, 5, 'special'); r.hoar = a.slow ? a.slow.pct + ',' + a.slow.t : '-'; h = a.hp; hit(a, 5, 'attack'); clear();
+    give([['hoarfrost', ['cold_snap']]]); [a, b] = foes([60, 0], [400, 0]); boonOnSpecial(p); r.snap = !!a.slow + ',' + !!b.slow; clear();
+    give([['hoarfrost', ['glacial_edge']]]); [a, b] = foes([150, 0], [150, 80]); applySlow(a, 0.4, 2); r.edge = hit(a, 10, 'special') + ',' + hit(b, 10, 'special'); clear();
+    // Updraft + Cyclone + Tailspin
+    give([['updraft']]); p.dashCharges = 0; let base = moveMultNow(); boonOnSpecial(p); r.up = p.dashCharges + ',' + Math.round(moveMultNow() / base * 100) / 100; HD.step(130); r.upEnds = p.updraftT === 0; clear();
+    give([['updraft', ['cyclone']]]); [a] = foes([60, 0]); boonOnSpecial(p); r.cyclone = a.kvx > 100; clear();
+    give([['updraft', ['tailspin']]]); base = atkSpeedNow(); boonOnSpecial(p); r.tailspin = Math.round(atkSpeedNow() / base * 100) / 100; clear();
+    // Reaping + Execution + Grim Harvest
+    give([['reaping']]); [a, b] = foes([150, 0], [150, 80]); p.hp = 50; a.hp = 1; hit(a, 5, 'special'); const h1 = p.hp - 50; b.hp = 1; hit(b, 5, 'attack'); r.reap = h1 + ',' + (p.hp - 50 - h1) + ',' + G.stats.specDmg; p.hp = p.maxHp; clear();
+    give([['reaping', ['execution']]]); [a, b] = foes([150, 0], [150, 80]); a.hp = a.maxHp * 0.2; r.exec = hit(a, 10, 'special') + ',' + hit(b, 10, 'special'); clear();
+    give([['reaping', ['grim_harvest']]]); [a] = foes([150, 0]); p.specialCd = 3; a.hp = 1; hit(a, 5, 'special'); r.grim = p.specialCd; clear();
+    // Soul Drain + Wraithwalk + Hollow Mark
+    give([['soul_drain']]); [a, b, c, d] = foes([0, 0], [4, 0], [-4, 0], [0, 4]); p.hp = 50; const hs = [a, b, c, d].map(e => e.hp); dash(); dash(); p.dash = null;
+    r.drain = [a, b, c, d].map((e, i) => hs[i] - e.hp).join('/') + ',' + (p.hp - 50); p.hp = p.maxHp; clear();
+    give([['soul_drain', ['wraithwalk']]]); [a, b] = foes([0, 0], [4, 0]); p.invulnT = 0.2; dash(); p.dash = null; r.walk = Math.round(p.invulnT * 100) / 100; clear();
+    give([['soul_drain', ['hollow_mark']]]); [a, b] = foes([0, 0], [400, 0]); dash(); p.dash = null; r.mark = hit(a, 10, 'attack') + ',' + hit(b, 10, 'attack'); clear();
+    return r;
+  });
+  check('new slot boons (0.97.8): Hoarfrost slows on special hits, Updraft refills a dash + speed, Reaping heals on special kills, Soul Drain drains (3 heals per dash); 8 augments fire',
+    nb.hoar === '0.4,2.5' && nb.snap === 'true,false' && nb.edge === '14,10' && nb.up === '1,1.25' && nb.upEnds && nb.cyclone && nb.tailspin === 1.25 &&
+    nb.reap === '3,0,1.15' && nb.exec === '17,12' && nb.grim === 2 && nb.drain === '8/8/8/8,3' && nb.walk === 0.35 && nb.mark === '12,10', nb);
+
+  // --- boon upgrades (0.82): an owned boon comes back one rarity higher ------------------------
+  const upg = await page.evaluate(() => {
+    const G = HD.G, CB = HD.CONFIG.boons; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(43); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    G.boons = [{ id: 'heavy_hand', rarity: 0, mult: 1 }, { id: 'vitality', rarity: 1, mult: 1.6 }, { id: 'ice_ward', rarity: 2, mult: 2.2 }]; recalcStats();
+    const keepU = CB.upgradeChance, keepC = CB.comboChance; CB.upgradeChance = 1; CB.comboChance = 0;
+    let ups = 0, bad = 0;
+    for (let i = 0; i < 40; i++) for (const c of rollOffers()) if (c.upgrade !== undefined) { ups++; const o = G.boons.find(b => b.id === c.id); if (!o || c.rarity !== o.rarity + 1 || o.rarity >= CB.upgradeMax) bad++; }   // 0.97.22: Common -> Rare only
+    const dmg0 = G.stats.atkDmg;
+    G.boonOffer = { cards: [{ id: 'heavy_hand', rarity: 1, mult: 1.6, upgrade: 0 }, { id: 'frostbite', rarity: 0, mult: 1 }, { id: 'brittle', rarity: 0, mult: 1 }], onDone: null, t: 1 };
+    HD.renderOnce(); HD.pickBoon(0);
+    const hh = G.boons.filter(b => b.id === 'heavy_hand');
+    const p = G.player; p.hp = 50; const hp0 = p.hp;
+    G.boonOffer = { cards: [{ id: 'vitality', rarity: 2, mult: 2.2, upgrade: 1 }], onDone: null, t: 1 }; HD.pickBoon(0);
+    const healed = Math.round(p.hp - hp0);
+    CB.upgradeChance = keepU; CB.comboChance = keepC;
+    return { ups, bad, count: hh.length, rarity: hh[0] && hh[0].rarity, dmg: +(G.stats.atkDmg / dmg0).toFixed(3), n: G.boons.length, healed, healWant: Math.round(HD.CONFIG.boons.passive.vitality * 0.6) };
+  });
+  check('boon upgrades: an owned boon below upgradeMax (0.97.22: Common) offered one step up, picking upgrades in place',
+    upg.ups === 40 && upg.bad === 0 && upg.count === 1 && upg.rarity === 1 && upg.dmg === +(1.4 / 1.25).toFixed(3) && upg.n === 3 && upg.healed === upg.healWant, upg);
+
+  // --- 0.97.16 build C: Passive values from CONFIG, turned-down boons sit out, a thin pool fills with upgrades / augments ---
+  const bc = await page.evaluate(() => {
+    const G = HD.G, B = HD.CONFIG.boons, P = B.passive, r = {}; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(71); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    const R = B.rarities;
+    r.vals = [BOON_BY_ID.kindled_spirit.desc(1).includes(pct(P.kindled)), BOON_BY_ID.vitality.desc(R[1].mult).includes(String(Math.round(P.vitality * R[1].mult))),
+      R.slice(0, 3).map(x => bloodHeal(x.mult)).join('/') === B.bloodletting.join('/')].join();
+    G.boons = [{ id: 'live_wire', rarity: 2, mult: R[2].mult }]; recalcStats();
+    r.crit = Math.abs(G.stats.critChance - (HD.CONFIG.player.critChance + P.liveWire * R[2].mult)) < 1e-9;
+    // turned down rejectLimit times -> not offered for the next rejectCooldown offers, then back
+    G.boons = []; recalcStats(); G.boonCd = {}; G.boonRej = {};
+    for (let k = 0; k < B.rejectLimit; k++) noteRejected([{ id: 'vitality', rarity: 0, mult: 1 }, { id: 'fleet_foot', rarity: 0, mult: 1 }], 1);
+    let during = 0, after = 0;
+    for (let k = 0; k < B.rejectCooldown; k++) { openBoonPick(null); for (let t = 0; t < 60; t++) if (rollOffers().some(c => c.id === 'vitality')) during++; G.boonOffer = null; G.state = 'play'; }
+    openBoonPick(null); for (let t = 0; t < 200; t++) if (rollOffers().some(c => c.id === 'vitality')) after++; G.boonOffer = null; G.state = 'play';
+    r.cd = during + ',' + (after > 0) + ',' + (G.boonRej.fleet_foot || 0);
+    // thin pool: one fresh boon left; the other two places are upgrades / augments, never twice the same
+    G.boonCd = {}; G.boonRej = {};
+    G.boons = HD.BOONS.filter(b => !b.combo && b.id !== 'vitality').map(b => ({ id: b.id, rarity: 0, mult: 1 })); recalcStats();
+    let bad = 0, fills = 0;
+    for (let t = 0; t < 200; t++) {
+      const cs = rollOffers(), keys = cs.map(c => c.aug ? 'a:' + c.aug : c.upgrade !== undefined ? 'u:' + c.id : 'b:' + c.id);
+      if (cs.length !== 3 || new Set(keys).size !== 3) bad++;
+      for (const c of cs) if (c.fill) { fills++; if (!(c.aug || c.upgrade !== undefined)) bad++; }
+    }
+    r.thin = bad + ',' + (fills >= 300);
+    // nothing left to upgrade or augment: the boon that sits out comes back rather than an empty offer
+    G.boons = HD.BOONS.filter(b => !b.combo && b.id !== 'vitality').map(b => ({ id: b.id, rarity: 2, mult: R[2].mult, augs: augsFor(b.id).map(a => a.id) })); recalcStats();
+    G.boonCd = { vitality: 3 }; const keepC = B.comboChance; B.comboChance = 0;
+    const last = rollOffers(); B.comboChance = keepC; r.empty = last.map(c => c.id + (c.fill ? '*' : '')).join();
+    G.boonOffer = { cards: last, onDone: null, t: 1 }; G.state = 'boon'; HD.pickBoon(0);
+    const lp = RunLog.cur && RunLog.cur.picks[RunLog.cur.picks.length - 1]; r.log = lp ? lp.offered.join() : 'nolog';
+    G.boonOffer = null; G.state = 'play';
+    return r;
+  });
+  check('build C (0.97.16): Passive values from CONFIG, turned-down boons sit out then return, thin pool fills with upgrades / augments, log marks fills',
+    bc.vals === 'true,true,true' && bc.crit && bc.cd === '0,true,0' && bc.thin === '0,true' && bc.empty === 'vitality*' && /^\*vitality:/.test(bc.log), bc);
+
+  // --- 0.97.22 (Maciej): upgrades lift Common to Rare only (Epic only from a boon rolled Epic); REPLACES shown with a chance ---
+  const e22 = await page.evaluate(() => {
+    const G = HD.G, B = HD.CONFIG.boons, R = B.rarities, r = {}; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(122); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    const keep = { u: B.upgradeChance, c: B.comboChance, p: B.replaceChance };
+    B.upgradeChance = 1; B.comboChance = 0; G.boonCd = {}; G.boonRej = {};
+    // regular upgrade roll: only the Common boon comes back as an upgrade, and only to Rare
+    G.boons = [{ id: 'heavy_hand', rarity: 0, mult: 1 }, { id: 'vitality', rarity: 1, mult: R[1].mult }, { id: 'ice_ward', rarity: 2, mult: R[2].mult }]; recalcStats();
+    let ups = 0, bad = 0;
+    for (let i = 0; i < 200; i++) for (const c of rollOffers()) if (c.upgrade !== undefined) { ups++; if (c.id !== 'heavy_hand' || c.rarity !== 1) bad++; }
+    r.roll = ups + ',' + bad;
+    // thin pool: fills never lift a Rare boon to Epic (mixed rarities, one fresh boon left)
+    G.boons = HD.BOONS.filter(b => !b.combo && b.id !== 'vitality').map((b, i) => ({ id: b.id, rarity: i % 2, mult: R[i % 2].mult })); recalcStats();
+    let fillUps = 0, fillBad = 0;
+    for (let i = 0; i < 200; i++) for (const c of rollOffers()) if (c.fill && c.upgrade !== undefined) { fillUps++; if (c.upgrade !== 0 || c.rarity !== 1) fillBad++; }
+    r.fill = (fillUps > 0) + ',' + fillBad;
+    // every slot full, plenty of Passives left: a REPLACES card shows only with replaceChance
+    G.boons = [{ id: 'frostbite', rarity: 0, mult: 1 }, { id: 'overcharge', rarity: 0, mult: 1 }, { id: 'blazing_wake', rarity: 0, mult: 1 }]; recalcStats();
+    B.upgradeChance = 0;
+    const share = p => { B.replaceChance = p; let n = 0; for (let i = 0; i < 600; i++) if (rollOffers().some(c => c.replaces)) n++; return n / 600; };
+    const s0 = share(0), s1 = share(1), sh = share(0.5);
+    r.rep = s0 + ',' + (s1 > 0.3) + ',' + (Math.abs(sh / s1 - 0.5) < 0.12);
+    r.ratio = +(sh / s1).toFixed(2);
+    const ev = RunLog.room && RunLog.room.ev; r.log = ev ? (ev.swapHidden || 0) > 0 : 'noroom';
+    B.replaceChance = keep.p;
+    // 0.97.24: REPLACES on by default; a slot whose swaps were turned down slotRejectLimit times rests slotCooldown offers
+    const offerOf = () => { HD.openBoonPick(null); const o = G.boonOffer; return o; };
+    G.slotCd = {}; G.slotRej = {}; G.boonCd = {}; G.boonRej = {};
+    let declined = 0, guard = 0, restSlot = null;
+    while (!restSlot && guard++ < 200) { const o = offerOf(); const i = o.cards.findIndex(c => !c.replaces); const rep = o.cards.find(c => c.replaces); HD.pickBoon(i >= 0 ? i : 0); G.state = 'play';
+      G.boons = G.boons.filter(b => ['frostbite', 'overcharge', 'blazing_wake'].includes(b.id)); recalcStats(); G.boonCd = {}; G.boonRej = {};
+      if (rep) declined++; restSlot = Object.keys(G.slotCd).find(k => G.slotCd[k] > 0) || null; }
+    const restLeft = restSlot ? G.slotCd[restSlot] : 0;
+    let leaked = 0;
+    for (let k = 0; k < B.slotCooldown; k++) { const o = offerOf(); if (o.cards.some(c => c.replaces && BOON_BY_ID[c.id].slot === restSlot) && G.slotCd[restSlot] > 0) leaked++; const j = o.cards.findIndex(c => !c.replaces); HD.pickBoon(j >= 0 ? j : 0); G.state = 'play';
+      G.boons = G.boons.filter(b => ['frostbite', 'overcharge', 'blazing_wake'].includes(b.id)); recalcStats(); G.boonCd = {}; G.boonRej = {}; }
+    r.rest = !!restSlot && restLeft === B.slotCooldown + 1 && leaked === 0 && G.slotCd[restSlot] === 1;   // rested for slotCooldown offers; the next one may swap again
+    r.restInfo = restSlot + ':' + declined;
+    // 0.97.24: Rare -> Epic with epicUpgradeChance when no Common is owned; never from a thin-pool fill
+    B.upgradeChance = 0.3; G.boons = [{ id: 'vitality', rarity: 1, mult: R[1].mult }, { id: 'ice_ward', rarity: 1, mult: R[1].mult }, { id: 'brittle', rarity: 2, mult: R[2].mult }]; recalcStats();
+    let epics = 0, wrong = 0; const N = 2000;
+    for (let i = 0; i < N; i++) for (const c of rollOffers()) if (c.upgrade !== undefined) { if (c.upgrade === 1 && c.rarity === 2 && !c.fill) epics++; else wrong++; }
+    r.epic = +(epics / N).toFixed(3); r.epicOk = Math.abs(epics / N - B.epicUpgradeChance) < 0.03 && wrong === 0;
+    B.upgradeChance = keep.u; B.comboChance = keep.c;
+    return r;
+  });
+  check('0.97.22-24: the Common roll and thin-pool fills lift Common to Rare only; Rare -> Epic only by epicUpgradeChance (never a fill); REPLACES with replaceChance; a slot whose swaps are turned down rests',
+    e22.roll === '200,0' && e22.fill === 'true,0' && e22.rep === '0,true,true' && e22.log !== false && e22.rest && e22.epicOk, e22);
+
+  // --- card texts (0.97.14): every boon / combo / augment text fits 4 card lines at every rarity, no "hit" wording,
+  // no long decimals (num() rounds to 2 places) -----------------------------------------------------------------------
+  const texts = await page.evaluate(() => {
+    const long = [], hit = [], dec = [];
+    const all = [];
+    for (const bn of HD.BOONS) for (const m of bn.combo ? [1] : [1, 1.6, 2.2]) all.push([bn.id + '@' + m, bn.desc(m)]);
+    for (const a of AUGMENTS) all.push([a.id, a.desc()]);
+    for (const [id, t] of all) {
+      if (richWrap(t, 256, 15).length > 4) long.push(id);
+      if (/\bhits?\b/i.test(t)) hit.push(id);
+      if (/\d\.\d{3}/.test(t)) dec.push(id);
+    }
+    return { n: all.length, long, hit, dec };
+  });
+  check('card texts: all boon / combo / augment descriptions fit 4 lines, no "hit" wording, at most 2 decimals',
+    texts.n > 100 && !texts.long.length && !texts.hit.length && !texts.dec.length, texts);
+
+  // --- foe variants (0.82): crypt foes in later biomes have that biome's name and colours ------
+  const vars = await page.evaluate(() => {
+    const G = HD.G; HD.Save.reset(); HD.newRun(44); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    const names = [];
+    for (const b of [0, 1, 2]) { G.biome = b; names.push(['husk', 'bonecaller', 'brute', 'elite', 'swarmer', 'hexer'].map(t => foeName(makeEnemy(t, 400, 300))).join('/')); }
+    G.biome = 2; const e = makeEnemy('bonecaller', 400, 300); FOE_SKIN = e.skin; FOE_SKIN_TYPE = 'bonecaller';
+    const robe = pc('#7148ae'), bone = pc('#fbf3e3'); FOE_SKIN = null;
+    G.hurtSrc = hurtSrcOf(e);
+    return { names, robe, bone, src: G.hurtSrc };
+  });
+  check('foe variants: crypt foes renamed and recoloured in Cinderworks and Rootbound, bone kept',
+    vars.names[0] === 'Husk/Bonecaller/Brute/Elite Brute/Swarmer/Hexer' && vars.names[1].startsWith('Ash Husk/Ashcaller') && vars.names[2].includes('Thorncaller')
+    && vars.robe !== '#7148ae' && vars.bone === '#fbf3e3' && vars.src === 'Thorncaller', vars);
+
+  // --- side-view art (0.83 prototype): every state of player, Husk, Stalker draws without errors -
+  const side = await page.evaluate(() => {
+    const G = HD.G; let ex = null;
+    try {
+      HD.Save.reset(); HD.newRun(45); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+      enterRoom({ kind: 'combat', reward: 'boon' }); HD.step(200); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; G.enemies.length = 0;
+      for (const b of [0, 2]) {
+        G.biome = b;
+        const hs = ['chase', 'windup', 'lunge', 'recover', 'stagger'], ss = ['prowl', 'reveal', 'pounce', 'exposed', 'stagger'];
+        hs.forEach((st, i) => { const e = makeEnemy('husk', 300 + i * 80, 300); G.enemies.push(e); e.state = st; e.t = 0.2; e.face = i * 1.3; e.flash = i === 1 ? 0.05 : 0; });
+        ss.forEach((st, i) => { const e = makeEnemy('stalker', 300 + i * 80, 420); G.enemies.push(e); e.state = st; e.t = 0.2; e.dir = e.face = i * 1.3; e.revealT = i % 2; });
+        for (const w of ['blade', 'bow', 'staff']) { G.weapon = w; for (let a = 0; a < 7; a++) { G.player.aim = a; HD.renderOnce(); } }
+        G.enemies.length = 0;
+      }
+      // 0.85: big models and bosses, every state at several moments, both facings
+      const STATES = {
+        bonecaller: ['move', 'aim', 'recover', 'stagger'], swarmer: ['chase', 'crouch', 'pounce', 'recover'], hexer: ['move', 'summon', 'cast', 'stagger'], husk: ['chase', 'windup', 'lunge', 'recover', 'stagger'],
+        brute: ['chase', 'windup', 'recover', 'stagger'], elite: ['chase', 'windup', 'recover', 'stagger'], flarecaster: ['move', 'cast', 'recover', 'stagger'],
+        warden: ['intro', 'transition', 'idle', 'sweep_w', 'sweep_a', 'stomp_w', 'charge_w', 'charge', 'stun', 'burst_w', 'burst_f', 'slams_w', 'slams_a', 'summon', 'leap_c', 'leap_air', 'recover'],
+        kiln: ['intro', 'transition', 'idle', 'recover', 'beams_w', 'beams_a', 'breath_w', 'breath', 'exhaust_w', 'slam_w', 'slam_a', 'overheat_w', 'overheat', 'flood_c', 'rain_w', 'vent_w', 'summon'],
+        thorn: ['intro', 'transition', 'idle', 'roots_w', 'roots_a', 'ring_w', 'seeds_w', 'pods_w', 'lash_w', 'lash', 'recover', 'uproot', 'uprooted', 'reroot', 'burst', 'bared'],
+        thornroot: ['sprout', 'live'], broodpod: ['grow'], thornpetal: ['live'],   // 0.97.4: her parts
+        // 0.90: biome 2-3 foes
+        thrall: ['chase', 'windup', 'lunge', 'recover', 'stagger'], stoker: ['run', 'feed', 'stagger'], bulwark: ['advance', 'windup', 'bash', 'recover', 'stagger'],
+        sporecap: ['walk', 'swell', 'recover', 'stagger'], lasher: ['idle', 'aim', 'lash', 'retract', 'bite_w', 'bite_r', 'stagger'],
+      };
+      for (const [type, list] of Object.entries(STATES)) for (const b of (ENEMY_DEFS[type].boss ? [0] : [0, 1, 2])) {
+        G.biome = b;
+        for (const st of list) for (const tt of [0, 0.05, 0.3, 0.8, 2.5]) for (const last of ['sweep', 'stomp', 'leap', 'slams', 'charge', 'summon', 'burst']) {
+          if (st !== 'recover' && last !== 'sweep') continue;
+          const e = makeEnemy(type, 640, 360); e.state = st; e.t = tt; e.face = tt * 3; e.lastAtk = last; e.recoverT = 0.9; e.backswing = tt > 0.5; e.phase = 1 + (tt * 10 | 0) % 3;
+          e.mound = { x0: 640, y0: 360, x1: 700, y1: 400 }; e.airH = st === 'leap_air' ? 80 : 0; e.flash = tt === 0.05 ? 0.05 : 0;
+          if (type === 'thorn' && tt >= 0.8) { e.charge = { t: tt * 2 }; e.lashA = 0.4; } if (type === 'thornroot' && tt >= 0.3) e.reply = { t: tt * 0.6 };   // 0.97.4
+          if (tt === 0.3) { e.burn = { t: 1, dps: 5, left: 2 }; e.slow = { t: 1, amt: 0.3, left: 2 }; e.hp = e.maxHp / 2; }   // status dressing + hp bar on the side body
+          G.enemies.push(e); HD.renderOnce(); G.enemies.length = 0;
+        }
+      }
+    } catch (e) { ex = String(e && e.stack || e); }
+    G.weapon = 'blade';
+    return { ex };
+  });
+  check('side-view art: player (blade, bow), every foe and the 3 bosses render in every state, with statuses and biome variants', !side.ex, side);
+
+  // --- Ember economy: shrine banks, bosses multiply what you carry, falling keeps half ----------
+  const econ = await page.evaluate(() => {
+    const G = HD.G, R = HD.CONFIG.run; HD.Save.reset(); HD.newRun(51); G.state = 'play'; HD.setGod(false); HD.setBot(false);
+    G.runEmbers = 100; applyBossEmberBonus(); const boss = G.runEmbers;
+    G.combatCleared = 6; enterRoom({ kind: 'interlude' }); G.pickups.length = 0;
+    const p = G.player, sh = G.shrine; p.x = sh.x; p.y = sh.y; const bank0 = HD.Save.data.embers;
+    HD.step(Math.ceil(R.shrineHold * 60) + 5);
+    const shrine = HD.Save.data.embers - bank0, after = G.runEmbers;
+    RunLog.shrine(7); const shrines = (RunLog.cur.shrines || []).map(x => x.embers).join(',');
+    G.runEmbers = 81; const bank1 = HD.Save.data.embers; p.hp = 1; p.hurtT = 0; p.invulnT = 0; G.hurtSrc = 'Test'; hurtPlayer(50, p.x + 5, p.y);
+    const death = HD.Save.data.embers - bank1;
+    return { boss, shrine, after, death, used: sh.used, shrines };
+  });
+  check('economy: boss ×1.35 on carried, shrine banks all, death keeps half',
+    econ.boss === 135 && econ.shrine === 135 && econ.after === 0 && econ.used && econ.death === 40 && econ.shrines === '135,7', econ);
+
+  // --- run log: rooms, doors, picks, damage by source, death cause, export ------------------
+  const runlog = await page.evaluate(() => {
+    const G = HD.G; localStorage.removeItem(RunLog.key); RunLog.n = -1; RunLog.cur = null;
+    HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(21); G.state = 'play'; HD.setGod(false); HD.setBot(true, 0.25);
+    for (let i = 0; i < 60 * 240 && G.combatCleared < 2 && G.state !== 'dead'; i++) { HD.step(1); if (G.player.hp < 30) G.player.hp = 100; }
+    const p = G.player; p.hurtT = 0; p.invulnT = 0; G.hurtSrc = 'Husk'; hurtPlayer(3, p.x + 10, p.y);
+    HD.setBot(false); HD.abandonRun();
+    HD.newRun(22); G.state = 'play'; HD.setGod(false); HD.step(5);
+    const q = G.player; q.hp = 1; q.hurtT = 0; q.invulnT = 0;
+    G.hazards.push({ src: 'Test Hazard', x: q.x, y: q.y, r: 40, t: 0, delay: 0.02, dmg: 50, done: false }); HD.step(10);
+    const runs = RunLog.load(), a = runs[0], b = runs[1];
+    if (!a || !b) return { n: runs.length };
+    const r0 = a.rooms[0];
+    return { n: runs.length, aRes: a.result, rooms: a.rooms.length, picks: a.picks.length, offered: a.picks[0] && a.picks[0].offered.length,
+      doors: !!(r0.doors && r0.doors.length && r0.took >= 0), clearT: r0.clearT > 0, husk: !!(a.rooms[a.rooms.length - 1].hits.Husk),
+      hitsSum: a.rooms.every(r => Object.values(r.hits).reduce((t, h) => t + h[1], 0) === r.dmg), bRes: b.result, killedBy: b.killedBy, count: RunLog.count(),
+      v2: a.log === 2 && a.rooms.some(r => r.dealt && r.dealt.attack > 0) && a.rooms.some(r => r.killsBy && Object.keys(r.killsBy).length) && a.rooms.some(r => r.hpMin !== undefined) };
+  });
+  check('run log: abandon + death logged with rooms, doors, picks, hits, killer; log 2 fields (dealt, killsBy, hpMin)',
+    runlog.n === 2 && runlog.aRes === 'abandon' && runlog.rooms >= 2 && runlog.picks >= 1 && runlog.offered === 3 && runlog.doors && runlog.clearT &&
+    runlog.husk && runlog.hitsSum && runlog.bRes === 'death' && runlog.killedBy === 'Test Hazard' && runlog.count === 2 && runlog.v2, runlog);
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.evaluate(() => RunLog.export())]);
+  let exported = null;
+  if (dl) { const fp = await dl.path(); try { const j = JSON.parse(fs.readFileSync(fp, 'utf8')); exported = { name: dl.suggestedFilename(), runs: j.runs.length }; } catch (e) { exported = { err: String(e) }; } }
+  check('run log: export downloads JSON with all runs', !!exported && exported.runs === 2 && /^hollowdeep-log-\d{8}-\d{4}\.json$/.test(exported.name), exported);
+
+  // --- run log: frame times per room (0.97.17) --------------------------------------------------
+  // (a) the summary math on synthetic frames; (b) real rAF frames while playing reach the room record, manual mode adds none
+  const perfMath = await page.evaluate(() => {
+    const G = HD.G; HD.setManual(true); RunLog.cur = null;
+    HD.newRun(41); G.state = 'play';
+    RunLog.perfReset();
+    for (let i = 0; i < 100; i++) RunLog.perfFrame(16.7, 2);
+    for (let i = 0; i < 5; i++) RunLog.perfFrame(60, 3);
+    RunLog.perfFrame(5000, 1);   // a gap (tab switch): counted apart
+    const s = RunLog.perfSummary();
+    const sl = s.sl || [];   // 0.97.21: each long frame on its own, capped
+    RunLog.perfReset(); for (let i = 0; i < 30; i++) RunLog.perfFrame(80, 1);
+    const capped = (RunLog.perfSummary().sl || []).length;
+    // 0.97.24: frames above logMs (20) are logged too, not only stalls, with the tick's share
+    RunLog.perfReset(); for (let i = 0; i < 20; i++) RunLog.perfFrame(4.2, 1, 0.5); RunLog.perfFrame(22, 21, 19); RunLog.perfFrame(19, 2, 1);
+    const s24 = RunLog.perfSummary(), l24 = s24.sl || [];
+    const logged = l24.length === 1 && l24[0].ms === 22 && l24[0].tk === 19 && s24.stall === 0;
+    return { logged, n: s.n, p50: s.p50, p99: s.p99, max: s.max, slow: s.slow, stall: s.stall, gap: s.gap, low: s.low, fps: s.fps, cpu: s.cpu, cpuMax: s.cpuMax,
+      sl: sl.length, slOk: sl.every(x => x.ms === 60 && x.cpu === 3 && x.t >= 0 && 'fx' in x && 'sh' in x && 'n' in x), capped, cap: HD.CONFIG.perf.stallLog };
+  });
+  check('run log perf: percentiles, slow / stall counts, gaps kept out of the stats; frames > 20 ms logged one by one with the tick share (0.97.24)',
+    perfMath.n === 105 && perfMath.p50 === 17 && perfMath.p99 === 60 && perfMath.max === 60 && perfMath.slow === 5 && perfMath.stall === 5 &&
+    perfMath.gap === 1 && perfMath.low > 0 && Math.abs(perfMath.fps - 105000 / (1670 + 300)) < 0.2 && perfMath.cpu === 2 &&
+    perfMath.cpuMax === 3 && perfMath.sl === 5 && perfMath.slOk && perfMath.capped === perfMath.cap && perfMath.logged, perfMath);
+  await page.evaluate(() => { const G = HD.G; localStorage.removeItem(RunLog.key); RunLog.n = -1; RunLog.cur = null;
+    HD.Save.reset(); HD.newRun(42); G.state = 'play'; HD.setGod(true); HD.setBot(true, 0.25); HD.setManual(false); });
+  await page.waitForTimeout(1500);
+  const perfLive = await page.evaluate(async () => {
+    const G = HD.G; HD.setManual(true);
+    const n0 = RunLog.pf ? RunLog.pf.n : -1;
+    await new Promise(r => setTimeout(r, 300));
+    const still = RunLog.pf ? RunLog.pf.n === n0 : false;   // manual mode: no frames counted
+    HD.setBot(false); HD.setGod(false); HD.abandonRun();
+    const run = RunLog.load()[0], rooms = run ? run.rooms.filter(r => r.perf && r.perf.n) : [];
+    const f = rooms[0] && rooms[0].perf;
+    return { n0, still, rooms: rooms.length, env: !!(run && run.env && typeof run.env.ua === 'string' && run.env.cw > 0 && 'gpu' in run.env),
+      ok: !!f && f.n >= 10 && f.fps > 0 && f.p50 > 0 && f.p50 <= f.p95 && f.p95 <= f.p99 && f.p99 <= f.max + 0.5 && f.cpu > 0 && f.ent >= 0, f };
+  });
+  check('run log perf: real frames while playing logged per room with env (browser / GPU / canvas); manual mode counts none',
+    perfLive.n0 > 30 && perfLive.still && perfLive.rooms >= 1 && perfLive.env && perfLive.ok, perfLive);
+
+  // --- tips for new players (0.97.19): once each, kept in the settings, off switch, never for the bot -------------
+  const tips = await page.evaluate(() => {
+    const G = HD.G, st = () => HD.Save.data.settings, r = {};
+    HD.setManual(true); HD.setBot(false); HD.Save.reset(); st().seen = {}; st().tips = true; HD.Save.write();
+    const clearRoom = () => { for (let i = 0; i < 3000 && G.room.phase !== 'reward' && G.room.phase !== 'open'; i++) { killAll(); G.spawns.length = 0; G.wave = G.waveCount; HD.step(1); }
+      for (let i = 0; i < 600 && G.state === 'play' && G.room.phase === 'reward'; i++) { for (const k of G.pickups) { k.x = G.player.x; k.y = G.player.y; } HD.step(1); }
+      if (G.state === 'boon') { HD.pickBoon(0); } HD.step(5); };
+    HD.newRun(51); G.state = 'play'; HD.setGod(true); clearRoom();
+    r.doors = G.tip && G.tip.id === 'doors' && G.room.phase === 'open' && G.doors.length > 1 && !!st().seen.doors;
+    const kinds = new Set(G.doors.map(d => d.kind === 'combat' ? d.reward : d.kind));   // 0.97.20: one line per reward behind these doors
+    r.linesMatch = TIPS.doors.lines().length === 1 + kinds.size;
+    G.player.x = 640; G.player.y = HD.CONFIG.ui.tipTopY + 40; G.banner = null; G.toasts.length = 0; G.tip.t = 1; delete G.tip.y; HD.renderOnce();
+    r.awayFromPlayer = G.tip.y > 400;   // the player stands where the top panel would be: it opens near the bottom instead
+    G.player.y = 600; delete G.tip.y; HD.renderOnce(); r.topWhenFree = G.tip.y === HD.CONFIG.ui.tipTopY;
+    enterRoom(G.doors[0]); r.clearedOnLeave = G.tip === null;
+    clearRoom(); r.once = G.tip === null;   // the second door choice: no tip
+    G.runEmbers = 40; enterRoom({ kind: 'interlude' }); r.shrine = !!(G.tip && G.tip.id === 'shrine' && G.tip.t < 0);
+    // swap confirm: first REPLACES pick asks, another card is ignored, the same card swaps; the second swap picks at once
+    const augsOf = id => Object.keys(AUG_BY_ID).filter(a => AUG_BY_ID[a].boon === id);
+    const offer = () => { G.boonOffer = { cards: [{ id: 'live_wire', rarity: 0, mult: 1 }, { id: 'frostbite', rarity: 1, mult: 1.6, replaces: 'searing_edge', carry: augsOf('frostbite').slice(0, 1) }], onDone: null, t: 5 }; G.state = 'boon'; };
+    G.boons = [{ id: 'searing_edge', rarity: 1, mult: 1.6, augs: augsOf('searing_edge').slice(0, 1) }]; offer();
+    choosePick(1); r.asks = G.boonOffer && G.boonOffer.confirm === 1 && G.boons[0].id === 'searing_edge';
+    HD.renderOnce(); r.modal = HD.UI.buttons.length === 2;   // only Back / Swap react
+    choosePick(0); r.ignored = G.boonOffer && G.boonOffer.confirm === 1 && !G.boons.some(b => b.id === 'live_wire');
+    choosePick(1); r.swapped = G.boons.some(b => b.id === 'frostbite') && !G.boons.some(b => b.id === 'searing_edge');
+    G.boons = [{ id: 'searing_edge', rarity: 1, mult: 1.6 }]; offer(); choosePick(1); r.second = G.boons.some(b => b.id === 'frostbite');
+    // the '?' on a card swallows its click
+    G.boons = [{ id: 'searing_edge', rarity: 1, mult: 1.6 }, { id: 'live_wire', rarity: 0, mult: 1 }];
+    G.boonOffer = { cards: [{ id: 'live_wire', rarity: 0, mult: 1, aug: augsOf('live_wire')[0] }, { id: 'frostbite', rarity: 1, mult: 1.6, replaces: 'searing_edge' }], onDone: null, t: 5 }; G.state = 'boon';
+    HD.renderOnce(); const qs = HD.UI.buttons.filter(b => b.w === 22);
+    r.helpIcons = qs.length; qs.forEach(b => HD.UI.click(b.x + 11, b.y + 11)); r.helpNoPick = G.state === 'boon' && G.boons.length === 2;
+    G.state = 'play'; G.boonOffer = null;
+    // settings: reset keeps the seen list, unknown ids are dropped, the switch turns them off, the bot never sees one
+    HD.Save.reset(); r.keptOnReset = !!st().seen.doors;
+    st().seen.bogus = true; HD.Save.write(); HD.Save.load(); r.sanitized = !st().seen.bogus && !!st().seen.doors;
+    st().seen = {}; st().tips = false; HD.newRun(52); G.state = 'play'; clearRoom(); r.off = G.tip === null;
+    st().tips = true; st().seen = {}; HD.setBot(true); HD.newRun(53); G.state = 'play'; clearRoom(); r.bot = G.tip === null && !st().seen.doors;
+    HD.setBot(false); HD.setGod(false); st().seen = {}; HD.Save.write();
+    return r;
+  });
+  check('tips (0.97.19-20): doors once (lines from the doors present, opens away from the player), gone on leaving, shrine at the Threshold, swap asks once (modal, other cards ignored), "?" never picks, kept on reset, sanitized, off switch, never for the bot',
+    Object.values(tips).every(v => v === true || v === 2), tips);
+
+  // --- the Pact (0.97.23, build D): storage, unlock, rank 0 = plain game, every modifier, affixes, records, UI ---
+  const pact = await page.evaluate(() => {
+    const G = HD.G, C = HD.CONFIG.pact, r = {};
+    const fresh = () => { HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1; };
+    const run = (ranks, seed = 41, w = 'blade') => { fresh(); HD.Save.data.stats.wins = 1; for (const k in ranks) HD.setPactRank(k, ranks[k]); HD.setWeapon(w); HD.newRun(seed); G.state = 'play'; HD.setBot(false); HD.setGod(false); };
+    // storage: own key, sanitized, untouched by a save written by an older build (it keeps only the fields it knows)
+    fresh(); HD.Save.data.stats.wins = 1; HD.setPactRank('horde', 2); HD.setPactRank('lords', 9); HD.Pact.data.best.bow = { lv: 3, time: 900, ranks: { horde: 2 }, v: 'x', date: '' }; HD.Pact.write();
+    localStorage.setItem(HD.CONFIG.meta.saveKey, JSON.stringify({ version: HD.CONFIG.meta.saveVersion, embers: 5, upgrades: {}, weapon: 'blade', stats: { runs: 1, wins: 1, bestDepth: 0, totalEmbers: 0 } }));
+    HD.Save.load(); HD.Pact.load();
+    r.storage = HD.Pact.data.ranks.horde === 2 && HD.Pact.data.ranks.lords === 2 && HD.Pact.data.best.bow.lv === 3 && HD.pactLevel() === 2 + 4;
+    localStorage.setItem(C.key, '{"ranks":{"horde":7,"bogus":2},"best":{"blade":{"lv":-1,"time":5},"axe":{"lv":1,"time":5}},"wins":"x"}'); HD.Pact.load();
+    r.sanitized = HD.Pact.data.ranks.horde === 3 && !HD.Pact.data.ranks.bogus && !HD.Pact.data.best.blade && !HD.Pact.data.best.axe && HD.Pact.data.wins === 0;
+    localStorage.setItem(C.key, '{garbage'); HD.Pact.load(); r.garbage = HD.pactLevel() === 0;
+    // first start: wins already in the run log become Pact 0 records (best time per weapon)
+    localStorage.removeItem(C.key); const L = HD.RunLog, keep = localStorage.getItem(L.key);
+    localStorage.setItem(L.key, JSON.stringify([{ result: 'win', weapon: 'bow', time: 1200 }, { result: 'win', weapon: 'bow', time: 1100 }, { result: 'death', weapon: 'staff', time: 300 }, { result: 'win', weapon: 'blade', time: 999, bot: true }]));
+    HD.Pact.load(); r.seeded = HD.Pact.data.best.bow && HD.Pact.data.best.bow.time === 1100 && HD.Pact.data.best.bow.lv === 0 && !HD.Pact.data.best.staff && !HD.Pact.data.best.blade;
+    if (keep === null) localStorage.removeItem(L.key); else localStorage.setItem(L.key, keep);
+    // locked until the first victory: ranks chosen before do nothing
+    fresh(); HD.setPactRank('hardHits', 3); HD.newRun(5); r.locked = !HD.pactUnlocked() && G.pactLevel === 0 && Object.keys(G.pact).length === 0;
+    // rank 0: no RNG draw from the affix plan, multipliers exactly 1
+    run({}); G.rng = new RNG(77); const plan = affixPlan(['elite', 'husk'], true), a0 = G.rng.next(); G.rng = new RNG(77);
+    r.rank0 = plan === null && a0 === G.rng.next() && pactDmgMult() === 1 && pactHealMult() === 1 && pactEmbers(123) === 123 && pactBudget(17.3) === 17.3 && bossPhaseAt(HD.CONFIG.boss) === HD.CONFIG.boss.phaseThresholds;
+    // Hard Hits / Drought (a max HP gain is not a heal)
+    const hit = ranks => { run(ranks); const p = G.player; p.hurtT = 0; p.invulnT = 0; const h = p.hp; hurtPlayer(20, p.x + 5, p.y); return h - p.hp; };
+    r.hardHits = [hit({}), hit({ hardHits: 1 }), hit({ hardHits: 3 })].join('/') === '20/22/27';
+    const heal = ranks => { run(ranks); const p = G.player; p.hp = 10; healPlayer(40); const a = p.hp - 10; p.hp = 10; healPlayer(25, false, true); return a + '+' + (p.hp - 10); };
+    r.drought = heal({}) === '40+25' && heal({ drought: 2 }) === '20+25';
+    // Relentless: a Husk's recovery (wind-up unchanged)
+    const rec = ranks => { run(ranks); G.enemies.length = 0; G.spawns.length = 0; G.wave = G.waveCount = 9; const e = makeEnemy('husk', 300, 200); G.enemies.push(e); e.state = 'recover'; e.t = 0; let n = 0; while (e.state === 'recover' && n < 200) { HD.step(1); n++; } return n; };
+    const rq0 = rec({}), rq3 = rec({ relentless: 3 });
+    r.relentless = rq3 < rq0 * 0.6 && rq3 > rq0 * 0.4;
+    // Horde: bigger waves, rank 3 lets the next wave in sooner
+    run({}); const b0 = G.budget; run({ horde: 2 }); const b2 = G.budget; run({ horde: 3 });
+    r.horde = Math.abs(b2 / b0 - (1 + C.horde.budget[1])) < 1e-9 && pactOverlap(2) === 4;
+    // Scarce Gifts: no rerolls, flat rarity, fewer boon doors, no Threshold boon at rank 3
+    run({ scarce: 1 }); G.combatCleared = 20; const rw1 = rarityWeights(); G.combatCleared = 0; const rw0 = rarityWeights();
+    const doors = n => { let b = 0, t = 0; for (let i = 0; i < 400; i++) { G.room.kind = 'combat'; G.chamber = 2; G.biomeCleared = 2; for (const d of makeDoors()) { t++; if (d.reward === 'boon') b++; } } return b / t; };
+    const d1 = doors(); run({ scarce: 2 }); const d2 = doors();
+    run({ scarce: 3 }); G.combatCleared = 6; enterRoom({ kind: 'interlude' }); const noGift = !G.pickups.some(k => k.kind === 'boon') && G.room.phase === 'open';
+    run({ scarce: 2 }); G.combatCleared = 6; enterRoom({ kind: 'interlude' }); const gift = G.pickups.some(k => k.kind === 'boon');
+    r.scarce = G.rerolls === 0 && rw1[1][1] === rw0[1][1] && rw1[2][1] === rw0[2][1] && d2 < d1 * 0.85 && noGift && gift;
+    // Deadline: chamber time only, then 2 HP per second; the boss room stops it
+    run({ deadline: 1 }); HD.setGod(false); G.player.hp = 100; G.deadline = { biome: 0, t: C.deadline.limit[0] - 0.5, limit: C.deadline.limit[0], drain: 0, out: false };
+    HD.step(30); const before = G.player.hp; HD.step(60); const lost = before - G.player.hp;
+    enterRoom({ kind: 'boss' }); const hb = G.player.hp; HD.step(120);
+    r.deadline = G.deadline.out && lost === C.deadline.drain && G.player.hp === hb && deadlineLeft() < 0;
+    // Wrathful Lords: earlier phases (boss bar ticks follow) and faster boss recovery
+    run({ lords: 2 }); HD.setGod(true); enterRoom({ kind: 'boss' }); HD.step(130); const wd = G.enemies.find(e => e.def.boss);
+    wd.hp = wd.maxHp * 0.74; onBossDamaged(wd); const ph2 = wd.phase === 2;
+    HD.step(120); wd.state = 'recover'; wd.t = 0; wd.recoverT = 1.2; let rn = 0; while (wd.state === 'recover' && rn < 200) { HD.step(1); rn++; }
+    r.lords = ph2 && rn < 60 && rn > 40;
+    // Embers: x(1 + 0.1 x level) at the shrine and at the end
+    run({ hardHits: 3, relentless: 2 }); G.runEmbers = 100; G.combatCleared = 6; enterRoom({ kind: 'interlude' }); const bank0 = HD.Save.data.embers; bankAtShrine();
+    r.embers = HD.Save.data.embers - bank0 === Math.round(100 * 1.5) && G.embersPact === 50;
+    // records: a victory at a higher level (or faster at the same level) replaces the weapon's record; the bot never sets one
+    run({ horde: 1 }, 43, 'bow'); G.runTime = 1000; bankRun(true); const r1 = HD.Pact.data.best.bow && HD.Pact.data.best.bow.lv === 1 && G.pactRecord;
+    HD.Save.data.stats.wins = 1; HD.setPactRank('horde', 1); HD.setWeapon('bow'); HD.newRun(44); G.state = 'play'; G.runTime = 1200; bankRun(true); const slower = HD.Pact.data.best.bow.time === 1000 && !G.pactRecord;
+    HD.setPactRank('horde', 2); HD.newRun(45); G.state = 'play'; G.runTime = 1500; bankRun(true); const higher = HD.Pact.data.best.bow.lv === 2 && G.pactRecord && HD.Pact.data.wins === 3;
+    HD.setPactRank('horde', 3); HD.newRun(46); G.state = 'play'; HD.setBot(true); bankRun(true); const bot = HD.Pact.data.best.bow.lv === 2; HD.setBot(false);
+    r.records = r1 && slower && higher && bot;
+    // affixes: plan by rank, Warded absorbs (a heavy hit breaks it, it returns), Volatile blasts, Mortar lobs, Swift runs
+    run({ anointed: 1 }); const p1 = affixPlan(['elite', 'husk', 'swarmer'], true);
+    run({ anointed: 3 }); const p3 = affixPlan(['elite', 'husk', 'bonecaller', 'swarmer'], true);
+    const plans = p1[0].length === 1 && !p1[1] && !p1[2] && p3[0].length === 2 && !!p3[1] && !!p3[2] && !p3[3] && championAffixes().length === 1 && !p3[2].includes('mortar');
+    G.enemies.length = 0; G.spawns.length = 0; G.wave = G.waveCount = 9; G.stats.critChance = 0;
+    const mk = (t, a) => { const e = makeEnemy(t, 300, 250); applyAffixes(e, a); G.enemies.push(e); return e; };
+    const w = mk('brute', ['warded']); const hp0 = w.hp; hitEnemy(w, 10, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); const soaked = w.hp === hp0 && w.ward === w.wardMax - 10;
+    hitEnemy(w, 10, { kind: 'attack', kx: 1, ky: 0, kb: 0, heavy: true }); const broke = w.ward === 0 && w.hp === hp0 - 10;
+    HD.step(Math.ceil((C.affix.warded.regenDelay + C.affix.warded.regenTime) * 60) + 5); const back = w.ward === w.wardMax;
+    const v = mk('husk', ['volatile']); const hz = G.hazards.length; killEnemy(v, 0); const blast = G.hazards.length === hz + 1 && G.hazards[G.hazards.length - 1].src.endsWith('volatile blast');
+    const m = mk('brute', ['mortar']); m.x = 200; m.mortarT = 0.05; G.lastShotSlot = -1e9; let lob = null;
+    for (let i = 0; i < 60 && !lob; i++) { HD.step(1); lob = G.hazards.find(h => h.look === 'mortar'); }
+    const sw = mk('husk', ['swift']), plain = mk('husk', []);
+    r.affixes = plans && soaked && broke && back && blast && !!lob && lob.src.endsWith('mortar') && sw.swiftMult === C.affix.swift.move && !plain.affixes;
+    // the run log notes the Pact
+    run({ drought: 1 }); r.log = HD.RunLog.cur && HD.RunLog.cur.pact.lv === 1 && HD.RunLog.cur.pact.ranks.drought === 1;
+    // UI: the hub box opens the Pact screen; pips set ranks; everything on the floor
+    fresh(); HD.Save.data.stats.wins = 1; HD.goHub(); HD.renderOnce();
+    const F = HD.CONFIG.arena.floor, onFloor = b => b.x >= F.x0 && b.y >= F.y0 && b.x + b.w <= F.x1 && b.y + b.h <= F.y1;
+    const box = HD.UI.buttons.find(b => b.x === 860 && b.y === 462); if (box) box.onClick(); HD.renderOnce();
+    const btns = HD.UI.buttons.slice(), pip = btns.find(b => b.w === 32); if (pip) pip.onClick();
+    r.ui = !!box && G.pactOpen && btns.every(onFloor) && btns.length === 2 + PACT.reduce((s, m) => s + m.max, 0) && HD.pactLevel() === 1;
+    HD.clearPact(); G.pactOpen = false; HD.Save.reset(); HD.Pact.reset();
+    return r;
+  });
+  check('pact (0.97.23): own storage (an older save write keeps it), sanitized, seeded from the log, locked until a win, rank 0 = plain (no RNG), Hard Hits, Drought (not max HP), Relentless, Horde, Scarce Gifts, Deadline, Wrathful Lords, Embers x level, records per weapon, affixes, log, hub UI',
+    Object.values(pact).every(v => v === true), pact);
+
+  // Pact 0 replays a seed exactly like the last build before the Pact (needs the archived build; skipped without it).
+  // A later build that changes the plain game ON PURPOSE (balance, offers) moves PACT0_BASE to its own archive.
+  const PACT0_BASE = '0.97.24';   // 0.97.24 changed the offer rules (Maciej), so the plain game moved on
+  const arch = path.resolve(__dirname, '..', 'dist', 'versions', `hollowdeep-v${PACT0_BASE}.html`);
+  if (fs.existsSync(arch)) {
+    const traceOf = async (file, unlock) => {
+      const pg = await ctx.newPage(); await pg.goto('file://' + file + '?seed=5'); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(200);
+      const t = await pg.evaluate(unlock => {
+        const G = HD.G; HD.setManual(true); let h = '';
+        for (const [w, seed] of [['blade', 11], ['bow', 12], ['staff', 13]]) {
+          HD.Save.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1; if (unlock) HD.Save.data.stats.wins = 2;
+          HD.setWeapon(w); HD.newRun(seed); G.state = 'play'; HD.setGod(w !== 'bow'); HD.setBot(true);
+          for (let i = 0; i < 9000; i += 300) { HD.step(300); if (G.state === 'boon') HD.pickBoon(0); const p = G.player; h += [G.state, G.combatCleared, G.kills, p.x.toFixed(2), p.y.toFixed(2), p.hp.toFixed(2), G.enemies.reduce((s, e) => s + e.x + e.hp, 0).toFixed(2)].join(',') + ';'; if (G.state === 'dead') break; }
+        }
+        return h;
+      }, unlock);
+      await pg.close(); return t;
+    };
+    const t0 = await traceOf(arch, false), t1 = await traceOf(path.resolve(__dirname, '..', 'dist', 'hollowdeep.html'), true);
+    check(`pact 0: the same seeds and bot play exactly as in ${PACT0_BASE} (3 weapons, 150 s each)`, t0 === t1 && t0.length > 100, { len: t0.length });
+  } else console.log(`SKIP  pact 0 replay against ${PACT0_BASE} (${arch} not here)`);
+
+  // --- 0.97.27: frost / burn / dying tint exact again (offscreen pass, the 0.97.25 outline fill showed pixel steps); the outline scan still sees a see-through body ---
+  const tint = await page.evaluate(() => {
+    const G = HD.G; HD.setManual(true); HD.Save.reset(); HD.newRun(3); G.state = 'play'; HD.setGod(true); HD.setBot(false); HD.step(5);
+    G.enemies.length = 0; G.spawns.length = 0; G.wave = G.waveCount = 9;
+    ['husk', 'brute', 'oathknight', 'king'].forEach((t, i) => { const e = makeEnemy(t, 250 + i * 220, 360); e.age = 1; G.enemies.push(e); e.slow = { amt: 0.4, t: 99 }; });
+    const real = drawTinted; let n = 0; drawTinted = function () { n++; return real.apply(this, arguments); };
+    HD.renderOnce(); const slowCalls = n;
+    drawTinted = real;
+    const k = G.enemies[3]; G.player.x = k.x; G.player.y = k.y - 30; k._sil = null;   // the player behind the King: the body turns see-through, the scan must not
+    const sil = bodySilhouette(k);
+    return { slowCalls, cols: sil.cols.length, noOutlineFill: typeof drawTintSil === 'undefined' };
+  });
+  check('tint (0.97.27): slowed foes tinted exactly (one offscreen pass each, as in 0.97.24), no outline fill; the outline scan sees a body the player stands behind',
+    tint.slowCalls === 4 && tint.cols > 30 && tint.noOutlineFill, tint);
+
+  // --- 0.97.24: frame cap = a whole divisor of the measured screen refresh; the setting is sanitized -------
+  const cap = await page.evaluate(() => {
+    const iv = HD.rafIv, keep = iv.slice(), G = HD.G, r = {};
+    const at = (ms, c) => { iv.length = 0; for (let i = 0; i < 60; i++) iv.push(ms); HD.Save.data.settings.fpsCap = c; HD.resetHz(); return HD.capDivisor(); };
+    r.d240 = [at(1000 / 240, 120), at(1000 / 240, 60), at(1000 / 240, 0)].join(',');
+    iv.length = 0; keep.forEach(x => iv.push(x)); HD.resetHz();
+    HD.Save.data.settings.fpsCap = 0;
+    localStorage.setItem(HD.CONFIG.meta.saveKey, JSON.stringify({ version: HD.CONFIG.meta.saveVersion, embers: 0, upgrades: {}, weapon: 'blade', settings: { fpsCap: 77 } })); HD.Save.load(); r.bad = HD.Save.data.settings.fpsCap;
+    localStorage.setItem(HD.CONFIG.meta.saveKey, JSON.stringify({ version: HD.CONFIG.meta.saveVersion, embers: 0, upgrades: {}, weapon: 'blade', settings: { fpsCap: 120 } })); HD.Save.load(); r.good = HD.Save.data.settings.fpsCap;
+    HD.Save.reset(); HD.quitToTitle(); G.settingsOpen = true; HD.renderOnce();
+    const F = HD.CONFIG.arena.floor; r.btns = HD.UI.buttons.length; r.onFloor = HD.UI.buttons.every(b => b.x >= F.x0 && b.y >= F.y0 && b.x + b.w <= F.x1 && b.y + b.h <= F.y1);
+    const b120 = HD.UI.buttons.find(b => b.w === 64 && b.h === 28 && b.x === 702); if (b120) b120.onClick(); r.click = HD.Save.data.settings.fpsCap;
+    HD.Save.data.settings.fpsCap = 0; G.settingsOpen = false;
+    return r;
+  });
+  check('frame cap (0.97.24): a divisor of the screen refresh (240 Hz: 120 -> every 2nd, 60 -> every 4th), setting sanitized, Settings row on the floor',
+    cap.d240 === '2,4,1' && cap.bad === 0 && cap.good === 120 && cap.onFloor && cap.click === 120, cap);
+
+  // --- menus: every button on the floor, or (utilities) inside the bottom wall strip -----------
+  const menus = await page.evaluate(() => {
+    const G = HD.G, F = HD.CONFIG.arena.floor, out = {};
+    const onFloor = b => b.x >= F.x0 && b.y >= F.y0 && b.x + b.w <= F.x1 && b.y + b.h <= F.y1;
+    const onStrip = b => b.x >= F.x0 && b.x + b.w <= F.x1 && b.y >= F.y1 + 5 && b.y + b.h <= 715;
+    const grab = name => { HD.renderOnce(); out[name] = HD.UI.buttons.filter(b => !onFloor(b) && !onStrip(b)).length + '/' + HD.UI.buttons.length; };
+    HD.Save.reset(); HD.quitToTitle(); grab('title');
+    HD.goHub(); grab('hub');
+    HD.Save.data.stats.wins = 1; G.pactOpen = true; grab('pact'); G.pactOpen = false; HD.Save.data.stats.wins = 0;   // 0.97.23
+    HD.newRun(31); G.state = 'play'; HD.setBot(false); HD.setGod(false); HD.step(30); HD.pause(); grab('pause'); HD.resume();
+    HD.openBoonPick(null); HD.step(60); grab('boon'); HD.pickBoon(0);
+    const p = G.player; p.hp = 1; p.hurtT = 0; p.invulnT = 0; hurtPlayer(50, p.x + 5, p.y); HD.step(90); grab('dead');
+    return out;
+  });
+  check('menus: buttons on the floor or the bottom wall strip (title, hub, Pact, pause, boon pick, death)', Object.values(menus).every(v => v.startsWith('0/') && !v.endsWith('/0')), menus);
+
+  // --- HUD (0.88): one row in the bottom wall, boons from the centre, outside click closes the box ----
+  await page.evaluate(() => { const G = HD.G; HD.Save.reset(); HD.newRun(7); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    G.boons = HD.BOONS.filter(b => !b.combo).slice(0, 15).map((b, i) => ({ id: b.id, rarity: i % 3, mult: 1 })); recalcStats();
+    HD.step(30); G.boonsExpanded = false; HD.renderOnce(); });
+  const hud = await page.evaluate(() => { const F = HD.CONFIG.arena.floor, u = HD.G.boonUi;
+    return { chip: u && u.chip, inStrip: !!u && u.chip.y >= F.y1 && u.chip.y + u.chip.h <= 720 && u.chip.x + u.chip.w <= F.x1 && u.chip.x >= 640 }; });
+  await page.evaluate(() => { HD.G.boonsExpanded = true; HD.renderOnce(); });
+  const pr = await page.evaluate(() => HD.G.boonUi.panel);
+  await page.mouse.click(pr.x + 20, pr.y + 40); hud.insideKeeps = await page.evaluate(() => HD.G.boonsExpanded);
+  await page.mouse.click(300, 300); hud.outsideCloses = await page.evaluate(() => !HD.G.boonsExpanded);
+  check('HUD: boon bar in the bottom wall right of centre, expanded box closes on an outside click', hud.inStrip && hud.insideKeeps && hud.outsideCloses, hud);
+  // 0.97.12 (Maciej): the HUD box keeps its width when Bloodrush stacks come and go; slot glyphs / badges render on cards
+  const hudw = await page.evaluate(() => {
+    const G = HD.G; HD.Save.reset(); HD.newRun(9); G.state = 'play'; HD.step(5);
+    G.boons = [{ id: 'bloodrush', rarity: 3, mult: 1 }]; recalcStats(); const p = G.player;
+    p.rushT = 0; p.rush = 0; HD.renderOnce(); const a = HUD_BOX.left;
+    p.rushT = 2; p.rush = 5; HD.renderOnce(); const b = HUD_BOX.left;
+    let ex = null;
+    try {
+      G.boons = [{ id: 'searing_edge', rarity: 0, mult: 1 }, { id: 'live_wire', rarity: 0, mult: 1 }]; recalcStats();
+      G.boonOffer = { cards: [markReplace({ id: 'heavy_hand', rarity: 0, mult: 1 }), { id: 'live_wire', rarity: 1, mult: 1.6, upgrade: 0 }, { id: 'superconductor', rarity: 3, mult: 1 }], onDone: null, t: 5 }; G.state = 'boon'; HD.renderOnce();
+      G.boonOffer = { cards: [{ id: 'soul_drain', rarity: 0, mult: 1 }, { id: 'hoarfrost', rarity: 0, mult: 1 }, { id: 'live_wire', rarity: 0, mult: 1, aug: 'spark_gap' }], onDone: null, t: 5 }; HD.renderOnce();
+    } catch (e) { ex = String(e); }
+    G.boonOffer = null; G.state = 'play';
+    return { same: a === b, a, b, ex };
+  });
+  check('HUD (0.97.12): the left box keeps its width when Bloodrush stacks change; cards with slot glyphs, upgrade / combo badges and the REPLACES stack render', hudw.same && !hudw.ex, hudw);
+
+  // --- side view (0.89): shots leave the drawn weapon, swings and spawns render ----------------
+  const muzzle = await page.evaluate(() => {
+    const G = HD.G, out = {};
+    try {
+      HD.Save.reset(); HD.newRun(7); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+      HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(30); HD.killAll(); G.spawns.length = 0; G.projectiles.length = 0; G.hazards.length = 0;
+      const p = G.player; p.x = p.px = 640; p.y = p.py = 360;
+      const bc = makeEnemy('bonecaller', 640, 160), fc = makeEnemy('flarecaster', 900, 360);
+      for (const e of [bc, fc]) { e.px = e.x; e.py = e.y; e.age = 5; e.fireT = 99; G.enemies.push(e); }
+      bc.state = 'aim'; bc.t = bc.def.cfg.aimTime - 0.02; bc.aimDir = Math.PI / 2;
+      fc.state = 'cast'; fc.t = fc.def.cfg.castTime - 0.02; fc.face = Math.PI;
+      HD.renderOnce(); HD.step(3);
+      const pr = G.projectiles[0], lob = G.hazards.find(h => h.kind === 'lob');
+      out.bolt = !!pr && pr.kind === 'bolt' && !!pr.vo; out.lobH = !!lob && lob.h0 > 0;
+      for (let i = 0; i < 3; i++) for (const t of [0.02, 0.08, 0.15, 0.3]) { p.atk = { i, t, dir: 1, hit: true }; HD.renderOnce(); }
+      p.atk = null; p.spec = { t: 0.2, dir: 0, speed: 0, done: true }; HD.renderOnce(); p.spec = null;
+      G.spawns.push({ type: 'hexer', x: 400, y: 400, t: 0.4, dur: 0.8 }); HD.renderOnce();
+      out.ok = true;
+    } catch (err) { out.ex = String(err); }
+    return out;
+  });
+  check('side view: bolts and lobs start at the drawn bow / ladle, blade swings and spawn dial render', muzzle.ok && muzzle.bolt && muzzle.lobH, muzzle);
+
+  // --- meta costs: upgrade list total stays in the 8-9 won-run range ----------------------
+  const costTotal = await page.evaluate(() => Object.values(HD.CONFIG.meta.upgrades).flat().reduce((a, b) => a + b, 0));
+  check('meta: full upgrade list costs 3400-4000 Embers (about 5 won runs)', costTotal >= 3400 && costTotal <= 4000, { costTotal });
+
+  // --- regression: Second Chance firing inside the projectile loop --------------------------
+  const revive = await page.evaluate(() => {
+    const G = HD.G; HD.Save.reset(); HD.Save.data.embers = 999; HD.buyUpgrade('secondchance');
+    HD.newRun(5); G.state = 'play'; HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(10); HD.setGod(false); HD.setBot(false);
+    const p = G.player; p.hp = 1; p.invulnT = 0; p.hurtT = 0;
+    G.projectiles.push({ x: 200, y: 200, px: 200, py: 200, vx: 0, vy: 1, hitR: 6, vr: 7, dmg: 10, life: 3, age: 0.5 });
+    for (let i = 0; i < 4; i++) { const a = i * 1.6; G.projectiles.push({ x: p.x + Math.cos(a) * 6, y: p.y + Math.sin(a) * 6, px: p.x, py: p.y, vx: 1, vy: 0, hitR: 6, vr: 7, dmg: 10, life: 3, age: 0.5 }); }
+    let ex = null; try { HD.step(30); } catch (e) { ex = String(e); }
+    return { ex, revived: G.revivesLeft === 0 && G.state === 'play' };
+  });
+  check('regression: revive inside projectile loop does not crash', !revive.ex && revive.revived, revive);
+
+  // --- full run: every biome and boss (god mode) ---------------------------------------------
+  const HD_TOTAL_CHAMBERS = await page.evaluate(() => TOTAL_CHAMBERS), HD_BOSSES = await page.evaluate(() => HD.CONFIG.biomes.filter(b => b.boss).length);
+  const full = await page.evaluate(() => {
+    const G = HD.G; HD.Save.reset(); HD.newRun(77); G.state = 'play'; HD.setGod(true); HD.setBot(true, 0.25);
+    const rooms = []; let room = null;
+    for (let i = 0; i < 60 * 1500 && G.state !== 'complete'; i++) { HD.step(1); if (G.room !== room) { room = G.room; rooms.push(G.room.kind); } }
+    return { end: G.state, cleared: G.combatCleared, bosses: G.bossesSlain, minutes: +(G.time / 60).toFixed(1), interlude: rooms.includes('interlude'),
+      left: G.state === 'complete' ? undefined : { room: G.room.kind, phase: G.room.phase, wave: G.wave + '/' + G.waveCount, spawns: G.spawns.length, foes: G.enemies.map(e => e.type + ':' + e.state + '@' + Math.round(e.x) + ',' + Math.round(e.y)), player: [Math.round(G.player.x), Math.round(G.player.y)], pickups: G.pickups.map(k => k.kind) } };
+  });
+  check('full run: all chambers, every boss, Threshold, victory', full.end === 'complete' && full.cleared === HD_TOTAL_CHAMBERS && full.bosses === HD_BOSSES && full.interlude, full);
+  // the Staff (0.96) through the whole run too: bolts, runes, every boss (god mode, bot)
+  const fullStaff = await page.evaluate(() => {
+    const G = HD.G; HD.Save.reset(); HD.Save.data.embers = 500; HD.buyUpgrade('sorcery'); HD.setWeapon('staff');
+    HD.newRun(78); G.state = 'play'; HD.setGod(true); HD.setBot(true, 0.25);
+    let runes = 0, maxRunes = 0;
+    for (let i = 0; i < 60 * 1500 && G.state !== 'complete'; i++) { const n = G.runes.length; HD.step(1); if (G.runes.length > n) runes++; maxRunes = Math.max(maxRunes, G.runes.length); if (i % 600 === 0) HD.renderOnce(); }
+    HD.Save.reset();
+    return { end: G.state, weapon: G.weapon, cleared: G.combatCleared, bosses: G.bossesSlain, minutes: +(G.time / 60).toFixed(1), runes, maxRunes };
+  });
+  check('full run with the Staff: victory, runes cast', fullStaff.end === 'complete' && fullStaff.weapon === 'staff' && fullStaff.bosses === HD_BOSSES && fullStaff.runes > 20, fullStaff);
+
+  // --- fuzz: random keys / clicks / deaths, check invariants -------------------------------
+  const fuzz = await page.evaluate(() => {
+    const G = HD.G; HD.Save.reset(); HD.Save.data.embers = 5000; for (const u of HD.UPGRADES) for (let i = 0; i < 5; i++) HD.buyUpgrade(u.id);
+    HD.quitToTitle();
+    let seed = 4242; const rnd = () => (seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296;
+    const keys = ['Escape', 'Enter', 'Digit1', 'Digit2', 'Digit3', 'KeyR', 'Space', 'KeyW'];
+    const issues = {}; const add = k => issues[k] = (issues[k] || 0) + 1; let ex = null;
+    for (let i = 0; i < 30000 && !ex; i++) {
+      try {
+        const r = rnd();
+        if (r < 0.004) window.dispatchEvent(new KeyboardEvent('keydown', { code: keys[(rnd() * keys.length) | 0] }));
+        else if (r < 0.008) { const x = rnd() * 1280, y = rnd() * 720; for (const t of ['mousemove', 'mousedown', 'mouseup']) window.dispatchEvent(new MouseEvent(t, { clientX: x, clientY: y, button: 0 })); }
+        else if (r < 0.0085 && G.state === 'play') { G.player.hp = 1; G.player.invulnT = 0; G.player.hurtT = 0; }
+        if ((G.state === 'title' || G.state === 'hub') && rnd() < 0.01) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' }));
+        HD.setBot(true); HD.step(1); if (i % 10 === 0) HD.renderOnce();
+      } catch (e) { ex = String(e && e.stack || e).slice(0, 300); }
+      if (['play', 'pause', 'boon', 'dead', 'complete'].includes(G.state) && !G.player) add('run state without player');
+      if (G.state === 'boon' && !G.boonOffer) add('boon without offer');
+      if (G.state === 'play' && G.player && !Number.isFinite(G.player.x + G.player.y + G.player.hp)) add('NaN player');
+    }
+    return { ex, issues };
+  });
+  check('fuzz: 30k frames of random input, no exceptions or broken states', !fuzz.ex && !Object.keys(fuzz.issues).length, fuzz);
+
+  // --- 0.97.26: the Lab (?lab=1): isolation, stage jumps, builds, the bench --------------------
+  {
+    const lp = await ctx.newPage(); const lerr = []; lp.on('pageerror', e => lerr.push(e.message));
+    await lp.goto(FILE + '?lab=1'); await lp.waitForTimeout(250);
+    const lab = await lp.evaluate(() => {
+      const G = HD.G, o = {}; HD.setManual(true);
+      HD.Save.reset(); HD.Save.data.embers = 777; HD.Save.data.stats.wins = 1; HD.Save.write();
+      HD.setPactRank('horde', 2); HD.setWeapon('blade');
+      const strip = d => { const c = JSON.parse(JSON.stringify(d)); delete c.settings; return JSON.stringify(c); };
+      const save0 = strip(HD.Save.data), log0 = localStorage.getItem('hollowdeep.log.v1'), pact0 = localStorage.getItem('hollowdeep.pact.v1');
+      const lab0 = HD.RunLog.countLab();
+      // every stage lands in its room with a build of the right size, the Pact screen's ranks, and the first chamber dropped from the log
+      o.stages = HD.LAB_STAGES.map(st => {
+        HD.labStart({ mode: 'play', stage: st, weapon: 'blade', hp: 0.5 });
+        const p = G.player, c = HD.RunLog.cur;
+        const ok = G.biome === st.b && G.room.kind === (st.at === 'boss' ? 'boss' : 'interlude') && G.combatCleared === (st.at === 'boss' ? 6 * (st.b + 1) : 6 * st.b)
+          && Math.abs(p.hp - Math.round(p.maxHp * 0.5)) <= 1 && G.pact.horde === 2 && c.rooms.length === 1 && c.picks.length === 0 && !!c.lab && c.lab.picks.length >= 3 * (st.at === 'boss' ? st.b + 1 : st.b)
+          && G.bossTimes.length === st.b && G.bossesSlain === st.b;
+        HD.step(30);
+        return ok ? 1 : `${st.at}${st.b}: biome ${G.biome} ${G.room.kind} cleared ${G.combatCleared} hp ${p.hp}/${p.maxHp} rooms ${c.rooms.length} gen ${c.lab.picks.length}`;
+      });
+      // a death in a Lab run: logged in the lab log, nothing banked; Run again repeats the stage
+      G.runEmbers = 50; HD.G.player.hp = 1; G.god = false; HD.G.revivesLeft = 0;
+      playerDie();
+      o.died = G.state === 'dead' && HD.Save.data.embers === 777 && HD.Save.data.stats.runs === 0;
+      HD.startGame(); o.again = !!G.lab && G.room.kind === 'boss' && G.biome === 3 && G.state === 'play';
+      HD.abandonRun();
+      o.hub = G.state === 'hub' && G.lab === null && G.labOpen === true;
+      // a logged run's build comes back (picks before the stage only; a swap carries as many augments as it had)
+      const run = { v: '0.97.25', date: '2026-01-01T10:00:00.000Z', weapon: 'blade', log: 2, upgrades: { vigor: 1 }, result: 'win',
+        rooms: [{ b: 0, kind: 'combat', reward: 'boon', clearT: 5 }, { b: 0, kind: 'combat', reward: 'maxhp', clearT: 5 }, { b: 0, kind: 'boss' }, { b: 1, kind: 'interlude' }, { b: 1, kind: 'combat', reward: 'boon', clearT: 5 }],
+        picks: [{ room: 0, took: 1, offered: ['vitality:C', 'searing_edge:R', 'brittle:C'] }, { room: 1, took: 0, offered: ['searing_edge/wildfire:A', 'x:C'] },
+          { room: 1, took: 2, offered: ['a:C', 'b:C', 'searing_edge:E+'] }, { room: 1, took: 0, offered: ['frostbite:C>searing_edge^1'] }, { room: 3, took: 0, offered: ['brittle:R'] }, { room: 4, took: 0, offered: ['vitality:E'] }] };
+      localStorage.setItem('hollowdeep.log.v1', JSON.stringify([run])); HD.RunLog.n = -1;
+      o.found = HD.labRunsFor({ b: 0, at: 'boss' }, 'blade').length === 1 && HD.labRunsFor({ b: 0, at: 'boss' }, 'bow').length === 0 && HD.labRunsFor({ b: 2, at: 'boss' }, 'blade').length === 0;
+      HD.labStart({ mode: 'play', stage: { b: 1, at: 'start' }, weapon: 'blade', hp: 1, run, upgrades: run.upgrades });
+      o.replay = G.boons.map(b => b.id + ':' + b.rarity + (b.augs || []).map(a => '/' + a).join('')).join(' ');
+      o.replayHp = G.player.maxHp;   // 100 + vigor + one max-HP door
+      HD.abandonRun();
+      localStorage.setItem('hollowdeep.log.v1', log0); HD.RunLog.n = -1;
+      // the bench: six fixed scenes in a row with the bot in god mode, then the hub; bot and god off again
+      HD.CONFIG.lab.bench.forEach(sc => { sc.keepT = sc.t; sc.t = 3; });
+      HD.labBench(true); let steps = 0; const seen = [];
+      while (HD.Lab.bench && steps < 60 * 120) { if (G.state === 'boon') HD.pickBoon(0); HD.step(1); HD.labTick(); steps++; if (HD.Lab.bench && !seen.includes(HD.Lab.bench.i)) seen.push(HD.Lab.bench.i); }
+      HD.CONFIG.lab.bench.forEach(sc => { sc.t = sc.keepT; delete sc.keepT; });
+      const lb = HD.Lab.lastBench;
+      o.bench = !!lb && lb.done && lb.results.length === HD.CONFIG.lab.bench.length && seen.length === HD.CONFIG.lab.bench.length && G.state === 'hub' && !G.bot && !G.god && G.lab === null;
+      o.labLog = HD.RunLog.countLab() - lab0;
+      o.untouched = strip(HD.Save.data) === save0 && localStorage.getItem('hollowdeep.log.v1') === log0 && localStorage.getItem('hollowdeep.pact.v1') === pact0;
+      // the Lab screen: every button on the floor or the bottom wall strip; the hub's Lab button only with ?lab=1
+      G.labOpen = true; HD.renderOnce();
+      o.buttons = HD.UI.buttons.every(b => b.x >= 40 && b.x + b.w <= 1240 && b.y >= 64 && b.y + b.h <= 656);
+      localStorage.removeItem('hollowdeep.lab.v1'); HD.clearPact(); HD.Save.reset();
+      return o;
+    });
+    await lp.close();
+    const plain = await page.evaluate(() => { HD.goHub(); HD.renderOnce(); return { on: HD.LAB_ON, n: HD.UI.buttons.length, lab: HD.G.lab, open: !!HD.G.labOpen }; });
+    check('lab (0.97.26): every stage lands right with the Pact screen\'s ranks and HP on arrival; a death banks nothing, Run again repeats the stage; a logged build replays (picks before the stage, swap carry, max-HP doors, its upgrades); the bench plays all scenes then frees bot/god; save, run log and Pact untouched; no Lab without ?lab=1',
+      lab.stages.every(x => x === 1) && lab.died && lab.again && lab.hub && lab.found && lab.replay === 'frostbite:0/lingering_frost' && lab.replayHp === 100 + 10 + 25
+        && lab.bench && lab.labLog >= 6 + 7 && lab.untouched && lab.buttons && !plain.on && plain.lab === null && !plain.open && !lerr.length,
+      { ...lab, plain, lerr: lerr.slice(0, 2) });
+  }
+
+  // --- optional: balance table (mortal bot, perfect-ish dodging; optimistic vs. humans) -----
+  if (BALANCE) {
+    console.log('\nBALANCE (bot with 0.25 s reaction; "no-dodge" never dodges)');
+    for (const weapon of ['blade', 'bow', 'staff']) for (const reaction of [0.25, 99]) for (const seed of [201, 202, 203]) {
+      const r = await page.evaluate(([weapon, reaction, seed]) => {
+        HD.Save.reset(); HD.Save.data.embers = 300; HD.buyUpgrade('arsenal'); HD.buyUpgrade('sorcery'); HD.setWeapon(weapon);
+        HD.newRun(seed); HD.G.state = 'play'; HD.setGod(false); HD.setBot(true, reaction);
+        const G = HD.G; for (let i = 0; i < 60 * 1500 && G.state !== 'dead' && G.state !== 'complete'; i++) HD.step(1);
+        return `${weapon.padEnd(5)} ${reaction > 1 ? 'no-dodge' : 'dodge   '} seed ${seed}: ${G.state.padEnd(8)} at ${G.biome}:${G.room.kind}${G.room.kind === 'combat' ? G.chamber : ''}  ${Math.round(G.time)} s  bosses ${(G.bossTimes || []).map(t => t === null ? '-' : Math.round(t) + 's').join(',')}`;
+      }, [weapon, reaction, seed]);
+      console.log('  ' + r);
+    }
+  }
+
+  // --- the Codex (dist/hollowdeep-wiki.html): every foe described, inspector runs, nothing saved --
+  {
+    const wp = await ctx.newPage(); const werr = [];
+    wp.on('pageerror', e => werr.push(e.message));
+    await wp.goto(FILE.replace('hollowdeep.html', 'hollowdeep-wiki.html')); await wp.waitForTimeout(400);
+    const wiki = await wp.evaluate(() => {
+      const before = Object.keys(localStorage).sort().map(k => k + '=' + localStorage.getItem(k)).join('|');
+      const a = HDW.audit(); let ex = null; const states = {};
+      for (const t of ['player', ...Object.keys(HD.ENEMY_DEFS)]) {
+        try {
+          HDW.openInspector(t);
+          if (HD.ENEMY_DEFS[t] && HD.ENEMY_DEFS[t].boss) { const sel = document.querySelector('select[data-x="force"]'); sel.value = sel.options[sel.options.length - 1].value; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+          for (let i = 0; i < 360; i++) HDW.sbStep();
+          HDW.sbRender(); states[t] = HDW.target ? HDW.target.state : '-';
+          HDW.closeInspector();
+        } catch (e) { ex = t + ': ' + String(e && e.stack || e).slice(0, 240); break; }
+      }
+      // 0.97.7: side view only: no view switch anywhere in the Codex; every pose-sheet row renders
+      const view = { noSwitch: !document.querySelector('#opt-side, .opts, [data-act="view"], [data-act="lu-side"], [data-x="side"]') && !('setView' in HDW) && !('VIEW' in HDW) };
+      try { HDW.poseAll(); view.poses = true; } catch (e) { ex = ex || 'poses: ' + String(e && e.stack || e).slice(0, 240); }
+      // 0.97.9: the boon filters hide tiles on screen (not just in the DOM), and the chip count matches what is shown
+      const shown = () => [...document.querySelectorAll('article.boon')].filter(e => e.getClientRects().length).length;
+      const press = v => document.querySelector(`[data-act="bf"][data-v="${v}"]`).click();
+      const fams = {}; for (const v of ['ember', 'slot:Special', 'combo']) { press(v); fams[v] = shown() + '/' + (document.querySelector(`[data-act="bf"][data-v="${v}"]`).textContent.match(/\((\d+)\)/) || [0, '?'])[1]; }
+      press('all'); view.filter = fams; view.filterOk = Object.values(fams).every(s => { const [a, b] = s.split('/'); return a === b && +a > 0; }) && shown() === HD.BOONS.length;
+      const after = Object.keys(localStorage).sort().map(k => k + '=' + localStorage.getItem(k)).join('|');
+      return { view, missing: a.missing, noText: a.noText, entries: a.entries, defs: Object.keys(HD.ENEMY_DEFS).length, boons: a.boons, allBoons: HD.BOONS.length, ex, untouched: before === after, gameLoop: HD.G.state };
+    });
+    check('codex: side view only (no view switch), every pose row renders, every foe/boss described (no missing CONFIG keys), every boon listed, inspector runs all types, no storage writes',
+      wiki.view.noSwitch && wiki.view.poses && wiki.view.filterOk && !wiki.missing.length && !wiki.noText.length && wiki.entries === wiki.defs + 1 && wiki.boons === wiki.allBoons && !wiki.ex && wiki.untouched && !werr.length,
+      { ...wiki, werr: werr.slice(0, 2) });
+    await wp.close();
+  }
+
+  check('no page errors', errors.length === 0, errors.slice(0, 3));
+  await browser.close();
+  console.log(failures ? `\n${failures} FAILED` : '\nALL PASSED');
+  process.exit(failures ? 1 : 0);
+})().catch(e => { console.error('CRASH', e); process.exit(2); });

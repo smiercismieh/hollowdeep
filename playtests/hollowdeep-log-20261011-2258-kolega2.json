@@ -1,0 +1,5273 @@
+{
+ "game": "Hollowdeep",
+ "exported": "2026-10-11T20:58:59.949Z",
+ "version": "0.97.20",
+ "runs": [
+  {
+   "v": "0.97.20",
+   "date": "2026-10-11T20:10:38.907Z",
+   "weapon": "blade",
+   "seed": 2088174653,
+   "upgrades": {},
+   "bot": false,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 0,
+     "ch": 1,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 100,
+     "maxHp": 100,
+     "dmg": 6,
+     "hits": {
+      "Swarmer": [
+       1,
+       6
+      ]
+     },
+     "dealt": {
+      "attack": 180,
+      "special": 385
+     },
+     "killsBy": {
+      "swarmer": 11,
+      "husk": 3,
+      "bonecaller": 1
+     },
+     "hpMin": 94,
+     "ev": {
+      "special": 3,
+      "dash": 1
+     },
+     "clearT": 16.5,
+     "doors": [
+      "boon",
+      "embers"
+     ],
+     "took": 0,
+     "dur": 23.5,
+     "kills": 15,
+     "hpOut": 94,
+     "perf": {
+      "n": 3420,
+      "fps": 143,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 76.3,
+      "slow": 3,
+      "stall": 1,
+      "cpu": 0.9,
+      "cpu95": 1.5,
+      "ent": 8,
+      "fx": 295,
+      "shots": 1,
+      "low": 132
+     }
+    },
+    {
+     "b": 0,
+     "ch": 2,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 94,
+     "maxHp": 100,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 3,
+      "dash": 3
+     },
+     "dealt": {
+      "special": 210,
+      "attack": 376,
+      "burn:searing": 50
+     },
+     "killsBy": {
+      "husk": 1,
+      "bonecaller": 1,
+      "swarmer": 6,
+      "brute": 2
+     },
+     "clearT": 19,
+     "doors": [
+      "boon",
+      "embers",
+      "heal"
+     ],
+     "took": 0,
+     "dur": 25.3,
+     "kills": 10,
+     "hpOut": 94,
+     "perf": {
+      "n": 3733,
+      "fps": 143.6,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 62.4,
+      "slow": 1,
+      "stall": 1,
+      "cpu": 1.1,
+      "cpu95": 1.5,
+      "ent": 8,
+      "fx": 245,
+      "shots": 2,
+      "low": 136
+     }
+    },
+    {
+     "b": 0,
+     "ch": 3,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 94,
+     "maxHp": 100,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 5,
+      "dash": 5,
+      "ring:missed": 4
+     },
+     "dealt": {
+      "special": 539,
+      "attack": 448,
+      "burn:searing": 139
+     },
+     "killsBy": {
+      "swarmer": 12,
+      "brute": 2,
+      "elite": 1
+     },
+     "clearT": 26.1,
+     "doors": [
+      "boon",
+      "maxhp"
+     ],
+     "took": 0,
+     "dur": 28.9,
+     "kills": 15,
+     "hpOut": 94,
+     "perf": {
+      "n": 4233,
+      "fps": 143.4,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 76.4,
+      "slow": 2,
+      "stall": 1,
+      "cpu": 1.2,
+      "cpu95": 1.5,
+      "ent": 7,
+      "fx": 408,
+      "shots": 1,
+      "low": 134.1
+     }
+    },
+    {
+     "b": 0,
+     "ch": 4,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 94,
+     "maxHp": 100,
+     "dmg": 10,
+     "hits": {
+      "Husk": [
+       1,
+       10
+      ]
+     },
+     "ev": {
+      "special": 3,
+      "dash": 4,
+      "sitOut:frostbite": 1
+     },
+     "dealt": {
+      "special": 567,
+      "attack": 312,
+      "burn:searing": 48
+     },
+     "killsBy": {
+      "swarmer": 17,
+      "husk": 6,
+      "bonecaller": 2
+     },
+     "heal": 16,
+     "hpMin": 90,
+     "clearT": 19.6,
+     "doors": [
+      "boon",
+      "maxhp"
+     ],
+     "took": 0,
+     "dur": 24.2,
+     "kills": 25,
+     "hpOut": 100,
+     "perf": {
+      "n": 3567,
+      "fps": 143.4,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.8,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.1,
+      "cpu95": 2,
+      "ent": 15,
+      "fx": 453,
+      "shots": 2,
+      "low": 139
+     }
+    },
+    {
+     "b": 0,
+     "ch": 5,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 100,
+     "maxHp": 100,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 3,
+      "dash": 3
+     },
+     "dealt": {
+      "special": 322,
+      "attack": 526,
+      "burn:searing": 37
+     },
+     "killsBy": {
+      "swarmer": 8,
+      "brute": 1,
+      "husk": 4,
+      "bonecaller": 3,
+      "hexer": 1
+     },
+     "clearT": 20.4,
+     "doors": [
+      "fountain",
+      "maxhp"
+     ],
+     "took": 1,
+     "dur": 24.5,
+     "kills": 17,
+     "hpOut": 100,
+     "perf": {
+      "n": 3647,
+      "fps": 143.9,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 13.9,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.1,
+      "cpu95": 1.5,
+      "ent": 9,
+      "fx": 341,
+      "shots": 2,
+      "low": 142
+     }
+    },
+    {
+     "b": 0,
+     "ch": 6,
+     "kind": "combat",
+     "reward": "maxhp",
+     "hpIn": 100,
+     "maxHp": 100,
+     "dmg": 50,
+     "hits": {
+      "Husk": [
+       2,
+       20
+      ],
+      "Elite Brute": [
+       2,
+       30
+      ]
+     },
+     "ev": {
+      "special": 5,
+      "dash": 19,
+      "ring:missed": 4
+     },
+     "dealt": {
+      "special": 350,
+      "attack": 376,
+      "burn:searing": 134,
+      "dash": 147
+     },
+     "killsBy": {
+      "swarmer": 8,
+      "hexer": 1,
+      "bonecaller": 3,
+      "husk": 4,
+      "elite": 1
+     },
+     "hpMin": 61,
+     "heal": 39,
+     "clearT": 45.8,
+     "doors": [
+      "boss"
+     ],
+     "took": 0,
+     "dur": 48.8,
+     "kills": 17,
+     "hpOut": 89,
+     "perf": {
+      "n": 7183,
+      "fps": 143.9,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 27.7,
+      "slow": 1,
+      "stall": 0,
+      "cpu": 1.1,
+      "cpu95": 1.5,
+      "ent": 9,
+      "fx": 412,
+      "shots": 3,
+      "low": 141
+     }
+    },
+    {
+     "b": 0,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 89,
+     "maxHp": 125,
+     "dmg": 58,
+     "hits": {
+      "The Hollow Warden: stomp": [
+       1,
+       24
+      ],
+      "The Hollow Warden: leap": [
+       1,
+       34
+      ]
+     },
+     "fight": {
+      "who": "warden",
+      "st": {
+       "charge_w": 3,
+       "charge": 3,
+       "stun": 3,
+       "recover": 24,
+       "sweep_w": 13,
+       "sweep_a": 12,
+       "stomp_w": 6,
+       "burst_w": 2,
+       "burst_f": 2,
+       "transition": 2,
+       "slams_w": 4,
+       "slams_a": 3,
+       "leap_c": 3,
+       "leap_air": 3
+      },
+      "dmg": {
+       "armored": 0,
+       "normal": 3004,
+       "exposed": 0
+      },
+      "phases": [
+       21,
+       21.1,
+       28.1
+      ]
+     },
+     "ev": {
+      "dash": 32,
+      "special": 10
+     },
+     "dealt": {
+      "special": 357,
+      "attack": 1974,
+      "burn:searing": 568,
+      "dash": 105
+     },
+     "heal": 8,
+     "hpMin": 35,
+     "killsBy": {
+      "warden": 1
+     },
+     "doors": [
+      "interlude"
+     ],
+     "took": 0,
+     "dur": 77,
+     "kills": 1,
+     "hpOut": 39,
+     "perf": {
+      "n": 11498,
+      "fps": 142.9,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 83.4,
+      "slow": 7,
+      "stall": 1,
+      "cpu": 1.4,
+      "cpu95": 8,
+      "ent": 1,
+      "fx": 234,
+      "shots": 16,
+      "low": 129.1
+     },
+     "bossHpPct": 0
+    },
+    {
+     "b": 1,
+     "ch": 0,
+     "kind": "interlude",
+     "reward": "boon",
+     "hpIn": 39,
+     "maxHp": 125,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "sitOut:fleet_foot": 1,
+      "sitOut:featherlight": 1
+     },
+     "heal": 38,
+     "doors": [
+      "maxhp",
+      "embers",
+      "boon"
+     ],
+     "took": 2,
+     "dur": 20.5,
+     "kills": 0,
+     "hpOut": 77,
+     "perf": {
+      "n": 2946,
+      "fps": 143.5,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 62.4,
+      "slow": 1,
+      "stall": 1,
+      "cpu": 0.8,
+      "cpu95": 1.5,
+      "ent": 0,
+      "fx": 27,
+      "shots": 0,
+      "low": 136
+     }
+    },
+    {
+     "b": 1,
+     "ch": 1,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 77,
+     "maxHp": 125,
+     "dmg": 12,
+     "hits": {
+      "Ash Husk": [
+       1,
+       12
+      ]
+     },
+     "ev": {
+      "special": 3,
+      "dash": 4,
+      "sitOut:brittle": 1
+     },
+     "dealt": {
+      "special": 105,
+      "attack": 350,
+      "burn:searing": 91,
+      "combo": 60,
+      "dash": 15
+     },
+     "killsBy": {
+      "flarecaster": 2,
+      "bonecaller": 1,
+      "husk": 2,
+      "thrall": 1,
+      "brute": 1
+     },
+     "heal": 8,
+     "hpMin": 70,
+     "clearT": 19.8,
+     "doors": [
+      "boon",
+      "embers"
+     ],
+     "took": 0,
+     "dur": 24.7,
+     "kills": 7,
+     "hpOut": 73,
+     "perf": {
+      "n": 3663,
+      "fps": 143.7,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.8,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.2,
+      "cpu95": 2,
+      "ent": 5,
+      "fx": 185,
+      "shots": 1,
+      "low": 142
+     }
+    },
+    {
+     "b": 1,
+     "ch": 2,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 73,
+     "maxHp": 125,
+     "dmg": 35,
+     "hits": {
+      "Ash Husk": [
+       2,
+       24
+      ],
+      "Cinder Thrall": [
+       1,
+       11
+      ]
+     },
+     "dealt": {
+      "attack": 594,
+      "special": 280,
+      "dash": 39
+     },
+     "killsBy": {
+      "husk": 4,
+      "thrall": 3,
+      "flarecaster": 1,
+      "swarmer": 5,
+      "bulwark": 1
+     },
+     "heal": 17,
+     "ev": {
+      "special": 3,
+      "dash": 4
+     },
+     "hpMin": 54,
+     "clearT": 17.7,
+     "doors": [
+      "boon",
+      "maxhp"
+     ],
+     "took": 0,
+     "dur": 22.6,
+     "kills": 14,
+     "hpOut": 55,
+     "perf": {
+      "n": 3374,
+      "fps": 144,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 14,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 0.9,
+      "cpu95": 1.5,
+      "ent": 8,
+      "fx": 165,
+      "shots": 2,
+      "low": 143
+     }
+    },
+    {
+     "b": 1,
+     "ch": 3,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 55,
+     "maxHp": 125,
+     "dmg": 32,
+     "hits": {
+      "Ashcaller": [
+       1,
+       14
+      ],
+      "Elite Slag Brute": [
+       1,
+       18
+      ]
+     },
+     "ev": {
+      "special": 4,
+      "dash": 5,
+      "ring:missed": 3,
+      "sitOut:last_stand": 1
+     },
+     "dealt": {
+      "special": 469,
+      "attack": 723,
+      "burn:wake": 103
+     },
+     "killsBy": {
+      "swarmer": 11,
+      "hexer": 1,
+      "husk": 1,
+      "flarecaster": 1,
+      "bonecaller": 1,
+      "thrall": 2,
+      "elite": 1
+     },
+     "heal": 18,
+     "hpMin": 40,
+     "clearT": 26.2,
+     "doors": [
+      "boon",
+      "boon",
+      "boon"
+     ],
+     "took": 1,
+     "dur": 30,
+     "kills": 18,
+     "hpOut": 41,
+     "perf": {
+      "n": 4421,
+      "fps": 142.9,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 55.6,
+      "slow": 3,
+      "stall": 1,
+      "cpu": 1.2,
+      "cpu95": 2,
+      "ent": 9,
+      "fx": 432,
+      "shots": 2,
+      "low": 134
+     }
+    },
+    {
+     "b": 1,
+     "ch": 4,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 41,
+     "maxHp": 125,
+     "dmg": 11,
+     "hits": {
+      "Cinder Thrall": [
+       1,
+       11
+      ]
+     },
+     "ev": {
+      "special": 5,
+      "dash": 6,
+      "sitOut:ice_ward": 1
+     },
+     "dealt": {
+      "special": 228,
+      "attack": 666,
+      "burn:wake": 160,
+      "combo": 60,
+      "burn:pyre": 13,
+      "burn:cinder": 4
+     },
+     "killsBy": {
+      "thrall": 2,
+      "flarecaster": 2,
+      "husk": 2,
+      "bulwark": 2,
+      "swarmer": 5,
+      "brute": 1
+     },
+     "heal": 14,
+     "hpMin": 36,
+     "clearT": 29.2,
+     "doors": [
+      "heal",
+      "boon"
+     ],
+     "took": 0,
+     "dur": 33.2,
+     "kills": 14,
+     "hpOut": 44,
+     "perf": {
+      "n": 4901,
+      "fps": 143.2,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.9,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.4,
+      "cpu95": 2,
+      "ent": 9,
+      "fx": 265,
+      "shots": 2,
+      "low": 130
+     }
+    },
+    {
+     "b": 1,
+     "ch": 5,
+     "kind": "combat",
+     "reward": "heal",
+     "hpIn": 44,
+     "maxHp": 125,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 4,
+      "dash": 4
+     },
+     "dealt": {
+      "special": 381,
+      "combo": 273,
+      "attack": 453,
+      "burn:wake": 120,
+      "burn:pyre": 1
+     },
+     "killsBy": {
+      "swarmer": 17,
+      "hexer": 1,
+      "flarecaster": 4,
+      "thrall": 3,
+      "husk": 2
+     },
+     "heal": 77,
+     "clearT": 22.4,
+     "doors": [
+      "boon",
+      "heal"
+     ],
+     "took": 0,
+     "dur": 25.6,
+     "kills": 27,
+     "hpOut": 121,
+     "perf": {
+      "n": 3692,
+      "fps": 140.3,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 34.7,
+      "slow": 3,
+      "stall": 0,
+      "cpu": 1.5,
+      "cpu95": 2.5,
+      "ent": 15,
+      "fx": 698,
+      "shots": 3,
+      "low": 115
+     }
+    },
+    {
+     "b": 1,
+     "ch": 6,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 121,
+     "maxHp": 125,
+     "dmg": 53,
+     "hits": {
+      "Cinder Thrall: death flare": [
+       1,
+       17
+      ],
+      "Elite Slag Brute": [
+       2,
+       36
+      ]
+     },
+     "dealt": {
+      "attack": 454,
+      "special": 646,
+      "burn:cinder": 15,
+      "burn:wake": 234,
+      "combo": 99
+     },
+     "killsBy": {
+      "thrall": 5,
+      "bulwark": 1,
+      "hexer": 1,
+      "husk": 2,
+      "swarmer": 2,
+      "flarecaster": 1,
+      "bonecaller": 1,
+      "elite": 1
+     },
+     "heal": 14,
+     "hpMin": 81,
+     "ev": {
+      "special": 5,
+      "dash": 9,
+      "ring:missed": 2
+     },
+     "clearT": 27.9,
+     "doors": [
+      "boss"
+     ],
+     "took": 0,
+     "dur": 32,
+     "kills": 14,
+     "hpOut": 82,
+     "perf": {
+      "n": 4683,
+      "fps": 141.9,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 55.6,
+      "slow": 7,
+      "stall": 1,
+      "cpu": 1.5,
+      "cpu95": 3,
+      "ent": 9,
+      "fx": 498,
+      "shots": 5,
+      "low": 109
+     }
+    },
+    {
+     "b": 1,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 82,
+     "maxHp": 125,
+     "dmg": 85,
+     "hits": {
+      "Stoker: death flare": [
+       1,
+       17
+      ],
+      "The Kiln Colossus: flood": [
+       1,
+       12
+      ],
+      "The Kiln Colossus: vent": [
+       2,
+       48
+      ],
+      "The Kiln Colossus: slag": [
+       1,
+       8
+      ]
+     },
+     "fight": {
+      "who": "kiln",
+      "st": {
+       "breath_w": 4,
+       "breath": 4,
+       "recover": 10,
+       "beams_w": 2,
+       "beams_a": 2,
+       "exhaust_w": 5,
+       "rain_w": 2,
+       "vent_w": 4,
+       "overheat_w": 1,
+       "overheat": 1,
+       "transition": 1,
+       "summon": 3,
+       "flood_c": 2,
+       "slam_w": 2,
+       "slam_a": 2
+      },
+      "dmg": {
+       "armored": 849,
+       "normal": 0,
+       "exposed": 2659
+      },
+      "phases": [
+       22.9,
+       31.3
+      ]
+     },
+     "ev": {
+      "special": 7,
+      "dash": 24,
+      "fed:stoker": 2
+     },
+     "dealt": {
+      "attack": 2865,
+      "burn:wake": 209,
+      "special": 505,
+      "burn:cinder": 43
+     },
+     "killsBy": {
+      "stoker": 2
+     },
+     "heal": 2,
+     "hpMin": 0,
+     "dur": 56.2,
+     "kills": 2,
+     "hpOut": 0,
+     "perf": {
+      "n": 7610,
+      "fps": 128.8,
+      "p50": 7.5,
+      "p95": 14,
+      "p99": 21,
+      "max": 41.7,
+      "slow": 18,
+      "stall": 0,
+      "cpu": 2,
+      "cpu95": 2.5,
+      "ent": 3,
+      "fx": 311,
+      "shots": 7,
+      "low": 90
+     },
+     "bossHpPct": 43
+    }
+   ],
+   "picks": [
+    {
+     "room": 0,
+     "b": 0,
+     "offered": [
+      "frostbite:C",
+      "searing_edge:C",
+      "ice_ward:C"
+     ],
+     "took": 1
+    },
+    {
+     "room": 1,
+     "b": 0,
+     "offered": [
+      "searing_edge:R+",
+      "kindled_spirit:C",
+      "hoarfrost:C"
+     ],
+     "took": 1
+    },
+    {
+     "room": 2,
+     "b": 0,
+     "offered": [
+      "glacial_step:E",
+      "fleet_foot:R",
+      "bloodletting:C"
+     ],
+     "took": 2
+    },
+    {
+     "room": 3,
+     "b": 0,
+     "offered": [
+      "brittle:R",
+      "frostbite:C>searing_edge",
+      "second_wind:C"
+     ],
+     "took": 2
+    },
+    {
+     "room": 4,
+     "b": 0,
+     "offered": [
+      "soul_drain:R",
+      "searing_edge/lingering_heat:A",
+      "featherlight:C"
+     ],
+     "took": 0
+    },
+    {
+     "room": 7,
+     "b": 1,
+     "offered": [
+      "fleet_foot:C",
+      "funeral_pyre:X",
+      "featherlight:R>soul_drain"
+     ],
+     "took": 1
+    },
+    {
+     "room": 8,
+     "b": 1,
+     "offered": [
+      "brittle:C",
+      "heavy_hand:R>searing_edge",
+      "soul_drain/wraithwalk:A"
+     ],
+     "took": 1
+    },
+    {
+     "room": 9,
+     "b": 1,
+     "offered": [
+      "blazing_wake:R>soul_drain",
+      "vitality:R",
+      "last_stand:C"
+     ],
+     "took": 0
+    },
+    {
+     "room": 10,
+     "b": 1,
+     "offered": [
+      "last_stand:C",
+      "cinder_burst:R",
+      "soul_drain:R>blazing_wake"
+     ],
+     "took": 1
+    },
+    {
+     "room": 11,
+     "b": 1,
+     "offered": [
+      "ice_ward:R",
+      "live_wire:C",
+      "cinder_burst:E+"
+     ],
+     "took": 2
+    },
+    {
+     "room": 13,
+     "b": 1,
+     "offered": [
+      "live_wire:R",
+      "fleet_foot:C",
+      "overcharge:E>cinder_burst"
+     ],
+     "took": 0
+    }
+   ],
+   "revives": [],
+   "rerolls": 1,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 3440,
+    "ch": 1311
+   },
+   "shrines": [
+    {
+     "room": 7,
+     "b": 1,
+     "embers": 189
+    }
+   ],
+   "result": "death",
+   "time": 496.9,
+   "chambers": 12,
+   "bossTimes": [
+    72
+   ],
+   "kills": 196,
+   "embers": 304,
+   "carried": 115,
+   "kept": 57,
+   "lost": 58,
+   "boons": [
+    "kindled_spirit:C",
+    "bloodletting:C",
+    "second_wind:C",
+    "funeral_pyre:X",
+    "heavy_hand:R",
+    "blazing_wake:R",
+    "cinder_burst:E",
+    "live_wire:R"
+   ],
+   "killedBy": "The Kiln Colossus: vent"
+  },
+  {
+   "v": "0.97.20",
+   "date": "2026-10-11T20:21:07.904Z",
+   "weapon": "blade",
+   "seed": 3515297549,
+   "upgrades": {
+    "might": 2,
+    "vigor": 2,
+    "swiftness": 1
+   },
+   "bot": false,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 0,
+     "ch": 1,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 2,
+      "dash": 4
+     },
+     "dealt": {
+      "special": 273,
+      "attack": 316
+     },
+     "killsBy": {
+      "swarmer": 11,
+      "husk": 3,
+      "bonecaller": 1
+     },
+     "clearT": 10.3,
+     "doors": [
+      "maxhp",
+      "embers"
+     ],
+     "took": 1,
+     "dur": 14.4,
+     "kills": 15,
+     "hpOut": 120,
+     "perf": {
+      "n": 2124,
+      "fps": 143.9,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 14,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 0.8,
+      "cpu95": 1.5,
+      "ent": 12,
+      "fx": 453,
+      "shots": 1,
+      "low": 143
+     }
+    },
+    {
+     "b": 0,
+     "ch": 2,
+     "kind": "combat",
+     "reward": "embers",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 12,
+     "hits": {
+      "Swarmer": [
+       2,
+       12
+      ]
+     },
+     "ev": {
+      "special": 3,
+      "dash": 4
+     },
+     "dealt": {
+      "special": 350,
+      "attack": 483
+     },
+     "killsBy": {
+      "bonecaller": 2,
+      "husk": 1,
+      "swarmer": 23
+     },
+     "hpMin": 108,
+     "clearT": 15,
+     "doors": [
+      "boon",
+      "boon"
+     ],
+     "took": 0,
+     "dur": 18,
+     "kills": 26,
+     "hpOut": 108,
+     "perf": {
+      "n": 2682,
+      "fps": 144,
+      "p50": 7,
+      "p95": 7.1,
+      "p99": 7.1,
+      "max": 7.1,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 0.9,
+      "cpu95": 1.5,
+      "ent": 13,
+      "fx": 307,
+      "shots": 1,
+      "low": 144
+     }
+    },
+    {
+     "b": 0,
+     "ch": 3,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 108,
+     "maxHp": 120,
+     "dmg": 10,
+     "hits": {
+      "Husk": [
+       1,
+       10
+      ]
+     },
+     "ev": {
+      "special": 4,
+      "dash": 8,
+      "ring:missed": 3
+     },
+     "dealt": {
+      "special": 194,
+      "attack": 676
+     },
+     "killsBy": {
+      "husk": 2,
+      "hexer": 1,
+      "swarmer": 6,
+      "brute": 1,
+      "elite": 1
+     },
+     "hpMin": 98,
+     "clearT": 24.5,
+     "heal": 48,
+     "doors": [
+      "fountain",
+      "boon"
+     ],
+     "took": 1,
+     "dur": 30,
+     "kills": 11,
+     "hpOut": 146,
+     "perf": {
+      "n": 4460,
+      "fps": 143.6,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 34.8,
+      "slow": 3,
+      "stall": 0,
+      "cpu": 0.9,
+      "cpu95": 1.5,
+      "ent": 8,
+      "fx": 151,
+      "shots": 1,
+      "low": 139
+     }
+    },
+    {
+     "b": 0,
+     "ch": 4,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 146,
+     "maxHp": 168,
+     "dmg": 6,
+     "hits": {
+      "Swarmer": [
+       1,
+       6
+      ]
+     },
+     "ev": {
+      "special": 3,
+      "dash": 4
+     },
+     "dealt": {
+      "special": 117,
+      "attack": 632
+     },
+     "killsBy": {
+      "hexer": 2,
+      "swarmer": 11,
+      "husk": 2,
+      "bonecaller": 1,
+      "brute": 1
+     },
+     "hpMin": 140,
+     "clearT": 17.3,
+     "doors": [
+      "maxhp",
+      "boon"
+     ],
+     "took": 1,
+     "dur": 20.3,
+     "kills": 17,
+     "hpOut": 140,
+     "perf": {
+      "n": 3043,
+      "fps": 144,
+      "p50": 7,
+      "p95": 7.1,
+      "p99": 7.1,
+      "max": 7.1,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 0.9,
+      "cpu95": 1.5,
+      "ent": 13,
+      "fx": 195,
+      "shots": 1,
+      "low": 144
+     }
+    },
+    {
+     "b": 0,
+     "ch": 5,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 140,
+     "maxHp": 168,
+     "dmg": 26,
+     "hits": {
+      "Husk": [
+       2,
+       20
+      ],
+      "Swarmer": [
+       1,
+       6
+      ]
+     },
+     "ev": {
+      "special": 4,
+      "dash": 5
+     },
+     "dealt": {
+      "special": 388,
+      "attack": 838
+     },
+     "killsBy": {
+      "brute": 2,
+      "swarmer": 11,
+      "husk": 4,
+      "bonecaller": 2
+     },
+     "hpMin": 114,
+     "clearT": 19.7,
+     "doors": [
+      "embers",
+      "boon",
+      "heal"
+     ],
+     "took": 1,
+     "dur": 24.1,
+     "kills": 19,
+     "hpOut": 114,
+     "perf": {
+      "n": 3614,
+      "fps": 143.2,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 90.3,
+      "slow": 1,
+      "stall": 1,
+      "cpu": 1,
+      "cpu95": 1.5,
+      "ent": 15,
+      "fx": 274,
+      "shots": 1,
+      "low": 132.1
+     }
+    },
+    {
+     "b": 0,
+     "ch": 6,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 114,
+     "maxHp": 168,
+     "dmg": 16,
+     "hits": {
+      "Swarmer": [
+       1,
+       6
+      ],
+      "Husk": [
+       1,
+       10
+      ]
+     },
+     "ev": {
+      "special": 4,
+      "dash": 6,
+      "ring:missed": 2
+     },
+     "dealt": {
+      "special": 544,
+      "attack": 611,
+      "burn:searing": 142
+     },
+     "killsBy": {
+      "swarmer": 20,
+      "husk": 4,
+      "bonecaller": 2,
+      "hexer": 1,
+      "elite": 1
+     },
+     "hpMin": 98,
+     "clearT": 27.6,
+     "doors": [
+      "boss"
+     ],
+     "took": 0,
+     "dur": 30.6,
+     "kills": 28,
+     "hpOut": 98,
+     "perf": {
+      "n": 4539,
+      "fps": 143.7,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 48.6,
+      "slow": 1,
+      "stall": 0,
+      "cpu": 1.1,
+      "cpu95": 1.5,
+      "ent": 14,
+      "fx": 349,
+      "shots": 2,
+      "low": 138
+     }
+    },
+    {
+     "b": 0,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 98,
+     "maxHp": 168,
+     "dmg": 0,
+     "hits": {},
+     "fight": {
+      "who": "warden",
+      "st": {
+       "stomp_w": 4,
+       "recover": 17,
+       "sweep_w": 13,
+       "sweep_a": 13,
+       "burst_w": 2,
+       "burst_f": 1,
+       "transition": 2,
+       "summon": 2,
+       "slams_w": 3,
+       "slams_a": 3
+      },
+      "dmg": {
+       "armored": 0,
+       "normal": 3008,
+       "exposed": 0
+      },
+      "phases": [
+       10.7,
+       18.7,
+       18.7
+      ]
+     },
+     "dealt": {
+      "attack": 1976,
+      "burn:searing": 730,
+      "dash": 140,
+      "special": 545
+     },
+     "ev": {
+      "dash": 15,
+      "special": 8
+     },
+     "heal": 8,
+     "killsBy": {
+      "swarmer": 12,
+      "warden": 1
+     },
+     "doors": [
+      "interlude"
+     ],
+     "took": 0,
+     "dur": 53.3,
+     "kills": 13,
+     "hpOut": 106,
+     "perf": {
+      "n": 8007,
+      "fps": 142.4,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 55.5,
+      "slow": 5,
+      "stall": 2,
+      "cpu": 1.5,
+      "cpu95": 2,
+      "ent": 7,
+      "fx": 248,
+      "shots": 8,
+      "low": 121
+     },
+     "bossHpPct": 0
+    },
+    {
+     "b": 1,
+     "ch": 0,
+     "kind": "interlude",
+     "reward": "boon",
+     "hpIn": 106,
+     "maxHp": 168,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "sitOut:featherlight": 1
+     },
+     "heal": 50,
+     "doors": [
+      "maxhp",
+      "boon"
+     ],
+     "took": 1,
+     "dur": 6.5,
+     "kills": 0,
+     "hpOut": 156,
+     "perf": {
+      "n": 934,
+      "fps": 143.4,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 34.7,
+      "slow": 1,
+      "stall": 0,
+      "cpu": 0.7,
+      "cpu95": 1.5,
+      "ent": 0,
+      "fx": 32,
+      "shots": 0,
+      "low": 140
+     }
+    },
+    {
+     "b": 1,
+     "ch": 1,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 156,
+     "maxHp": 168,
+     "dmg": 40,
+     "hits": {
+      "Cinder Thrall": [
+       1,
+       11
+      ],
+      "Cinder Thrall: death flare": [
+       1,
+       17
+      ],
+      "Ash Husk": [
+       1,
+       12
+      ]
+     },
+     "ev": {
+      "special": 3,
+      "dash": 5,
+      "sitOut:second_wind": 1
+     },
+     "dealt": {
+      "special": 117,
+      "attack": 400,
+      "burn:searing": 78,
+      "dash": 14
+     },
+     "killsBy": {
+      "flarecaster": 1,
+      "brute": 1,
+      "hexer": 1,
+      "thrall": 2,
+      "husk": 1,
+      "bonecaller": 1
+     },
+     "hpMin": 116,
+     "heal": 1,
+     "clearT": 17.5,
+     "doors": [
+      "boon",
+      "embers"
+     ],
+     "took": 0,
+     "dur": 21.2,
+     "kills": 7,
+     "hpOut": 117,
+     "perf": {
+      "n": 3180,
+      "fps": 144,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 13.9,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1,
+      "cpu95": 1.5,
+      "ent": 3,
+      "fx": 115,
+      "shots": 2,
+      "low": 143
+     }
+    },
+    {
+     "b": 1,
+     "ch": 2,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 117,
+     "maxHp": 168,
+     "dmg": 16,
+     "hits": {
+      "Cinder Mite": [
+       1,
+       6
+      ],
+      "Cinder Thrall": [
+       1,
+       10
+      ]
+     },
+     "ev": {
+      "special": 4,
+      "dash": 7,
+      "sitOut:brittle": 1
+     },
+     "dealt": {
+      "special": 549,
+      "dash": 59,
+      "attack": 448,
+      "burn:searing": 78
+     },
+     "killsBy": {
+      "swarmer": 18,
+      "flarecaster": 1,
+      "husk": 2,
+      "thrall": 1,
+      "hexer": 1,
+      "bonecaller": 2
+     },
+     "heal": 4,
+     "hpMin": 103,
+     "clearT": 25.8,
+     "doors": [
+      "maxhp",
+      "boon"
+     ],
+     "took": 1,
+     "dur": 28.8,
+     "kills": 25,
+     "hpOut": 105,
+     "perf": {
+      "n": 4281,
+      "fps": 143.7,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 13.9,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1,
+      "cpu95": 1.5,
+      "ent": 13,
+      "fx": 526,
+      "shots": 3,
+      "low": 139
+     }
+    },
+    {
+     "b": 1,
+     "ch": 3,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 105,
+     "maxHp": 168,
+     "dmg": 16,
+     "hits": {
+      "Elite Slag Brute": [
+       1,
+       16
+      ]
+     },
+     "ev": {
+      "special": 3,
+      "dash": 8,
+      "ring:missed": 1
+     },
+     "dealt": {
+      "special": 233,
+      "attack": 975,
+      "dash": 14
+     },
+     "killsBy": {
+      "husk": 1,
+      "bulwark": 2,
+      "brute": 1,
+      "flarecaster": 1,
+      "elite": 1
+     },
+     "hpMin": 89,
+     "heal": 19,
+     "clearT": 20.7,
+     "doors": [
+      "boon",
+      "embers",
+      "maxhp"
+     ],
+     "took": 0,
+     "dur": 24.7,
+     "kills": 6,
+     "hpOut": 108,
+     "perf": {
+      "n": 3678,
+      "fps": 143.6,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 48.6,
+      "slow": 2,
+      "stall": 0,
+      "cpu": 0.9,
+      "cpu95": 1.5,
+      "ent": 3,
+      "fx": 147,
+      "shots": 1,
+      "low": 138
+     }
+    },
+    {
+     "b": 1,
+     "ch": 4,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 108,
+     "maxHp": 186,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 3,
+      "dash": 4,
+      "sitOut:last_stand": 1
+     },
+     "dealt": {
+      "special": 388,
+      "attack": 777
+     },
+     "killsBy": {
+      "bulwark": 2,
+      "flarecaster": 2,
+      "bonecaller": 1,
+      "swarmer": 6,
+      "husk": 1,
+      "thrall": 2,
+      "hexer": 1
+     },
+     "clearT": 17.4,
+     "doors": [
+      "maxhp",
+      "heal"
+     ],
+     "took": 0,
+     "dur": 24.8,
+     "kills": 15,
+     "hpOut": 108,
+     "perf": {
+      "n": 3676,
+      "fps": 143.7,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 13.9,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 0.9,
+      "cpu95": 1.5,
+      "ent": 11,
+      "fx": 327,
+      "shots": 3,
+      "low": 138
+     }
+    },
+    {
+     "b": 1,
+     "ch": 5,
+     "kind": "combat",
+     "reward": "maxhp",
+     "hpIn": 108,
+     "maxHp": 186,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 4,
+      "dash": 6
+     },
+     "dealt": {
+      "special": 504,
+      "attack": 1193,
+      "dash": 14
+     },
+     "killsBy": {
+      "flarecaster": 3,
+      "thrall": 1,
+      "swarmer": 15,
+      "bulwark": 1,
+      "husk": 1,
+      "hexer": 1,
+      "brute": 1,
+      "bonecaller": 1
+     },
+     "heal": 74,
+     "clearT": 21.4,
+     "doors": [
+      "boon",
+      "embers",
+      "embers"
+     ],
+     "took": 0,
+     "dur": 26.4,
+     "kills": 24,
+     "hpOut": 182,
+     "perf": {
+      "n": 3931,
+      "fps": 143.3,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 41.6,
+      "slow": 2,
+      "stall": 0,
+      "cpu": 1.1,
+      "cpu95": 2,
+      "ent": 12,
+      "fx": 293,
+      "shots": 3,
+      "low": 139
+     }
+    },
+    {
+     "b": 1,
+     "ch": 6,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 182,
+     "maxHp": 211,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 6,
+      "dash": 15,
+      "ring:missed": 5,
+      "sitOut:fleet_foot": 1,
+      "sitOut:searing_edge": 1
+     },
+     "dealt": {
+      "special": 581,
+      "attack": 1532,
+      "dash": 56
+     },
+     "killsBy": {
+      "swarmer": 17,
+      "brute": 2,
+      "flarecaster": 1,
+      "husk": 1,
+      "thrall": 3,
+      "hexer": 1,
+      "elite": 1
+     },
+     "heal": 29,
+     "clearT": 35.1,
+     "doors": [
+      "boss"
+     ],
+     "took": 0,
+     "dur": 39.6,
+     "kills": 26,
+     "hpOut": 211,
+     "perf": {
+      "n": 5873,
+      "fps": 143.2,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 62.5,
+      "slow": 5,
+      "stall": 1,
+      "cpu": 1,
+      "cpu95": 1.5,
+      "ent": 10,
+      "fx": 326,
+      "shots": 2,
+      "low": 134
+     }
+    },
+    {
+     "b": 1,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 211,
+     "maxHp": 211,
+     "dmg": 74,
+     "hits": {
+      "The Kiln Colossus: vent": [
+       1,
+       21
+      ],
+      "The Kiln Colossus: breath": [
+       1,
+       21
+      ],
+      "The Kiln Colossus: flood": [
+       1,
+       11
+      ],
+      "Stoker: burning ground": [
+       3,
+       21
+      ]
+     },
+     "fight": {
+      "who": "kiln",
+      "st": {
+       "vent_w": 6,
+       "rain_w": 3,
+       "exhaust_w": 4,
+       "recover": 8,
+       "beams_w": 4,
+       "beams_a": 3,
+       "overheat_w": 2,
+       "overheat": 2,
+       "transition": 2,
+       "summon": 1,
+       "flood_c": 1,
+       "breath_w": 2,
+       "breath": 2,
+       "slam_w": 1,
+       "slam_a": 1
+      },
+      "dmg": {
+       "armored": 705,
+       "normal": 2018,
+       "exposed": 3390
+      },
+      "phases": [
+       21.4,
+       15.5,
+       21.4
+      ]
+     },
+     "dealt": {
+      "attack": 5831,
+      "dash": 185,
+      "special": 313
+     },
+     "ev": {
+      "dash": 21,
+      "special": 7
+     },
+     "hpMin": 143,
+     "killsBy": {
+      "stoker": 2,
+      "kiln": 1
+     },
+     "heal": 12,
+     "doors": [
+      "interlude"
+     ],
+     "took": 0,
+     "dur": 63.7,
+     "kills": 3,
+     "hpOut": 149,
+     "perf": {
+      "n": 9713,
+      "fps": 141.3,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 41.7,
+      "slow": 3,
+      "stall": 0,
+      "cpu": 1,
+      "cpu95": 1.5,
+      "ent": 3,
+      "fx": 347,
+      "shots": 8,
+      "low": 117.2
+     },
+     "bossHpPct": 0
+    },
+    {
+     "b": 2,
+     "ch": 0,
+     "kind": "interlude",
+     "reward": "boon",
+     "hpIn": 149,
+     "maxHp": 211,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "sitOut:static_strike": 1
+     },
+     "heal": 62,
+     "doors": [
+      "boon",
+      "maxhp"
+     ],
+     "took": 0,
+     "dur": 6,
+     "kills": 0,
+     "hpOut": 211,
+     "perf": {
+      "n": 861,
+      "fps": 143.7,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.9,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 0.8,
+      "cpu95": 1.5,
+      "ent": 0,
+      "fx": 30,
+      "shots": 0,
+      "low": 142
+     }
+    },
+    {
+     "b": 2,
+     "ch": 1,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 211,
+     "maxHp": 211,
+     "dmg": 7,
+     "hits": {
+      "Spore Gnat": [
+       1,
+       7
+      ]
+     },
+     "ev": {
+      "special": 3,
+      "dash": 10
+     },
+     "dealt": {
+      "special": 270,
+      "attack": 1096,
+      "dash": 28
+     },
+     "killsBy": {
+      "brute": 2,
+      "bonecaller": 1,
+      "swarmer": 6,
+      "sporecap": 1,
+      "hexer": 1,
+      "husk": 1,
+      "lasher": 1
+     },
+     "hpMin": 204,
+     "heal": 7,
+     "clearT": 18.4,
+     "doors": [
+      "boon",
+      "embers"
+     ],
+     "took": 0,
+     "dur": 21.8,
+     "kills": 13,
+     "hpOut": 211,
+     "perf": {
+      "n": 3254,
+      "fps": 143.9,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 13.9,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 0.9,
+      "cpu95": 1.5,
+      "ent": 9,
+      "fx": 256,
+      "shots": 1,
+      "low": 143
+     }
+    },
+    {
+     "b": 2,
+     "ch": 2,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 211,
+     "maxHp": 211,
+     "dmg": 26,
+     "hits": {
+      "Stalker": [
+       1,
+       19
+      ],
+      "Spore Gnat": [
+       1,
+       7
+      ]
+     },
+     "ev": {
+      "special": 4,
+      "dash": 5,
+      "sitOut:brittle": 1,
+      "sitOut:dash_strike": 1
+     },
+     "dealt": {
+      "special": 330,
+      "attack": 1443,
+      "dash": 49
+     },
+     "killsBy": {
+      "sporecap": 1,
+      "stalker": 2,
+      "bonecaller": 1,
+      "husk": 1,
+      "swarmer": 12,
+      "brute": 1,
+      "hexer": 1,
+      "lasher": 1
+     },
+     "hpMin": 192,
+     "heal": 26,
+     "clearT": 23.1,
+     "doors": [
+      "boon",
+      "embers"
+     ],
+     "took": 0,
+     "dur": 25.8,
+     "kills": 20,
+     "hpOut": 211,
+     "perf": {
+      "n": 3905,
+      "fps": 144,
+      "p50": 7,
+      "p95": 7.1,
+      "p99": 7.1,
+      "max": 7.1,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1,
+      "cpu95": 1.5,
+      "ent": 9,
+      "fx": 186,
+      "shots": 1,
+      "low": 144
+     }
+    },
+    {
+     "b": 2,
+     "ch": 3,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 211,
+     "maxHp": 211,
+     "dmg": 48,
+     "hits": {
+      "Elite Barkhide": [
+       2,
+       48
+      ]
+     },
+     "ev": {
+      "special": 4,
+      "dash": 9,
+      "ring:missed": 1,
+      "sitOut:reaping": 1
+     },
+     "dealt": {
+      "special": 195,
+      "attack": 1937
+     },
+     "killsBy": {
+      "hexer": 1,
+      "lasher": 1,
+      "stalker": 2,
+      "swarmer": 10,
+      "brute": 1,
+      "sporecap": 1,
+      "elite": 1
+     },
+     "hpMin": 163,
+     "heal": 2,
+     "clearT": 21.6,
+     "doors": [
+      "embers",
+      "boon"
+     ],
+     "took": 1,
+     "dur": 24.5,
+     "kills": 17,
+     "hpOut": 165,
+     "perf": {
+      "n": 3719,
+      "fps": 143.7,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 55.6,
+      "slow": 1,
+      "stall": 1,
+      "cpu": 1,
+      "cpu95": 1.5,
+      "ent": 9,
+      "fx": 233,
+      "shots": 1,
+      "low": 137
+     }
+    },
+    {
+     "b": 2,
+     "ch": 4,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 165,
+     "maxHp": 211,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 1401,
+      "special": 309,
+      "chain": 128,
+      "dash": 14
+     },
+     "killsBy": {
+      "bonecaller": 2,
+      "sporecap": 4,
+      "husk": 1,
+      "swarmer": 8,
+      "lasher": 1,
+      "hexer": 1,
+      "stalker": 2
+     },
+     "heal": 39,
+     "ev": {
+      "special": 4,
+      "dash": 5
+     },
+     "clearT": 22.1,
+     "doors": [
+      "fountain",
+      "boon"
+     ],
+     "took": 1,
+     "dur": 24.5,
+     "kills": 19,
+     "hpOut": 204,
+     "perf": {
+      "n": 3697,
+      "fps": 144,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 8.4,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1,
+      "cpu95": 1.5,
+      "ent": 10,
+      "fx": 252,
+      "shots": 1,
+      "low": 144
+     }
+    },
+    {
+     "b": 2,
+     "ch": 5,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 204,
+     "maxHp": 211,
+     "dmg": 12,
+     "hits": {
+      "Mossbound Husk": [
+       1,
+       12
+      ]
+     },
+     "ev": {
+      "special": 3,
+      "dash": 10,
+      "sitOut:last_stand": 1,
+      "sitOut:fleet_foot": 1
+     },
+     "dealt": {
+      "special": 327,
+      "attack": 1588,
+      "chain": 992,
+      "dash": 49
+     },
+     "killsBy": {
+      "bonecaller": 2,
+      "swarmer": 16,
+      "husk": 2,
+      "brute": 2,
+      "sporecap": 1,
+      "lasher": 2,
+      "stalker": 2
+     },
+     "heal": 19,
+     "hpMin": 199,
+     "clearT": 18.1,
+     "doors": [
+      "boon",
+      "heal"
+     ],
+     "took": 0,
+     "dur": 20.2,
+     "kills": 27,
+     "hpOut": 211,
+     "perf": {
+      "n": 3074,
+      "fps": 143.6,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 41.6,
+      "slow": 1,
+      "stall": 0,
+      "cpu": 1.1,
+      "cpu95": 2,
+      "ent": 15,
+      "fx": 326,
+      "shots": 1,
+      "low": 139
+     }
+    },
+    {
+     "b": 2,
+     "ch": 6,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 211,
+     "maxHp": 211,
+     "dmg": 46,
+     "hits": {
+      "Vinelasher": [
+       2,
+       28
+      ],
+      "Elite Barkhide": [
+       1,
+       18
+      ]
+     },
+     "ev": {
+      "special": 4,
+      "dash": 15,
+      "ring:missed": 4
+     },
+     "dealt": {
+      "special": 174,
+      "attack": 2056,
+      "burn:arc": 94,
+      "chain": 376,
+      "dash": 94
+     },
+     "killsBy": {
+      "swarmer": 5,
+      "brute": 2,
+      "lasher": 3,
+      "sporecap": 2,
+      "bonecaller": 1,
+      "stalker": 1,
+      "elite": 1
+     },
+     "hpMin": 169,
+     "heal": 12,
+     "clearT": 37.9,
+     "doors": [
+      "boss"
+     ],
+     "took": 0,
+     "dur": 40.7,
+     "kills": 15,
+     "hpOut": 177,
+     "perf": {
+      "n": 6074,
+      "fps": 143.5,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 48.7,
+      "slow": 2,
+      "stall": 0,
+      "cpu": 1.1,
+      "cpu95": 2,
+      "ent": 9,
+      "fx": 208,
+      "shots": 1,
+      "low": 135
+     }
+    },
+    {
+     "b": 2,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 177,
+     "maxHp": 211,
+     "dmg": 62,
+     "hits": {
+      "The Thornmother: seeds": [
+       1,
+       14
+      ],
+      "Sporecap: death flare": [
+       1,
+       8
+      ],
+      "The Thornmother: roots": [
+       1,
+       19
+      ],
+      "The Thornmother: thorn ring": [
+       1,
+       21
+      ]
+     },
+     "fight": {
+      "who": "thorn",
+      "st": {
+       "roots_w": 9,
+       "roots_a": 7,
+       "ring_w": 6,
+       "seeds_w": 1,
+       "uproot": 1,
+       "uprooted": 1,
+       "transition": 2,
+       "lash_w": 4,
+       "lash": 3,
+       "recover": 3,
+       "pods_w": 3,
+       "bared": 1
+      },
+      "dmg": {
+       "armored": 315,
+       "normal": 2218,
+       "exposed": 3871,
+       "parts": 1874
+      },
+      "phases": [
+       13.9,
+       23.8,
+       14.3
+      ]
+     },
+     "dealt": {
+      "attack": 7174,
+      "special": 559,
+      "burn:arc": 353,
+      "dash": 78,
+      "chain": 421
+     },
+     "ev": {
+      "special": 8,
+      "broke:thornroot": 3,
+      "dash": 14,
+      "broke:broodpod": 2,
+      "hatched:broodpod": 2,
+      "broke:thornpetal": 4
+     },
+     "hpMin": 124,
+     "heal": 11,
+     "killsBy": {
+      "sporecap": 2,
+      "thorn": 1
+     },
+     "doors": [
+      "interlude"
+     ],
+     "took": 0,
+     "dur": 57.4,
+     "kills": 3,
+     "hpOut": 126,
+     "perf": {
+      "n": 8715,
+      "fps": 141.5,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 34.7,
+      "slow": 7,
+      "stall": 0,
+      "cpu": 1.4,
+      "cpu95": 2,
+      "ent": 5,
+      "fx": 251,
+      "shots": 4,
+      "low": 122.2
+     },
+     "bossHpPct": 0
+    },
+    {
+     "b": 3,
+     "ch": 0,
+     "kind": "interlude",
+     "reward": "boon",
+     "hpIn": 126,
+     "maxHp": 211,
+     "dmg": 0,
+     "hits": {},
+     "heal": 63,
+     "doors": [
+      "embers",
+      "heal"
+     ],
+     "took": 1,
+     "dur": 6.6,
+     "kills": 0,
+     "hpOut": 189,
+     "perf": {
+      "n": 947,
+      "fps": 143.5,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 28,
+      "slow": 1,
+      "stall": 0,
+      "cpu": 0.7,
+      "cpu95": 1.5,
+      "ent": 0,
+      "fx": 27,
+      "shots": 0,
+      "low": 141
+     }
+    },
+    {
+     "b": 3,
+     "ch": 1,
+     "kind": "combat",
+     "reward": "heal",
+     "hpIn": 189,
+     "maxHp": 211,
+     "dmg": 26,
+     "hits": {
+      "Oathknight": [
+       1,
+       26
+      ]
+     },
+     "ev": {
+      "special": 2,
+      "dash": 3
+     },
+     "dealt": {
+      "special": 78,
+      "attack": 971,
+      "burn:arc": 6
+     },
+     "hpMin": 163,
+     "killsBy": {
+      "oathknight": 3
+     },
+     "heal": 52,
+     "clearT": 13.9,
+     "doors": [
+      "maxhp",
+      "embers"
+     ],
+     "took": 1,
+     "dur": 17.9,
+     "kills": 3,
+     "hpOut": 215,
+     "perf": {
+      "n": 2676,
+      "fps": 143.9,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.8,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 0.9,
+      "cpu95": 1.5,
+      "ent": 2,
+      "fx": 110,
+      "shots": 1,
+      "low": 142
+     }
+    },
+    {
+     "b": 3,
+     "ch": 2,
+     "kind": "combat",
+     "reward": "embers",
+     "hpIn": 215,
+     "maxHp": 215,
+     "dmg": 62,
+     "hits": {
+      "Oathknight": [
+       3,
+       62
+      ]
+     },
+     "ev": {
+      "special": 2,
+      "dash": 4
+     },
+     "hpMin": 161,
+     "dealt": {
+      "attack": 868,
+      "burn:arc": 11,
+      "dash": 28,
+      "special": 146,
+      "chain": 252
+     },
+     "killsBy": {
+      "oathknight": 3,
+      "lancer": 1
+     },
+     "heal": 14,
+     "clearT": 13.5,
+     "doors": [
+      "embers",
+      "fountain"
+     ],
+     "took": 0,
+     "dur": 15.9,
+     "kills": 4,
+     "hpOut": 167,
+     "perf": {
+      "n": 2381,
+      "fps": 143.1,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 27.8,
+      "slow": 1,
+      "stall": 0,
+      "cpu": 1,
+      "cpu95": 1.5,
+      "ent": 3,
+      "fx": 148,
+      "shots": 1,
+      "low": 139
+     }
+    },
+    {
+     "b": 3,
+     "ch": 3,
+     "kind": "combat",
+     "reward": "embers",
+     "hpIn": 167,
+     "maxHp": 219,
+     "dmg": 93,
+     "hits": {
+      "Sunsworn Champion": [
+       3,
+       93
+      ]
+     },
+     "fight": {
+      "who": "champion",
+      "st": {
+       "stalk": 9,
+       "cut_w": 12,
+       "cut": 12,
+       "recover": 14,
+       "guard": 6,
+       "riposte_w": 6,
+       "riposte": 6,
+       "lunge_w": 2,
+       "lunge": 2,
+       "flare_w": 2
+      },
+      "dmg": {
+       "armored": 0,
+       "normal": 2073,
+       "exposed": 0
+      },
+      "phases": [
+       34.4
+      ]
+     },
+     "ev": {
+      "special": 6,
+      "dash": 23
+     },
+     "dealt": {
+      "special": 217,
+      "attack": 1505,
+      "burn:arc": 201,
+      "dash": 150
+     },
+     "hpMin": 82,
+     "heal": 15,
+     "killsBy": {
+      "champion": 1
+     },
+     "clearT": 33.2,
+     "doors": [
+      "embers",
+      "boon",
+      "heal"
+     ],
+     "took": 2,
+     "dur": 36.6,
+     "kills": 1,
+     "hpOut": 89,
+     "perf": {
+      "n": 5475,
+      "fps": 143.8,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.8,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.3,
+      "cpu95": 2,
+      "ent": 1,
+      "fx": 110,
+      "shots": 1,
+      "low": 141
+     }
+    },
+    {
+     "b": 3,
+     "ch": 4,
+     "kind": "combat",
+     "reward": "heal",
+     "hpIn": 89,
+     "maxHp": 223,
+     "dmg": 26,
+     "hits": {
+      "Oathknight": [
+       1,
+       26
+      ]
+     },
+     "ev": {
+      "special": 3,
+      "dash": 11
+     },
+     "dealt": {
+      "special": 231,
+      "burn:arc": 34,
+      "attack": 949,
+      "dash": 32,
+      "chain": 75
+     },
+     "killsBy": {
+      "hexer": 2,
+      "adept": 1,
+      "lancer": 1,
+      "oathknight": 2
+     },
+     "heal": 109,
+     "hpMin": 70,
+     "clearT": 17.2,
+     "doors": [
+      "boon",
+      "maxhp"
+     ],
+     "took": 0,
+     "dur": 20,
+     "kills": 6,
+     "hpOut": 172,
+     "perf": {
+      "n": 2969,
+      "fps": 142.5,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 83.4,
+      "slow": 3,
+      "stall": 1,
+      "cpu": 1.1,
+      "cpu95": 1.5,
+      "ent": 3,
+      "fx": 145,
+      "shots": 2,
+      "low": 132
+     }
+    },
+    {
+     "b": 3,
+     "ch": 5,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 172,
+     "maxHp": 227,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "dash": 13,
+      "special": 3
+     },
+     "dealt": {
+      "special": 254,
+      "attack": 980,
+      "burn:arc": 98,
+      "dash": 120,
+      "chain": 128
+     },
+     "killsBy": {
+      "adept": 1,
+      "oathknight": 3,
+      "brute": 1,
+      "lancer": 1
+     },
+     "heal": 21,
+     "clearT": 19.7,
+     "doors": [
+      "boon",
+      "embers"
+     ],
+     "took": 0,
+     "dur": 23.6,
+     "kills": 6,
+     "hpOut": 193,
+     "perf": {
+      "n": 3457,
+      "fps": 140.8,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 62.6,
+      "slow": 3,
+      "stall": 2,
+      "cpu": 1.3,
+      "cpu95": 2,
+      "ent": 4,
+      "fx": 155,
+      "shots": 2,
+      "low": 119.3
+     }
+    },
+    {
+     "b": 3,
+     "ch": 6,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 193,
+     "maxHp": 231,
+     "dmg": 15,
+     "hits": {
+      "Dusk Lancer": [
+       1,
+       15
+      ]
+     },
+     "ev": {
+      "special": 3,
+      "dash": 12,
+      "ring:missed": 2,
+      "sitOut:brittle": 1
+     },
+     "dealt": {
+      "special": 235,
+      "attack": 1141,
+      "dash": 84,
+      "chain": 227,
+      "burn:arc": 109
+     },
+     "heal": 25,
+     "killsBy": {
+      "hexer": 1,
+      "oathknight": 2,
+      "adept": 1,
+      "lancer": 1,
+      "elite": 1
+     },
+     "hpMin": 188,
+     "clearT": 21.8,
+     "doors": [
+      "boss"
+     ],
+     "took": 0,
+     "dur": 23.7,
+     "kills": 6,
+     "hpOut": 203,
+     "perf": {
+      "n": 3492,
+      "fps": 141.4,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 83.4,
+      "slow": 5,
+      "stall": 3,
+      "cpu": 1.3,
+      "cpu95": 2,
+      "ent": 3,
+      "fx": 196,
+      "shots": 3,
+      "low": 131
+     }
+    },
+    {
+     "b": 3,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 203,
+     "maxHp": 235,
+     "dmg": 270,
+     "hits": {
+      "The Eclipsed King: riposte": [
+       4,
+       124
+      ],
+      "The Eclipsed King: combo": [
+       4,
+       117
+      ],
+      "The Eclipsed King: lunge": [
+       1,
+       29
+      ]
+     },
+     "fight": {
+      "who": "king",
+      "st": {
+       "guard": 16,
+       "riposte_w": 14,
+       "riposte": 14,
+       "recover": 55,
+       "combo_w": 90,
+       "combo": 90,
+       "backstep": 14,
+       "transition": 2,
+       "sunwave_w": 6,
+       "lunge_w": 3,
+       "lunge": 3,
+       "spin_w": 3,
+       "pillars_w": 3,
+       "vanish": 18,
+       "rend_w": 18,
+       "rend": 18
+      },
+      "dmg": {
+       "armored": 0,
+       "normal": 9807,
+       "exposed": 999
+      },
+      "phases": [
+       43.4,
+       57.9,
+       80.5
+      ]
+     },
+     "ev": {
+      "special": 28,
+      "dash": 83
+     },
+     "heal": 103,
+     "hpMin": 33,
+     "dealt": {
+      "dash": 504,
+      "attack": 8039,
+      "burn:arc": 927,
+      "special": 1336
+     },
+     "killsBy": {
+      "king": 1
+     },
+     "dur": 187.2,
+     "kills": 1,
+     "hpOut": 36,
+     "perf": {
+      "n": 27468,
+      "fps": 141.2,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 138.8,
+      "slow": 34,
+      "stall": 8,
+      "cpu": 1.2,
+      "cpu95": 1.5,
+      "ent": 1,
+      "fx": 490,
+      "shots": 17,
+      "low": 63
+     },
+     "bossHpPct": 0
+    }
+   ],
+   "picks": [
+    {
+     "room": 0,
+     "b": 0,
+     "offered": [
+      "second_wind:C",
+      "updraft:C",
+      "last_stand:C"
+     ],
+     "took": 1
+    },
+    {
+     "room": 2,
+     "b": 0,
+     "offered": [
+      "vitality:R",
+      "brittle:R",
+      "searing_edge:C"
+     ],
+     "took": 0
+    },
+    {
+     "room": 3,
+     "b": 0,
+     "offered": [
+      "static_strike:C",
+      "blazing_wake:C",
+      "live_wire:R"
+     ],
+     "took": 2
+    },
+    {
+     "room": 4,
+     "b": 0,
+     "offered": [
+      "ice_ward:C",
+      "hoarfrost:C>updraft",
+      "searing_edge:E"
+     ],
+     "took": 2
+    },
+    {
+     "room": 5,
+     "b": 0,
+     "offered": [
+      "dash_strike:C",
+      "soul_drain:R",
+      "featherlight:C"
+     ],
+     "took": 1
+    },
+    {
+     "room": 7,
+     "b": 1,
+     "offered": [
+      "funeral_pyre:X",
+      "kindled_spirit:C",
+      "featherlight:R>soul_drain"
+     ],
+     "took": 1
+    },
+    {
+     "room": 8,
+     "b": 1,
+     "offered": [
+      "second_wind:R",
+      "ice_ward:R",
+      "reaping:R>updraft"
+     ],
+     "took": 1
+    },
+    {
+     "room": 9,
+     "b": 1,
+     "offered": [
+      "funeral_pyre:X",
+      "brittle:C",
+      "heavy_hand:E>searing_edge"
+     ],
+     "took": 2
+    },
+    {
+     "room": 10,
+     "b": 1,
+     "offered": [
+      "vitality:E+",
+      "fleet_foot:E",
+      "frozen_heart:X"
+     ],
+     "took": 0
+    },
+    {
+     "room": 11,
+     "b": 1,
+     "offered": [
+      "bloodletting:R",
+      "last_stand:R",
+      "glacial_step:R>soul_drain"
+     ],
+     "took": 0
+    },
+    {
+     "room": 13,
+     "b": 1,
+     "offered": [
+      "fleet_foot:C",
+      "searing_edge:E>heavy_hand",
+      "*live_wire:E+"
+     ],
+     "took": 2
+    },
+    {
+     "room": 15,
+     "b": 2,
+     "offered": [
+      "live_wire/high_voltage:A",
+      "static_strike:E>heavy_hand",
+      "*soul_drain:E+"
+     ],
+     "took": 0
+    },
+    {
+     "room": 16,
+     "b": 2,
+     "offered": [
+      "brittle:C",
+      "second_wind:R",
+      "bloodrush:X"
+     ],
+     "took": 2
+    },
+    {
+     "room": 17,
+     "b": 2,
+     "offered": [
+      "brittle:C",
+      "second_wind:R",
+      "dash_strike:R>soul_drain"
+     ],
+     "took": 1
+    },
+    {
+     "room": 18,
+     "b": 2,
+     "offered": [
+      "live_wire/spark_gap:A",
+      "reaping:R>updraft",
+      "*updraft/cyclone:A"
+     ],
+     "took": 0
+    },
+    {
+     "room": 19,
+     "b": 2,
+     "offered": [
+      "fleet_foot:R",
+      "last_stand:R",
+      "updraft:R+"
+     ],
+     "took": 2
+    },
+    {
+     "room": 20,
+     "b": 2,
+     "offered": [
+      "last_stand:R",
+      "fleet_foot:R",
+      "arc_furnace:X"
+     ],
+     "took": 2
+    },
+    {
+     "room": 21,
+     "b": 2,
+     "offered": [
+      "kindled_spirit/fan_flames:A",
+      "*kindled_spirit:R+",
+      "frozen_heart:X"
+     ],
+     "took": 1
+    },
+    {
+     "room": 23,
+     "b": 3,
+     "offered": [
+      "vitality/fortify:A",
+      "static_strike:E>heavy_hand",
+      "*soul_drain/wraithwalk:A"
+     ],
+     "took": 0
+    },
+    {
+     "room": 28,
+     "b": 3,
+     "offered": [
+      "brittle:R",
+      "dash_strike:R>soul_drain",
+      "*vitality/mend:A"
+     ],
+     "took": 2
+    },
+    {
+     "room": 29,
+     "b": 3,
+     "offered": [
+      "brittle:R",
+      "second_wind/gust:A",
+      "*ice_ward:E+"
+     ],
+     "took": 2
+    }
+   ],
+   "revives": [],
+   "rerolls": 1,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 3440,
+    "ch": 1311
+   },
+   "shrines": [
+    {
+     "room": 7,
+     "b": 1,
+     "embers": 221
+    },
+    {
+     "room": 15,
+     "b": 2,
+     "embers": 232
+    },
+    {
+     "room": 23,
+     "b": 3,
+     "embers": 278
+    }
+   ],
+   "result": "win",
+   "time": 979,
+   "chambers": 24,
+   "bossTimes": [
+    49.8,
+    60.3,
+    54,
+    184.2
+   ],
+   "kills": 376,
+   "embers": 1256,
+   "carried": 525,
+   "kept": 525,
+   "lost": 0,
+   "boons": [
+    "updraft:R",
+    "vitality:E/fortify/mend",
+    "live_wire:E/high_voltage/spark_gap",
+    "soul_drain:R",
+    "kindled_spirit:R",
+    "ice_ward:E",
+    "heavy_hand:E",
+    "bloodletting:R",
+    "bloodrush:X",
+    "second_wind:R",
+    "arc_furnace:X"
+   ]
+  },
+  {
+   "v": "0.97.20",
+   "date": "2026-10-11T20:40:34.568Z",
+   "weapon": "staff",
+   "seed": 4151302224,
+   "upgrades": {
+    "might": 5,
+    "vigor": 2,
+    "swiftness": 1,
+    "arsenal": 1,
+    "sorcery": 1,
+    "keeneye": 1,
+    "fortune": 1
+   },
+   "bot": false,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 0,
+     "ch": 1,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 315,
+      "special": 340
+     },
+     "killsBy": {
+      "swarmer": 11,
+      "husk": 3,
+      "bonecaller": 1
+     },
+     "ev": {
+      "special": 2
+     },
+     "clearT": 16.4,
+     "doors": [
+      "boon",
+      "boon"
+     ],
+     "took": 0,
+     "dur": 20.5,
+     "kills": 15,
+     "hpOut": 120,
+     "perf": {
+      "n": 3032,
+      "fps": 144,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 13.8,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 0.9,
+      "cpu95": 1.5,
+      "ent": 12,
+      "fx": 184,
+      "shots": 0,
+      "low": 143
+     }
+    },
+    {
+     "b": 0,
+     "ch": 2,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 3
+     },
+     "dealt": {
+      "attack": 405,
+      "special": 216
+     },
+     "killsBy": {
+      "brute": 1,
+      "swarmer": 11,
+      "bonecaller": 2,
+      "husk": 1
+     },
+     "clearT": 19,
+     "doors": [
+      "maxhp",
+      "boon"
+     ],
+     "took": 1,
+     "dur": 22.3,
+     "kills": 15,
+     "hpOut": 120,
+     "perf": {
+      "n": 3325,
+      "fps": 143.9,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 13.9,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.3,
+      "cpu95": 2,
+      "ent": 8,
+      "fx": 150,
+      "shots": 1,
+      "low": 142
+     }
+    },
+    {
+     "b": 0,
+     "ch": 3,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 15,
+     "hits": {
+      "Elite Brute": [
+       1,
+       15
+      ]
+     },
+     "dealt": {
+      "attack": 396,
+      "special": 211
+     },
+     "killsBy": {
+      "bonecaller": 2,
+      "husk": 2,
+      "hexer": 1,
+      "elite": 1
+     },
+     "ev": {
+      "special": 2,
+      "dash": 1,
+      "sitOut:blazing_wake": 1,
+      "sitOut:searing_edge": 1
+     },
+     "hpMin": 105,
+     "clearT": 17.1,
+     "doors": [
+      "maxhp",
+      "embers"
+     ],
+     "took": 1,
+     "dur": 20.5,
+     "kills": 6,
+     "hpOut": 105,
+     "perf": {
+      "n": 2998,
+      "fps": 144,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 13.8,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.1,
+      "cpu95": 1.5,
+      "ent": 3,
+      "fx": 140,
+      "shots": 1,
+      "low": 143
+     }
+    },
+    {
+     "b": 0,
+     "ch": 4,
+     "kind": "combat",
+     "reward": "embers",
+     "hpIn": 105,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 3
+     },
+     "dealt": {
+      "special": 857,
+      "attack": 261
+     },
+     "killsBy": {
+      "hexer": 2,
+      "swarmer": 17,
+      "bonecaller": 2,
+      "husk": 2
+     },
+     "clearT": 17.7,
+     "doors": [
+      "boon",
+      "maxhp"
+     ],
+     "took": 0,
+     "dur": 20.9,
+     "kills": 23,
+     "hpOut": 105,
+     "perf": {
+      "n": 3094,
+      "fps": 143.5,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 14,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.2,
+      "cpu95": 2,
+      "ent": 8,
+      "fx": 435,
+      "shots": 1,
+      "low": 138
+     }
+    },
+    {
+     "b": 0,
+     "ch": 5,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 105,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 4,
+      "dash": 1
+     },
+     "dealt": {
+      "special": 916,
+      "attack": 576
+     },
+     "killsBy": {
+      "swarmer": 23,
+      "husk": 3,
+      "brute": 1,
+      "bonecaller": 3
+     },
+     "clearT": 25.1,
+     "doors": [
+      "boon",
+      "embers"
+     ],
+     "took": 0,
+     "dur": 28.6,
+     "kills": 30,
+     "hpOut": 105,
+     "perf": {
+      "n": 4254,
+      "fps": 143.4,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 27.8,
+      "slow": 1,
+      "stall": 0,
+      "cpu": 1.4,
+      "cpu95": 2,
+      "ent": 15,
+      "fx": 469,
+      "shots": 2,
+      "low": 135
+     }
+    },
+    {
+     "b": 0,
+     "ch": 6,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 105,
+     "maxHp": 120,
+     "dmg": 6,
+     "hits": {
+      "Swarmer": [
+       1,
+       6
+      ]
+     },
+     "dealt": {
+      "attack": 522,
+      "special": 1020,
+      "combo": 15
+     },
+     "killsBy": {
+      "husk": 3,
+      "bonecaller": 3,
+      "hexer": 1,
+      "swarmer": 11,
+      "elite": 1
+     },
+     "ev": {
+      "special": 3
+     },
+     "hpMin": 99,
+     "clearT": 18.2,
+     "doors": [
+      "boss"
+     ],
+     "took": 0,
+     "dur": 21.1,
+     "kills": 19,
+     "hpOut": 99,
+     "perf": {
+      "n": 3106,
+      "fps": 143.5,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 13.9,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.3,
+      "cpu95": 2,
+      "ent": 15,
+      "fx": 539,
+      "shots": 2,
+      "low": 135
+     }
+    },
+    {
+     "b": 0,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 99,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "fight": {
+      "who": "warden",
+      "st": {
+       "burst_w": 2,
+       "burst_f": 2,
+       "recover": 13,
+       "charge_w": 3,
+       "charge": 3,
+       "stun": 3,
+       "transition": 2,
+       "slams_w": 5,
+       "slams_a": 5,
+       "leap_c": 2,
+       "leap_air": 2,
+       "summon": 1
+      },
+      "dmg": {
+       "armored": 0,
+       "normal": 3001,
+       "exposed": 0
+      },
+      "phases": [
+       13.8,
+       15.6,
+       16.2
+      ]
+     },
+     "ev": {
+      "special": 10,
+      "dash": 6
+     },
+     "dealt": {
+      "attack": 2214,
+      "special": 850,
+      "combo": 60
+     },
+     "killsBy": {
+      "swarmer": 6,
+      "warden": 1
+     },
+     "doors": [
+      "interlude"
+     ],
+     "took": 0,
+     "dur": 50.8,
+     "kills": 7,
+     "hpOut": 99,
+     "perf": {
+      "n": 7432,
+      "fps": 140.4,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 76.4,
+      "slow": 16,
+      "stall": 3,
+      "cpu": 1.7,
+      "cpu95": 8.5,
+      "ent": 7,
+      "fx": 271,
+      "shots": 8,
+      "low": 108
+     },
+     "bossHpPct": 0
+    },
+    {
+     "b": 1,
+     "ch": 0,
+     "kind": "interlude",
+     "reward": "boon",
+     "hpIn": 99,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "heal": 21,
+     "doors": [
+      "maxhp",
+      "boon",
+      "boon"
+     ],
+     "took": 1,
+     "dur": 5.9,
+     "kills": 0,
+     "hpOut": 120,
+     "perf": {
+      "n": 841,
+      "fps": 143.7,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.8,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 0.8,
+      "cpu95": 1.5,
+      "ent": 0,
+      "fx": 27,
+      "shots": 0,
+      "low": 142
+     }
+    },
+    {
+     "b": 1,
+     "ch": 1,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 306,
+      "special": 186,
+      "combo": 210
+     },
+     "killsBy": {
+      "thrall": 3,
+      "flarecaster": 3,
+      "swarmer": 12
+     },
+     "ev": {
+      "special": 2
+     },
+     "clearT": 17.5,
+     "doors": [
+      "boon",
+      "embers",
+      "boon"
+     ],
+     "took": 0,
+     "dur": 21.7,
+     "kills": 18,
+     "hpOut": 120,
+     "perf": {
+      "n": 3149,
+      "fps": 142.3,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 27.7,
+      "slow": 1,
+      "stall": 0,
+      "cpu": 1.1,
+      "cpu95": 2,
+      "ent": 13,
+      "fx": 545,
+      "shots": 2,
+      "low": 123
+     }
+    },
+    {
+     "b": 1,
+     "ch": 2,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 3,
+      "dash": 1
+     },
+     "dealt": {
+      "special": 911,
+      "attack": 569,
+      "combo": 35
+     },
+     "killsBy": {
+      "swarmer": 5,
+      "husk": 1,
+      "brute": 3,
+      "bulwark": 1,
+      "thrall": 1
+     },
+     "clearT": 21.2,
+     "doors": [
+      "embers",
+      "boon",
+      "maxhp"
+     ],
+     "took": 1,
+     "dur": 25.6,
+     "kills": 11,
+     "hpOut": 120,
+     "perf": {
+      "n": 3716,
+      "fps": 142.9,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 27.9,
+      "slow": 3,
+      "stall": 0,
+      "cpu": 1.2,
+      "cpu95": 2,
+      "ent": 7,
+      "fx": 309,
+      "shots": 1,
+      "low": 124
+     }
+    },
+    {
+     "b": 1,
+     "ch": 3,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 508,
+      "special": 385,
+      "combo": 15
+     },
+     "killsBy": {
+      "flarecaster": 1,
+      "hexer": 2,
+      "thrall": 2,
+      "bulwark": 1,
+      "elite": 1
+     },
+     "ev": {
+      "special": 2,
+      "sitOut:dash_strike": 1,
+      "sitOut:soul_drain": 1,
+      "dash": 1
+     },
+     "clearT": 13.9,
+     "doors": [
+      "maxhp",
+      "embers",
+      "boon"
+     ],
+     "took": 2,
+     "dur": 18,
+     "kills": 7,
+     "hpOut": 120,
+     "perf": {
+      "n": 2658,
+      "fps": 143.7,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 14,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.2,
+      "cpu95": 2,
+      "ent": 3,
+      "fx": 150,
+      "shots": 2,
+      "low": 141
+     }
+    },
+    {
+     "b": 1,
+     "ch": 4,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 549,
+      "special": 560,
+      "combo": 135
+     },
+     "killsBy": {
+      "flarecaster": 1,
+      "swarmer": 6,
+      "thrall": 4,
+      "brute": 1,
+      "bulwark": 1,
+      "hexer": 1,
+      "husk": 2
+     },
+     "ev": {
+      "special": 2,
+      "sitOut:second_wind": 1
+     },
+     "clearT": 16.9,
+     "doors": [
+      "fountain",
+      "boon"
+     ],
+     "took": 1,
+     "dur": 20.5,
+     "kills": 16,
+     "hpOut": 120,
+     "perf": {
+      "n": 3007,
+      "fps": 142.9,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.8,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.5,
+      "cpu95": 2.5,
+      "ent": 9,
+      "fx": 249,
+      "shots": 2,
+      "low": 137
+     }
+    },
+    {
+     "b": 1,
+     "ch": 5,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 7,
+     "hits": {
+      "Cinder Mite": [
+       1,
+       7
+      ]
+     },
+     "dealt": {
+      "attack": 519,
+      "special": 1086,
+      "combo": 265
+     },
+     "killsBy": {
+      "bonecaller": 3,
+      "thrall": 2,
+      "flarecaster": 1,
+      "hexer": 2,
+      "bulwark": 1,
+      "swarmer": 13,
+      "husk": 1
+     },
+     "ev": {
+      "special": 3,
+      "dash": 1,
+      "sitOut:bloodletting": 1
+     },
+     "hpMin": 113,
+     "heal": 7,
+     "clearT": 20.6,
+     "doors": [
+      "boon",
+      "maxhp"
+     ],
+     "took": 0,
+     "dur": 23.6,
+     "kills": 23,
+     "hpOut": 120,
+     "perf": {
+      "n": 3420,
+      "fps": 140.3,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 27.7,
+      "slow": 2,
+      "stall": 0,
+      "cpu": 1.6,
+      "cpu95": 3,
+      "ent": 14,
+      "fx": 499,
+      "shots": 3,
+      "low": 126
+     }
+    },
+    {
+     "b": 1,
+     "ch": 6,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 43,
+     "hits": {
+      "Cinder Mite": [
+       1,
+       7
+      ],
+      "Elite Slag Brute": [
+       1,
+       18
+      ],
+      "Flarecaster": [
+       1,
+       18
+      ]
+     },
+     "ev": {
+      "special": 5,
+      "sitOut:kindled_spirit": 1
+     },
+     "dealt": {
+      "attack": 636,
+      "combo": 595,
+      "special": 951
+     },
+     "killsBy": {
+      "swarmer": 25,
+      "thrall": 2,
+      "bonecaller": 2,
+      "hexer": 1,
+      "elite": 1,
+      "flarecaster": 1,
+      "bulwark": 1
+     },
+     "hpMin": 84,
+     "heal": 12,
+     "clearT": 29.8,
+     "doors": [
+      "boss"
+     ],
+     "took": 0,
+     "dur": 32.9,
+     "kills": 33,
+     "hpOut": 89,
+     "perf": {
+      "n": 4810,
+      "fps": 141.5,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 48.6,
+      "slow": 5,
+      "stall": 0,
+      "cpu": 1.5,
+      "cpu95": 2.5,
+      "ent": 15,
+      "fx": 700,
+      "shots": 3,
+      "low": 111
+     }
+    },
+    {
+     "b": 1,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 89,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "fight": {
+      "who": "kiln",
+      "st": {
+       "breath_w": 4,
+       "breath": 4,
+       "recover": 9,
+       "exhaust_w": 3,
+       "rain_w": 6,
+       "beams_w": 3,
+       "beams_a": 3,
+       "overheat_w": 2,
+       "overheat": 2,
+       "transition": 2,
+       "summon": 3,
+       "flood_c": 1,
+       "vent_w": 1
+      },
+      "dmg": {
+       "armored": 1157,
+       "normal": 2013,
+       "exposed": 2944
+      },
+      "phases": [
+       17.1,
+       27,
+       19.4
+      ]
+     },
+     "ev": {
+      "special": 11,
+      "dash": 7
+     },
+     "dealt": {
+      "attack": 4893,
+      "special": 1456
+     },
+     "killsBy": {
+      "stoker": 4,
+      "kiln": 1
+     },
+     "doors": [
+      "interlude"
+     ],
+     "took": 0,
+     "dur": 68.9,
+     "kills": 5,
+     "hpOut": 89,
+     "perf": {
+      "n": 9218,
+      "fps": 126.8,
+      "p50": 7.5,
+      "p95": 14,
+      "p99": 21,
+      "max": 41.6,
+      "slow": 50,
+      "stall": 0,
+      "cpu": 2.3,
+      "cpu95": 15.5,
+      "ent": 3,
+      "fx": 315,
+      "shots": 8,
+      "low": 96
+     },
+     "bossHpPct": 0
+    },
+    {
+     "b": 2,
+     "ch": 0,
+     "kind": "interlude",
+     "reward": "boon",
+     "hpIn": 89,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "sitOut:vitality": 1
+     },
+     "heal": 31,
+     "doors": [
+      "boon",
+      "maxhp",
+      "heal"
+     ],
+     "took": 0,
+     "dur": 5.3,
+     "kills": 0,
+     "hpOut": 120,
+     "perf": {
+      "n": 758,
+      "fps": 144,
+      "p50": 7,
+      "p95": 7.1,
+      "p99": 7.1,
+      "max": 7.1,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 0.9,
+      "cpu95": 1.5,
+      "ent": 0,
+      "fx": 29,
+      "shots": 0,
+      "low": 144
+     }
+    },
+    {
+     "b": 2,
+     "ch": 1,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 701,
+      "special": 424,
+      "combo": 70
+     },
+     "ev": {
+      "special": 2
+     },
+     "killsBy": {
+      "husk": 3,
+      "brute": 1,
+      "lasher": 1,
+      "bonecaller": 1,
+      "sporecap": 2,
+      "swarmer": 2,
+      "hexer": 1
+     },
+     "clearT": 17,
+     "doors": [
+      "maxhp",
+      "embers"
+     ],
+     "took": 1,
+     "dur": 21.1,
+     "kills": 11,
+     "hpOut": 120,
+     "perf": {
+      "n": 3091,
+      "fps": 142.2,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 69.6,
+      "slow": 4,
+      "stall": 1,
+      "cpu": 1.3,
+      "cpu95": 2,
+      "ent": 4,
+      "fx": 310,
+      "shots": 1,
+      "low": 132
+     }
+    },
+    {
+     "b": 2,
+     "ch": 2,
+     "kind": "combat",
+     "reward": "embers",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 893,
+      "special": 650,
+      "combo": 150
+     },
+     "killsBy": {
+      "stalker": 2,
+      "husk": 2,
+      "swarmer": 6,
+      "brute": 1,
+      "bonecaller": 1,
+      "sporecap": 2,
+      "lasher": 1
+     },
+     "ev": {
+      "special": 3,
+      "dash": 1
+     },
+     "clearT": 23.9,
+     "doors": [
+      "boon",
+      "embers",
+      "embers"
+     ],
+     "took": 0,
+     "dur": 29.1,
+     "kills": 15,
+     "hpOut": 120,
+     "perf": {
+      "n": 4262,
+      "fps": 142.7,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 34.7,
+      "slow": 2,
+      "stall": 0,
+      "cpu": 1.5,
+      "cpu95": 2.5,
+      "ent": 10,
+      "fx": 556,
+      "shots": 1,
+      "low": 119
+     }
+    },
+    {
+     "b": 2,
+     "ch": 3,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 4,
+      "dash": 2,
+      "sitOut:updraft": 1
+     },
+     "dealt": {
+      "attack": 1096,
+      "combo": 435,
+      "special": 691
+     },
+     "killsBy": {
+      "swarmer": 16,
+      "lasher": 1,
+      "husk": 1,
+      "brute": 3,
+      "elite": 1
+     },
+     "clearT": 25,
+     "doors": [
+      "embers",
+      "maxhp"
+     ],
+     "took": 0,
+     "dur": 28.3,
+     "kills": 22,
+     "hpOut": 120,
+     "perf": {
+      "n": 4066,
+      "fps": 138.4,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 69.4,
+      "slow": 10,
+      "stall": 1,
+      "cpu": 1.7,
+      "cpu95": 8,
+      "ent": 13,
+      "fx": 542,
+      "shots": 0,
+      "low": 95.3
+     }
+    },
+    {
+     "b": 2,
+     "ch": 4,
+     "kind": "combat",
+     "reward": "embers",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 5,
+      "dash": 2
+     },
+     "dealt": {
+      "attack": 796,
+      "combo": 380,
+      "special": 679
+     },
+     "killsBy": {
+      "swarmer": 14,
+      "bonecaller": 3,
+      "stalker": 2,
+      "sporecap": 1,
+      "hexer": 2,
+      "brute": 1,
+      "lasher": 1
+     },
+     "clearT": 31.1,
+     "doors": [
+      "maxhp",
+      "embers",
+      "boon"
+     ],
+     "took": 2,
+     "dur": 35,
+     "kills": 24,
+     "hpOut": 120,
+     "perf": {
+      "n": 5084,
+      "fps": 141.4,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 41.6,
+      "slow": 5,
+      "stall": 0,
+      "cpu": 1.3,
+      "cpu95": 2,
+      "ent": 9,
+      "fx": 488,
+      "shots": 2,
+      "low": 116.2
+     }
+    },
+    {
+     "b": 2,
+     "ch": 5,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 1075,
+      "combo": 625,
+      "special": 396
+     },
+     "killsBy": {
+      "hexer": 2,
+      "swarmer": 23,
+      "stalker": 2,
+      "husk": 2,
+      "brute": 3,
+      "bonecaller": 1
+     },
+     "ev": {
+      "special": 3,
+      "dash": 2
+     },
+     "clearT": 26.5,
+     "doors": [
+      "maxhp",
+      "heal",
+      "embers"
+     ],
+     "took": 2,
+     "dur": 30.8,
+     "kills": 33,
+     "hpOut": 120,
+     "perf": {
+      "n": 4322,
+      "fps": 133.8,
+      "p50": 7,
+      "p95": 14,
+      "p99": 21,
+      "max": 34.8,
+      "slow": 20,
+      "stall": 0,
+      "cpu": 2.3,
+      "cpu95": 10.5,
+      "ent": 14,
+      "fx": 455,
+      "shots": 2,
+      "low": 103
+     }
+    },
+    {
+     "b": 2,
+     "ch": 6,
+     "kind": "combat",
+     "reward": "embers",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 1205,
+      "combo": 650,
+      "special": 368
+     },
+     "killsBy": {
+      "swarmer": 19,
+      "stalker": 5,
+      "lasher": 1,
+      "hexer": 2,
+      "sporecap": 1,
+      "elite": 1
+     },
+     "ev": {
+      "special": 2,
+      "dash": 2
+     },
+     "clearT": 28.9,
+     "doors": [
+      "boss"
+     ],
+     "took": 0,
+     "dur": 31.3,
+     "kills": 29,
+     "hpOut": 120,
+     "perf": {
+      "n": 4665,
+      "fps": 142,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 34.8,
+      "slow": 4,
+      "stall": 0,
+      "cpu": 1.5,
+      "cpu95": 3,
+      "ent": 14,
+      "fx": 610,
+      "shots": 1,
+      "low": 113.2
+     }
+    },
+    {
+     "b": 2,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 57,
+     "hits": {
+      "The Thornmother: roots": [
+       3,
+       57
+      ]
+     },
+     "fight": {
+      "who": "thorn",
+      "st": {
+       "seeds_w": 3,
+       "roots_w": 20,
+       "roots_a": 19,
+       "uproot": 2,
+       "uprooted": 2,
+       "reroot": 1,
+       "ring_w": 2,
+       "transition": 2,
+       "pods_w": 4,
+       "lash_w": 3,
+       "lash": 3,
+       "recover": 3,
+       "bared": 2
+      },
+      "dmg": {
+       "armored": 393,
+       "normal": 2988,
+       "exposed": 3026,
+       "parts": 3444
+      },
+      "phases": [
+       28.5,
+       30.8,
+       32.1
+      ]
+     },
+     "dealt": {
+      "attack": 6685,
+      "special": 3166
+     },
+     "ev": {
+      "broke:thornroot": 6,
+      "special": 16,
+      "dash": 12,
+      "broke:broodpod": 6,
+      "broke:thornpetal": 8
+     },
+     "hpMin": 63,
+     "killsBy": {
+      "thorn": 1
+     },
+     "doors": [
+      "interlude"
+     ],
+     "took": 0,
+     "dur": 96.8,
+     "kills": 1,
+     "hpOut": 63,
+     "perf": {
+      "n": 14003,
+      "fps": 137.1,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 21,
+      "max": 48.7,
+      "slow": 46,
+      "stall": 0,
+      "cpu": 2,
+      "cpu95": 10,
+      "ent": 5,
+      "fx": 234,
+      "shots": 4,
+      "low": 99.3
+     },
+     "bossHpPct": 0
+    },
+    {
+     "b": 3,
+     "ch": 0,
+     "kind": "interlude",
+     "reward": "boon",
+     "hpIn": 63,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "heal": 36,
+     "doors": [
+      "heal",
+      "boon"
+     ],
+     "took": 1,
+     "dur": 5.3,
+     "kills": 0,
+     "hpOut": 99,
+     "perf": {
+      "n": 769,
+      "fps": 144,
+      "p50": 7,
+      "p95": 7.1,
+      "p99": 7.1,
+      "max": 7.1,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 0.7,
+      "cpu95": 1.5,
+      "ent": 0,
+      "fx": 27,
+      "shots": 0,
+      "low": 144
+     }
+    },
+    {
+     "b": 3,
+     "ch": 1,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 99,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 481,
+      "special": 90
+     },
+     "killsBy": {
+      "adept": 4
+     },
+     "heal": 12,
+     "ev": {
+      "special": 2,
+      "sitOut:kindled_spirit": 1,
+      "dash": 2
+     },
+     "clearT": 14.3,
+     "doors": [
+      "maxhp",
+      "boon"
+     ],
+     "took": 1,
+     "dur": 17.4,
+     "kills": 4,
+     "hpOut": 111,
+     "perf": {
+      "n": 2561,
+      "fps": 143.6,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.9,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.1,
+      "cpu95": 1.5,
+      "ent": 2,
+      "fx": 170,
+      "shots": 2,
+      "low": 141
+     }
+    },
+    {
+     "b": 3,
+     "ch": 2,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 111,
+     "maxHp": 120,
+     "dmg": 17,
+     "hits": {
+      "Crescent Adept": [
+       1,
+       17
+      ]
+     },
+     "ev": {
+      "special": 2,
+      "sitOut:vitality": 1
+     },
+     "dealt": {
+      "attack": 637,
+      "special": 152
+     },
+     "killsBy": {
+      "lancer": 2,
+      "adept": 1,
+      "brute": 1
+     },
+     "heal": 12,
+     "hpMin": 100,
+     "clearT": 16.6,
+     "doors": [
+      "boon",
+      "boon",
+      "maxhp"
+     ],
+     "took": 1,
+     "dur": 20,
+     "kills": 4,
+     "hpOut": 106,
+     "perf": {
+      "n": 2909,
+      "fps": 140.7,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 27.8,
+      "slow": 3,
+      "stall": 0,
+      "cpu": 1.7,
+      "cpu95": 8.5,
+      "ent": 3,
+      "fx": 121,
+      "shots": 2,
+      "low": 123
+     }
+    },
+    {
+     "b": 3,
+     "ch": 3,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 106,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "fight": {
+      "who": "champion",
+      "st": {
+       "stalk": 2,
+       "lunge_w": 1,
+       "lunge": 1,
+       "recover": 2,
+       "flare_w": 1
+      },
+      "dmg": {
+       "armored": 0,
+       "normal": 2040,
+       "exposed": 0
+      },
+      "phases": [
+       19.6
+      ]
+     },
+     "ev": {
+      "special": 4,
+      "sitOut:dash_strike": 1,
+      "dash": 2
+     },
+     "dealt": {
+      "attack": 1407,
+      "special": 633
+     },
+     "killsBy": {
+      "champion": 1
+     },
+     "heal": 3,
+     "clearT": 18.3,
+     "doors": [
+      "boon",
+      "embers"
+     ],
+     "took": 0,
+     "dur": 21.8,
+     "kills": 1,
+     "hpOut": 109,
+     "perf": {
+      "n": 3297,
+      "fps": 143.2,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.8,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.3,
+      "cpu95": 2,
+      "ent": 1,
+      "fx": 182,
+      "shots": 1,
+      "low": 138
+     }
+    },
+    {
+     "b": 3,
+     "ch": 4,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 109,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 636,
+      "special": 366,
+      "combo": 20
+     },
+     "ev": {
+      "special": 2
+     },
+     "killsBy": {
+      "oathknight": 2,
+      "lancer": 1,
+      "swarmer": 2,
+      "adept": 1,
+      "hexer": 1
+     },
+     "heal": 11,
+     "clearT": 18.5,
+     "doors": [
+      "boon",
+      "fountain"
+     ],
+     "took": 0,
+     "dur": 21.4,
+     "kills": 7,
+     "hpOut": 120,
+     "perf": {
+      "n": 3149,
+      "fps": 142.8,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.8,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 1.5,
+      "cpu95": 2,
+      "ent": 5,
+      "fx": 216,
+      "shots": 2,
+      "low": 136
+     }
+    },
+    {
+     "b": 3,
+     "ch": 5,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 891,
+      "combo": 30,
+      "special": 333
+     },
+     "ev": {
+      "special": 3,
+      "dash": 1
+     },
+     "killsBy": {
+      "oathknight": 3,
+      "adept": 3
+     },
+     "clearT": 18.5,
+     "doors": [
+      "boon",
+      "heal"
+     ],
+     "took": 0,
+     "dur": 22.5,
+     "kills": 6,
+     "hpOut": 120,
+     "perf": {
+      "n": 3305,
+      "fps": 140.3,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 90.2,
+      "slow": 3,
+      "stall": 1,
+      "cpu": 1.5,
+      "cpu95": 2,
+      "ent": 3,
+      "fx": 184,
+      "shots": 4,
+      "low": 119
+     }
+    },
+    {
+     "b": 3,
+     "ch": 6,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 120,
+     "maxHp": 120,
+     "dmg": 18,
+     "hits": {
+      "Elite Gilded Brute": [
+       1,
+       18
+      ]
+     },
+     "dealt": {
+      "attack": 1125,
+      "special": 424
+     },
+     "killsBy": {
+      "adept": 3,
+      "oathknight": 2,
+      "elite": 1
+     },
+     "ev": {
+      "special": 3
+     },
+     "hpMin": 102,
+     "heal": 6,
+     "clearT": 21.7,
+     "doors": [
+      "boss"
+     ],
+     "took": 0,
+     "dur": 24.3,
+     "kills": 6,
+     "hpOut": 108,
+     "perf": {
+      "n": 3495,
+      "fps": 139.6,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 83.3,
+      "slow": 5,
+      "stall": 2,
+      "cpu": 1.6,
+      "cpu95": 8,
+      "ent": 4,
+      "fx": 246,
+      "shots": 4,
+      "low": 122
+     }
+    },
+    {
+     "b": 3,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 108,
+     "maxHp": 120,
+     "dmg": 62,
+     "hits": {
+      "The Eclipsed King: riposte": [
+       1,
+       31
+      ],
+      "The Eclipsed King: combo": [
+       1,
+       31
+      ]
+     },
+     "fight": {
+      "who": "king",
+      "st": {
+       "lunge_w": 15,
+       "lunge": 14,
+       "recover": 39,
+       "guard": 6,
+       "riposte_w": 4,
+       "riposte": 4,
+       "combo_w": 10,
+       "combo": 10,
+       "transition": 2,
+       "stagger": 1,
+       "pillars_w": 4,
+       "sunwave_w": 8,
+       "spin_w": 7,
+       "crescent_w": 3,
+       "vanish": 12,
+       "rend_w": 12,
+       "rend": 12
+      },
+      "dmg": {
+       "armored": 0,
+       "normal": 9624,
+       "exposed": 1176
+      },
+      "phases": [
+       35.8,
+       36.5,
+       49.9
+      ]
+     },
+     "ev": {
+      "special": 25,
+      "dash": 17
+     },
+     "dealt": {
+      "attack": 7692,
+      "special": 3108
+     },
+     "hpMin": 46,
+     "killsBy": {
+      "king": 1
+     },
+     "heal": 3,
+     "dur": 127.6,
+     "kills": 1,
+     "hpOut": 49,
+     "perf": {
+      "n": 18756,
+      "fps": 140,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 201.3,
+      "slow": 34,
+      "stall": 8,
+      "cpu": 1.6,
+      "cpu95": 8,
+      "ent": 1,
+      "fx": 501,
+      "shots": 16,
+      "low": 71
+     },
+     "bossHpPct": 0
+    }
+   ],
+   "picks": [
+    {
+     "room": 0,
+     "b": 0,
+     "offered": [
+      "blazing_wake:C",
+      "live_wire:R",
+      "frostbite:C"
+     ],
+     "took": 2
+    },
+    {
+     "room": 1,
+     "b": 0,
+     "offered": [
+      "frostbite:R+",
+      "searing_edge:C>frostbite",
+      "overcharge:R"
+     ],
+     "took": 0
+    },
+    {
+     "room": 2,
+     "b": 0,
+     "offered": [
+      "frostbite:E+",
+      "blazing_wake:E",
+      "searing_edge:R>frostbite"
+     ],
+     "took": 0
+    },
+    {
+     "room": 4,
+     "b": 0,
+     "offered": [
+      "kindled_spirit:R",
+      "frostbite/rime_shards:A",
+      "updraft:C"
+     ],
+     "took": 1
+    },
+    {
+     "room": 5,
+     "b": 0,
+     "offered": [
+      "featherlight:C",
+      "hoarfrost:C",
+      "second_wind:C"
+     ],
+     "took": 1
+    },
+    {
+     "room": 7,
+     "b": 1,
+     "offered": [
+      "last_stand:C",
+      "reaping:C>hoarfrost",
+      "soul_drain:C"
+     ],
+     "took": 1
+    },
+    {
+     "room": 8,
+     "b": 1,
+     "offered": [
+      "dash_strike:C",
+      "reaping/grim_harvest:A",
+      "brittle:E"
+     ],
+     "took": 2
+    },
+    {
+     "room": 9,
+     "b": 1,
+     "offered": [
+      "blazing_wake:R",
+      "reaping:R+",
+      "gale_force:E>frostbite^1"
+     ],
+     "took": 1
+    },
+    {
+     "room": 10,
+     "b": 1,
+     "offered": [
+      "fleet_foot:R",
+      "dash_strike:E",
+      "soul_drain:R"
+     ],
+     "took": 0
+    },
+    {
+     "room": 11,
+     "b": 1,
+     "offered": [
+      "live_wire:R",
+      "second_wind:C",
+      "bloodletting:E"
+     ],
+     "took": 0
+    },
+    {
+     "room": 12,
+     "b": 1,
+     "offered": [
+      "heavy_hand:E>frostbite^1",
+      "bloodletting:C",
+      "featherlight:E"
+     ],
+     "took": 2
+    },
+    {
+     "room": 13,
+     "b": 1,
+     "offered": [
+      "kindled_spirit:R",
+      "vitality:R",
+      "hoarfrost:E>reaping"
+     ],
+     "took": 2
+    },
+    {
+     "room": 15,
+     "b": 2,
+     "offered": [
+      "last_stand:E",
+      "vitality:C",
+      "static_strike:E>frostbite^1"
+     ],
+     "took": 0
+    },
+    {
+     "room": 16,
+     "b": 2,
+     "offered": [
+      "ice_ward:R",
+      "dash_strike:E>featherlight",
+      "*last_stand/defiance:A"
+     ],
+     "took": 0
+    },
+    {
+     "room": 18,
+     "b": 2,
+     "offered": [
+      "second_wind:R",
+      "updraft:E>hoarfrost",
+      "*fleet_foot/windrunner:A"
+     ],
+     "took": 0
+    },
+    {
+     "room": 20,
+     "b": 2,
+     "offered": [
+      "ice_ward/glacier_skin:A",
+      "live_wire:E+",
+      "*ice_ward:E+"
+     ],
+     "took": 1
+    },
+    {
+     "room": 23,
+     "b": 3,
+     "offered": [
+      "bloodletting:E",
+      "kindled_spirit:R",
+      "cinder_burst:E>hoarfrost"
+     ],
+     "took": 0
+    },
+    {
+     "room": 24,
+     "b": 3,
+     "offered": [
+      "vitality:R",
+      "kindled_spirit:R",
+      "fleet_foot:E+"
+     ],
+     "took": 2
+    },
+    {
+     "room": 25,
+     "b": 3,
+     "offered": [
+      "vitality:E",
+      "bloodletting/feast:A",
+      "*brittle/fracture:A"
+     ],
+     "took": 2
+    },
+    {
+     "room": 26,
+     "b": 3,
+     "offered": [
+      "dash_strike:E>featherlight",
+      "frozen_heart:X",
+      "*ice_ward:E+"
+     ],
+     "took": 1
+    },
+    {
+     "room": 27,
+     "b": 3,
+     "offered": [
+      "searing_edge:E>frostbite^1",
+      "*ice_ward:E+",
+      "*second_wind:E+"
+     ],
+     "took": 1
+    },
+    {
+     "room": 28,
+     "b": 3,
+     "offered": [
+      "ice_ward/chill_aura:A",
+      "*frostbite/lingering_frost:A",
+      "*second_wind:E+"
+     ],
+     "took": 1
+    },
+    {
+     "room": 29,
+     "b": 3,
+     "offered": [
+      "kindled_spirit:E",
+      "second_wind:E+",
+      "*fleet_foot/windrunner:A"
+     ],
+     "took": 1
+    }
+   ],
+   "revives": [],
+   "rerolls": 2,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 3440,
+    "ch": 1311
+   },
+   "shrines": [
+    {
+     "room": 7,
+     "b": 1,
+     "embers": 230
+    },
+    {
+     "room": 15,
+     "b": 2,
+     "embers": 230
+    }
+   ],
+   "result": "win",
+   "time": 940.4,
+   "chambers": 24,
+   "bossTimes": [
+    47.4,
+    65.4,
+    93.4,
+    124.6
+   ],
+   "kills": 392,
+   "embers": 1543,
+   "carried": 1083,
+   "kept": 1083,
+   "lost": 0,
+   "boons": [
+    "frostbite:E/rime_shards/lingering_frost",
+    "brittle:E/fracture",
+    "fleet_foot:E",
+    "live_wire:E",
+    "featherlight:E",
+    "hoarfrost:E",
+    "last_stand:E",
+    "ice_ward:E",
+    "second_wind:E",
+    "bloodletting:E",
+    "frozen_heart:X"
+   ]
+  }
+ ]
+}

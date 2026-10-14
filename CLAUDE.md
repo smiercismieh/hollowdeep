@@ -1,0 +1,160 @@
+# Hollowdeep: how to work on this project
+
+A Hades-inspired top-down action roguelite. The deliverable is ONE self-contained
+`dist/hollowdeep.html`: vanilla ES2020 + Canvas 2D, no libraries, CDNs, network or asset
+files, desktop keyboard + mouse. Original IP only: no names, characters or designs from
+Hades, Dark Souls or other games.
+
+## Talking to Maciej
+
+- Talk in **Polish**. Everything inside the game, plus code identifiers and comments, is in **English**.
+- Be critical and honest. Point out flawed assumptions, including his. Say what was and
+  was not tested (headless Chromium only, no audio, no real GPU).
+- Don't draw conclusions about his play style from one data point. Bot results are
+  optimistic: the bot dodges with near-perfect timing.
+- He is an experienced gamer. No easy modes or hand-holding. Ranged threats must be fair
+  and readable.
+- After each delivered build, report:
+  - what changed, in a short list;
+  - what to test;
+  - known issues;
+  - the next step.
+  Then stop and wait for his playtest.
+
+## Repository layout
+
+```
+src/            game source, concatenated in the order of src/ORDER.txt
+  _head.html, _tail.html     HTML shell around the <script>
+  NN_name.js                 one module per area (see docs/ARCHITECTURE.md)
+  wiki/                      the Codex (dev wiki): page shell, Polish texts, wiki code
+tools/build.py  builds dist/hollowdeep.html (+ --check); --release also writes dist/versions/hollowdeep-v<VERSION>.html
+tools/logsum.py summary of exported playtest logs (python tools/logsum.py export.json)
+tools/logsum.py also reads Lab exports (hollowdeep-lab-*.json): bench sessions as a table
+tools/offersim.js offer simulation with the real offer code + a pick model fitted to the logs (node tools/offersim.js 900 '[{"name":"now"}]')
+tests/regression.js   headless regression suite (--balance adds bot balance table)
+dist/           build output, never edit by hand: hollowdeep.html = latest build (what Maciej
+                plays), hollowdeep-wiki.html = the Codex for that build (not archived),
+                versions/ = one archived copy per VERSION (old builds stay playable)
+docs/           ARCHITECTURE.md, STATUS.md, CHANGELOG.md, PLAYTESTS.md, TEST_BACKLOG.md, KNOWN_ISSUES.md
+patchnotes/     one Polish file per delivered version (v<VERSION>.md) + README.md index, for Maciej
+playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named <date>-<who>.json; never upload them to the Project
+```
+
+## Where things live
+
+- **Project folder (source of truth):** `C:\Users\Runpecik\Hollowdeep` on Maciej's PC.
+  Ask for access to that folder if the session doesn't have it.
+- **Cloud session:** stage the files you need into the cloud workspace and build and test
+  there (Python, Node and Playwright are available). Write the changed files back with
+  `device_commit_files`, passing `expectedMtimeMs` so you never overwrite his own edits.
+  Stage `src/`, `tools/`, `tests/` and `docs/` once per session (about 450 KB). Never stage
+  `dist/`; rebuild it instead.
+
+## Workflow (keeps every change cheap)
+
+1. Read `docs/STATUS.md` for the current state and backlog.
+2. Find code with grep (`grep -n "functionName\|CONFIG.kiln" src/*.js`) and read only the
+   lines you need. Do not read whole modules or the dist file "for context".
+   `docs/ARCHITECTURE.md` says which module owns what.
+3. Edit the module in `src/`. Gameplay numbers go in CONFIG (`01_config.js`), never inline.
+4. `python tools/build.py --check` checks the syntax.
+5. `node tests/regression.js` must say ALL PASSED. Add a check when you fix a bug or add a system.
+6. For visual changes, render a screenshot with Playwright (`HD.setManual(true)`,
+   `HD.step(n)`, `HD.renderOnce()`) and look at it before you deliver.
+7. Bump `VERSION` in `src/00_header.js`. Three-part from 0.97 (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build; the loop builds (`docs/LOOP_PLAN.md`, C onwards) stay on 0.97.x (Maciej, 2026-10-11). Add a short
+   entry to `docs/CHANGELOG.md`, update `docs/STATUS.md`, and add the build's "what to test" to
+   `docs/TEST_BACKLOG.md` (Maciej's test backlog). When he reports a run, update `docs/PLAYTESTS.md`
+   and move checked items in TEST_BACKLOG to "Sprawdzone" with a one-line conclusion.
+   Write `patchnotes/v<VERSION>.md` in Polish (Maciej asked for this in 0.83): Zmiany, Do przetestowania,
+   Znane problemy, Następny krok; the same content as the build report. Add a row to `patchnotes/README.md`.
+   Every known issue also goes into `docs/KNOWN_ISSUES.md` (one numbered list, priority W/Ś/N; Maciej asked in 0.90,
+   so the bugs can be fixed together later); move fixed ones to its "Naprawione" section with the version.
+8. `python tools/build.py --release` writes the archive copy (it refuses to replace an archive with other
+   content: bump VERSION first). Deliver `dist/hollowdeep.html`, `dist/hollowdeep-wiki.html` and `dist/versions/hollowdeep-v<VERSION>.html`.
+   Write changed files back to the project folder on his disk. Never overwrite another version's archive copy.
+9. The folder is the source of truth. When STATUS / PLAYTESTS / TEST_BACKLOG / KNOWN_ISSUES / ARCHITECTURE / CLAUDE.md
+   change, also update the copies in the claude.ai Project (`project_write`) so new chats
+   start informed. Never upload code or dist to the Project: it costs tokens on every message.
+
+## Gotchas learned the hard way
+
+- Never truncate `G.projectiles` / `G.hazards` / `G.rings` / `G.firePools` / `G.zones`
+  directly from gameplay code. Call `clearHostiles()`; `flushClears()` applies it between
+  update passes. Direct truncation inside an update loop crashes (holes in the array).
+- Gameplay randomness uses `G.rng` (seeded). Visual-only randomness uses `fxRand`.
+- Small hit-stops share a budget (`CONFIG.feel.hitstopBudget`). Only big moments (≥ 0.1 s) bypass it.
+- Text on screen must never overflow its box. `fitText()` shrinks the font, then ellipsizes.
+- `titleText()` draws digits in the UI font, because Georgia's old-style numerals look uneven.
+- The floor is 40–1240 × 64–656 (`CONFIG.arena.floor`, thinned in 0.88). The strip 656–720 is wall and
+  holds the HUD (one row centred on x = 640, `HUD_BOX`: HP/dash/RMB left of centre, boons right).
+- Menus and overlays (title, hub, pause, boon pick, summary, settings) keep their content on the
+  floor (40–1240 × 64–656). Only utility buttons (Menu, Settings, Reset, Export) and the version
+  sit on the bottom wall strip; the only thing on the top wall is the hub's Ember bank (0.89, Maciej asked) and the in-run
+  HUD corners. The regression suite checks every button.
+- The save key is `hollowdeep.save.v1`; the format version is `CONFIG.meta.saveVersion`. `Save.load()`
+  sanitizes corrupt data. When a change can't be read by the current loader (removed upgrades,
+  new economy), bump `saveVersion`: older saves then restart (settings kept) with a one-time notice.
+  Maciej decided this in 0.72; don't write migrations for such changes. Version 4 since 0.97.18 (fresh save for the build C playtests);
+  the notice text is `CONFIG.meta.resetNote`, and a reset never touches the run log.
+- Tips for new players (0.97.19): a new one-time tip is a `TIPS` entry (07b; `panel: true` for a floor panel) shown with `showTip(id)`
+  at its moment; seen ids live in `settings.seen` (survive a progress reset), `tipOn` is false for the bot. Card picks from the UI go
+  through `choosePick` (first REPLACES asks), tests and the bot call `pickBoon`. A new card type pill gets a `CARD_HELP` line.
+  The door tip is built from the doors present (`DOOR_TIP`, a new reward kind needs a line); a panel opens away from the player (`CONFIG.ui.tipTopY` or the floor bottom).
+- Python replace-patches: put literal `’` and `×` characters in the script; escaped forms don't match.
+- Never put a `//` comment in the middle of a CONFIG line: everything after it is silently dropped
+  (0.81: it disabled the Stalker's pounce). Comments go at the end of the line.
+- Anything that can hurt the player carries a `src` (or runs with `G.hurtSrc` set); otherwise the run log shows `?`.
+- Side view only (0.97.7, Maciej): the top view, its art and the view setting are gone from the game and the Codex.
+  Draw new things from the side only; there is no `profileOn()` any more. A new ground telegraph or blast should also call
+  `depthCircle` / `depthRim` / `depthBurst` (16l_art_profile_big.js) after the flat circle, or it reads as a sticker on the floor.
+- Side view, enemy shots (0.89): drawing code calls `markMuzzle(e, x, y)` at the weapon tip; `fireEnemyProjectile` /
+  `lobStart` read it (`freshMuzzle`) so the shot is *drawn* from the bow / ladle (`pr.vo`, `h.h0`) while the
+  gameplay position stays the ground point. A new ranged foe needs a `markMuzzle` call in its side-view art.
+- Side view, new foe (0.90): every foe has side-view art. A new one needs a draw function registered in `PROFILE_ART`
+  (without it `drawEnemyBody` draws nothing),
+  a `PROFILE_TOP` (head height, for the HP bar / statuses), a `PROFILE_SCALE` if it should read bigger, pose-sheet rows in
+  `src/wiki/wiki.js` (POSE_SHEET) and its states in the side-view regression test. Burn / frost on side bodies follow
+  `bodySilhouette`, so nothing per type is needed for statuses.
+- Playtest logs: Maciej exports JSON from the hub (`Export log`). Runs may repeat across exports; dedupe by `date`. Save each export in `playtests/`.
+  `logsum.py` also prints what was taken per offer (new / upgrade / augment / swap / fill) and the end rarity, augments, max HP and healing.
+  Read them with `python tools/logsum.py <export.json>` first (log 2 from 0.97.6: boss states, phases, damage classes,
+  events); open the raw JSON only for what the summary lacks. A new mechanic worth measuring gets a `RunLog.ev(...)` call.
+  Frame times (0.97.17): every room has `perf` (fps, p50/p95/p99/max ms, worst second, >25 / >50 ms frames, JS cpu, peak foes / fx / shots), the run has `env`
+  (browser, GPU); `logsum.py --perf` lists every room and (0.97.21) each long frame (`perf.sl`: time, boss state, JS, first use, new foes; 0.97.24: every frame > `CONFIG.perf.logMs` 20 ms, `tk` = tick share of JS; run `env.hz` / `env.cap`). Settings > Frame cap (0.97.24) draws every n-th animation frame (19_main). `cpu` is JS only: a long frame with a short cpu means GPU / compositor. Headless numbers say nothing about his PC.
+- The Lab (0.97.26, `18b_lab.js`, only with `?lab=1`): performance numbers come from Maciej's bench export (fixed scenes, his GPU), not from
+  headless runs; ask him for a bench before and after a perf change. A Lab run (`G.lab`) must never touch the save, the Pact records or the
+  playtest log: `bankRun` returns early, `RunLog` files it under `CONFIG.lab.logKey`. Normal code never branches on `G.lab` except those guards,
+  `applyMeta` (weapon), `pactBeginRun` (ranks) and `startGame` (Restart repeats the stage). A new bench scene goes in `CONFIG.lab.bench`;
+  changing a scene breaks comparisons with older bench exports, so add a new id instead.
+- Burn stacks (0.94): call `applyBurn(e, dps, src, dur)` with a `src` key of its own for every new fire source (sources with
+  the same key refresh each other instead of stacking); read `e.burn.dps` / `e.burn.n`, never write `e.burn` by hand.
+- Boon slots (0.97.8): a boon's `slot` decides exclusivity. Attack / Special / Dash (`CONFIG.boons.slots`) hold one boon each, so a
+  new boon there replaces the owned one (`markReplace`) and gets as many of its own augments as the old one had (0.97.16, `card.carry`); keep one boon per family per slot.
+  A slot boon needs at least 2 augments, or a swap can't carry them. 0.97.22 (Maciej): the upgrade roll and fills lift Common to Rare only (`upgradeMax`); 0.97.24: a Rare comes back as Epic
+  only through `epicUpgradeChance` (0.15, never a fill); REPLACES shows in every offer again (`replaceChance` 1), but a slot whose swaps were turned down `slotRejectLimit` times rests `slotCooldown` offers. Before changing offer rules, compare variants with `tools/offersim.js`. Passive numbers live in `CONFIG.boons.passive` (0.97.16). Passive and Combo are unlimited.
+  A new special effect hooks `boonOnSpecial` / `boonOnKill` (09b, `e.lastKind` = what killed it), a dash one `dashEffects`.
+- Card texts (0.97.14, Maciej): the action is the subject ("Attacks slow…", "Special deals…", "Dash drains…"); never "hit(s)";
+  damage to the player is "take damage"; "crit" / "crit chance", "untouchable", "Burn: X per second", "set off chain lightning".
+  Every text must fit 4 card lines at every rarity (regression check "card texts"). Bold terms: `KEY_PHRASES` / `KEY_WORD` in 17c.
+- Augments (0.94, `09d_augments.js`): a new one needs an `AUGMENTS` entry (boon, name, flavor, desc, apply), its numbers in
+  `CONFIG.boons.aug`, a stat default in `baseStats()` and a line in the augment regression test.
+- Court columns are drawn upright with the bodies (`drawEntities`) and turn see-through via
+  `columnAlpha`; a new thing the player must see behind a column (a telegraph centre, a pickup) should be added there.
+- Court foes with a guard use `courtGuardBlocks` (parry -> riposte, heavy hits break it). The guard is a readable stance (gold
+  arc on the floor + light on the blade) with a short raise where hits still land; keep that tell if the final boss reuses it.
+- Damage from the world to foes (sunshafts) goes through `envDamage`, never `hitEnemy` (no boons, crits or on-hit effects).
+- Boss parts (0.97.4, the Thornmother's roots / pods / petals): enemies with `def.part` (`killEnemy` breaks them without kills,
+  Embers, heal or on-kill effects; never shoved) and `def.ghost` (no body block). Pin them in their `update` (gusts add velocity
+  directly). Set `withered` before `killEnemy` to remove one without its `onDeath`. Their floor marks are drawn from the boss's
+  `drawTelegraphs`; `def.subBar(e, y)` draws extra HUD under the boss bar.
+- The Pact (0.97.23, `07d_pact.js`): read ranks in a run with `pr(id)` (from `G.pact`, all 0 while locked), never from `Pact.data`.
+  Rank 0 must be the plain game to the bit: no changed number, no extra `G.rng` draw (the regression suite replays seeds
+  against the archive named by `PACT0_BASE`, now 0.97.24; a build that changes the plain game on purpose moves it to its own version). Ranks and records live in their own key `hollowdeep.pact.v1`
+  (an older build rewrites the save with only the fields it knows); 'Erase all progress' clears it, a `saveVersion` reset must not.
+  A new Pact modifier needs a `PACT` entry (max, cost, desc fitting one row of the Pact screen), its numbers in `CONFIG.pact`,
+  a Codex row (automatic) and a line in the "pact" regression check. A new affix: `AFFIXES` + `CONFIG.pact.affix` + a glyph in `drawAffixGlyph`.
+  Healing that only fills new max HP passes `gain = true` to `healPlayer` (Drought skips it).
+- Boss hooks (0.97.2): `def.hitMult(e, o, kind)` scales one hit (the Kiln's valves: hit direction `o.kx/ky` along its facing),
+  `def.onDamage` runs after it. Boss attacks list their `phases` in CONFIG. No HP floor on phase thresholds (tried in 0.97.2, Maciej: overflow
+  past a threshold was only a few % and never mattered).

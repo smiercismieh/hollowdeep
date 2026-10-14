@@ -1,0 +1,544 @@
+# Hollowdeep: changelog
+
+Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
+
+## 0.97.27 (exact frost / burn tint back; bench measures it)
+- Maciej: the 0.97.25 outline tint looks very bad (visible pixel steps on the model edges). Reverted to the 0.97.24 offscreen `drawTinted` for frost, burn and dying corpses (code restored from the 0.97.24 archive); `bodySilhouette` back to a fixed 96-sample scan. Kept: `silDrawing` (the outline scan ignores `profileOcclusion`, so a body the player stands behind keeps its flames / crystals).
+- His first bench (0.97.26, RTX 4080, 2560x1440, 238 Hz, outline tint): all 6 scenes 210-237 FPS, p95 4.5-8.5 ms, max <= 20.9 ms, no frame > 25 ms, JS p95 <= 6 ms. The exact tint must now be measured the same way.
+- Run log: every room's `perf` gets `tintMax` / `tint` (tinted bodies per frame, peak and mean; counted every frame, not only in long ones). `logsum.py` prints them; the Lab table has a `tint` column.
+- Bench: new scene `crowd` (Frost crowd: Staff frost build, Cinderworks chamber 6, Horde III + Relentless I) for many slowed bodies at once. Existing scenes unchanged, so 0.97.26 results still compare.
+- Regression: the tint check now asserts the exact path (one `drawTinted` per slowed foe, no outline fill) and that the outline scan sees a body the player stands behind.
+
+## 0.97.26 (the Lab: a bench and stage starts on Maciej's PC)
+- Maciej: balance and performance tests should run on his own PC (headless Chromium says nothing about his GPU), and once the game gets harder, later stages need a way in without playing the whole run first.
+- `18b_lab.js`, only with `?lab=1` (`LAB_ON`): a Lab button on the hub's bottom strip opens the Lab screen (Esc closes; Enter does not descend under it). Nothing in it runs in a normal page; `G.lab` stays null.
+- Bench: `CONFIG.lab.bench` = 6 fixed scenes (Warden, Kiln, Thornmother, King with a Staff frost / fire build; Court chamber 5 with Horde III + Anointed II; Vault chamber 5 with a Blade fire build and Horde III), fixed seed, build (`CONFIG.lab.builds`), ranks, no hub upgrades, the autopilot in god mode. A scene ends when its room is won (boss down 1.5 s ago, chamber cleared) or after 60-90 s of room time (quick bench x0.5); the next starts on its own (`labTick` from `tick`). Results table on the Lab screen (FPS, p95 / p99 / max, frames > 25 / > 50 ms, JS p95, screen Hz, frame cap, GPU), rebuilt from the lab log after a reload.
+- Play from a stage: start of biome 2 / 3 / 4 (its Threshold) or any of the 4 bosses (`labJump`; bosses passed count as slain with time null). Build: generated (`labGenBuild`: the real `openBoonPick` at each depth, an offer after a chamber with 0.85 and one per Threshold passed, a max-HP door with 0.1, cards picked with the offersim model fitted to Maciej's 0.97.20 picks) or rebuilt from a logged run of the hub's weapon (`labReplayBuild`: its picks before the stage's room, its max-HP doors, its hub upgrades; a swap logs only how many augments it carried, so the new boon's first augments stand in). HP on arrival 100 / 75 / 50%. Ranks from the Pact screen, also while the Pact is locked. Restart / Run again repeats the stage (or the bench scene).
+- Isolation: `bankRun` returns right after closing the log for a Lab run (no Embers, stats, Pact record), the shrine banks nothing, `RunLog` files Lab runs under `CONFIG.lab.logKey` (`hollowdeep.lab.v1`, max 60; own checkpoint / recover), the run's `lab` field keeps mode, stage, scene, build source and the set-up picks (kept out of `picks`). `RunLog.export(key)`, `countLab()`; `bossTimes` may hold null (also from the debug skip, which crashed the log before).
+- HUD: a `LAB` pill on the top wall (left of the Embers); during the bench a line at the floor's bottom with scene, seconds left and "Esc stops".
+- `tools/logsum.py`: Lab runs get a `LAB` line (stage, HP, build); bench scenes print as one table per session (with `--perf`: their long frames).
+- Regression: new check "lab (0.97.26)": every stage, death banks nothing, Run again, replay of a synthetic logged run, the whole bench with short scenes, save / run log / Pact untouched, Lab screen buttons on the floor, no Lab without `?lab=1`. Gameplay unchanged: the Pact 0 replay against 0.97.24 passes.
+
+## 0.97.25 (frost / burn tint without an offscreen copy per frame)
+- Maciej: the drops may come from the frost nova and happen outside the King too, just most visible there. Headless probe, 12 foes on screen: render 2.4 ms per frame plain, 12.3 ms all slowed, 11.9 ms all burning; without `drawTinted` 2.7 ms; the outline scan (`bodySilhouette`) costs next to nothing. The cost is the per-frame offscreen copy of every tinted body (frost, burn, hit flash, dying corpses), not the nova itself. A nova slows a whole group at once, so the cost jumps.
+- `drawTintSil` (16g): frost, burn and the dying flash are filled from the cached outline (refreshed every 0.1 s) as one path on the main canvas: columns with one run join into smooth strips, columns with gaps (between legs) stay rects. The hit flash keeps `drawTinted` (exact, 0.1 s). Same probe: 2.6 ms slowed, 3.0 ms burning.
+- `bodySilhouette` keeps the runs per column and scans big bodies finer (about 1.25 px per sample, 96-192 samples; the King no longer gets stair-step edges); `silDrawing` makes `profileOcclusion` ignore the player during the scan, so a see-through body keeps its outline (tint and flames).
+- Frame log: each logged long frame has `tint` = tinted bodies + dissolving corpses in that frame (logsum prints it), to tell on Maciej's GPU whether long frames line up with tinted crowds.
+- Regression: new check "tint (0.97.25)" (no offscreen copy for slowed foes, hit flash exact, fine scan for big bodies). Gameplay unchanged: the Pact 0 replay against 0.97.24 passes.
+
+## 0.97.24 (swaps back with a rest per slot, Rare -> Epic again but rare, frame log from 20 ms, frame cap)
+- Maciej's playtest of 0.97.23 (Pact 0, each weapon, no power upgrades): "much harder, still winnable without upgrades". The log agrees for the Blade (21:35, 642 damage taken), not for Bow / Staff (faster than 0.97.20). The 50% REPLACES card changed play: with the wrong boon in a slot the swap was missing, so he waited with slot picks (Blade Dash empty until room 11, Staff Special until room 16). The old "swaps are dead" reading came from slots he was happy with. Upgrades only to Rare: he prefers a lower Rare -> Epic chance to none.
+- Decisions (Maciej): option B for swaps, Rare -> Epic 15%, frames > 20 ms logged, a frame cap in Settings.
+- `CONFIG.boons.replaceChance` 0.5 -> 1 (one REPLACES card per offer as in 0.97.13). New `slotRejectLimit` 2 / `slotCooldown` 4: REPLACES cards for one slot turned down twice = no swaps for that slot for 4 offers (`G.slotRej` / `G.slotCd`, counted in `noteRejected`, ticked in `openBoonPick`; taking a swap resets the count; a paused slot's card is swapped like an extra one; `RunLog.ev('slotRest:<slot>')`, `swapPaused`).
+- `CONFIG.boons.epicUpgradeChance` 0.15: when the Common -> Rare roll (30%) gives nothing, a Rare boon you own may come back as Epic; never from a thin-pool fill. UPGRADE help text and Codex rules updated.
+- Offer simulation (1500 runs, model fitted to 0.97.20 offers): 0.97.23 -> 0.97.24: end Common / Rare / Epic 0.2 / 8.7 / 2.2 -> 0.2 / 7.0 / 3.7, upgrades 3.5 -> 4.8, augments 6.2 -> 4.8, swaps 0.54 -> 0.88, REPLACES per offer 0.31 -> 0.51 (the model turns most swaps down, so the slot rest shows here; whether it helps a player who wants a swap only a playtest can tell). `tools/offersim.js`: keys a variant added no longer leak into the next variant.
+- Frame log: `CONFIG.perf.logMs` 20: every frame > 20 ms is logged one by one (was > 50 ms; `stallLog` 12 -> 20 per room) with `tk` = the tick's share of the JS time (the rest is render). Run `env` gets `hz` (measured screen refresh) and `cap`. `logsum.py` prints both. In 0.97.23 Maciej's King fights had 1-3 frames of 25-37 ms with 33-41 ms JS each (a JS hitch, ~8 refreshes frozen at 240 Hz) and worst seconds of 123-145 FPS; nothing > 50 ms, so no detail was logged.
+- Settings > Frame cap: Off / 120 / 60, applied as a whole divisor of the measured refresh (`screenHz`, `capDivisor` in 19_main: every n-th animation frame is drawn, n = round(refresh / cap)), so pacing stays even; the row says what this screen gets. Saved in the settings (`FPS_CAPS`, sanitized).
+- Regression: the 0.97.22 check covers the slot rest and the Rare -> Epic rate (0.152 for 0.15); perf check covers the 20 ms log and `tk`; new frame cap check; Pact 0 replay base moved to 0.97.24 (the plain game changed on purpose).
+
+## 0.97.23 (build D: the Pact)
+- Maciej (2026-10-14): all 8 modifiers, Wrathful Lords rank 3 (an extra attack per boss) moved to D.2, one build; unlock after the first victory with every rank open; ranks and records in their own storage key that survives the E reset; costs 1 per rank (Anointed and Lords 2), Embers +10% per point; Deadline drains 2 HP/s.
+- `07d_pact.js`: `PACT` (8 modifiers, `max`, `cost`, `desc(rank)`), `Pact` storage (`CONFIG.pact.key` = `hollowdeep.pact.v1`: ranks, best victory per weapon `{ lv, time, ranks, v, date }`, wins at Pact 1+), sanitized like the save; the first start seeds Pact 0 records from the run log's wins. Own key on purpose: 0.97.22 (played in parallel) rewrites the save with only the fields it knows. 'Erase all progress' clears it; a `saveVersion` reset does not. `pactBeginRun` copies the ranks into `G.pact` (all 0 while locked); helpers `pr(id)`, `pactDmgMult`, `pactHealMult`, `pactEmbers`, `bossPhaseAt`, `pactQuicken`, `pactBudget`, `pactOverlap`, `updateDeadline`, `pactRecordRun`.
+- Modifiers (numbers in `CONFIG.pact`): Hard Hits +10/20/35% damage taken (`hurtPlayer`); Relentless: foes' recovery states (`recover`, `bite_r`, `retract`, `exposed`, `sweep_r`) and their between-attack timer run x1/0.8, x1/0.65, x1/0.5 faster, wind-ups untouched (`updateEnemy` before the foe's update); Horde: wave budget +20/35/50%, rank 3 lets the next wave in at 4 foes left (was 2); Anointed (cost 2): affixes; Drought: every heal x0.75/0.5/0.25 (`healPlayer`; filling new max HP from a max HP door, Vitality or Fortify is not a heal, new `gain` argument); Scarce Gifts: rank 1 no rerolls + rarity weights without the depth term (`rarityWeights`), rank 2 boon door weight 0.5 -> 0.25 (`makeDoors`), rank 3 no boon in the Threshold; Deadline: 240/200/165 s of chamber time per biome (combat and fountain rooms; pause and boon picks stop the simulation), then 2 HP/s until the boss room (`Deadline: torch out` in the log); Wrathful Lords (cost 2): phase thresholds 75% / 45% (all four bosses via `checkBossPhase`, boss bar ticks follow), rank 2 also boss `recover` and `idle` x1/0.75.
+- `11f_affixes.js` (Anointed): `AFFIXES` volatile (on death a 80 px ring, blast after 0.9 s, 16 dmg), swift (move x1.35, recovery x0.6), warded (shield 30% max HP soaks first, back after 4 s untouched, a heavy hit breaks it; `wardAbsorb` in `hitEnemy`, soaked hits show pale blue numbers), mortar (every 5 s a lob at your spot through `reserveShotSlot`, 0.45 s tell, pink pot). `affixPlan` per wave: elites 1/1/2 affixes, foes of the chamber's last wave 0/1/2 (not swarmers), the Champion 0/0/1; a shooter never gets Mortar, a rooted foe never Swift. Log events `kill:<affix>`, `affix:mortar`, `affix:wardBroken`.
+- `16t_art_pact.js`: affix rings at the feet, glyph row over the health bar, shield bubble and bar, Mortar glow; Pact modifier icons; the torch glyph. `17e_ui_pact.js`: hub Pact box (replaces Runs / Victories / Best once unlocked; level, Ember multiplier, the weapon's record), the Pact screen (rank pips, all ranks of the hovered modifier, records per weapon, Clear / Done; Esc / Enter close), `Descend · Pact N`, in-run Pact badge and Deadline torch (top-left wall), pause line, summary line (multiplier, bonus, new record).
+- Embers banked at the shrine and at the end of a run x(1 + 0.1 x level) (`pactEmbers`; `G.embersPact`). Run log: `pact: { lv, ranks, embers, record }`; `tools/logsum.py` prints a `pact` line. Codex: section "Pakt" (ranks with the game texts, affixes with numbers); the Codex always shows Pact 0.
+- Rank 0 = the plain game to the bit: no RNG draw, exact x1. Checked by replaying 5 seeds (3 bot wins in god mode, 2 mortal runs incl. a death, up to 1100 s each) on 0.97.22 and 0.97.23 with the Pact unlocked at 0: identical every 500 steps. A shorter replay is in the regression suite (needs `dist/versions/hollowdeep-v0.97.22.html`).
+- Bot, mortal (0.25 s reaction), 3 weapons x 4 seeds, wins / damage per combat room: Pact 0 6/12 and 3/12 in two runs of the same table (it is that noisy), 7.6-7.7; Hard Hits III 0/12; Horde III 15.7-15.9 (twice Pact 0); Anointed III 8.9; Relentless III 7.9 / 11.7; Lords II boss damage 154 -> 225; Pact 10 mix 3/12, Pact 18 and 28 0/12.
+- Regression: new checks "pact (0.97.23)" (storage, sanitizing, log seeding, lock, rank 0, every modifier, Embers, records, affixes, log, hub UI) and "pact 0 replay vs 0.97.22"; the menus check covers the Pact screen.
+
+## 0.97.22 (rarity means something again, fewer dead swap cards)
+- Maciej (2026-10-14, after the 0.97.20 logs): option E + REPLACES at 50%. Re-reading the 0.97.20 logs first: the claim "the passive cut was eaten by rarity" does not hold. Effective passive mass (sum of rarity mults x 0.75 value cut) fell 14.3 -> 11.3 (-21%, target -25%); slot boons (not cut) rose ~12%. Fills were taken 9 as upgrades / 8 as augments, and 12 of the 21 upgrades came from the regular 30% roll. The real problem: 9 of 11 boons ending Epic, so rarity said nothing.
+- `CONFIG.boons.upgradeMax` (1): upgrade cards (the 30% roll and thin-pool fills) only lift Common to Rare. Epic comes only from a boon rolled Epic (rarity weights by depth, Keen Eye unchanged), and a swap keeps it (higher rarity of the two).
+- `CONFIG.boons.replaceChance` (0.5): an offer with a REPLACES card keeps it only with this chance; otherwise the card is swapped like the extra ones since 0.97.13 (a Passive / empty-slot boon, else set aside for the thin-pool fill). Rolled only when the offer has one; `RunLog.ev('swapHidden')`, shown by `logsum.py` as "REPLACES held back".
+- UPGRADE card help: "Raises a Common boon you own to Rare. Its augments stay. Epic only comes from a new boon found as Epic." Codex rules updated.
+- `tools/offersim.js`: offer simulation with the real `rollOffers` / `pickBoon` and a pick model fitted to Maciej's 0.97.20 offers (offer moments from the logs in playtests/). 900 runs: 0.97.21 -> 0.97.22: upgrades 6.1 -> 3.5, augments 3.3 -> 6.0, swaps 0.95 -> 0.53, REPLACES per offer 0.57 -> 0.31, end Common / Rare / Epic 1.2 / 3.6 / 6.1 -> 0.2 / 8.7 / 2.3, rarity mass -7% (augments not counted).
+- Regression: the upgrade check uses `upgradeMax`; new check: the roll and the fill never lift a Rare boon, REPLACES share at 0 / 0.5 / 1 (0.5 gives 0.46 of the 1.0 share), held back logged.
+
+## 0.97.21 (run log: each long frame on its own)
+- Kolega 2 (Chrome, RTX 4070, 144 Hz) felt stutter at the King; his log: frames > 50 ms per minute King 2.9, court chambers 1.9 (from chamber 4), the rest 0.5-0.6; up to 201 ms. The cause can't be read from per-room totals (p95 JS hides 0.5% of frames, no max).
+- `room.perf.cpuMax` and `room.perf.sl`: up to `CONFIG.perf.stallLog` (12) frames > 50 ms per room, each with `t` (s in the room), `ms`, `cpu` (JS), `st` (boss / Champion phase:state), `fresh` (that boss state first seen < `freshS` 1 s ago on this page: first-use costs), `newFoes` (foe types first seen < 1 s ago), `hs` (in a hit-stop), `fx`, `sh`, `n`.
+- `tools/logsum.py --perf` prints the long frames under each room. No gameplay change.
+- Headless probe (bot vs the King, phases forced, 150 s, SwiftShader): JS per frame 2.5-3 ms on average, at most 14 ms, except one 73 ms frame at the Rend in phase 3 (n = 1). GC main-thread pauses at most 5.9 ms. A synchronous step+render loop gave 500 ms spikes every ~25 frames in every state: an artefact of not yielding to the browser, discarded.
+
+## 0.97.20 (tip panel after Maciej's first look)
+- Maciej (screenshot): a room cleared under the panel showed it faded from the start; the door tip named Boon / Embers although the doors were Max HP / Heal (my miss: the text was fixed, not built from the doors); the boon / Embers parts should be on lines of their own; the door plates sat too far from the doors.
+- The door tip now has one line per reward behind the doors present (`DOOR_TIP` in 07b: boon, embers, maxhp, heal, fountain), each on its own line.
+- The panel picks its place once when it opens: under the door plates (`CONFIG.ui.tipTopY` 114), or near the bottom of the floor when the player stands where it would be. It still fades while the player walks under it later.
+- A panel tip also waits for toasts (the boon toast stood over its title).
+- Door plates closer to the doors (`CONFIG.ui.doorPlateDy` 26, was 58). Toasts step down 34 px while a middle door is open (`toastShift`), so they sit under its plate.
+- Regression: the tips check also covers the lines (1 + kinds of door present) and the placement (bottom when the player stands at the top slot, top otherwise).
+
+## 0.97.19 (tips for new players, door plates always shown)
+- Maciej (2026-10-11, decisions 1a 2a 3a 4 all 5 yes 6 now): one-time help for new players, kept in the settings so a progress reset does not repeat it.
+- `TIPS` (07b): `doors` (the first door choice: what the door icon means, boon / Embers / Max HP / Heal), `shrine` (the first Threshold: carried Embers at risk, ×1.35 per boss, half kept on a fall, banking), `swap`. `showTip(id)` marks it seen in `settings.seen`; `tipOn()` is false for the bot and with Settings → "Tips for new players" off; "Show tips again" clears the list. `Save.load` keeps only known ids.
+- Panel tips (`drawTip`, 17d) sit on the floor under the door plates, do not pause, wait for the room banner, fade to 22% while the player walks under them, and go when the room is left.
+- Swap: the first REPLACES pick (click or 1 / 2 / 3) opens a modal (`drawSwapConfirm`): which slot, what goes (rarity), the rarity that stays, the augments it brings, Back / Swap; other cards, R and X do nothing while it is open, Esc = Back. Later swaps pick at once. The bot calls `pickBoon` and never sees it.
+- Card help: a '?' on the AUGMENT / UPGRADE / COMBO pills and at the end of the REPLACES band (tilted with the back card) shows a short explanation on hover (`CARD_HELP`, `drawHelpTip`); its click area is first in `UI.buttons`, so clicking it never picks.
+- Doors (Maciej): the name plate shows always, not only near the door; the chevrons in front of an open door are gone. Plates: "Boon · a new power", "Embers · for the hub".
+- Settings panel taller (tips row). Regression: the tips check (doors once, cleared on leaving, shrine, swap modal, '?' never picks, kept on reset, sanitized, off switch, bot).
+
+## 0.97.18 (save reset for the new boon powers)
+- Maciej: force a save reset when the last logged run predates the power changes, so the playtests of build C start from a fresh save.
+- Done as a `saveVersion` bump (3 -> 4), the mechanism decided in 0.72, instead of a check on the log: a log-based check needs a one-time marker in the save anyway (otherwise it fires on every page load until a new run is logged), and for Maciej's save (last run 0.97.13) it gives the same result. Difference: a version-3 save resets even if its last run was 0.97.16 / 0.97.17 (nobody besides Maciej plays those yet).
+- The one-time notice text moved into `CONFIG.meta.resetNote` (it said "Ember economy and upgrades", now: boons changed, settings and run log kept). The run log is untouched by the reset.
+- Regression: a version-3 save resets (Embers, Arsenal / Sorcery gone, settings kept). Checked in a page: the notice fits its box, the second load shows no reset.
+
+## 0.97.17 (run log: frame times per room)
+- Maciej: reading the debug FPS counter mid-fight does not work (the heaviest moments are the ones where you look at the fight), so the run log measures it.
+- Every room in 'play' (no menus, boon picks, pause) records `room.perf`: frames `n`, average `fps`, frame time p50 / p95 / p99 / max (ms, 0.5 ms histogram, percentiles never above the slowest frame), `low` = worst whole second in FPS, `slow` = frames > 25 ms, `stall` = frames > 50 ms, `cpu` / `cpu95` = our tick + render JS time, peaks `ent` (enemies), `fx` (particles), `shots` (projectiles + hazards + rings + zones), `gap` = intervals > 1 s kept out of the stats (window drag, a stall the tab survived). Thresholds in `CONFIG.perf`.
+- The run gets `env`: user agent, GPU name (WebGL debug renderer info, read once per page; empty where the browser hides it), CPU cores, device pixel ratio, canvas size.
+- Frame time = interval between two animation frames, i.e. what the player sees; it stretches when the CPU or the GPU falls behind (on a 60 Hz screen a frame that misses vsync shows as 33 ms). `cpu` only covers JavaScript: Canvas 2D work is recorded there and rasterised later on the GPU, so a GPU-bound frame shows a long frame time with a short cpu.
+- `tools/logsum.py`: a perf block per run (FPS over play time, typical frame / estimated refresh rate, slow / stall totals, GPU, the 4 rooms with the worst second); `--perf` lists every room.
+- About 170 bytes per room, ~5 KB per run. No gameplay change, save unchanged.
+- Headless check (SwiftShader, no real GPU): 52.9 FPS, typical frame 17 ms, many 33 ms frames with cpu 1.6 ms, i.e. the headless compositor, not the game's JS. Real numbers need Maciej's PC.
+- Regression: perf math on synthetic frames (percentiles, slow / stall, gaps) and real rAF frames reaching the room record with `env`; manual mode counts none.
+
+## 0.97.16 (build C: lower Passives, swaps carry augments, a thin pool fills with upgrades / augments)
+- Maciej (2026-10-11, build C of `docs/LOOP_PLAN.md`): Passives lower, no cap, the lighter of the proposed cuts (about -25%); the loop builds stay on 0.97.x.
+- Passive numbers moved into `CONFIG.boons.passive` (Common value x rarity mult): Kindled Spirit 0.25 -> 0.19, Brittle 0.2 -> 0.15, Live Wire 0.1 -> 0.075, Ice Ward 0.1 -> 0.075, Fleet Foot 0.12 -> 0.09, Second Wind recharge (Rare / Epic) 10 / 20% -> 7.5 / 15%, Vitality 40 -> 30 HP, Last Stand 0.4 -> 0.3. Bloodletting per rarity (`CONFIG.boons.bloodletting`): 2 / 3 / 4 -> 1 / 2 / 3 HP per kill. Passive augments unchanged.
+- Swaps (logs 0.97.10-0.97.13: REPLACES cards taken 3 times in 69): the new boon gets as many augments of its own as the old one had (random, weapon-legal, rolled with the card so the card names them: "Keeps 2 augments: Tailspin, Cyclone", pips under the icon). Build B's "a swap does not punish" now holds for augments too, not only rarity.
+- Thin pool (sword 0.97.13: Vitality in 10 of 22 offers, never taken): a fresh boon shown and not taken (pick or Skip; rerolls don't count) twice sits out the next 4 offers (`rejectLimit`, `rejectCooldown`, run log event `sitOut:<id>`). When fewer than 3 fresh boons are left, the empty places get a rarity upgrade or an augment without the chance roll (`fillCard`); then set-aside REPLACES cards; then boons sitting out; only then fewer cards. The extra REPLACES cards beyond `maxReplaceCards` are no longer kept when no other boon is left (they were: 1.71 per late offer in the simulation).
+- Offer simulation (150 runs x 24 offers, a player like the logs: first boon fills a slot, every Passive except Vitality / Last Stand, never swaps), second half of the run, before -> after: dead cards (REPLACES + unwanted Passives) per offer 2.13 -> 1.08, offers with 2+ dead cards 80% -> 31%, repeats of the last screen 0.49 -> 0.18 per offer. End of run: augments 2.5 -> 6.4, boons 16.2 -> 14.5, rarity steps 11.4 -> 9.6. The late game moves from swaps / unwanted Passives to augments.
+- Run log: '^n' after a REPLACES card = augments it carries, a leading '*' = a fill card. `tools/logsum.py` prints an offer summary per run (REPLACES shown / taken / with augments, fills, skips, most shown, sat out).
+- Codex: the slot rule (augments carried) and the thin-pool rule. Regression: build C check (values from CONFIG, sit-out and return, fill without duplicates, last-resort offer, log marker); the slot check expects carried augments.
+
+## 0.97.15 (boon cards name their quality again)
+- Maciej: bring back the quality as text, in its colour, small, above the icon or under the name as before. Put under the name (the top row already holds the slot glyph, the corner badge and the AUGMENT / COMBO / UPGRADE pill or the REPLACES band).
+- `drawSubLine`: a centred line in several colours that shrinks like `fitText`. Normal card: "Rare · Rime · Passive" with the quality bold in its colour (= the border's colour). Upgrade: "Common → Rare", each in its colour. Combo: "Ember + Rime · Combo" in combo gold. Augment: the second line names the quality of the boon it changes ("Rare · Volt · Passive"), which is also its border's colour.
+
+## 0.97.14 (boon texts: one wording per concept, no "hit")
+- Maciej: shorten texts like Hoarfrost's to "Special slows foes by X% for X s"; the word "hit(s)" makes them confusing. All 79 boon / combo / augment descriptions reviewed, 46 rewritten.
+- Style: the action is the subject ("Attacks…", "Special…", "Dash…") and its effect on a foe is implied, so no "attack hits" / "special hits"; damage to you is "take damage" (no "when hit", "a hit you take", "not been hit"); one term per concept: "crit" / "crit chance" (no "critical hits / chance"), "untouchable" (no "invulnerability"), "Burn: X per second" and "(stacks with other Burns)", "set off chain lightning"; damage numbers without "damage per second" padding.
+- Featherlight shows its dash bonus in seconds (+0.1 s untouchable) instead of "+53% longer dash invulnerability". `num()` rounds to 2 decimals (Wraithwalk's 0.15 s read 0.2). Fracture / High Voltage show the real crit multiplier.
+- Frozen Heart reworded to fit four card lines. Bold key phrases follow the new terms (`KEY_PHRASES`: crit chance, crit damage, dash strike; old "critical hits", "attack hits", "special hits" dropped).
+- Tests: every description at every rarity fits four card lines, has no "hit" wording and at most 2 decimals (128 texts).
+
+## 0.97.13 (one REPLACES card per offer; calmer boon cards)
+- Maciej: at most one REPLACES card per offer (from the 0.97.8 log: 1.56 per offer, 14 of 25 offers with two or more); the cards have too many colours; quality only on the border (thicker, a soft shadow for depth); unify the icon's ring and glyph; the space-bar glyph too square; key terms should stand out without colouring words; some descriptions too long.
+- `rollOffers`: `CONFIG.boons.maxReplaceCards` (1); extra REPLACES cards are swapped for boons that keep your slots while the pool has any (replaces the 0.97.10 "never three" rule).
+- Cards: the border alone carries the quality (4 px, a glow in its colour, a dark drop shadow); an augment's border is the quality of the boon it changes (its family yellow read like combo gold). The icon (`drawBoonIcon(..., true)` = `drawBoonIconFam`) has ring and glyph in the family colour (combo: half ring per family); the HUD bar and summary keep the old rarity ring (no border there). Card background, sub-lines, pills (`drawTypePill`: AUGMENT / UPGRADE / COMBO, neutral, outlined in the card's edge colour), corner badges, pair hint and replace note are neutral; the orange REPLACES band is the only accent left. Rarity names are gone from normal cards (upgrades still say "Common → Rare"). Combo flair (sparks, running light) removed.
+- Descriptions: `richWrap` / `drawRich` draw numbers and key terms (Burn, slow, special(s), attack(s), dash, crit, heal, chain lightning, critical hits, max HP, move / attack speed...) in bold white, the rest in soft grey; a number keeps its unit, also "35% HP". Shorter texts so every card description fits in four lines: Searing Edge, Blazing Wake, Thermal Shock, Frozen Heart, Flare Step, Rime Shards, Shockwave.
+- Space-bar glyph: wide and low (34 × 13). Codex boon icons use the family colours too.
+- Tests: 500 rolls with three full slots never hold more than one REPLACES card.
+
+## 0.97.12 (card corner glyphs, chain icon, two UI bugs)
+- Maciej (playtest of 0.97.8-0.97.11): the REPLACES note overlapped the combo-pair hint on the same card; the card numbers 1/2/3 are useless (everyone clicks), show the input the boon belongs to instead; mark upgrades and combos at a glance; the left HUD box changed width mid-fight when Bloodrush stacks appeared.
+- Cards: top left `drawSlotGlyph` (a mouse with the left button lit cyan for Attack, the right one amber for Special, a space-bar key for Dash; Passive none; on a dark chip); top right `drawCornerBadge`: a double chevron up in the new rarity's colour on upgrades, a chain on a card that pairs into a combo. Keys 1/2/3 still pick. A REPLACES card no longer draws the combo-pair text (it overlapped "Replaces ..."); its chain badge still shows the pairing. REPLACES cards get an opaque base, so the card behind no longer shows through the top.
+- Combo icon (cards, HUD, Codex): two interlocked chain links (`chainGlyph`) instead of two side-by-side rings.
+- HUD: the room for "RUSH ×N" is kept whenever Bloodrush is owned, not only while stacks are up, so the box no longer resizes.
+- Tests: the HUD box keeps its width with and without Bloodrush stacks; cards with glyphs, badges and the REPLACES stack render.
+
+## 0.97.11 (REPLACES cards look like a stack)
+- Maciej: the orange REPLACES pill had the same shape and place as the AUGMENT / UPGRADE pills, so a swap could be picked in a hurry by mistake; he suggested a second card behind it.
+- `drawReplaceBack`: a REPLACES card now has the owned boon's card behind it, tilted, its top edge an orange band with the old boon's icon, name and rarity ("REPLACES Searing Edge · Rare"); the new card lifts off it on hover. The REPLACES pill is gone (no other card has a band like this). The bottom note (what goes, how many augments) stays. Title and subtitle moved up 12-16 px to make room.
+
+## 0.97.10 (boon offers: Skip, and never three REPLACES cards)
+- Maciej (playtest of 0.97.8/0.97.9, mid-run): an offer of three cards that all replaced owned slot boons left no way out (one reroll per run).
+- `rollOffers`: if all three new-boon cards would replace a slot boon while a boon that keeps your slots (a Passive, or a boon for an empty slot) is still in the pool, one of them is swapped for such a boon. Upgrade, augment and combo cards never replace, so the guarantee survives them.
+- `skipBoons`: a Skip button (and X) on the boon screen turns the offer down for `CONFIG.boons.skipEmbers` (25) carried Embers; the build is unchanged; the run log records `took: -1`. The "all boons claimed" fallback uses the same number. Reroll moved left of centre, Skip right of it.
+- Tests: 500 rolls with all three slots full never give three REPLACES cards; Skip returns to play, adds the Embers, keeps the boons and logs -1.
+
+## 0.97.9 (Codex: boon filters work, cleaner boon tiles)
+- Maciej (before the 0.97.8 playtest): the family chips in the Codex boon section did not filter anything, and some tile texts broke lines oddly.
+- Filter bug: `applyBoonFilter` set `hidden` correctly, but `.boon { display: grid }` overrode the attribute, so every tile stayed on screen (the old test only read the DOM). Fix: `[hidden] { display: none !important; }`.
+- Tiles: one sentence for all three rarities when only the numbers differ, the numbers side by side in rarity colours ("9 / 14.4 / 19.8"; `rarityText`, falls back to one row per rarity, e.g. Second Wind); augments as a name line above their text (they used to sit in the 62 px rarity column: "◆" alone, "Lingering / Heat"); combo text full width; a number keeps its unit on the same line (`glueHtml`). Slot shown as "Attack (LMB)" etc. Chip counts now equal what the filter shows (a family chip includes its combos).
+- Game: `wrapLines` keeps a number with its unit (s, px, HP) on boon cards.
+- Tests: the Codex check presses Ember / Special / Combo and counts tiles actually on screen (`getClientRects`) against the chip count; it fails on the 0.97.8 Codex (31 tiles shown for Ember).
+
+## 0.97.8 (boon slots: one Attack, one Special, one Dash)
+- Maciej (loop thread, build B of `docs/LOOP_PLAN.md`, variant a): every run piled up every attack, special and dash boon (his 0.97.7 staff run held all 5 Attack boons at once), so a "build" was "take everything".
+- Slots: `CONFIG.boons.slots` = Attack (LMB), Special (RMB), Dash hold one boon each; Passive and Combo stay unlimited. Second Wind moved to Passive (a plain +1 dash charge). Each slot now has one boon per family (5 each).
+- Replacement: `markReplace` marks every offered boon whose slot is taken (`card.replaces`) and raises its rarity to the owned one's if that is higher; `pickBoon` removes the old boon with its augments. A combo already taken stays. Upgrade and augment cards never replace. Run log: `id:R>old`.
+- New boons (numbers in `CONFIG.boons`): Hoarfrost (Rime / Special: special hits slow 40% for 2.5 s × rarity), Updraft (Zephyr / Special: the special refills a dash charge, +25% × rarity move speed for 2 s), Reaping (Wraith / Special: +15% × rarity special damage, special kills heal 3 × rarity; `e.lastKind` records the killing blow), Soul Drain (Wraith / Dash: 8 × rarity damage to foes dashed through, 1 HP each, up to 3 per dash; boss parts never heal).
+- Eight augments (49 in all): Cold Snap, Glacial Edge (Hoarfrost), Cyclone, Tailspin (Updraft), Execution, Grim Harvest (Reaping), Wraithwalk, Hollow Mark (Soul Drain). Combo ingredient lists include the new boons where their family fits (Thermal Shock, Superconductor, Frozen Heart, Slipstream, Bloodrush, Funeral Pyre).
+- UI: the card names the slot ("Wraith · Attack (LMB)"); a replacing card gets an orange REPLACES ribbon and "Replaces X (Rarity)" / "Its N augments go with it" in the flavour's place. The HUD bar shows the three slot boons first. Codex: the boon rules explain slots.
+- Bot: `botBoonPick` takes the first card that does not replace a slot boon. Navigation fix: pressed into a block (its grid cell counts as blocked), the bot walked straight at the goal forever (a rooted Vinelasher behind a block hung the full-run test); it now steps to the nearest reachable cell first.
+- Bot measurement, same seeds 21-24, god mode, before -> after: blade 798 -> 1075 s, bow 985 -> 1234 s, staff 767 -> 958 s; boons per run 18-21 -> 12-16; bosses 3-4 about 1.5-2x longer. The bot picks blindly, so a player will build stronger.
+- Tests: slots (counts, Second Wind Passive, replacement keeps rarity / drops augments / keeps combo, 300 rolls all marked, run log, bot, HUD order) and the four new boons with their eight augments.
+
+## 0.97.7 (side view only: the top view removed)
+- Maciej (loop thread, 2026-10-10, build A of `docs/LOOP_PLAN.md`): drop the top view from the game and the Codex before the mechanics rework, so new art, animations and foe variants are drawn once.
+- Game: `profileOn()` and the `profileArt` setting are gone; the 22 view branches keep only their side-view path (spawn dial, Kiln valves, shot offsets and shadows, depth rims / bursts, court columns and shaft beams, crescent / sun-wave shots, Thornmother lash spikes). `drawEnemyBody` draws `PROFILE_ART` only (every foe, boss and boss part has it), exactly as the side view did before (the old top-view biome trim `foeTrim` never ran there).
+- Removed dead top-view art: the whole `16c_art_crypt_foes.js` (Husk, Bonecaller, Brute, Swarmer, Hexer), `drawWarden`, `drawKiln`, `drawStoker`, `drawThrall`, `drawFlarecaster`, `drawBulwark`, `drawSporecap`, `drawLasher`, `drawStalker`, `drawThornmother`, `drawThornPartTop`, `drawCourtFoeTop`, `drawKingTop`, the top-view player body, `drawBlade`, `drawStaff`, `bladeAngle` and the helpers only they used (`shadedFill`, `rimLight`, `localLight`, `LIGHT`, `gradCache`, `THRALL_PLATES`, `drawFist`). About 840 source lines; the game file 912 -> 839 KB, the Codex 1010 -> 935 KB.
+- Settings: the view toggle is gone (the box is shorter and centred on the floor). Old saves load as before; their `profileArt` / `viewDefault` keys are simply ignored (no `saveVersion` bump).
+- Codex: no view switch (the top bar's settings menu removed with its CSS); thumbnails, lineup, pose sheet and the live inspector draw from the side.
+- Check: the same seeded bot run (all 4 biomes and bosses, 21 frames, animation clock frozen, rAF off) renders pixel-identical in 0.97.6 and 0.97.7.
+- Tests: the settings check now asserts there is no view setting and that an old save that chose the top view still loads; the court / king render loops run once (side); the Codex check asserts there is no view switch at all.
+
+## 0.97.6 (run log 2: what happened, not only what hurt)
+- Maciej (after 0.97.5): extend the log for balancing, and add any other useful measurements right away. Each run now carries `log: 2`. Per room:
+  - `dealt`: damage the player dealt by kind (`attack`, `special`, `chain`, `combo`, `dash`...; Burn split by source, e.g. `burn:cinder`), from `hitEnemy`.
+  - `heal`: HP actually healed (fountain, boons, heal on kill), from `healPlayer`. `hpMin`: the lowest HP after a hit in that room.
+  - `killsBy`: kills by foe type (boss parts are not kills).
+  - `ev`: counters: `dash`, `special`, boss parts `broke:thornroot` / `broke:broodpod` / `crushed:broodpod` (by her own roots) / `broke:thornpetal`, `hatched:broodpod`, `fed:stoker`, and `<ring kind>:missed` (an expanding ring that never hit: e.g. `pollen:missed` = the pollen burst dashed through or outlasted).
+  - `fight` (boss rooms and the court duel's Champion): `who`, `st` = how many times each state was entered (every attack wind-up, windows such as `overheat`, `uprooted`, `bared`, `burst`, King `guard` / `stagger` / `rend_w`...), `dmg` = damage to the boss split armored / normal / exposed by its multiplier at the hit (+ `parts` for the Thornmother's parts), `phases` = seconds per phase (phases 2-3 include the 1.8 s transition; the fight starts after the intro).
+- Hooks: `RunLog.ev / kill / healed / dealt / bossTick / bossDown` (`bossTick` from `updateEnemy` for bosses and the duel's Champion); `closeRoom` rounds the sums (`tidy`). The Codex stubs all `RunLog` writers as before.
+- New `tools/logsum.py`: a readable summary of one or more exported logs (dedupe by date, per biome damage taken and lowest HP, per boss: time, hits by source, phases, damage classes, states, events, damage dealt). Works on old logs too (fewer fields).
+- Tests: the thornmother check also reads the log (states, phase starts, damage classes, parts broken / crushed / hatched, `pollen:missed`); the kiln check sees `fed:stoker`; the run-log check needs `log: 2`, `dealt`, `killsBy`, `hpMin`.
+
+## 0.97.5 (Thornmother: the top root moved aside)
+- Maciej's playtest of 0.97.4 (2 wins, blade and bow): phase 1 reads at once (cut the roots), the phases are "very nice" design-wise; the root straight above her (layouts 1 and 3) was partly hidden by her head in side view. Thornmother 41 / 39 s, 0 / 66 damage (all from her root fan); Kiln 30 / 31 s; King 1:58 / 0:56. Balance is for 0.98 (Maciej: a wider topic).
+- `CONFIG.thorn.anchors.layouts`: the top root moved from x 640 to 470 (layout 1) and 810 (layout 3), clear of her head whichever way it leans (head ≈ x 530-750 at y 110-290 in side view). Screenshots of both layouts with the player on either side.
+- Tests: the thornmother check also asserts that no layout puts a root above her within 160 px horizontally.
+
+## 0.97.4 (The Thornmother rebuilt)
+- Plan from STATUS 5a (her verb: targets and priorities), details accepted by Maciej before coding. HP unchanged (4000 ×1.6 = 6400): the target is the old fight length, difficulty from mechanics. Old moveset trimmed: burrow + BLOOM OPEN and the Sporecap summon are gone; root fan and thorn ring stay in every phase, seeds only in phase 1.
+- `CONFIG.thorn` rewritten (attacks list their `phases`); `16j_boss_thornmother.js` rewritten.
+  - Phase 1 Rooted: 3 Anchor Roots (`CONFIG.enemies.thornroot`, 160 HP ×1.6) in one of 3 fixed layouts round her (`anchors.layouts`, nudged off stone by `thornSpot`); a glowing vein runs from each to her. Body bark ×0.35. The root being cut (not by Burn) answers after 0.35 s with a fan of 3 root lines at the player (0.8 s, to the wall, 14; 3 s cooldown per root; cutting it mid-wind-up cancels it). All cut = Uprooted: 0.5 s fall, 6 s helpless at ×2, then the roots sprout in the next layout (1 s, untouchable) and the bark returns.
+  - Phase 2 Mother: walks on her roots (60 px/s, keeps 170 px). Thorn Lash: a 130° wedge, 210 px, fills over 0.65 s (aim locks 0.2 s before), 18 + knockback, only within 240 px. Brood Pods: first 1.5 s into the phase, then every 8 s, 2 pods lobbed to your sides (140-330 px from her); each roots (`CONFIG.enemies.broodpod`, 50 HP ×1.6) with a growth dial on the floor and hatches a Sporecap after 5 s; cap 4 pods + Sporecaps. Her root fan crushes pods in its lanes.
+  - Phase 3 Heart Bloom: 0.5 s into the phase (then 5 s after each cycle) she plants and charges 8 s (the charge is an overlay: roots and ring continue, no walking or lash); body ×0.5; 4 Heart Petals (`CONFIG.enemies.thornpetal`, 90 HP ×1.6) beside and in front of her (never behind her side-view body). All broken = Heart Bared (5 s helpless, ×1.5). Otherwise a pollen wave (`G.rings`, kind `pollen`: 560 px/s, 20 px band, 26, full strength to the walls, columns don't block). With dash i-frames 0.18 s the window to dash through is ~0.10 s standing, ~0.15 s dashing into it; dashing away fails.
+- Boss parts are enemies with `def.part`: `killEnemy` breaks them without kills, Embers, heal or on-kill effects (`withered` skips `onDeath` when a phase removes them); never shoved (`separateBodies`); `def.ghost` (pods, petals) don't block the player. They keep on-hit effects (Burn, chain). Parts are pinned in their `update` (Second Wind's gust adds velocity directly).
+- Readability: part hits show their own lime numbers (`COLORS.thornPart` via `hitTint`); floor marks (root veins with sap pulses, pod growth dials that turn red at 75%, petal stalks, a pulsing ring round her while charging); HUD under the boss bar via the new `def.subBar` (ROOTS pips + "CUT THEM: SHE FALLS"; POLLEN gauge + PETALS pips in one row); boss bar labels BARK / CHARGING / UPROOTED / HEART BARED; title subtitle "Cut her roots"; new phase banners.
+- Seeds and brood pods are green (`look: 'seed'` on lob hazards) and leave her maw in side view (`markMuzzle`), part of known issue #3. Lob hazards got an `onLand` hook.
+- Side view: she walks on her roots (sway, bob, roots stepping), the lashing vine arm swells, draws back beside the head and cracks across the floor, she topples when Uprooted (roots curl in the air), her heart fills with gold while charging; new `16s_art_thorn_parts.js` (Anchor Root: a thorned root arch with a sap bulb that flares red when it answers; Brood Pod: a pod on a stalk with a shape inside, faster beat as it ripens; Heart Petal: a standing petal with pollen veins filling with the charge). Top view: stand-ins only (Maciej: the top view is going away).
+- Bot: hits her parts first (pods weighted by ripeness), the boss only while Uprooted / Bared; dodges the root reply and the lash, dashes into the pollen wave.
+- Codex: new Thornmother card (phases, Uprooted, lash, pods, Heart Bloom) and cards for the three parts (summoned by her, phase noted), pose rows (walk, lash, uproot, charge, bared, parts), inspector attacks.
+- Tests: the thornmother check now covers 3 roots, bark ×0.35, root reply hurting, parts giving no kill / Embers / heal, Uprooted ×2 and regrowth in another layout, phase 2 pods hatching and being crushed by her roots, the lash, phase 3 petals -> Bared ×1.5, the wave hurting a player standing still and missing one with dash i-frames; side-view states for every new state and part.
+- Bot, 9 runs (god mode for time, 3 weapons × 3 seeds, the same runs for every boss): Thornmother 47-131 s, avg 82 (blade 62-84, staff 47-85, bow 79-131); the old Thornmother was avg 78 on the same kind of runs (0.97.2). Same runs: Warden avg 58, Kiln avg 100 (bow 117-210), King avg 81. Uprooted 1-2× and Heart Bared 0-2× per fight, the pollen burst went off in 3 of 9 fights. Bot phase lengths 14-53 / 15-38 / 18-40 s. HP left at 4000.
+
+## 0.97.3 (Kiln fixes after Maciej's playtest of 0.97.2)
+- Playtest (3 runs, one per weapon): the design is better and the phases differ more, but the back / valves were not readable (extra damage only by accident); no Stoker was ever seen; the lava band should keep the floor's proportions. Kiln 41 / 58 / 44 s (his old Kiln: 35-76 s, avg 50), 0 / 53 / 0 damage.
+- Stokers were a bug: their clock only ran while the Kiln stood idle, so the first pair came 12-19 s into phase 2 (bot probe), after his phase 2 was over. Now the clock runs all phase and the first pair is called as phase 2 starts (they arrive ~3.5 s in, ~9.5 s when an overheat is running); then every 12 s (was 13), and they bleed 50 Pressure (was 60).
+- Valve readability: a filled cyan sector on the floor behind it (radial fade, dashed outer edge, pulses faster with Pressure), not only the thin arc; valve hits show cyan numbers and sparks (`def.hitTint` in `hitEnemy`), front hits stay grey; the Pressure gauge is wider and thicker (340 × 8) with `VALVES: ITS BACK` beside it; the boss title's subtitle reads "Its valves are on its back".
+- Meltdown lava keeps the floor's proportions: `meltdown.stepFrac` 0.075 / `maxFrac` 0.3 of each half (width and height), `kilnSafeRect(frac)` (was the same 40 px from every wall, so the top and bottom closed in twice as fast). Final safe floor 840 × 414 (was 940 × 332).
+- Bot: same rules. Bot, 9 runs (god mode for time): 46-173 s, avg 83 (blade 46-86, staff 53-72, bow 76-173), 1-3 overheats, 0-56 would-be damage.
+
+## 0.97.2 (The Kiln Colossus rebuilt)
+- Maciej (after 0.97.1): bosses 2-3 were turrets (stand still, you dump damage and step out of red), every phase only scaled numbers, and the damage windows were timed (one special each). The Kiln is now a fight about position: you overload it yourself.
+- `CONFIG.kiln` rewritten (HP 3500 -> 4700 before ×1.3 = 6110, under the Thornmother's 6400; each attack lists its `phases`). Maciej: scale it to today's game (harder than before through its mechanics, not more HP than bosses 3-4); global scaling stays for 0.98. `16f_boss_kiln.js` rewritten (AI, telegraphs); top view and side view updated.
+  - Pressure: front and sides armored (×0.6). Hits whose direction runs along its facing (from behind, ±60°) land on the valves: ×1.25 and Pressure (0.2 per damage, at most 16/s; leaks 6/s after 2.5 s without valve hits). Full Pressure interrupts anything: the valves blow (0.9 s, r 165, 18, knockback), then 5 s standing still with the core open (×2 from any side). New hooks in `hitEnemy`: `def.hitMult(e, o, kind)` (per-hit multiplier; damage text amber / grey by the total) and `def.onDamage(e, dmg, o, kind, hm)`.
+  - Phase 1 (Banked Fire): stands, turns 0.85 rad/s (you can out-circle it). Flame breath (0.85 s wind-up showing the whole sweep and its direction; a ±13° cone, 360 px, sweeps 110° through where you stand in 1.7 s; pillars stop it; one hit, 20; it doesn't turn meanwhile). Exhaust: after 1.4 s spent behind it within 215 px, a 130° blast backwards (0.65 s, 20, knockback). Beams (2, no longer followed by an exposed window), ember rain, vent.
+  - Phase 2 (Torn Loose, 66%): walks (62 px/s, keeps 150 px), turns 1.45 rad/s; its steps leave slag pools (r 32, 5 s, 7). Anvil slam (0.8 s, circle r 82 in front, 24; then 3 fissures, 430 × 30 px, erupt 0.45 s later, 18). One lava wedge toward you (flood). Stokers: every 13 s (first after 3 s) 2 come out at the side walls and run to its back; one that arrives turns the valve for 0.7 s and bleeds 60 Pressure. A dashed line on the floor joins each Stoker to the valves.
+  - Phase 3 (Meltdown, 33%): the shell cracks: no armor, no Pressure, ×1.2 faster; walks, slam, beams (3), breath, rain, vent. Lava creeps in from the walls by 40 px every 6.5 s (a red dashed line 1.5 s before each step), stopping 130 px from the walls; 12 per hit when you stand in it (a dash crosses safely).
+- New foe `stoker` (`CONFIG.enemies.stoker`, 40 HP): a Cinder Thrall body with a brass valve wheel on its back (top and side view via a proxy of the Thrall art), the Thrall's death flare; ignores the player; crumbles in phase 3.
+- HUD: a thin Pressure gauge under the boss bar (`drawPressureBar`, OVERHEAT while blown); `def.armorLabel` (FRONT ×0.6 · VALVES (BACK) ×1.25). Valve arc on the floor behind it (cyan, brighter with Pressure); in side view a valve wheel + pressure gauge on the shoulder away from where it faces; legs stomp when it walks; a flame jet from the furnace door during the breath.
+- Bot: kills Stokers first, works the valves from behind (melee close, ranged 230 px), dodges breath (outruns the sweep, dashes through into the swept part), exhaust, slam + fissures, overheat blast and the lava. Codex: new Kiln card (attacks by phase), Stoker card (summoned by the Kiln), pose rows, inspector attacks.
+- Tests: the kiln check now covers front ×0.6 / valves ×1.25, Pressure, overheat ×2 and reset, a Stoker bleeding Pressure, no beams while lava, meltdown lava hurting; side-view states updated (+ Stoker).
+- Bot, same runs (god mode for time, would-be damage counted, 3 seeds × 3 weapons): Warden avg 50 s, Thornmother avg 78 s, Kiln 0.97.1 avg 76 s; Kiln 0.97.2 45-185 s (blade 45-82, staff 63-86, bow 112-185: the bow bot struggles in phase 2 against the walking Kiln), 1-3 overheats per fight, 0-52 would-be damage. A first try at HP 7000 (bot avg 115 s) and an HP floor on phase thresholds were dropped before release (Maciej).
+
+## 0.97.1 (The Eclipsed King: the final boss)
+- Biome 4 now ends with its boss (`CONFIG.biomes[3].boss = 'king'`); the boss room's door is the exit, the run ends 3 s after he falls. Arena `KING_ARENA` (The Throne of Dusk): open floor, four court columns in the corners.
+- New module `16r_boss_king.js` (AI, telegraphs, side-view pose, sun / eclipse halo, sunwave art), numbers in `CONFIG.king` (HP 6000 ×1.8 = 10800, r 28, speed 150; damage ×1.45 from the biome).
+  - Phase 1 (The Last Light): walks you down to sword's reach (`keep` 110), circling. Cut chains of 3 with a changing rhythm (wind-ups 0.5 / 0.3 / 0.62 / 0.28 / 0.55 s, 140°, 112 px, 20); pips over the arc show how many cuts are left. Parry stance as the Oathknight (45 / 55 / 65% by phase when pressed, 0.2 s raise, 1.1-1.4 s, ±80°; riposte 0.3 s, 170 px, 26). A Blade special / full-charge arrow into the stance breaks it: 1.8 s stun, ×1.5 damage (the boss bar shows GUARD BROKEN). Lunge from > 280 px (0.7 s, lane 440 px, 24). Backstep when hugged (usually followed by the lunge).
+  - Phase 2 (Sunfire, 66%): chains of 4, the last one an overhead (circle r 86 + a 420 px line of light, 26). A spin after the lunge (r 120, 20). Sunwaves: 3 waves of light along shown lanes (380 px/s, 18). Pillars: sunlight falls on you and around you (6 × r 70 after 1.1 s, 20; hazards of kind `sun` without foe damage).
+  - Phase 3 (Eclipse, 33%): the floor darkens (bodies and telegraphs stay bright), the moon covers his sun halo, everything ×1.2 faster, chains of 5, 5 sunwaves, two pillar waves (the second falls between the first), two returning moon crescents (the Adept's flight), and the Rend: he vanishes (untargetable 0.35 s) and appears at the end of an X through where you stand (0.8 s, arms 360 × 44 px, 30), three times, then stands spent for 1.8 s at ×1.3 damage (SPENT).
+- `vulnLabel` may be a function (boss bar). Bot: dodges every King move (off the X between its arms), circles his guard. Codex: King card with attacks by phase, pose-sheet rows, inspector.
+- Tests: king check (exit door, parry -> riposte, break -> ×1.5 and back, phases, Rend X hurts on the cross and not between the arms, spent, pillars / waves / crescents, every state in both views and phases). Full god-mode runs now beat 4 bosses (Staff 12.6 min).
+- Bot vs the King (mortal, dodge 0.25 s, 18 boons, 2 seeds per weapon): Blade 133 s / died at 16%, Bow 134 / 174 s, Staff 93 / 126 s; 0-5 hits taken (combo, pillars, lunge, riposte, crescents).
+
+## 0.97.0 Codex update (same game build; the Codex is not archived)
+- The Codex shows the side view by default, like the game. One view setting for the whole page (`VIEW` in `wiki.js`) in a settings menu in the top bar (⚙ Ustawienia, checkbox "Widok z boku"); the per-entry, lineup and inspector view chips are gone. Not saved (the Codex writes nothing).
+- Fixed: the pose-sheet rows for the Oathknight's and the Champion's guard read `e` that did not exist (the sheet threw on those types). New test hook `poseAll()` renders every row; the codex check covers the default view, the switch and every pose row.
+
+## 0.97.0 (biome 4, The Gloaming Court, without its boss yet; side view is the default camera)
+- Versioning: `VERSION` is three-part from now on (`0.97.0`); archives are `dist/versions/hollowdeep-v0.97.0.html`.
+- Side view by default: `defaultSettings().profileArt = true`; settings saved before 0.97 (no `viewDefault: 2`) get it switched on once, after that the player's choice is kept. Settings label "Side view (off: top view)". Toggling it rebuilds the static layer (`setOpt`), since court columns draw differently per view.
+- New biome 4 `court` (`CONFIG.biomes[3]`, HP ×1.8, damage ×1.45): 6 chambers, `boss: null` until 0.97.1 (the run ends at the exit door after chamber 6). Budget 18 + 3.2/chamber with foes costing 5-6: about 4 foes in chamber 1, 7-8 in chamber 6 (other biomes: 9-15). `eliteChambers: [6]` (Elite Gilded Brute), new `duelChambers: [3]` (one wave: the Sunsworn Champion alone, `G.duel`, the boss bar shows its HP and the flare threshold).
+- Layouts (`COURT_TEMPLATES`, only in the court): Open Court, Colonnade, Broken Nave, Fallen Colonnade. 2-4 columns (40×40) near the walls, sometimes a fallen column lying low. In side view the columns are upright (heights 135-210, broken tops, capped so they never reach the wall strip) and sorted with the bodies by their front edge (`drawEntities`); a column turns see-through (`columnAlpha`) when the player (0.3), a foe, a hazard, a spawn or a reward is behind it. In top view they are column tops on the floor. This fixes KNOWN_ISSUES #1 for the court only.
+- Look (`BIOME_LOOK.court`, new module `16p_art_court.js`): polished marble slabs with veins and gilt seams, ash drifts, an eclipse mosaic instead of the rune circle (faint on purpose), gilt sun lamps on the walls, falling ash (some flakes still glowing), warm gold + cold moon fog.
+- Sunshafts (`CONFIG.court.shafts`, `G.shafts`, `initShafts` / `updateShafts` in 16p): 1-2 light pools (r 82) drifting across the floor; every 3.5-5.5 s one stops and kindles for 1.15 s (a hazard of kind `sun`: the usual red circle with gold dashes, `depthCircle`), then flares: 16 to the player, 60 to every foe in it (`envDamage`: no boons, no crits). Only while a combat room is being fought. In side view a leaning column of light falls on the pool (`drawShaftBeams`).
+- New foes (`11e_enemies_court.js`, art `16q_art_court_foes.js`, side view only; top view gets stand-ins):
+  - Oathknight (150 HP, cost 6): circles in, two-cut combo (0.5 / 0.32 s wind-ups, 120° arc, 14 each). When pressed (a swing or special nearby, a shot flying at it) it may raise a guard (55%, every 3.2 s): 0.18 s raising (hits still land), then 1 s parrying from the front (±75°, gold arc on the floor, light running up the blade). A parried hit (attack / special) does nothing and, within 230 px, is answered by a riposte (0.34 s, a lane, 120 px thrust, 20). Side / back hits, burns, chains, dash strikes, runes and sunshafts ignore the guard; Blade special and full-charge arrows break it (1.3 s stun).
+  - Dusk Lancer (110 HP, cost 5): keeps 190-300 px; aims 0.85 s (lane on the floor, locks for the last 0.22 s), crosses 340 px in 0.24 s (18), then 1 s exposed. Too close: a spear sweep (r 92, 12, knockback).
+  - Crescent Adept (75 HP, cost 5, ranged): aims 0.9 s with the path shown (lane + chevrons pointing back + a ghost crescent at the turn), throws a crescent that flies out up to 400 px (slows at the turn), then homes back into its hand; 13 on the way out and back (`pr.move` / `pr.pierce` / `pr.ghost` / `pr.caught` in `updateProjectiles`). Throws again only when it is back.
+  - Sunsworn Champion (1100 HP, chamber 3's duel): the knight's guard and riposte (60%, 1.3 s), three cuts (the third an overhead: circle in front + a line of light 300 px), a lunge from range (360 px lane), below 50% HP a sun flare (r 150, 22, knockback).
+  - Knights, lancers and the Champion share an attack token: at most 2 winding up or striking at once (`courtTurnFree`).
+  - Court variants for crypt foes (`FOE_VARIANTS.court`): Gilded Brute / Elite Gilded Brute / Eclipse Hexer (+ unused husk / bonecaller / swarmer names).
+- Bot: dodges the cuts, overhead, ripostes, lunges, lane thrusts and sweeps; circles a knight in guard instead of hitting it.
+- Codex: the four court foes (texts, pose sheet rows, biome 4 group).
+- Tests: side view default + one-time flip; court check (layout, shafts, parry -> riposte, side / raising / break land, cuts, lancer lane, crescent out-and-back, sun flare hurts the player and foes, duel, columns see-through, every state renders in both views). Full-run frame budget 15 -> 25 min (four biomes; god-mode bot: 11.9 min, Staff 11.1 min).
+- Bot through the court (mortal, dodge 0.25 s, 14 boons, 2 seeds each): Blade / Bow / Staff all clear it, 0-23 damage per room; duel 35-36 s (Blade), 24-31 s (Bow), 16-21 s (Staff). Blade with 4 boons: 1 of 2 died in chamber 5. The bot dodges near-perfectly, so these are optimistic.
+
+## 0.96 (the Staff: a third weapon, unlocked by Sorcery in the 9th hub slot; new hub weapon art)
+- Staff (`CONFIG.staff`, `10_player.js`): hold LMB for bursts of 3 bolts (7 damage, 0.08 s apart, then 0.34 s: a burst every 0.5 s, 42 DPS before boons; range ~450 px, no pierce, move ×0.7 while firing). Bolts are `G.arrows` entries with `bolt: true` (own `hitR`, drawn by `drawBolt`). Every bolt that does damage gives +1 Charge (max 12; a Bulwark's shield gives none). Attack speed shortens gaps and recovery; Windrunner / Lightfoot multiply the whole burst. A dash cuts a burst short.
+- RMB: `castRune` plants a rune at the cursor (max 320 px, pulled back out of walls / obstacles, `runeSpot`) that erupts after 0.75 s (`G.runes`, `updateRunes` after the arrows): 26 + 3.5 per Charge damage (68 at 12), radius 78 + 2 per Charge (102 at 12), kind `special` (Cinder Burst, Surge, Overcharge… apply), line of sight from the rune, skips airborne foes; spends all Charge; cooldown 4.5 s. A full-Charge rune is a heavy hit (interrupts wind-ups, knockback 420). Bulwark: any rune passes the shield (`o.rune`), a full one breaks the guard from any side.
+- Augment `weapons` filter (`rollAugment`): Shockwave (heavy hits) is offered only with the Blade and the Bow; the Staff has no heavy attack.
+- Meta: 9th upgrade Sorcery (135 Embers) unlocks the Staff; `WEAPON_UNLOCK` / `weaponUnlocked()` replace the bow-only checks in the loader, `setWeapon` and `applyMeta`. The save stays version 3 (a new id is readable; nothing to reset). Upgrade total 3710 -> 3845.
+- Art (new module `16o_art_staff.js`): the staff in top view (rests on the right, swings onto the aim to fire) and side view (held upright, the crystal tips toward the aim when firing, raised to cast); violet bolts; the rune on the floor (fills from the centre, inner ring and sigil turning, full rune with a dashed outer ring, spokes and studs; `depthCircle` in side view); a faint dashed preview of where the rune lands while it is ready; HUD: rune glyph in the special ring and a Charge arc around it. New sfx `staffBolt`, `runeCast`, `runeBlast`.
+- Hub: three weapon cards with proper illustrations (`drawWeaponArt` in 17b): Blade (two-tone bevelled blade, fuller, swept gold guard, wrapped grip, gem; a glint runs along it when equipped), Bow (recurve limbs, wrapped grip, drawn string with a steel-headed arrow), Staff (crystal in a silver crown, ribbons, orbiting motes). "Requires <upgrade>" for locked weapons. Controls text per weapon (`WEAPON_HELP`).
+- Bot: staff branch (kites at ~240 px, walks round obstacles first when it has no line of sight, casts the rune at 2/3 Charge, on a pack of 3 or at a target it can't shoot). Codex: Staff card, Bulwark counter text.
+- Bot table (dodge, 0.25 s): with 8 damage per bolt the Staff won 3/3 (612 / 551 / 676 s) vs the Bow 3/3 (744 / 600 / 829 s) and the Blade 1/3; bolt damage cut to 7. With 7: 6/6 wins, 501–649 s (mean ~590 s); no-dodge dies at the Warden or in biome 2 (Bow: at the Warden). Still ~15–20% faster than the Bow on the bot, inside the table's known noise; no further cut before Maciej plays it.
+- Tests: staff check (unlock, bursts, Charge, delayed rune, shields, no Shockwave), the Staff through a full god-mode run, staff in the side-view render loop and the `--balance` table. The 0.95 augment check stopped real waves (`waveDelay`): stray spawns had made the Forked Bolt count depend on earlier tests.
+
+## 0.95 (augments for every family; every Burn stack ticks on its own)
+- Burn: each stack keeps its own tick clock and deals its own hit (`hitEnemy(..., { kind: 'burn', burnSrc, rank })`): strongest at 100%, the rest at `burnStackShare`, ranked at tick time; stacks past `burnMaxStacks` do not tick. Burn numbers use the source's colour (`BURN_COLORS`) and a lane by rank (0, −26, +26, −52 px, drifting outward); in side view they start where hit numbers do. Before (0.94): one summed number per tick.
+- `augmentChance` 0.3 -> 0.25 (Maciej).
+- 32 new augments, 2 per boon (41 in all), hooks in `09d_augments.js`, numbers in `CONFIG.boons.aug`:
+  - Rime: Lingering Frost (Frostbite slow 4 s), Rime Shards (slowed foe bursts on death: 12 + slow, 90 px), Cold Front (nova radius 135), Shatterstep (nova 15 damage, ×2 vs slowed), Permafrost (hits keep a slowed foe slowed ≥ 2 s), Fracture (crit ×2.6 vs slowed), Glacier Skin (first hit per room blocked), Chill Aura (foes within 85 px slowed 25%).
+  - Volt: Forked Bolt (+1 chain target), Surge (special hits chain), Discharge (15 damage within 110 px when the special starts), Feedback (−0.5 s special cooldown per kill), Static Trail (dash strikes chain), Wide Arc (dash strike reach +22 px), High Voltage (crit ×2.5), Spark Gap (crits from attacks / specials / dashes chain).
+  - Zephyr: Tailwind (+30% move for 1.5 s after a dash), Windrunner (+40% on the next attack after 1 s of moving without attacking), Gust (dash start pushes foes within 90 px), Catch Breath (spending the last charge refills 50% of the next, every 6 s), Crosswind (attack knockback ×1.6), Rhythm (+20% attack speed while unhurt for 3 s), Phase Step (dashing destroys enemy shots), Lightfoot (+35% on the first attack within 1 s after a dash).
+  - Wraith: Fortify (+4 max HP per chamber cleared, up to +24), Mend (1 HP / 2 s in a fight when unhurt for 4 s), Feast (kill healing ×2 below 50% HP), Leech (crits heal 1), Sunder (attacks pass shields; armour lets 50% more through), Shockwave (heavy hits splash 50% within 70 px), Defiance (once per room: a hit taking you below 35% gives 1.5 s invulnerability), Adrenaline (+25% move and attack speed below 35%).
+- Hooks: `augOnHit` / `augVuln` / crit bonuses / Crosswind in `hitEnemy`; `augBlockHit` / `augAfterHurt` in `hurtPlayer` (`p.lastHurtAt`); `augUpdate` / `augDashStart` / `augDashEnd` / `augAttackStart` (swing `atk.mult`, arrow damage) / `augOnSpecial` in the player code; `augAtkMult` / `augMoveMult` inside `atkSpeedNow` / `moveMultNow`; Phase Step in `updateProjectiles`; `augChamberCleared` (Fortify, `G.fortifyHp`); per-room flags on `G.room` (`skinUsed`, `defied`).
+- Tests: per-stack ticking (the burn-stack check), all 32 new effects.
+
+## 0.94 (Burn stacks, boon augments: the Ember family)
+- Burn stacks: every fire source keeps its own Burn with its own dps and timer (`e.burn.src`: searing / wake / cinder / arc / pyre / misc). The same source only refreshes its own Burn (stronger dps wins, timer back to full). Total = the strongest at 100% + every other at `burnStackShare` (0.5); at most `burnMaxStacks` (4) count. `e.burn.dps` / `n` / `t` are derived by `burnSum()`. Before: one Burn per foe, max dps of all sources, every hit refreshed it to 3 s, so a second source added coverage but no damage.
+- Arc Furnace and Funeral Pyre now apply their own Burn stack (8 / 5 per second) instead of `max(own, Searing Edge)`.
+- Augments (new `src/09d_augments.js`): a card that changes how a boon you own works. `augmentChance` 0.3 per offer, at most one augment card, never on the upgrade slot; the combo card skips both. Taken augments live on the owned boon (`G.boons[i].augs`), do not scale with rarity, and are applied after the boons in `recalcStats`. Ember family only for now (9): Searing Edge (Lingering Heat: Burn 5 s; Wildfire: on death the Searing Burn jumps to 2 foes within 120 px), Blazing Wake (Long Embers: trail 4 s; Broad Trail: radius 32; Flare Step: 14 damage + trail Burn within 80 px where the dash starts), Cinder Burst (Smoulder: Burn 10/s for 5 s; Firebrand: the ignite also catches foes within 90 px), Kindled Spirit (Stoke: +12% per Burn beyond the first; Fan the Flames: attack hits refresh every Burn to 3 s). Numbers in `CONFIG.boons.aug`.
+- UI: augment card (family-colour "AUGMENT" ribbon, "CHANGES YOUR <BOON>", the boon's icon with pips), augment pips under boon icons in the HUD bar, the expanded list and the summary, augments listed in boon tooltips. Upgrade cards' "Now:" line shows only the sentences that change (it was cut off at two lines).
+- Burn-source boon texts say they stack. Run log: augment offers as `boon/augment:A`, owned boons as `boon:R/augment`. New sfx `flare`. Codex: augments under each boon, stack and augment rules.
+- Tests: burn stacks (refresh, share, cap, own timers, damage over time) and augments (offer rules, reroll exclusion, pick, all 9 effects).
+
+## 0.93 (Hexer: soft hood, the earlier robe)
+- Hexer side view: the hood is soft now: a round head and a long tapering tail of cloth along a 9-point spine that waves along its length (more toward the tip), droops a little at rest and streams straight back along the world horizontal when it travels (compensates the body lean); folds and the seam follow the spine. The robe is the 0.90–0.91 one again (blade-like plates hanging into a spike, tendrils below) instead of the 0.92 star tiers (Maciej: they made a wide cone).
+
+## 0.92 (Hexer side view rebuilt from the top-view design)
+- Hexer side view redrawn element by element from its top view: the long teardrop hood whose point streams BACK (with the dashed seam), a round face void at the front with two eyes; three tiers of jagged 12-point star robe that slowly turn (projected side-on, the far points hidden, deep notches); five cape tatters trailing behind (longer while travelling); two thick sleeves with glowing orb hands held forward (raised for the summon, thrust for the cast); bone diamond charms on cords front and back; three orbiting runes on a flat ring. Near-upright float (lean 0.05, up to 0.28 travelling). `PROFILE_TOP.hexer` -2.0.
+
+## 0.91 (after Maciej's 0.90 test)
+- Bonecaller (side view): the bow turns to point straight at the target (solved so the arrow line, which runs a little below the shoulder, passes through the point where the shot meets the player); after the release it eases back. The hood looks along the bow. The aim line is straight: from the arrow tip to that point (`aimMergeDist`: the player's distance along the aim), then on at body height to the wall; the bolt flies the same line (`pr.vm`). `shotOffset` is now linear with a merge distance (was a 90 px ease). Vinelasher's line and vine use the same rule.
+- Doors as tall as before 0.90 (narrower stays): `SY = FLOOR.y0 - 34`. The raised sill slab is gone (it read as a window sill): a flat stone threshold flush with the floor; the depth is in the jambs now, two reveals inside the opening that narrow toward the back (left in shadow, right lit). Keystone lower (+2).
+- Boss room door back in the centre (`CONFIG.arena.bossDoorX` 640): shut during the fight, the boss bar may cover it (Maciej).
+- Hexer cowl redrawn as soft cloth: rises from the shoulders, a long point flopping forward and swaying, a deep oval hollow with the eyes, folds; no brim (it read as a helmet).
+- New `docs/KNOWN_ISSUES.md`: every open known issue in one numbered list with priority; CLAUDE.md workflow updated.
+
+## 0.90 (fixes after Maciej's 0.88/0.89 tests; side-view models for every foe)
+- Side-view sword: the hand stays in front of the chest (a flat ellipse round the near shoulder, never over the face); a blade pointing backwards (cock-back, low backswing) and the far side of the special's wheel are drawn behind the body (`bladeSideGeom`, a behind pass before the cloak). The swing's forward part tips with the aim, the cock-back does not. Facing flips with hysteresis (no flicker when aiming straight up / down the map).
+- Bonecaller aim line in side view: one line only (the floor copy is gone).
+- Boon bar anchored to the right, mirroring the HP box's left margin, growing left; as many icons as fit before the centre, the rest behind "+N"; the expanded panel is right-aligned.
+- Doors narrower (rIn 19 / rOut 27, arch inside the top wall). Boss rooms: the exit door is there from the start, sealed, at `CONFIG.arena.bossDoorX` (980, clear of the boss bar); its portcullis rises after the fight. New stairs icon (stone steps with lit treads, bold up-arrow).
+- Side view, burn and frost follow the real outline: `bodySilhouette` (16g) draws the body into a 96 px scratch canvas every 0.1 s and scans the top / bottom of each column; flames root on the top edge, ice crystals grow from head and shoulders along the outward normal; the frost tint is a gradient (pale on top), burn tint glows from below. Top view unchanged.
+- Reward icon on the floor: no coin turn (it squashed the round boon into an egg), a gentle sway instead.
+- Title: How to play smaller (0.84) and centred; pause: controls lower.
+- Hexer side view redrawn upright: tall pointed cowl, blade-like robe plates hanging into a spike, tendrils below and behind, claws forward; leans 0.06 rad idle, up to 0.4 travelling; rears back for the summon, lunges for the cast. `PROFILE_TOP.hexer` -2.25.
+- New side-view art (`16n_art_profile_deep.js`): Cinder Thrall (coal imp, lava cracks, ember ears, crown flame; coil, lunge, overshoot), Bulwark (armoured warden behind a round spiked furnace shield; pull-in wind-up, shove, heavy settle; a broken guard knocks the shield aside and it hangs low while `guardDown`), Sporecap (waddling mushroom; the cap swells with a pulsing red rim, slumps after the puff), Vinelasher (rooted pod on a thorned stalk with leaves and roots; draws back to aim, snaps forward to lash, rears up and strikes low to bite). The vine and its aim line start at the maw (`markMuzzle` + `shotOffset`). Scales: bulwark 1.2, sporecap 1.15, lasher 1.25. Every foe and boss now has side-view art; the Settings note says so.
+- Codex: pose-sheet rows for the four new side-view foes.
+- Tests: the side-view render test covers every foe.
+
+## 0.89 (side view: sword swings, shots from the weapon, new spawn, pickups with depth; menu fixes)
+- Side view, player: +10% bigger (`PROFILE_SCALE.player` 1.27). The blade is now held in the hand and swung in the body's plane (`bladeSidePose`, pure in the attack clock): hit 1 an overhead chop (cocks back over the shoulder, smear, overshoot, settle), hit 2 a rising backhand from where hit 1 ended, hit 3 a pull-back and thrust with a streak; the end of a swing is held during the combo window, then eases back to guard. Aiming down / up the map tips the swing. Special: thrust during the lunge, then the sword wheels flat around the body. Gameplay arcs, timings and hitboxes unchanged. Top view unchanged.
+- Enemy shots redrawn: the Bonecaller's bolt is a bone shaft with fletching and a glowing pink head (a bit bigger than the old orb core); the Warden's burst orbs have a hot core, comet tail and two orbiting sparks.
+- Side view: shots and the Bonecaller's aim line start at the drawn bow tip (`markMuzzle` / `freshMuzzle`) and ease onto mid-body height over 90 px, with a shadow on the floor and a faint floor line under the aim line; the Flarecaster's pot leaves from the ladle (`lobStart`, `h0`); the Warden's orbs come out of its chest. Gameplay positions unchanged.
+- Spawn telegraph replaced (no spinning sun, no light beam): a dial ring that fills clockwise with a clock hand (how full = how soon), 12 rune ticks that light up in the foe's colour, a rift of darkness opening in the middle with motes spiralling in; in side view dark wisps rise from the rift. The foe climbs out with a dust puff, ring and sparks.
+- Pickups: rewards hover higher over a glowing floor rune, a soft shaft of light and rising motes, turning slightly like a coin; Embers hover over a small shadow.
+- Pause: "Esc to resume" removed; the controls row says "Esc pause / resume". Version at the bottom right like the other screens (the boon bar is hidden behind the pause menu). More room under the title / subtitle on the title and pause screens.
+- Hub: the Ember bank moved to the top wall (a pill top right); the record card follows the weapon list, so a third weapon fits above Descend.
+- In run: the Ember counter and its icon are bigger (21 px, was 15).
+- Settings: the side-view note now says what is covered ("Biome 1 and all bosses; some biome 2–3 foes still top-down").
+- Tests: side-view shot origins (bolt, lob), blade swings, special and spawn dial render.
+
+## 0.88 (depth for ground effects, thinner walls, one-row HUD)
+- Side view: ground telegraphs and blasts get height so they stop reading as flat stickers:
+  - danger circles (Brute slam, Warden stomp / leap target, Kiln vents, Thornmother ring and emerge, slam / hex hazards) raise a curtain of light from the rim plus rising motes (`depthCircle`);
+  - the Warden sweep arc gets the same rim curtain (`depthRim`);
+  - big blasts (ring FX ≥ 60 px) add a short light pillar and debris that falls back (`depthBurst`);
+  - shockwave rings are drawn as 4 stacked rings.
+  Top view is unchanged.
+- Bonecaller (side view): upright archer (no hunch); new hood with a dark opening, the jaw lit inside it and slanted glowing eye slits instead of a pasted-on skull.
+- Hexer (side view): stands upright at about 45° and only leans flat into the dart when flying fast; hand / glyph poses follow the tilt.
+- Threshold shrine: the glowing ring now lies on the floor around the foot of the base, the drum stands on it.
+- Top and bottom walls thinner, symmetric: floor 64–656 (was 72–636). Top doors and torches moved up with it.
+- HUD: one row at the bottom, right edge on the screen centre: HP bar | dash charges (+ Second Chance, SPACE) | special cooldown ring + RMB. Boons start at the centre and go right; at most 12 chips are shown (`BOON_BAR_MAX`, then "+N").
+- The expanded boon box closes on a click outside it (the click still attacks).
+- Damage numbers: no "!" on crits, crit font 28 (was 26); in side view numbers rise from the body, not the feet.
+- Menu utility buttons and the version moved down to fit the new bottom strip.
+
+## 0.87 (side-view crypt foes keep their top-view character)
+- After Maciej's biome-1 run in side view: three foes had lost what makes them read in the top view. Redrawn from the top-view designs:
+  - Bonecaller: hunched forward from the hips, a deep cowl with the skull in shadow and two burning sockets (purple, pink when aiming), the three bone ribs over the shoulder now curl like ram horns, a dark robe with a hem torn into points and pink tatters, bony arms, a bigger bow with knuckled tips and grip, the quiver with pink fletching.
+  - Hexer: a forward-leaning dart of sharp, blade-like robe plates instead of a round robe, a pointed cowl over a void with two eyes, five long tendrils whipping behind, blade sleeves and glowing claw-hands; it rears up for the summon and lunges for the cast.
+  - Swarmer: low beetle on long, thin, spidery legs (knees above the shell, legs fanning front to back), wide flat shell, two big red eyes, pincer mandibles, curling antennae; the leap sweeps the legs out.
+- Codex: dev cell renderer can show the top view next to the side view (`^state:u`).
+
+## 0.86 (the whole crypt in side view)
+- Side-view art for the rest of biome 1 (`16m_art_profile_crypt.js`), so a crypt run with the Settings switch on is side view throughout:
+  - Bonecaller: robed skeletal archer with a quiver and a bone bow; the bow tilts toward where the shot goes (down / up on the map), the string comes back over the aim (with a tremble after the lock), snaps and vibrates on release; a hit spoils the shot and lowers the bow.
+  - Swarmer: segmented beetle; scuttling legs, crouch with mandibles open, shell splits and wings blur in the leap arc, splayed landing.
+  - Hexer: floating three-tier robe, hood bending back, bone charms, runes orbiting in front of and behind it; summon raises both glowing hands over a floor sigil, the cast thrusts a hand at you.
+  - Husk: moss / embers trim on its biome variants (was colour only).
+- Shared side-view geometry (`PROFILE_TOP`, `profileTopY`, `statusFrame`, `sideArtOn` in 16l): health bars and stagger stars sit over the head; burn flames and frost crystals sit on the body, the frost patch under the feet; the hit-flash box is tall enough for tall bodies (it clipped the bosses' heads); side-view bodies no longer get the top-down shadow as well as their own.
+- Codex: pose-sheet rows for Bonecaller (incl. aiming down), Swarmer, Hexer.
+- Tests: every state of every side-view foe renders with burn, frost and a health bar, in all three biomes.
+
+## 0.85 (side view for the big models)
+- Side-view art (`16l_art_profile_big.js`, same Settings switch as 0.83) for the Brute and Elite Brute, the Flarecaster and the three bosses. Gameplay and hitboxes unchanged.
+  - Brute / Elite: hunched hulk on its knuckles, iron pauldron, chain; the slam raises both fists over the head for the whole wind-up and crashes down in the last frames (the hit lands as they touch the floor), squash on impact, heavy recovery. Elite: slag horns and glowing cracks. Biome variants recolour it and add moss / embers.
+  - Flarecaster: stoker with a clay furnace and chimney on its back, throwing pots with a ladle; the ladle cocks back and whips over the head, empty follow-through, refill; a hit during the cast spills the pot.
+  - The Hollow Warden: tall gaoler with a horned helm, red visor, ribcage lit from inside, tattered cape, belt lantern, two-handed rune maul. Every attack has its own pose sequence: sweep and backswing, stomp, charge (pawing, then horns down), stun, ring burst, marching slams timed to each hit, summon, leap, phase roar, intro rising from the floor.
+  - The Kiln Colossus and the Thornmother face the camera (they never walk): a kiln on stumpy legs with chimneys, stone arms and a furnace door that swings open in the exposed window; a carnivorous flower on a thorned stem with vines, leaves, petals that clamp shut for the ring and splay open in the bloom, and a mound while it burrows.
+  - Animation rules for all of them: wind-ups keep building to the end (big move, then a slow creep and a tremble), strikes take 3–5 frames with a smear arc, follow-through overshoots and settles, capes / chains / lanterns / leaves lag. Poses are pure functions of state and time.
+- Big side-view bodies turn see-through (45%) while the player stands right behind them on the map (`profileOcclusion`).
+- Codex: "Pozy z boku" section: every state of each side-view creature at 7 moments (the exact frames the game draws). Stationary bosses are labelled "Z boku (front)".
+- Tests: every state of the new side-view art renders (several moments, both facings, biome variants, recover after each attack); the Codex inspector runs every creature in side view.
+
+## 0.84 (Hollowdeep Codex: dev wiki)
+- New build output `dist/hollowdeep-wiki.html` (the Codex), written by every `tools/build.py` run from the same game modules plus `src/wiki/` (`_head.html`, `wiki_text.js`, `wiki.js`, `_tail.html`). Not archived: it always matches the latest build. UI in Polish (dev tool for Maciej), game names in English.
+  - Foes and bosses: art from the real draw functions (top / side view where it exists, biome variants of crypt foes), role, behaviour, attacks / boss moveset with phases, counterplay, HP per biome, where and how often they spawn, and every raw CONFIG parameter. Numbers in the hand-written text are `{key}` placeholders filled from CONFIG, so balance changes show up by themselves.
+  - Scale lineup: every creature at true game scale, smallest first, wrapped in rows; top / side view, zoom, crypt foes as any biome's variant.
+  - Boons: all 27 with the game's own icons and texts at each rarity, combo recipes, rarity / upgrade / combo / status rules; filters by family and slot.
+  - Player: stats, dash, Blade combo table, Bow, hub upgrades with costs. Biomes: chambers, budgets, multipliers, spawn weights and unlock chambers.
+  - Live inspector: runs the real simulation with one immortal creature and an immortal dummy player (standing, click to move, or the bot fighting). Zoom 1–4×, speed 1–0.1×, pause and frame step, top / side view, biome variant, hitboxes, camera follow. Bosses: pick the phase and force one attack. 16-frame filmstrip of an animation, PNG export of the strip and of the view.
+- Game: `WIKI_MODE` (set by the Codex page) skips the boot, the game loop and the input handlers; the Codex stubs `Save.write` and every `RunLog` writer, so it never touches the save or the run log. No gameplay change.
+- `build.py --check` syntax-checks the Codex too. Test: every `ENEMY_DEFS` entry has Codex text whose `{key}`s all resolve, every boon is listed, the inspector runs every creature (bosses with a forced attack) and localStorage is unchanged.
+
+## 0.83 (side-view art prototype)
+- Settings → "Side-view art (prototype)" (off by default): the player, the Husk and the Stalker are drawn from the side, Brotato-style (`16k_art_profile.js`). The map stays top-down; bodies face left or right by aim / facing and stand on their position. Hitboxes unchanged. Everything else keeps the top-down art.
+  - Wraith: floating hooded figure, cloak and tatters stream behind it, leans into movement, near arm reaches toward the aim (weapons unchanged, drawn over it).
+  - Husk: hunched ghoul on two legs; walk cycle, arms raised in the windup, thrown forward in the lunge, jaw drops.
+  - Stalker: low quadruped; gallop, crouch with tail up on the reveal, stretched leap off the ground (shadow stays), flat when exposed; camouflage shimmer as before.
+- Drawn live each frame (no pre-rendered frames yet): enough for a prototype.
+- Test: every state of the three renders without errors, blade and bow, crypt and Rootbound.
+
+## 0.82 (economy for 3 biomes, boon upgrades, foe variants)
+- Economy (save version 3: older saves restart, settings kept): every upgrade costs ×1.5 (list 2460 → 3710, about 5 wins at ~750 per win); bosses multiply carried Embers ×1.35 (was ×1.2).
+- Combo boons: offered with 25% chance per pick when ready (was 40%).
+- Buffs for boons nobody took: Searing Edge burn 5 → 9/s, Kindled Spirit +15% → +25%, Last Stand works below 35% HP (was 25%) for +40% (was +30%), Vitality +30 → +40 max HP.
+- Boon upgrades: a boon you own below Epic may come back (30% per pick, one card) one rarity higher: Common → Rare → Epic. The card says UPGRADE, shows "COMMON → RARE", the new numbers and what you have now. Picking it upgrades in place (Vitality heals the difference).
+- Combo hint reworded: instead of the gold "Unlocks combo" pill (read as if the combo came with the card), a quiet line: "Pairs with your Ice Ward · Frozen Heart can appear in later offers".
+- Foe variants (`11d_foe_variants.js`): the crypt foes met in later biomes have that biome's colours, name and a small detail (glowing embers / moss and leaves). Cinderworks: Ash Husk, Ashcaller, Slag Brute, Elite Slag Brute, Cinder Mite, Soot Hexer. Rootbound: Mossbound Husk, Thorncaller, Barkhide Brute, Elite Barkhide, Spore Gnat, Bloom Hexer. Behaviour and numbers unchanged; enemy shots stay pink everywhere (one danger colour). The run log uses the new names.
+- Run log: every shrine banking is kept (`shrines: [{room, b, embers}]`); before, a second banking overwrote the first.
+- Build: `tools/build.py` writes the archive copy only with `--release` and refuses to replace an archive with other content (after 0.81's archive was overwritten again during work; restored).
+- Tests: boon upgrades, foe variants, shrine log, new costs and multiplier, save version 2 resets.
+
+## 0.81 (biome 3, step 2: The Thornmother + playtest fixes)
+- Boss The Thornmother (`16j_boss_thornmother.js`, `CONFIG.thorn`): a vast rooted flower in The Root Heart (two root pillars, low wall at the bottom).
+  - Root lines: 3/4/5 lanes aimed at you fill from her outwards (0.95 s), then thorns erupt along them (walls and stone stop them); phase 3 adds a second, offset wave.
+  - Bramble ring when you hug her (0.7 s windup, knockback).
+  - Seed pods: lobbed landing circles that leave spore clouds.
+  - Burrow: sinks (untouchable), a mound of earth races to a spot near you, the landing circle shows where she surfaces (0.9 s), then she blooms open: ×1.5 damage for 2.2 s ("BLOOM OPEN" on the boss bar).
+  - Phase 2+: summons Sporecaps. HP 4000 before the ×1.6 biome multiplier (bot: 3200 felt shorter than the Kiln).
+- The Rootbound Vault now ends with her; the run has 3 bosses. Bot handles her attacks.
+- Playtest fixes: Vinelasher range 330 → 270 and pull ≈190 → ≈135 px; at most 2 Stalkers reveal/pounce at once; biome 3 a bit thinner (budget 30+3.8/chamber → 27+3.6, ranged cap 2 in chambers 1–2); Rootbound obstacles lighter so cover reads at a glance.
+- Run log: the run in progress is saved at every room, clear and pick; a run that never ended (tab closed, reload) is filed as `quit` at the next start. (The 0.80 export held no 0.80 runs.)
+- Caught before release: a config comment placed mid-line silently disabled the Stalker's reveal/pounce numbers during 0.81 work (the 0.80 build was fine). The Rootbound test caught it; rule added to CLAUDE.md.
+- Tests: Thornmother (root lines hurt, burrow untouchable → bloom ×1.5, spore pods), run-log recovery; full run counts every boss.
+
+## 0.80 (biome 3, step 1: Rootbound Vault + foes)
+- New biome after the Cinderworks: The Rootbound Vault (6 chambers, HP ×1.6, damage ×1.35). Ends at an exit door until its boss (The Thornmother) lands. Threshold between biomes 2 and 3.
+- Look (`BIOME_LOOK.roots`): mossy green stone, roots creeping in from the walls, glowing moss, teal rune glow, bioluminescent mushroom clusters instead of torches, drifting spores, green fog.
+- New foes (`11c_enemies_roots.js`, art `16i_art_root_foes.js`, numbers in CONFIG.enemies):
+  - Sporecap: slow mushroom; near you it swells (cloud ring telegraph, 0.8 s) and puffs a spore cloud that hurts while you stand in it; dying, it leaves a smaller cloud after 0.45 s.
+  - Vinelasher: rooted plant (counts as ranged); aims a vine along a dashed line that locks 0.25 s before firing; a hit drags you ~190 px towards it (a dash breaks free); bites up close.
+  - Stalker: camouflaged hunter (faint shimmer outline while prowling); reveals and tracks you for 0.55 s, then pounces; visible for 1.6 s after, and whenever hit, burning or slowed.
+- Bot: dodges the new foes; blade bot now paths round obstacles to reach targets (rooted foes never come to you).
+- Victory text names the last biome. Debug keys: 0 Sporecap, - Vinelasher, = Stalker.
+- New `docs/TEST_BACKLOG.md` (what Maciej should check, per build).
+- Tests: Rootbound foes (cloud hurts, vine pulls ≥80 px, stalker camo / hit reveal / pounce); full run now 18 chambers through 3 biomes.
+
+## 0.72 (Ember economy, save versioning, upgrade list)
+- Embers you carry are at risk. The Threshold has an Ember Shrine: stand on it for 1 s to bank everything you carry (safe for good). Every boss slain multiplies the Embers you still carry ×1.2. Falling or abandoning banks only half of what you carry (`CONFIG.run.deathKeep`). A win banks everything. Summary, pause text, HUD (`+N safe`) and the title loop note explain it; the run log records carried / kept / lost / shrine.
+- Save versioning: `CONFIG.meta.saveVersion = 2`. A save with another version is incompatible: progress restarts, settings are kept, and the title shows a one-time notice.
+- Head Start removed (its slot is kept for the coming mage power). Second Chance is one tier: revive once at 50% HP for 250 Embers. Upgrade list total 2460.
+- Threshold layout: fountain left (400), shrine centre-low, boon right (880).
+- Tests: old save version resets (settings kept), economy (boss ×1.2, shrine, death keeps half).
+
+## 0.71 (torch niches, combo signalling)
+- Crypt torches now sit in arched niches cut into the wall (voussoirs, dark recess, sill, outlined like the doors); the torch hangs in an iron ring, no foot. Flames a little smaller to fit the niche.
+- Combo cards: gold "COMBO BOON" ribbon on the card edge, a light running round the frame, sparks circling the icon, an extra sound when a combo is on offer.
+- Normal cards say "Unlocks combo: X" when taking them would make a combo available (`comboUnlocks`).
+- Tests: unlock hint check.
+
+## 0.70 (combo boons, torches, menu polish)
+- Combo boons (new `09c_combos.js`, numbers in `CONFIG.boons.combo`): Thermal Shock, Arc Furnace, Superconductor, Frozen Heart, Slipstream, Bloodrush, Funeral Pyre. Offered only when you own one boon from each of their two lists; then 40% per pick (`comboChance`) that one of the 3 cards is a combo. New rarity "Combo" (gold), split two-family icon with linked rings, "Ember + Rime" on the card and tooltip. HUD shows `RUSH ×n` for Bloodrush.
+- Crypt torches redrawn: riveted iron sconce with a cup and pitch wrap (×1.35), layered sprite flames with a white-hot core, halo and rising sparks. Outer top torches moved to x 232 / 1058, clear of the HUD corners and the doors.
+- Title: no panel; bigger HOW TO PLAY header; loop steps in one colour with "kept even when you fall" as a small grey note under "Collect Embers"; Begin centred and bigger; Settings and the version on the bottom wall strip. LMB / RMB centred on the mouse buttons.
+- Hub: Menu / Reset save / Settings / Export log and the version back on the bottom wall strip; upgrade cards taller again (130 px), Descend lower.
+- Rule: content stays on the floor; utility buttons and the version may sit on the bottom wall strip. Regression check updated accordingly; new check for combo offers and all 7 effects.
+
+## 0.69 (title screen layout)
+- Title screen fills the room: HOLLOWDEEP and subtitle on top, HOW TO PLAY (loop + controls, scaled ×1.1) on a faint panel in the middle, Begin and Settings side by side at the bottom. More space between the loop and the controls.
+
+## 0.68 (menu UI pass)
+- Every menu stays on the floor of the background room (40–1240 × 72–636), never on the walls: title, hub, pause, boon pick. Regression check: all buttons inside the floor.
+- Title moved up. "CONTROLS" → "HOW TO PLAY" with the loop: Fight through the chambers › Collect Embers (kept when you fall) › Buy upgrades in the hub › Descend stronger.
+- New mouse picture (narrower front, broad back), `LMB` / `RMB` on the buttons, callout lines to ATTACK / SPECIAL; "AIM with the mouse" under the mouse instead of under WASD.
+- Hub re-laid out to fit the floor (smaller cards, footer on the floor); "Title" button renamed "Menu".
+- Boon pick screen pulled up so the hints no longer sit on the wall.
+
+## 0.67 (playtest tooling + controls)
+- Run log: every run is recorded (rooms, door offers and choice, boon offers and pick, rerolls, damage taken by source, revives, death cause, boss times). Last 60 runs in localStorage; hub button "Export log (N)" downloads them as JSON.
+- Damage attribution via `G.hurtSrc` (enemy name, `Boss: attack`, hazards / pools / floods tagged at creation).
+- Controls shown as a picture on the title and pause screens: glowing WASD and Space keycaps, a mouse with lit LMB / RMB and per-weapon labels. Shift still dashes but is no longer shown.
+- HUD: `SPACE` keycap next to the dash charges, like `RMB` by the special.
+- Pause screen re-laid out to fit the controls; chamber banners no longer draw over the pause menu; pause version label moved off the kills/time HUD.
+- Tests: run log (abandon + death, rooms, doors, picks, hits, killer) and JSON export download.
+
+## 0.66 (biome 2, step 4: balance)
+- Upgrade costs: higher tiers much pricier, first tiers unchanged. Whole list 1485 → 2780 Embers (~8–9 won runs at ~300–355 per run; was ~4–5). Head Start 80 → 200.
+- Kiln Colossus: armored shell (×0.5 damage) outside the exposed-core window; window 2.2 s ×1.5 → 3.0 s ×2. HP 2900 → 3500. Bot fight time ×1.4–1.6 (Kiln now about as long as the Warden).
+- Kiln no longer starts beams while a molten flood is still down (bot runs: up to 60% of beam time overlapped lava, leaving only rotating gaps).
+- Feedback: boss bar shows `ARMORED ×0.5` / `CORE EXPOSED ×2`; armored hits show grey numbers, exposed hits amber.
+- Tests: Kiln armor/window/no-beams-during-lava check; upgrade-total range check.
+- Build: `tools/build.py` also writes `dist/versions/hollowdeep-v<VERSION>.html`; 0.65 rebuilt from its sources into the archive.
+
+## 0.65
+- Project restructured: `src/` modules + `tools/build.py` → `dist/hollowdeep.html`; `tests/regression.js`; docs in `docs/`.
+- Cinderworks config moved into `01_config.js`, ground-hazard updates (fire pools, molten floods) moved into `12_projectiles.js`. No gameplay change.
+
+## Earlier (from the old in-file header)
+```
+[x] M1 Feel prototype: movement, Blade combo + special, dash, Husk, Bonecaller, hit
+      feedback (hit-stop, shake, flash, knockback, numbers, particles), HUD, pause,
+      title, debug tools, autopilot bot, synthesized SFX.
+  [x] M2 Full run loop: Brute, Elite Brute (shockwave ring), Swarmer packs, Hexer
+      (summons + ground hazards); budget spawner with packs, ranged/Hexer caps, elites
+      in chambers 4 and 8; 8 combat chambers -> boss door; doors with reward previews
+      (Boon / Max HP / Heal / Embers / Rest Fountain); pick-1-of-3 boons (20 boons,
+      rarity, reroll), burn/slow statuses, boon bar with tooltips; run summary screen.
+      Boss door currently ends the run with a placeholder "Warden's Gate" summary.
+  [x] M2.1 Art + tuning pass after playtest: organic, animated character models
+      (spline silhouettes, limbs, local lighting, hit squash, silhouette flash/frost
+      tint, death dissolve, detail LOD when >16 foes), chipped obstacles with rubble,
+      bigger chamber budgets (8 + 3.4i), overlapping waves, enemies keep moving
+      behind the death screen. HUD moved onto a bottom wall strip (floor ends at
+      y=636) so corners stay visible; embers drop as one value-scaled pickup, rest on
+      the floor, use a short-range magnet and are all vacuumed in on room clear.
+  [x] M3 Boss: The Hollow Warden (§11b). 3000 HP, 3 phases (66% / 33%), boss arena
+      with 4 pillars, top boss bar with phase notches. Attacks: maul sweep (+ backswing
+      combo from phase 2), stomp vs. huggers, blind charge that stuns itself on walls and
+      pillars, radial burst (2 rings in phase 3), marching ground slams, swarmer summon,
+      leap slam with a tracking-then-locking shadow. Phase 3 = all attacks at 1.3x.
+      Phase changes: roar, push-back, projectiles cleared, short invulnerability.
+      Victory sequence + victory summary; death summary shows boss HP left.
+      Animation: boss poses (maul angle/hand, overhead blend, lean, crouch, cape lag)
+      and Brute fists are driven by damped springs toward per-state targets
+      (bossPoseTarget / updateBossPose), so states never snap; strikes overshoot.
+  [x] M4 Meta-progression (§7b): menu hub "The Crypt's Mouth" (title -> hub -> run);
+      every run banks its Embers (death, victory or Abandon Run from pause; pickups
+      left on the floor count, banking happens once per run). 9 permanent upgrades
+      (Vigor, Might, Swiftness, Quick Dash, Second Chance, Fortune, Keen Eye, Arsenal,
+      Head Start; 1485 Embers in total, ~9-11 runs). Weapon select; the Bow (§10):
+      tap 18 dmg / 0.4 s, hold to charge up to 2x over 0.8 s (charging may start during
+      the draw cooldown, so full-charge DPS == tap DPS; full charge pierces + knocks
+      back), Special = fan of 3 arrows (4 s). Save in localStorage under a versioned
+      key, validated on load, in-memory fallback when storage is blocked; Reset save
+      with a confirmation modal. Record panel (runs, victories, best chamber).
+  [x] M4.1 UI pass: doors rebuilt as part of the wall (arch stones, keystone, jambs,
+      sill, rising portcullis, stairs inside) with a name plate near open doors; flame
+      icon for Embers vs. basin icon for the Rest Fountain; HUD boxes centred in the
+      wall strip; reroll explains that it is free and per run.
+  [x] M5 Polish: status VFX (burning foes carry flame tongues, cinders and a warm tint;
+      slowed foes get ice crystals, frost patch, glints and a shard burst; the fire
+      trail is a bed of coals with merging flames over a scorched floor; flames are
+      pre-rendered sprites, cheaper than the old glows). Settings panel (title, hub and
+      pause): master volume, sound on/off (= M), screen shake, damage numbers; stored
+      in the save and kept by "Reset save". Summary: Enter = go again, Esc = hub.
+      Soft-lock hunt: input fuzzing + seed soaks; fixed a crash when Second Chance
+      fired inside the projectile/hazard loop (clears are now deferred, see
+      clearHostiles / flushClears).
+  [~] Biome 2, step 1 of 4: a run is now The Sunken Crypt (6 chambers + Warden) ->
+      The Threshold (fountain + boon) -> The Cinderworks (6 chambers, old foes at
+      x1.3 HP / x1.2 damage) -> exit door (its boss comes in step 3). Per-biome data in
+      CONFIG.biomes, per-biome looks in BIOME_LOOK (warm basalt, molten seams, lava
+      plates, forge blocks with iron bands / furnace mouths, braziers, ash + cinders).
+      Record is now "best depth" (chambers + bosses); old saves are migrated.
+      Step 2 done: Cinder Thrall (fast lunger; dies in a telegraphed flare that leaves
+      burning ground), Flarecaster (lobs fire pots over walls onto your last position;
+      the landing circle is the telegraph), Bulwark (tower shield blocks frontal hits,
+      turns slowly; broken by the Blade special or a full-charge arrow; burns, chain
+      and dash strikes get past it). Forge blocks rebuilt as raised, rimmed blocks.
+      Small hit-stops share a budget (no freeze when dashing through crowds).
+      Step 3 done: The Kiln Colossus (CONFIG.kiln, ENEMY_DEFS.kiln, KILN_ARENA): anchored
+      in the middle of The Kiln Heart; rotating flame beams (pillars block them; 2/3/4
+      beams by phase) followed by an exposed core (x1.5 damage taken for 2.2 s), molten
+      floods (wedges of the hall turn to lava), ember rain (spread of fire pots),
+      a vent burst against huggers, Thrall summons from phase 2. Boss code is now
+      data-driven per boss (spawn, title, phase banners, arena, telegraph drawer).
+      0.64: version tag (VERSION, shown on title/hub/pause); redrawn Cinder Thrall (molten
+      body under basalt plates), Flarecaster (fire pot on a pole), Bulwark (curved spiked
+      tower shield = its guard arc); brighter Kiln with a heat ring; boon bar sorted
+      (rarity > family > slot) and capped at 8 with a "+X" chip that opens the full list.
+      Next: step 4 balance for upgraded players (after the full playtest).
+VERSIONING: 0.1-0.5 = M1-M5, 0.6x = biome 2 steps. Bump VERSION on every build.
+```

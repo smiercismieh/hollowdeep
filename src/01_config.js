@@ -1,0 +1,583 @@
+// =====================================================================================
+// §1 CONFIG — starting guesses, tune after playtests
+// =====================================================================================
+const CONFIG = {
+  view: { w: 1280, h: 720, maxRenderScale: 3 },
+  sim: { hz: 60, maxFrameDt: 0.25, maxStepsPerFrame: 8 },
+  ui: { doorPlateDy: 26, tipTopY: 114 },   // 0.97.20: door name plate centre below the floor edge (was 58); top of a panel tip (under the plates)
+  perf: { binMs: 0.5, bins: 200, slowMs: 25, stallMs: 50, logMs: 20, gapMs: 1000, minFrames: 10, stallLog: 20, freshS: 1.0 },   // 0.97.17 run log frame times: histogram 0.5 ms × 200 (0-100 ms, more = last bin); slow > 25 ms (< 40 FPS), stall > 50 ms (visible stutter); a gap > 1 s (tab switch, window drag) is counted apart, not in the stats; rooms with fewer frames get no record; 0.97.21: up to stallLog frames > stallMs per room are logged one by one (fresh = the boss state began < freshS ago for the first time this page); 0.97.24 (Maciej: a 30 ms hitch at 240 Hz is visible): frames > logMs are logged one by one (stallLog per room), with the tick's share (tk)
+  arena: { floor: { x0: 40, y0: 64, x1: 1240, y1: 656 }, bossDoorX: 640 },   // 0.88: top and bottom walls 64 px each (were 72 / 84); the bottom strip (656-720) holds the HUD; bossDoorX: boss room exit (0.90.1: back in the centre, Maciej: it is shut during the fight, the bar may cover it)
+
+  player: {
+    maxHp: 100,
+    radius: 14,            // collision radius (walls, bodies)
+    hurtRadius: 12,        // hurtbox vs. projectiles and enemy attacks (slightly < sprite)
+    speed: 260,
+    accel: 24,             // velocity smoothing rate (1/s); higher = snappier
+    hurtInvuln: 0.6,       // i-frames after taking a hit
+    hurtKnockback: 240,
+    critChance: 0.05,
+    critMult: 2,
+  },
+
+  dash: {
+    distance: 160, duration: 0.14, invuln: 0.18,
+    charges: 2, recharge: 1.2,   // per charge, sequential
+    buffer: 0.12,                // a dash pressed this early is still executed
+    exitSpeedMult: 0.55,         // fraction of move speed kept after a dash
+  },
+
+  blade: {
+    // One entry per combo hit. Timings in seconds. arcDeg = full arc width.
+    combo: [
+      { dmg: 20, windup: 0.06, active: 0.05, recovery: 0.19, arcDeg: 100, range: 70, knockback: 260, lunge: 0,  hitstop: 0.0,  shake: 0.10 },
+      { dmg: 20, windup: 0.06, active: 0.05, recovery: 0.19, arcDeg: 100, range: 70, knockback: 260, lunge: 0,  hitstop: 0.0,  shake: 0.10 },
+      { dmg: 32, windup: 0.10, active: 0.06, recovery: 0.22, arcDeg: 110, range: 78, knockback: 520, lunge: 46, hitstop: 0.05, shake: 0.28 },
+    ],
+    comboWindow: 0.32,           // time after a hit ends in which the next one continues the combo
+    inputBuffer: 0.2,            // an attack click this early is queued
+    moveMultWhileAttacking: 0.35,
+    staggerKnockback: 400,       // hits with knockback >= this interrupt enemy windups
+    special: {
+      dmg: 35, radius: 90, cooldown: 5,
+      lungeDist: 110, lungeTime: 0.12,   // gap-closer toward the cursor (capped by cursor distance)
+      recovery: 0.16, knockback: 520, hitstop: 0.06, shake: 0.42,
+    },
+  },
+
+  enemies: {
+    husk: {
+      hp: 40, radius: 15, speed: 150, accel: 9, cost: 2,
+      attackRange: 115, windup: 0.35, lungeDist: 130, lungeTime: 0.18,
+      damage: 10, recovery: 0.55, attackCooldown: 0.45, staggerTime: 0.28,
+      kbResist: 0, embers: 1,
+    },
+    bonecaller: {
+      hp: 30, radius: 14, speed: 120, accel: 7, cost: 3, ranged: true, embers: 2,
+      keepMin: 280, keepMax: 380,
+      fireInterval: 2.0, fireJitter: 0.2, firstShotDelay: [1.0, 2.2],
+      aimTime: 0.5,          // total telegraph
+      aimLockTime: 0.12,     // last part of the telegraph where direction is frozen
+      recover: 0.3, staggerTime: 0.35,
+      projSpeed: 340, projDamage: 12, projVisualRadius: 7, projHitRadius: 5, projLife: 4,
+      kbResist: 0,
+    },
+    brute: {
+      hp: 160, radius: 24, speed: 70, accel: 5, cost: 5, embers: 3,
+      attackRange: 100,      // starts the slam when the player is this close (edge to edge)
+      windup: 0.8, slamRadius: 90, damage: 25, recovery: 1.0, attackCooldown: 1.2,
+      kbResist: 0.8,
+    },
+    elite: {
+      hp: 320, radius: 27, speed: 78, accel: 5, cost: 9, embers: 8,
+      attackRange: 105, windup: 0.8, slamRadius: 90, damage: 25, recovery: 1.1, attackCooldown: 1.4,
+      kbResist: 0.92,
+      ringSpeed: 280, ringMaxRadius: 360, ringThickness: 16, ringDamage: 15,  // shockwave after the slam
+    },
+    swarmer: {
+      hp: 12, radius: 9, speed: 210, accel: 12, cost: 2, embers: 0.3,  // cost is per pack; embers <1 = drop chance
+      packMin: 5, packMax: 6, maxAlive: 14, maxPouncing: 2,
+      pounceRange: 95, crouch: 0.3, pounceDist: 150, pounceTime: 0.3,
+      damage: 6, recovery: 0.55, attackCooldown: [0.6, 1.4],
+      kbResist: 0,
+    },
+    hexer: {
+      hp: 60, radius: 16, speed: 95, accel: 6, cost: 4, ranged: true, embers: 3,
+      keepMin: 300, keepMax: 460,
+      summonInterval: 6, summonCount: 2, summonChannel: 0.8,
+      hazardInterval: 3.2, hazardJitter: 0.4, hazardCast: 0.4,
+      hazardRadius: 60, hazardDelay: 1.0, hazardDamage: 15,
+      firstSummon: [2.5, 4.0], firstHazard: [1.2, 2.2], staggerTime: 0.4,
+      kbResist: 0.2,
+    },
+  },
+
+  bow: {
+    damage: 18, interval: 0.4, chargeTime: 0.8, chargeMult: 2,    // tap every 0.4 s; hold up to 2x over 0.8 s
+    speed: 950, life: 0.75, hitR: 5, moveMultCharging: 0.55,
+    knockback: 150, chargedKnockback: 340, chargedPierce: 99,     // a full charge pierces every foe in its line
+    special: { count: 3, spread: 0.26, damage: 22, cooldown: 4, knockback: 220 },
+  },
+
+  // Staff (0.96): area control. LMB = bursts of bolts (every bolt that hits builds Charge),
+  // RMB = a rune on the floor at the cursor that erupts after a delay; it spends all Charge.
+  staff: {
+    bolt: { damage: 7, speed: 720, life: 0.62, hitR: 6, knockback: 70 },   // range = speed x life (~450 px)
+    burst: 3, burstGap: 0.08, recovery: 0.34,   // hold LMB: 3 bolts 0.08 s apart, then 0.34 s -> a burst every 0.5 s (42 DPS; 0.96: 8 -> 7 after the bot table)
+    spread: [0, 0.05, -0.05],                   // aim offset (rad) per bolt of a burst
+    moveMultFiring: 0.7,                        // move speed while a burst is being fired
+    chargeMax: 12, chargePerHit: 1,             // Charge: +1 per bolt hit; the rune spends it all
+    rune: {
+      range: 320, delay: 0.75, cooldown: 4.5,   // placed at the cursor (capped at range), erupts after delay
+      radius: 78, radiusPerCharge: 2,           // 78 px empty, 102 px at full Charge
+      damage: 26, damagePerCharge: 3.5,         // 26 empty, 68 at full Charge
+      knockback: 240, fullKnockback: 420,       // full Charge = a heavy hit: interrupts wind-ups, breaks a Bulwark's guard
+    },
+  },
+
+  meta: {
+    saveKey: 'hollowdeep.save.v1',
+    saveVersion: 4,   // a save with another version is incompatible: progress restarts (settings are kept). 4 = 0.97.18 (Maciej: playtests of the new boon powers start from a fresh save)
+    resetNote: ['This version changed the boons (slots, weaker Passives),', 'so your old save was retired for a clean test.', 'Progress starts fresh. Your settings and run log were kept.'],   // the one-time notice on the title (3 lines)
+    // Ember cost per tier. A won 3-biome run banks ~730-770 Embers (Maciej 0.81, blade and bow).
+    // 0.82: every cost ×1.5 (list 2460 -> 3710, about 5 wins). First tiers stay cheap.
+    upgrades: { vigor: [25, 60, 120, 205, 300], might: [30, 85, 165, 270, 405], swiftness: [40, 115, 240], quickdash: [40, 115, 240],
+      secondchance: [375], fortune: [70, 240], keeneye: [45, 135, 255], arsenal: [135], sorcery: [135] },   // sorcery (0.96): unlocks the Staff
+    vigorHp: 10, mightDmg: 0.05, swiftMove: 0.04, quickDashRecharge: 0.10, reviveHpPct: 0.5, reviveInvuln: 2.0,
+  },
+
+  boss: {
+    hp: 3000,              // brief said ~1500; raised after bot tests (a face-tanking boon build nearly won at 2400)
+    radius: 48, speed: 95, accel: 4, kbResist: 1, embers: 40,
+    introTime: 1.8, phaseThresholds: [0.66, 0.33], phaseTransition: 1.6, phase3Speed: 1.3,
+    idleTime: [0.55, 1.05], // walking between attacks
+    stomp: { radiusPad: 75, windup: 0.5, damage: 24, recovery: 0.7, cooldown: 3.5 },   // punishes hugging
+    sweepChain: 0.55,      // phase 2+: chance the sweep is followed by a backswing
+    projectileCap: 24,
+    sweep: { range: 150, arcDeg: 150, windup: 0.75, active: 0.15, recovery: 0.9, damage: 30, cooldown: 2.2 },
+    charge: { windup: 0.95, lockTime: 0.3, speed: 860, maxDist: 1100, damage: 28, hitPad: 6, stun: 1.4, recovery: 0.5, cooldown: 5 },
+    burst: { windup: 0.85, count: 8, speed: 250, damage: 12, hitR: 6, visR: 9, ringGap: 0.42, phase3Rings: 2, recovery: 0.8, cooldown: 6.5 },
+    slams: { count: 3, windup: 0.5, spacing: 115, radius: 78, delay: 0.65, interval: 0.32, damage: 22, recovery: 1.0, cooldown: 7 },
+    summon: { channel: 1.0, packs: 2, perPack: 3, maxSwarmers: 8, cooldown: 13 },
+    leap: { crouch: 0.5, air: 0.95, trackTime: 0.6, radius: 105, damage: 34, recovery: 1.3, cooldown: 8 },
+  },
+
+  ranged: {
+    // [lastChamberInclusive, cap]: max simultaneous ranged enemies (Bonecaller + Hexer)
+    maxHexers: 1,
+    maxEnemyProjectiles: 12,
+    minShotGap: 0.3,       // min seconds between any two enemy shots (staggered volleys)
+  },
+
+  waves: {
+    // per-biome budgets, enemy mix, elites and ranged caps live in CONFIG.biomes
+    threeWaveBudget: 16,   // chambers with budget >= this get 3 waves, else 2
+    overlapRemaining: 2,   // the next wave arrives when this many foes (or fewer) are left...
+    minWaveTime: 4,        // ...and the current wave has been out for at least this long
+    spawnTelegraph: 0.8, spawnStagger: 0.08,
+    minSpawnDistFromPlayer: 250,
+    waveGap: 0.6, introDelay: 0.9,
+    maxPacksPerWave: 2,
+  },
+
+  // A run = every biome in order: its combat chambers, then its boss (boss: null ends the
+  // run at an exit door instead). Between biomes sits a Threshold room (boon + fountain).
+  // Chamber numbers in a biome are local (1..chambers); budget = budgetBase + perChamber*i.
+  biomes: [
+    { id: 'crypt', name: 'The Sunken Crypt', short: 'Crypt', chambers: 6,
+      boss: 'warden', bossName: 'The Warden', gate: 'WARDEN’S GATE',
+      budgetBase: 9, budgetPerChamber: 4.0,
+      eliteChambers: [3, 6], rangedCap: [[2, 1], [4, 2], [Infinity, 3]],
+      typeWeights: { husk: 1.0, swarmer: 0.8, bonecaller: 0.8, brute: 0.6, hexer: 0.5 },
+      unlockChamber: { husk: 1, swarmer: 1, bonecaller: 1, brute: 2, hexer: 3 },
+      enemyHpMult: 1, enemyDmgMult: 1 },
+    { id: 'cinder', name: 'The Cinderworks', short: 'Cinderworks', chambers: 6,
+      boss: 'kiln', bossName: 'The Kiln Colossus', gate: 'THE KILN DOOR',
+      budgetBase: 20, budgetPerChamber: 3.6,
+      eliteChambers: [3, 6], rangedCap: [[Infinity, 3]],
+      typeWeights: { husk: 0.45, swarmer: 0.5, bonecaller: 0.45, brute: 0.45, hexer: 0.35, thrall: 1.0, flarecaster: 0.7, bulwark: 0.6 },
+      unlockChamber: { bulwark: 2 },
+      enemyHpMult: 1.3, enemyDmgMult: 1.2 },
+    { id: 'roots', name: 'The Rootbound Vault', short: 'Vault', chambers: 6,
+      boss: 'thorn', bossName: 'The Thornmother', gate: 'THE ROOT GATE',
+      budgetBase: 27, budgetPerChamber: 3.6,   // 0.81: a bit thinner (0.80 felt like everything attacked at once)
+      eliteChambers: [3, 6], rangedCap: [[2, 2], [Infinity, 3]],
+      typeWeights: { husk: 0.35, swarmer: 0.45, bonecaller: 0.3, brute: 0.35, hexer: 0.25, sporecap: 0.8, lasher: 0.6, stalker: 0.75 },
+      unlockChamber: { stalker: 2, lasher: 1 },
+      enemyHpMult: 1.6, enemyDmgMult: 1.35 },
+    // 0.97: biome 4. Fewer, tougher duellists instead of hordes; open floors with a few tall columns;
+    // drifting sunshafts (CONFIG.court.shafts) flare and burn whoever stands in them, foes too.
+    // Chamber 3 is a duel with the Sunsworn Champion (duelChambers). The final boss (0.97.1): The Eclipsed King.
+    { id: 'court', name: 'The Gloaming Court', short: 'Court', chambers: 6,
+      boss: 'king', bossName: 'The Eclipsed King', gate: 'THE SUNSET GATE',
+      budgetBase: 18, budgetPerChamber: 3.2,   // foes cost 5-6 here: about 4 foes in chamber 1, 7-8 in chamber 6
+      eliteChambers: [6], duelChambers: [3], rangedCap: [[Infinity, 2]],
+      typeWeights: { oathknight: 1.0, lancer: 0.7, adept: 0.6, brute: 0.25, hexer: 0.2 },
+      unlockChamber: { lancer: 2, brute: 2, hexer: 4 },
+      enemyHpMult: 1.8, enemyDmgMult: 1.45 },
+  ],
+
+  run: {
+    door3Chance: 0.3,              // otherwise 2 doors
+    fountainChance: 0.15,          // per door set, one door may lead to a Rest Fountain
+    fountainFromChamber: 2, maxFountains: 1,   // per biome; the Threshold has its own fountain
+    rewardWeights: { boon: 0.5, maxhp: 0.15, heal: 0.15, embers: 0.2 },
+    healWeightWhenHealthy: 0.04,   // heal doors are rare when HP > 85%
+    firstReward: 'boon',
+    maxHpGain: 25, healPct: 0.4, fountainHealPct: 0.3,
+    embersBonusBase: 20, embersBonusPerChamber: 4,
+    // Ember economy (0.72): carried Embers are at risk until banked at the Threshold shrine (or a win)
+    deathKeep: 0.5,        // falling (or abandoning) banks this share of the carried Embers
+    bossEmberMult: 1.35,   // every boss slain multiplies the Embers you still carry (0.82: 1.2 -> 1.35)
+    shrineHold: 1.0,       // seconds standing on the shrine to bank
+    pickupRadius: 30, pickupMagnetDelay: 1.2, emberMagnetDelay: 0.35, emberMagnetRadius: 110,
+    startRerolls: 1,
+  },
+
+  boons: {
+    rarities: [
+      { name: 'Common', mult: 1.0, weight: 70, color: '#d9d4f2' },
+      { name: 'Rare', mult: 1.6, weight: 25, color: '#5fb4ff' },
+      { name: 'Epic', mult: 2.2, weight: 5, color: '#c77dff' },
+      { name: 'Combo', mult: 1.0, weight: 0, color: '#ffd36b' },   // combo boons only, never rolled
+    ],
+    rareGainPerChamber: 2.0,   // +weight per chamber cleared (taken from Common)
+    epicGainPerChamber: 0.8,
+    burnTick: 0.5, burnDuration: 3,
+    // 0.94 Burn stacks: every fire source keeps its own Burn (own dps, own timer). The strongest deals full
+    // damage, every other one burnStackShare of its dps; at most burnMaxStacks sources count.
+    burnStackShare: 0.5, burnMaxStacks: 4,
+    // 0.94 augments (09d_augments.js): a card that changes how a boon you own works. One per offer at most.
+    augmentChance: 0.25,   // 0.95: 0.3 -> 0.25 (Maciej)
+    aug: {
+      lingeringHeat: { duration: 5 },               // Searing Edge: its Burn lasts this long (s)
+      wildfire: { radius: 120, targets: 2 },       // Searing Edge: a burning foe's death passes its Burn on
+      longEmbers: { life: 4 },                     // Blazing Wake: trail lasts this long (s)
+      broadTrail: { radius: 32 },                  // Blazing Wake: trail radius (base wakeRadius)
+      flareStep: { radius: 80, damage: 14 },       // Blazing Wake: fire burst where the dash starts
+      smoulder: { dps: 10, duration: 5 },          // Cinder Burst: the special's Burn
+      firebrand: { radius: 90 },                   // Cinder Burst: the ignite also catches foes this close
+      stoke: { perBurn: 0.12 },                    // Kindled Spirit: extra bonus per Burn beyond the first
+      fanFlames: {},                               // Kindled Spirit: attack hits refresh every Burn on the foe
+      // 0.95: Rime
+      lingeringFrost: { duration: 4 },             // Frostbite: slow lasts this long (base 2 s)
+      rimeShards: { radius: 90, damage: 12 },      // Frostbite: a slowed foe bursts when it dies (and slows)
+      coldFront: { radius: 135 },                  // Glacial Step: nova radius (base 90)
+      shatterstep: { damage: 15, slowedMult: 2 },  // Glacial Step: nova damage, x2 to foes already slowed
+      permafrost: { duration: 2 },                 // Brittle: hits on a slowed foe keep it slowed this long
+      fracture: { critBonus: 0.6 },                // Brittle: crit multiplier bonus against slowed foes
+      glacierSkin: { invuln: 0.6 },                // Ice Ward: first hit in a room is blocked, then i-frames
+      chillAura: { radius: 85, slow: 0.25 },       // Ice Ward: foes this close are slowed
+      // Volt
+      forkedBolt: { extraTargets: 1 },             // Static Strike: chain lightning targets
+      surge: {},                                   // Static Strike: special hits always chain
+      discharge: { radius: 110, damage: 15 },      // Overcharge: shock round you when the special starts
+      feedback: { perKill: 0.5 },                  // Overcharge: seconds off the special cooldown per kill
+      staticTrail: {},                             // Dash Strike: each dash strike chains
+      wideArc: { pad: 22 },                        // Dash Strike: extra hit reach (px)
+      highVoltage: { critBonus: 0.5 },             // Live Wire: crit multiplier bonus
+      sparkGap: {},                                // Live Wire: crits chain
+      // Zephyr
+      tailwind: { move: 0.3, duration: 1.5 },      // Fleet Foot: after a dash
+      windrunner: { time: 1, damage: 0.4 },        // Fleet Foot: next attack after moving this long without attacking
+      gust: { radius: 90, knockback: 380 },        // Second Wind: every dash pushes foes away
+      catchBreath: { refill: 0.5, cooldown: 6 },   // Second Wind: spending the last charge refills part of one
+      crosswind: { knockback: 1.6 },               // Gale Force: attack knockback multiplier
+      rhythm: { atk: 0.2, after: 3 },              // Gale Force: attack speed while unhurt this long (s)
+      phaseStep: { pad: 10 },                      // Featherlight: dashing destroys enemy shots this close
+      lightfoot: { damage: 0.35, window: 1 },      // Featherlight: next attack within this long after a dash
+      // Wraith
+      fortify: { perChamber: 4, max: 24 },         // Vitality: max HP per chamber cleared
+      mend: { every: 2, delay: 4 },                // Vitality: 1 HP every N s in a fight, if unhurt for delay s
+      feast: { below: 0.5, mult: 2 },              // Bloodletting: kill healing below this HP fraction
+      leech: { heal: 1 },                          // Bloodletting: HP per crit
+      sunder: { armor: 0.5 },                      // Heavy Hand: attacks pass shields; armour lets this much more through
+      shockwave: { radius: 70, share: 0.5 },       // Heavy Hand: heavy hits splash
+      defiance: { invuln: 1.5 },                   // Last Stand: once per room when a hit drops you below the threshold
+      adrenaline: { speed: 0.25 },                 // Last Stand: move and attack speed below the threshold
+      // 0.97.8: augments of the four new slot boons
+      coldSnap: { radius: 110 },                   // Hoarfrost: starting the special chills foes this close (Hoarfrost's slow)
+      glacialEdge: { bonus: 0.35 },                // Hoarfrost: special damage bonus against slowed foes
+      cyclone: { radius: 120, knockback: 380 },    // Updraft: starting the special pushes foes this close away
+      tailspin: { atk: 0.25 },                     // Updraft: attack speed while Updraft's speed lasts
+      execution: { below: 0.3, bonus: 0.5 },       // Reaping: special damage bonus against foes below this HP fraction
+      grimHarvest: { perKill: 1 },                 // Reaping: seconds off the special cooldown per special kill
+      wraithwalk: { invuln: 0.15 },                // Soul Drain: extra dash invulnerability after the first drain of a dash (s)
+      hollowMark: { bonus: 0.2, duration: 3 },     // Soul Drain: drained foes take this much more damage for this long (s)
+    },
+    chainRange: 160, chainTargets: 2, chainDamage: 0.5,
+    maxSlow: 0.6,
+    // 0.97.8 slots (Maciej, build B): one boon each in Attack (LMB), Special (RMB) and Dash; Passive and Combo unlimited.
+    // A boon offered for a full slot replaces the one there: it keeps the higher rarity; 0.97.16: as many augments of its own as the old one had.
+    slots: ['Attack', 'Special', 'Dash'],
+    maxReplaceCards: 1,   // 0.97.13 (Maciej): REPLACES cards per offer, while the pool has other boons
+    replaceChance: 1,   // 0.97.22: 0.5; 0.97.24 (Maciej, after the 0.97.23 playtest: a slot holding the wrong boon needs its swap): every offer may show its REPLACES card again
+    slotRejectLimit: 2, slotCooldown: 4,   // 0.97.24: REPLACES cards for one slot turned down this many times = no swaps for that slot for the next slotCooldown offers
+    skipEmbers: 25,   // 0.97.10: skipping a boon offer (Maciej: an offer of three REPLACES cards had no way out); also 'all boons claimed'
+    hoarfrost: { slow: 0.4, duration: 2.5 },     // Rime / Special: special hits slow (duration x rarity)
+    updraft: { charges: 1, move: 0.25, duration: 2 },   // Zephyr / Special: special refills a dash charge, move speed (x rarity) for a while
+    reaping: { dmg: 0.15, heal: 3 },             // Wraith / Special: special damage and heal per special kill (both x rarity)
+    soulDrain: { damage: 8, heal: 1, maxHeals: 3, pad: 6 },   // Wraith / Dash: damage (x rarity) to foes dashed through, 1 HP each, up to 3 per dash
+    lastStandHp: 0.35,   // 0.82: Last Stand works below 35% HP (was 25%)
+    // 0.97.16 (build C, Maciej: lower, no cap; about -25%): Passive boon values at Common (x rarity mult)
+    passive: { kindled: 0.19, brittle: 0.15, iceWard: 0.075, liveWire: 0.075, fleetFoot: 0.09, secondWindRecharge: 0.075, vitality: 30, lastStand: 0.3 },
+    bloodletting: [1, 2, 3],   // 0.97.16: HP per kill at Common / Rare / Epic (was 2 / 3 / 4)
+    // 0.97.16 (build C): a boon shown and turned down rejectLimit times sits out the next rejectCooldown offers;
+    // when fewer than 3 fresh boons are left, the empty places get rarity upgrades or augments (no roll)
+    rejectLimit: 2, rejectCooldown: 4,
+    wakeSpacing: 18, wakeRadius: 20, wakeLife: 2,
+    // combo boons (09c_combos.js): offered once you own one boon from each of two lists
+    upgradeChance: 0.3,   // 0.82: per boon pick, one card may upgrade a boon you own (one rarity step)
+    upgradeMax: 1,   // 0.97.22 (Maciej, option E): the upgrade roll (upgradeChance) and thin-pool fills lift Common to Rare only
+    epicUpgradeChance: 0.15,   // 0.97.24 (Maciej): when the Common roll gives nothing, a Rare boon you own may come back as Epic with this chance per offer (never from a fill)
+    comboChance: 0.25,   // 0.82: 0.4 -> 0.25. Per boon pick, when at least one combo is ready: one of the 3 cards becomes a combo
+    combo: {
+      thermalShock: { damage: 25, radius: 60, cooldown: 2 },
+      arcFurnace: { burn: 8 },
+      superconductor: { crit: 0.25, slow: 0.4, slowDuration: 2 },
+      frozenHeart: { radius: 160, slow: 0.4, slowDuration: 2.5, knockback: 420, iframes: 0.4, cooldown: 4 },
+      slipstream: { damageMult: 1.5, refund: 0.5 },
+      bloodrush: { atk: 0.08, move: 0.05, duration: 4, maxStacks: 5 },
+      funeralPyre: { damage: 18, radius: 80, burn: 5 },
+    },
+  },
+
+  feel: {
+    screenshake: true, damageNumbers: true,   // defaults for a fresh save; players change them in Settings
+    shakeMax: 13, shakeDecay: 1.9,
+    hitstopLight: 0.016,   // light combo hits that connect
+    hitstopKill: 0.035, hitstopHurt: 0.07,
+    hitstopBudget: 0.07, hitstopWindow: 0.35,   // small hit-stops: at most 70 ms of pause per 0.35 s
+    enemyFlash: 0.1,
+  },
+
+  // 0.97.23 build D (docs/LOOP_PLAN.md, Maciej 2026-10-14): the Pact. Modular difficulty, ranks 1-3, each rank costs
+  // `cost` points; the Pact level is the sum. Rank 0 of everything = the plain game, to the bit (no RNG draws either).
+  // Unlocked by the first victory; ranks and per-weapon records live in their own storage key (07d_pact.js).
+  pact: {
+    key: 'hollowdeep.pact.v1',
+    emberPerPoint: 0.10,   // Embers banked x (1 + this x level), at the shrine and at the end of a run
+    hardHits: { dmg: [0.10, 0.20, 0.35] },   // foes and bosses deal this much more damage
+    relentless: { rec: [0.8, 0.65, 0.5] },   // foes (not bosses): recovery after an attack and the pause before the next one x this; wind-ups unchanged
+    horde: { budget: [0.20, 0.35, 0.50], overlapExtra: [0, 0, 2] },   // wave budget +x; rank 3: the next wave comes with 2 more foes still standing
+    drought: { heal: [0.75, 0.5, 0.25] },   // every heal x this (doors, fountains, boons); a revive is not a heal
+    scarce: { boonWeight: 0.25, thresholdBoon: 3 },   // rank 1: no rerolls, rarity does not grow with depth; rank 2: boon door weight; rank >= thresholdBoon: no boon in the Threshold
+    deadline: { limit: [240, 200, 165], drain: 2, warn: 30 },   // seconds of chamber time per biome (pause and boon picks stop it); then drain HP per second until the boss door
+    lords: { thresholds: [[0.75, 0.45], [0.75, 0.45]], rec: [1, 0.75] },   // per rank: rank 1: phases come earlier; rank 2: + boss recovery x0.75 (D.2 adds rank 3)
+    anointed: { elite: [1, 1, 2], extra: [0, 1, 2], champion: [0, 0, 1] },   // affixes per elite; affixed foes in the last wave of every chamber; affixes on the Champion
+    affix: {
+      volatile: { radius: 80, delay: 0.9, damage: 16 },                // on death: a ring, then a blast
+      swift: { move: 1.35, rec: 0.6 },                                  // faster on foot, shorter recovery (never a shorter wind-up)
+      warded: { frac: 0.3, regenDelay: 4, regenTime: 1.0 },             // a shield of 30% max HP; back after 4 s untouched; a heavy hit breaks it
+      mortar: { interval: 5, first: [2, 3.5], charge: 0.45, flight: 1.0, radius: 50, damage: 12, arc: 150 },   // lobs one shot at you every few seconds
+    },
+  },
+
+  // 0.97.26 the Lab (open the game with ?lab=1; 18b_lab.js): testing tools on Maciej's own PC, never part of a normal run
+  lab: {
+    logKey: 'hollowdeep.lab.v1', logMax: 60,   // lab runs have their own log (same format as the run log), never the playtest one
+    hp: [1, 0.75, 0.5],   // 'HP on arrival' choices (logs 0.97.20+: most boss arrivals were at 85-100%)
+    gen: { offerChance: 0.85, maxHpChance: 0.1, model: { newP: 0, newS: -0.31, swap: -2.08, up: 1.57, aug: 0.65, combo: 1.7, rar: 0.69 } },   // generated build: an offer after each chamber with offerChance and one per Threshold passed (won runs 0.97.20+: 23.9 picks); a max-HP door with maxHpChance; pick weights = tools/offersim.js fit to Maciej's 0.97.20 offers
+    benchQuick: 0.5,   // the quick bench runs every scene for this share of its time
+    builds: {   // [boon, rarity 0 C / 1 R / 2 E / 3 combo, augments]: heavy on frost and fire (tinted bodies, novas, burn ticks)
+      frost: [['frostbite', 1, ['lingering_frost', 'rime_shards']], ['glacial_step', 2, ['cold_front', 'shatterstep']], ['cinder_burst', 1, ['smoulder']], ['brittle', 1, ['permafrost']], ['kindled_spirit', 0], ['vitality', 1], ['thermal_shock', 3]],
+      fire: [['searing_edge', 2, ['lingering_heat', 'wildfire']], ['blazing_wake', 1, ['long_embers', 'broad_trail']], ['cinder_burst', 1, ['firebrand']], ['kindled_spirit', 1, ['stoke', 'fan_flames']], ['live_wire', 0], ['funeral_pyre', 3]],
+    },
+    bench: [   // fixed scenes: same seed, build and ranks every time, so results compare across builds and settings; t = seconds of room time (a scene also ends when the room is won)
+      { id: 'warden', name: 'The Warden', weapon: 'staff', build: 'frost', b: 0, at: 'boss', t: 60, seed: 2601 },
+      { id: 'kiln', name: 'The Kiln Colossus', weapon: 'staff', build: 'frost', b: 1, at: 'boss', t: 60, seed: 2602 },
+      { id: 'thorn', name: 'The Thornmother', weapon: 'staff', build: 'frost', b: 2, at: 'boss', t: 60, seed: 2603 },
+      { id: 'king', name: 'The Eclipsed King', weapon: 'staff', build: 'frost', b: 3, at: 'boss', t: 90, seed: 2604 },
+      { id: 'court', name: 'Court, Horde III', weapon: 'staff', build: 'frost', b: 3, at: 5, t: 60, seed: 2605, pact: { horde: 3, anointed: 2 } },
+      { id: 'vault', name: 'Vault, Horde III', weapon: 'blade', build: 'fire', b: 2, at: 5, t: 60, seed: 2606, pact: { horde: 3 } },
+      { id: 'crowd', name: 'Frost crowd', weapon: 'staff', build: 'frost', b: 1, at: 6, t: 60, seed: 2607, pact: { horde: 3, relentless: 1 } },   // 0.97.27: many slowed bodies at once (frost tint)
+    ],
+  },
+
+  audio: { master: 0.55 },   // overall loudness; the Settings volume slider scales this 0-100%
+};
+
+const COLORS = {
+  void: '#07050d', outline: '#07040d',
+  floorA: '#1b1631', floorB: '#130f24',
+  stone: '#2c2446', stoneHi: '#4b4076', stoneLo: '#120d20',
+  cyan: '#5ff3ff', amber: '#ffb347',
+  danger: '#ff2d55', enemyShot: '#ff3d6e',
+  husk: '#b19a80', bonecaller: '#9a6ad8', brute: '#c46a4a', elite: '#ffb347', swarmer: '#e3d46a', hexer: '#62e39a',
+  thrall: '#ff8a4a', stoker: '#ffd27a', flarecaster: '#ffc35a', bulwark: '#c9a98f',
+  sporecap: '#b8e07a', lasher: '#5fcf86', stalker: '#7fe0cc',
+  thornroot: '#c9a35a', broodpod: '#b0d86a', thornpetal: '#f08aac', thornPart: '#d8f27a',   // 0.97.4: the Thornmother's parts; thornPart = their hit numbers
+  ui: '#ebe7ff', uiDim: '#8e88b4', uiPanel: 'rgba(18,13,34,0.92)', hp: '#ff4d5e',
+};
+
+// --- Cinderworks additions (kept apart so the crypt blocks above stay readable) ---------
+// The Kiln Colossus (Cinderworks boss), rebuilt in 0.97.2: a furnace you overload yourself.
+// Its front is armored; hits from behind (the valve side) fill its Pressure, and full Pressure
+// overheats it (a blast, then a long open-core window). Phase 1 it stands and turns; phase 2 it
+// tears loose and walks while Stokers run in to bleed its valves; phase 3 the shell cracks
+// (no armor, no Pressure) and lava creeps in from the walls. HP before the biome multiplier (x1.3);
+// damage before x1.2. Each attack lists the phases it is used in.
+CONFIG.kiln = {
+  hp: 4700, radius: 58, kbResist: 1, embers: 50,   // 0.97.2 (Maciej): ×1.3 = 6110, under the Thornmother (6400); bot fight length ≈ the old Kiln and the Thornmother
+  introTime: 2.0, phaseThresholds: [0.66, 0.33], phaseTransition: 1.8, phase3Speed: 1.2,
+  idleTime: [0.6, 1.0], turnRate: [0.85, 1.45, 1.6],   // rad/s by phase: you can out-circle it in phase 1; later you dash past it
+  armor: 0.6,   // damage taken from the front and sides in phases 1-2
+  valves: { arcDeg: 120, mult: 1.25, perDamage: 0.2, maxPerSec: 16, leakDelay: 2.5, leakRate: 6 },   // Pressure 0-100; hits whose direction is within arcDeg of its back
+  overheat: { windup: 0.9, radius: 165, damage: 18, knockback: 480, time: 5.0, damageMult: 2.0 },   // full Pressure: valves blow, then the open core
+  walk: { speed: 62, accel: 3, keep: 150 },   // phase 2-3: closes in to this distance
+  breath: { phases: [1, 2, 3], windup: 0.85, active: 1.7, sweepDeg: 110, halfDeg: 13, range: 360, damage: 20, cooldown: 6.5 },   // a flame cone sweeping across its front; pillars stop it
+  exhaust: { phases: [1, 2], camp: 1.4, range: 215, arcDeg: 130, windup: 0.65, damage: 20, knockback: 420, cooldown: 4.5 },   // you stood behind it this long: the chimneys blast backwards
+  beams: { phases: [1, 3], windup: 1.0, active: 3.4, count: [2, 0, 3], spin: 0.55, width: 18, damage: 12, cooldown: 8 },
+  rain: { phases: [1, 2, 3], windup: 0.7, count: [5, 6, 8], spread: 170, interval: 0.16, radius: 50, damage: 12, flight: 1.0, arc: 220, cooldown: 6.5 },
+  flood: { phases: [2], windup: 1.4, active: 3.5, arcDeg: 80, damage: 10, cooldown: 10 },   // one wedge of lava from where it stands
+  slam: { phases: [2, 3], windup: 0.8, reach: 92, radius: 82, damage: 24, fissures: 3, spreadDeg: 24, length: 430, width: 30, delay: 0.45, active: 0.35, fissureDamage: 18, recovery: 0.8, cooldown: 4.2 },
+  slag: { every: 1.4, r: 32, life: 5, dmg: 7 },   // phase 2: its steps leave slag pools
+  stokers: { phases: [2], cooldown: 12, count: 2, drain: 50, feed: 0.7 },   // the first pair comes right as phase 2 starts; they run to its back and bleed this much Pressure
+  vent: { phases: [1, 2, 3], trigger: 85, windup: 0.6, radius: 150, damage: 20, knockback: 520, cooldown: 4 },   // anti-hug
+  meltdown: { stepEvery: 6.5, warn: 1.5, stepFrac: 0.075, maxFrac: 0.3, damage: 12 },   // phase 3: lava from the walls in steps, the same share of width and height (Maciej); stops at maxFrac of each half
+};
+Object.assign(CONFIG.enemies, {
+  // Cinder Thrall: fast melee lunger. When it dies it flares (telegraphed) and leaves burning ground.
+  thrall: {
+    hp: 34, radius: 13, speed: 185, accel: 10, cost: 2.5, embers: 1,
+    attackRange: 80, windup: 0.3, lungeDist: 80, lungeTime: 0.14, damage: 9,
+    recovery: 0.4, attackCooldown: 0.5, staggerTime: 0.25, kbResist: 0,
+    blastDelay: 0.6, blastRadius: 62, blastDamage: 14,          // death flare
+    poolRadius: 44, poolLife: 3.0, poolDamage: 7,               // burning ground left behind
+  },
+  // Stoker (0.97.2, the Kiln's phase 2): a Thrall with a valve key. Ignores you, runs to the Kiln's
+  // back and bleeds its Pressure. Same death flare as a Thrall.
+  stoker: {
+    hp: 40, radius: 13, speed: 112, accel: 8, cost: 0, embers: 1, kbResist: 0.3, staggerTime: 0.3,
+    blastDelay: 0.6, blastRadius: 62, blastDamage: 14, poolRadius: 44, poolLife: 3.0, poolDamage: 7,
+  },
+  // Flarecaster: lobs a fire pot over walls onto where you stood; the landing circle is the telegraph.
+  flarecaster: {
+    hp: 44, radius: 15, speed: 105, accel: 6, cost: 4, ranged: true, embers: 2,
+    keepMin: 260, keepMax: 430, fireInterval: 2.8, fireJitter: 0.4, firstShotDelay: [1.2, 2.4],
+    castTime: 0.5, flightTime: 0.95, lobRadius: 58, lobDamage: 15, lobArc: 140,
+    staggerTime: 0.4, kbResist: 0.1,
+  },
+  // Bulwark: tower shield blocks hits from the front (guardDeg each side). Turns slowly; get behind it
+  // (dash passes through foes), or break the guard with the Blade special / a full-charge arrow.
+  bulwark: {
+    hp: 120, radius: 21, speed: 78, accel: 5, cost: 5, embers: 3, kbResist: 0.85,
+    turnRate: 2.2, guardDeg: 70, blockKnockback: 0.35,
+    attackRange: 64, windup: 0.6, bashDist: 70, bashTime: 0.16, damage: 16, recovery: 0.8, attackCooldown: 1.0,
+    breakStun: 1.6, guardDownTime: 3.0,
+  },
+});
+
+
+// --- Rootbound Vault foes (biome 3) ----------------------------------------------------------
+Object.assign(CONFIG.enemies, {
+  // Sporecap: slow mushroom. Near you it swells (the cloud ring shows), then puffs a spore cloud
+  // that hurts while you stand in it. Dying, it puffs a smaller cloud after a short delay.
+  sporecap: {
+    hp: 70, radius: 17, speed: 55, accel: 5, cost: 4, embers: 2, kbResist: 0.4,
+    triggerRange: 150, firstDelay: [0.8, 1.6], swell: 0.8, cooldown: 4.5, recovery: 0.6, staggerTime: 0.4,
+    cloudRadius: 85, cloudLife: 3.0, cloudDamage: 9,
+    deathRadius: 60, deathDelay: 0.45, deathLife: 2.0, deathDamage: 7,
+  },
+  // Vinelasher: rooted plant. Aims a vine along a telegraphed line (locks before it fires); a hit
+  // drags you towards it. Up close it bites.
+  lasher: {
+    hp: 90, radius: 18, speed: 0, accel: 0, cost: 4, ranged: true, embers: 2, kbResist: 1,
+    range: 270, firstDelay: [0.9, 1.8], aimTime: 0.85, aimLockTime: 0.25, cooldown: [2.4, 3.2],   // 0.81: range 330 -> 270
+    vineSpeed: 1100, vineWidth: 8, retract: 0.35, damage: 10,
+    pullTime: 0.22, pullSpeed: 620, pullStop: 34,   // the drag after a hit (≈135 px, was ≈190); a dash breaks free
+    biteRange: 62, biteWindup: 0.45, biteDamage: 12, biteRecovery: 0.6, staggerTime: 0.5,
+  },
+  // Stalker: camouflaged hunter (a faint shimmer and its shadow give it away). It reveals itself
+  // before it pounces and stays visible a moment after. Hitting it reveals it too.
+  stalker: {
+    hp: 60, radius: 14, speed: 165, accel: 9, cost: 3.5, embers: 2, kbResist: 0.1,
+    stalkRange: 180, cooldown: [1.6, 2.6], maxPouncing: 2, revealTime: 0.55, revealLock: 0.2, pounceDist: 220, pounceTime: 0.2,   // maxPouncing: stalkers revealing / pouncing at once
+    damage: 16, exposedTime: 1.6, hitReveal: 1.2, camoAlpha: 0.3, staggerTime: 0.35,
+  },
+});
+
+// The Thornmother (Rootbound Vault boss), rebuilt in 0.97.4: her verb is targets and priorities.
+// Phase 1 Rooted: three Anchor Roots hold her down (bark ×0.35 on the body); cut all three and she is
+// Uprooted (a ×2 window), then they grow back in another layout. Phase 2 Mother: she walks on her roots,
+// lashes, and lobs Brood Pods that hatch into Sporecaps unless broken (her own root lines break them too).
+// Phase 3 Heart Bloom: she plants and charges a pollen burst; break the 4 petals to stagger her, or dash
+// through the wave. HP before the biome multiplier (×1.6); damage before ×1.35.
+CONFIG.thorn = {
+  hp: 4000, radius: 50, kbResist: 1, embers: 60,   // 0.97.4: kept (6400 after ×1.6); the target is the old fight length (Maciej 51-62 s), difficulty from mechanics
+  introTime: 2.0, phaseThresholds: [0.66, 0.33], phaseTransition: 1.8, phase3Speed: 1.25,
+  idleTime: [0.8, 1.3], turnRate: 1.2,
+  bark: 0.35,   // phase 1: the body while rooted
+  anchors: { sprout: 1.0, uproot: 0.5, uprootedTime: 6.0, uprootedMult: 2.0, reroot: 1.0,   // the roots themselves: CONFIG.enemies.thornroot
+    layouts: [[[470, 130], [955, 440], [325, 440]], [[330, 170], [950, 170], [640, 605]], [[380, 560], [900, 560], [810, 115]]] },   // 0.97.5 (Maciej): no root straight above her (her head hid it in side view)
+  roots: { phases: [1, 2, 3], windup: 0.95, active: 0.45, count: [3, 3, 4], spread: 0.42, length: 760, width: 26, damage: 16, cooldown: 5.5, secondWave: [false, false, true] },
+  ring: { phases: [1, 2, 3], trigger: 110, windup: 0.7, radius: 150, damage: 18, knockback: 460, cooldown: 4 },
+  seeds: { phases: [1], windup: 0.6, count: [4, 0, 0], spread: 190, interval: 0.15, flight: 1.0, radius: 46, damage: 12, arc: 200, cloud: { r: 52, life: 2.2, dmg: 6 }, cooldown: 7 },
+  walk: { speed: 60, accel: 3, keep: 170 },   // phases 2-3 (not while charging the bloom)
+  lash: { phases: [2, 3], trigger: 240, windup: 0.65, lockTime: 0.2, active: 0.12, arcDeg: 130, reach: 210, damage: 18, knockback: 380, recovery: 0.5, cooldown: 3.5 },
+  pods: { phases: [2], first: 1.5, every: 8, count: 2, flight: 0.9, lobRadius: 40, lobDamage: 10, arc: 190, minDist: 140, maxDist: 330, cap: 4, windup: 0.5 },   // cap: pods + Sporecaps at once
+  bloom: { phases: [3], first: 0.5, gap: 5.0, charge: 8.0, petals: 4, petalDist: 110, bodyMult: 0.5,
+    baredTime: 5.0, baredMult: 1.5, burst: 0.5, waveSpeed: 560, waveThick: 20, waveDamage: 26 },   // waveThick: the hit band (dash i-frames 0.18 s cover it)
+};
+// Her parts (0.97.4): targets with HP, not foes (no Embers, no heal or on-kill effects, never pushed).
+Object.assign(CONFIG.enemies, {
+  thornroot: { hp: 160, radius: 22, speed: 0, kbResist: 1, embers: 0,   // Anchor Root (phase 1); the one you cut answers with a fan of root lines at you
+    reply: { delay: 0.35, windup: 0.8, active: 0.45, count: 3, spread: 0.32, length: 760, damage: 14, cooldown: 3.0 } },
+  broodpod: { hp: 50, radius: 16, speed: 0, kbResist: 1, embers: 0, grow: 5.0 },   // Brood Pod (phase 2): hatches a Sporecap after grow s
+  thornpetal: { hp: 90, radius: 20, speed: 0, kbResist: 1, embers: 0 },   // Heart Petal (phase 3): break all 4 to stop the pollen burst
+});
+
+// --- The Gloaming Court (biome 4, 0.97) ------------------------------------------------------------
+// A dying sun-king's court: duellists who guard and punish, a lancer who crosses the room in one
+// thrust, an adept who throws a returning crescent. Numbers before the biome multipliers (HP ×1.8, damage ×1.45).
+Object.assign(CONFIG.enemies, {
+  // Oathknight: sword and buckler. Two-cut combo; raises a parry stance (gold glint) when you press it:
+  // a front hit into the stance is parried and answered with a riposte thrust. Heavy hits break the stance.
+  oathknight: {
+    hp: 150, radius: 17, speed: 105, accel: 7, cost: 6, embers: 3, kbResist: 0.6,
+    engageRange: 150, attackRange: 62, firstDelay: [0.6, 1.2], attackCooldown: [0.9, 1.4],
+    cuts: [{ windup: 0.5, active: 0.1, step: 34 }, { windup: 0.32, active: 0.1, step: 40 }], arcDeg: 120, reach: 78, damage: 14, recovery: 0.7,
+    guardChance: 0.55, guardCooldown: 3.2, guardRaise: 0.18, guardTime: 1.0, guardDeg: 75, guardTurn: 5,   // stance: raise (hits still land), then 1 s of parrying
+    riposteWindup: 0.34, riposteDist: 120, riposteTime: 0.14, riposteDamage: 20, riposteRange: 230, riposteRecovery: 0.6,
+    breakStun: 1.3, staggerTime: 0.35, maxAttacking: 2,   // knights / lancers attacking at once (shared)
+  },
+  // Dusk Lancer: keeps its distance, then aims a long thrust along a telegraphed lane and crosses it
+  // in a blink. Exposed afterwards. Too close, it sweeps the spear round.
+  lancer: {
+    hp: 110, radius: 16, speed: 125, accel: 7, cost: 5, embers: 3, kbResist: 0.4,
+    keepMin: 190, keepMax: 300, firstDelay: [1.0, 1.8], cooldown: [2.2, 3.0],
+    aimTime: 0.85, aimLockTime: 0.22, thrustDist: 340, thrustTime: 0.24, width: 15, damage: 18, exposedTime: 1.0,
+    sweepTrigger: 85, sweepWindup: 0.45, sweepRadius: 92, sweepDamage: 12, sweepKnockback: 420, sweepRecovery: 0.6,
+    staggerTime: 0.4,
+  },
+  // Crescent Adept: hangs back and throws a big silver crescent that flies out along a shown path and
+  // comes back to the thrower. It hurts on the way out and on the way back.
+  adept: {
+    hp: 75, radius: 15, speed: 95, accel: 6, cost: 5, ranged: true, embers: 3, kbResist: 0.2,
+    keepMin: 280, keepMax: 420, firstDelay: [1.2, 2.0], cooldown: [2.6, 3.4],
+    castTime: 0.9, castLockTime: 0.25, range: 400, outSpeed: 420, backSpeed: 360, hitRadius: 15, visualRadius: 22, damage: 13, maxLife: 4.5,
+    staggerTime: 0.45,
+  },
+  // Sunsworn Champion: the court's duellist and chamber 3's whole fight. A bigger Oathknight with a
+  // three-cut chain (the last one an overhead that splits the floor), a lunge and, below half HP, a sun flare.
+  champion: {
+    hp: 1100, radius: 23, speed: 115, accel: 6, cost: 30, embers: 25, kbResist: 0.9,
+    engageRange: 170, attackRange: 80, firstDelay: [0.8, 1.2], attackCooldown: [0.6, 1.0],
+    cuts: [{ windup: 0.48, active: 0.1, step: 40 }, { windup: 0.3, active: 0.1, step: 44 }, { windup: 0.6, active: 0.12, step: 30 }], arcDeg: 130, reach: 96, damage: 18, recovery: 0.85,
+    overhead: { radius: 74, damage: 24, waveLen: 300, waveWidth: 22, waveDelay: 0.12 },   // the third cut: a circle in front + a line of light along the floor
+    guardChance: 0.6, guardCooldown: 3.0, guardRaise: 0.18, guardTime: 1.3, guardDeg: 80, guardTurn: 6,
+    riposteWindup: 0.3, riposteDist: 150, riposteTime: 0.14, riposteDamage: 24, riposteRange: 260, riposteRecovery: 0.7,
+    lunge: { trigger: 300, windup: 0.6, lockTime: 0.18, dist: 360, time: 0.26, width: 20, damage: 20, recovery: 0.8, cooldown: 4.5 },
+    flare: { below: 0.5, windup: 0.85, radius: 150, damage: 22, knockback: 460, recovery: 0.9, cooldown: 9 },
+    breakStun: 1.5, staggerTime: 0.3, maxAttacking: 2,
+  },
+});
+COLORS.oathknight = '#e8c46a'; COLORS.lancer = '#d98a5a'; COLORS.adept = '#b9c8ff'; COLORS.champion = '#ffd27a';
+// The court itself: sunshafts and the duel.
+CONFIG.court = {
+  // light falling through the broken roof: pools drift across the floor, kindle (telegraphed), then flare
+  shafts: { perChamber: [1, 1, 1, 2, 2, 2], radius: 82, speed: 34, firstDelay: [2.5, 4.0], idle: [3.5, 5.5],
+    kindle: 1.15, damage: 16, foeDamage: 60, margin: 110 },
+  duel: { shafts: 1, banner: 'A champion bars the way' },
+};
+
+// The Eclipsed King (biome 4 boss, the final duel, 0.97.1). A swordsman, not a fortress: he walks you down,
+// chains cuts with changing rhythm, reads your attacks with a parry stance (same tells as the Oathknight),
+// and closes distance with a lunge. Phase 2 (66%): the sun answers him (waves of light, pillars from the roof).
+// Phase 3 (33%): the eclipse - the hall darkens, returning moon crescents, and the Rend: he vanishes and cuts
+// an X through where you stand, three times, then stands spent. HP before the biome multiplier (×1.8); damage before ×1.45.
+CONFIG.king = {
+  hp: 6000, radius: 28, speed: 150, accel: 6, kbResist: 1, embers: 80,
+  introTime: 2.4, phaseThresholds: [0.66, 0.33], phaseTransition: 2.0, phase3Speed: 1.2,
+  idleTime: [0.45, 0.8], keep: 110, engage: 200,
+  combo: { cuts: [3, 4, 5], windups: [0.5, 0.3, 0.62, 0.28, 0.55], active: 0.1, step: 46, arcDeg: 140, reach: 112, damage: 20, recovery: 0.9, cooldown: 2.2,
+    finisher: { fromPhase: 2, radius: 86, waveLen: 420, waveWidth: 26, damage: 26 } },   // phase 2+: the last cut is an overhead with a line of light
+  guard: { chance: [0.45, 0.55, 0.65], cooldown: 3.5, raise: 0.2, time: [1.1, 1.2, 1.4], deg: 80, turn: 6,
+    riposteWindup: 0.3, riposteDist: 170, riposteTime: 0.14, riposteDamage: 26, riposteRange: 280, riposteRecovery: 0.75, breakStun: 1.8, breakVuln: 1.5 },
+  lunge: { trigger: 280, windup: 0.7, lockTime: 0.2, dist: 440, time: 0.28, width: 26, damage: 24, spin: [false, true, true], spinWindup: 0.3, spinRadius: 120, spinDamage: 20, recovery: 0.9, cooldown: 4.5 },
+  backstep: { trigger: 85, dist: 170, time: 0.22, cooldown: 3.5 },
+  sunwave: { fromPhase: 2, windup: 0.75, count: [0, 3, 5], spread: 0.3, speed: 380, hitR: 18, visR: 30, damage: 18, life: 2.6, recovery: 0.6, cooldown: 6 },
+  pillars: { fromPhase: 2, windup: 0.9, count: [0, 6, 8], radius: 70, delay: 1.1, waves: [0, 1, 2], waveGap: 0.55, spread: 210, damage: 20, recovery: 0.7, cooldown: 10 },
+  crescents: { fromPhase: 3, windup: 0.8, count: 2, spread: 0.5, damage: 16, recovery: 0.5, cooldown: 7 },
+  rend: { fromPhase: 3, count: 3, vanish: 0.35, windup: 0.8, len: 360, width: 44, damage: 30, offset: 150, recovery: 1.8, vulnAfter: 1.3, cooldown: 14, firstAt: 2 },
+};

@@ -1,0 +1,77 @@
+// =====================================================================================
+// §15 UPDATE — one fixed simulation step
+// =====================================================================================
+function separateBodies() {
+  const es = G.enemies, p = G.player;
+  for (let i = 0; i < es.length; i++) {
+    const a = es[i];
+    if (a.airborne) continue;
+    const wa = a.def.boss || a.def.part ? 0 : 0.5;   // the boss (and its parts, 0.97.4) is never shoved
+    for (let j = i + 1; j < es.length; j++) {
+      const b = es[j];
+      if (b.airborne) continue;
+      const wb = b.def.boss || b.def.part ? 0 : 0.5, wsum = (wa + wb) || 1;
+      const dx = b.x - a.x, dy = b.y - a.y, min = a.r + b.r, d2 = dx * dx + dy * dy;
+      if (d2 < min * min && d2 > 1e-8) {
+        const d = Math.sqrt(d2), push = (min - d), nx = dx / d, ny = dy / d;
+        a.x -= nx * push * wa / wsum; a.y -= ny * push * wa / wsum; b.x += nx * push * wb / wsum; b.y += ny * push * wb / wsum;
+      }
+    }
+    // player body: dashing passes through enemies
+    if (!p.dead && !p.dash && !a.def.ghost) {   // ghost parts (pods, petals) do not block you
+      const dx = a.x - p.x, dy = a.y - p.y, min = a.r + p.r, d2 = dx * dx + dy * dy;
+      if (d2 < min * min && d2 > 1e-8) {
+        const d = Math.sqrt(d2), push = (min - d), nx = dx / d, ny = dy / d, wp = a.def.boss || a.def.part ? 1 : 0.5;
+        p.x -= nx * push * wp; p.y -= ny * push * wp; a.x += nx * push * (1 - wp); a.y += ny * push * (1 - wp);
+      }
+    }
+  }
+}
+
+const NO_INPUT = { mx: 0, my: 0, aimX: 640, aimY: 0, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+function update(dt) {
+  G.clock += dt;
+  if (G.state === 'boon' && G.bot) pickBoon(botBoonPick());   // autopilot: the first card that keeps its slots (14_bot)
+  if (G.state === 'play') {
+    G.time += dt; G.runTime += dt;
+    let inp = G.bot ? Bot.think(dt) : readHumanInput();
+    if (G.exit) { NO_INPUT.aimX = inp.aimX; NO_INPUT.aimY = inp.aimY; inp = NO_INPUT; }
+    const p = G.player;
+    p.px = p.x; p.py = p.y;
+    for (const e of G.enemies) { e.px = e.x; e.py = e.y; }
+    updatePlayer(dt, inp); flushClears();
+    if (G.state === 'play') {
+      for (const e of G.enemies) if (!e.dead) { G.hurtSrc = hurtSrcOf(e); updateEnemy(e, dt); }
+      flushClears();
+      separateBodies();
+      collideWorld(p, p.r);
+      for (const e of G.enemies) if (!e.airborne) collideWorld(e, e.r);
+      updateProjectiles(dt); flushClears();
+      updateArrows(dt); flushClears();
+      updateRunes(dt); flushClears();
+      updateHazards(dt); flushClears();
+      updateRings(dt); flushClears();
+      updateFires(dt); flushClears();
+      updateFirePools(dt); flushClears();
+      updateZones(dt); flushClears();
+      updateShafts(dt); flushClears();   // the court's sunshafts (16p)
+    }
+    let w = 0;
+    for (const e of G.enemies) if (!e.dead) G.enemies[w++] = e;
+    G.enemies.length = w;
+    if (G.state === 'play') { updateSpawns(dt); updatePickups(dt); flushClears(); }
+    if (G.state === 'play') updateRoom(dt);
+    flushClears();
+  } else if (G.state === 'dead' || G.state === 'complete') {
+    G.time += dt; G.deathT += dt;
+    if (G.state === 'dead') { // the crypt keeps moving, in slow motion, behind the death screen
+      const sdt = dt * 0.35;
+      for (const e of G.enemies) { e.px = e.x; e.py = e.y; if (!e.dead) updateEnemy(e, sdt); }
+      for (const e of G.enemies) collideWorld(e, e.r);
+      updateProjectiles(sdt); flushClears();
+    }
+  }
+  flushClears();
+  updateFx(dt);
+}
+

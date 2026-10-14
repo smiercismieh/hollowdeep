@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Hollowdeep Codex</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Layout: sticky top bar with section links; one scrolling column of wiki sections;
+   the live inspector is a full-screen overlay (canvas left, controls right).
+   Single dark look on purpose: the creatures are judged against the game's own floors. */
+:root {
+  --void: #0b0814;        /* page ground, from the game's void */
+  --panel: #151025;       /* entry surfaces */
+  --panel2: #1d1733;      /* inset surfaces, thumbnails */
+  --line: #2f2750;        /* hairlines, table rules */
+  --ink: #ebe7ff;         /* text (game COLORS.ui) */
+  --dim: #9a94c0;         /* secondary text */
+  --ember: #ffb347;       /* accent: Embers / headings marks */
+  --focus: #5ff3ff;       /* interactive focus (game cyan) */
+  --danger: #ff4d5e;
+  --display: Georgia, 'Times New Roman', serif;
+  --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 64px; }
+body { margin: 0; background: var(--void); color: var(--ink); font: 15px/1.5 var(--body); }
+canvas#game { display: none; }
+a { color: var(--focus); }
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--void) 92%, transparent);
+  backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.top .in { max-width: 1280px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
+.brand { font: 600 20px/1 var(--display); letter-spacing: 0.02em; }
+.brand small { font: 12px var(--mono); color: var(--dim); margin-left: 8px; letter-spacing: 0; }
+.top nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.top nav a { color: var(--dim); text-decoration: none; padding: 4px 10px; border-radius: 6px; font-size: 14px; }
+.top nav a:hover { color: var(--ink); background: var(--panel2); }
+
+main { max-width: 1280px; margin: 0 auto; padding: 8px 16px 80px; }
+section { padding-top: 28px; }
+h2 { font: 600 28px/1.2 var(--display); margin: 0 0 4px; text-wrap: balance; }
+h2::before { content: ''; display: inline-block; width: 10px; height: 10px; background: var(--ember); transform: rotate(45deg) translateY(-4px); margin-right: 12px; }
+.lede { color: var(--dim); margin: 0 0 18px; max-width: 75ch; }
+h3 { font: 600 21px/1.2 var(--display); margin: 0; }
+h4 { font: 600 11px/1 var(--body); text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim); margin: 16px 0 6px; }
+.flavor { font: italic 14px var(--display); color: var(--dim); margin: 2px 0 0; }
+p { margin: 0 0 6px; max-width: 80ch; }
+.num, td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.k { color: var(--ember); font-family: var(--mono); font-size: 0.95em; white-space: nowrap; }
+
+.group-h { font: 600 13px var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ember); margin: 26px 0 10px; }
+.entries { display: grid; gap: 14px; }
+.entry { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.entry .side { display: flex; flex-direction: column; gap: 8px; }
+.thumb { background: var(--panel2); border-radius: 8px; width: 100%; aspect-ratio: 1; position: relative; overflow: hidden; }
+.thumb canvas { width: 100%; height: 100%; display: block; }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 2px 10px; font-size: 12px; color: var(--dim); cursor: pointer; }
+.chip[aria-pressed="true"] { color: var(--void); background: var(--ink); border-color: var(--ink); }
+.chip:disabled { opacity: 0.35; cursor: default; }
+.tag { display: inline-block; border-radius: 4px; padding: 1px 7px; font-size: 12px; background: var(--panel2); color: var(--dim); margin-right: 4px; }
+.live { background: var(--ember); color: #1a1006; border: 0; border-radius: 6px; padding: 7px 12px; font-weight: 600; cursor: pointer; }
+.live:hover { filter: brightness(1.1); }
+.head-row { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.attacks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.attacks li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+.attacks li b { font-weight: 600; display: block; }
+.ph { display: inline-flex; gap: 3px; margin-top: 4px; }
+.ph span { font: 10px var(--mono); padding: 1px 5px; border-radius: 3px; background: var(--panel2); color: var(--dim); }
+.ph span.on { background: var(--ember); color: #1a1006; }
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 4px 12px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--dim); font-size: 12px; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--dim); font-size: 13px; }
+details table { margin-top: 6px; }
+td.g { color: var(--dim); font-size: 12.5px; }
+
+/* boons */
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.boons { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.boon { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; }
+.boon canvas { width: 56px; height: 56px; }
+.boon .fam { font-size: 12px; }
+.boon .r { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; font-size: 13.5px; padding: 3px 0; border-top: 1px solid var(--line); }
+.boon .r b { font-weight: 600; font-size: 12px; }
+[hidden] { display: none !important; }   /* 0.97.9: .boon's display:grid hid nothing, so the filters did nothing */
+.boon .desc { font-size: 13.5px; padding: 6px 0 5px; border-top: 1px solid var(--line); }
+.boon .desc .rn { font-weight: 700; }
+.boon .desc .sl { font-style: normal; color: var(--dim); margin: 0 2px; }
+.boon .aug { font-size: 13.5px; padding: 5px 0; border-top: 1px solid var(--line); }
+.boon .aug b { display: block; font-weight: 600; font-size: 12px; margin-bottom: 1px; }
+.recipe { font-size: 13px; color: var(--dim); margin-top: 6px; }
+.rules { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 28px; font-size: 14px; }
+
+/* lineup */
+.lineup-ctl { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.lineup-ctl label { color: var(--dim); font-size: 13px; margin-right: 6px; }
+.lineup { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.lineup canvas { display: block; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.bar { height: 8px; background: var(--ember); border-radius: 2px; display: inline-block; vertical-align: middle; }
+
+/* inspector */
+.insp { position: fixed; inset: 0; z-index: 50; background: rgba(4,3,8,0.9); display: grid; place-items: center; padding: 16px; }
+.insp-box { width: min(1500px, 100%); height: min(920px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
+.stage { position: relative; background: #000; min-height: 0; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+.hud { position: absolute; left: 10px; top: 8px; font: 12px var(--mono); color: var(--ink); background: rgba(0,0,0,0.55); padding: 4px 8px; border-radius: 6px; pointer-events: none; white-space: pre; }
+.ctl { grid-row: 1 / span 2; grid-column: 2; border-left: 1px solid var(--line); padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.ctl h3 { font-size: 19px; }
+.ctl .grp { display: flex; flex-direction: column; gap: 5px; }
+.ctl .grp > span { font: 600 11px var(--body); text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim); }
+.ctl select { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.ctl .hint { font-size: 12.5px; color: var(--dim); }
+.btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.btn:hover { border-color: var(--dim); }
+.strip { grid-column: 1; border-top: 1px solid var(--line); padding: 8px 10px; display: flex; gap: 10px; align-items: center; height: 116px; }
+.strip .frames { display: flex; gap: 4px; overflow-x: auto; flex: 1; min-width: 0; }
+.strip .frames canvas { flex: none; height: 96px; background: #000; border-radius: 4px; }
+.strip .msg { color: var(--dim); font-size: 13px; }
+
+@media (max-width: 760px) {
+  .entry { grid-template-columns: minmax(0, 1fr); }
+  .entry .side { max-width: 320px; }
+  .attacks li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .insp-box { grid-template-columns: minmax(0, 1fr); grid-template-rows: 55% auto minmax(0, 1fr); }
+  .ctl { grid-row: 3; grid-column: 1; border-left: 0; border-top: 1px solid var(--line); }
+  .strip { grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand">Hollowdeep Codex<small id="ver"></small></div>
+  <nav>
+    <a href="#foes">Przeciwnicy</a><a href="#bosses">Bossowie</a><a href="#scale">Skala i wygląd</a><a href="#poses">Pozy z boku</a>
+    <a href="#boons">Boony</a><a href="#player">Gracz</a><a href="#biomes">Biomy</a><a href="#pact">Pakt</a>
+  </nav>
+</div></header>
+<main id="main"><p class="lede" id="loading">Ładowanie kodeksu z kodu gry…</p></main>
+<canvas id="game"></canvas>
+<script>window.HD_WIKI = true;</script>
+<script>
