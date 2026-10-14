@@ -79,6 +79,9 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 83 | Wydajność | Dokładne zabarwienie zamrożenia / podpalenia (offscreen co klatkę) kosztuje na dużych ciałach: bench Maćka 0.97.27 (RTX 4080, 1440p, 238 Hz) Kiln JS p95 1.5 → 11 ms, najgorsza sekunda 166 → 128 FPS; dwór JS p95 6 → 10; tłum 9 małych zamrożonych bez znaczenia; 0 klatek > 25 ms. 0.97.28: tryby (`CONFIG.perf.tintMode`) i bench Tint A/B w Labie; domyślnie dalej dokładne, decyzja po benchu. Słabszy komputer niezmierzony (#61, #62). | 0.97.27 | Ś |
 | 84 | Hub | Ceny nowych ulepszeń (Augury 250/600, Exile 300/800) i progi Paktu (2 / 4) zgadnięte; czas do wykupienia huba niezmierzony. | 0.97.29 | Ś |
 | 85 | Exile | Banicja działa tylko na kartę nowego boona (nie na ulepszenie, augment, combo). Nie liczy się jako odrzucenie (cooldown) ani nie zwraca rerolla. Bot nie używa banicji. | 0.97.29 | N |
+| 86 | Kuźnia | Ceny, wagi i przychód Odłamków zgadnięte (decyzja 001). Niewydane Odłamki przepadają bez rekompensaty; podatku bossa (−30%, propozycja rady) nie ma. | 0.97.30 | Ś |
+| 87 | Kuźnia | Ekran Kuźni ukrywa toasty, więc zakup potwierdza tylko napis SOLD i zmiana licznika. Kowadło to prosty rysunek (bez animacji). | 0.97.30 | N |
+| 88 | Bot | Bot nie korzysta z Kuźni, więc tabela `--balance` nie liczy jej mocy. | 0.97.30 | N |
 
 ## Naprawione
 

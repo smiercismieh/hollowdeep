@@ -81,16 +81,17 @@ function render(alpha) {
     ctx.save(); ctx.translate(sx, sy);
     drawWorld(alpha);
     ctx.restore();
-    if (G.state === 'play' || G.state === 'pause' || G.state === 'boon') drawHUD();
+    if (G.state === 'play' || G.state === 'pause' || G.state === 'boon' || G.state === 'forge') drawHUD();
     if (G.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${G.fade})`; ctx.fillRect(0, 0, 1280, 720); }
     if (G.state === 'boon') drawBoonPick();
+    if (G.state === 'forge') drawForgeScreen();   // 0.97.30 (17f)
     if (G.state === 'pause') drawPause();
     if (G.state === 'dead' || G.state === 'complete') drawSummary();
   }
   if (G.state === 'play') { drawTip(); drawBanner(); }   // not over the pause menu (0.97.19: the tip panel under the banner)
   if (G.settingsOpen && (G.state === 'title' || G.state === 'hub' || G.state === 'pause')) drawSettings();
   else G.settingsOpen = false;
-  if (G.state !== 'dead' && G.state !== 'complete' && G.state !== 'boon') drawToasts();
+  if (G.state !== 'dead' && G.state !== 'complete' && G.state !== 'boon' && G.state !== 'forge') drawToasts();
   if (DEBUG && G.state !== 'title') drawDebug();
   drawCursor();
   ctx.restore();
@@ -145,6 +146,7 @@ window.HD = {
   step(n = 1) { for (let i = 0; i < n; i++) update(DT); },
   spawn(type) { if (type === 'swarmer') queuePack(0); else queueSpawn(type, 0); },
   pickBoon, rerollBoons, skipBoons, openBoonPick, BOONS,
+  openForge, closeForge, buyWare, rollForgeStock, shardsForClear, enterRoom,   // 0.97.30
   Save, buyUpgrade, setWeapon, goHub, abandonRun, applyMeta, UPGRADES, Bot, UI, banishCard, upgradeOpen, pactBestWon,   // 0.97.29
   Pact, PACT, setPactRank, clearPact, pactLevel, pactUnlocked, RunLog,
   Lab, LAB_ON, LAB_STAGES, labStart, labBench, labTick, labRunsFor, labStageRoom, labReplayBuild, startGame,   // 0.97.26

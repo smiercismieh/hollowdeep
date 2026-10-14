@@ -845,6 +845,7 @@ function drawWorld(alpha) {
   drawDoors();
   drawFountain();
   drawShrine();
+  drawForgeObj();   // 0.97.30 (17f)
   drawFires();
   drawZones();
   drawFirePools();

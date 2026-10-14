@@ -24,6 +24,7 @@ _head.html
 11f_affixes.js
 12_projectiles.js
 13_chambers.js
+13b_forge.js
 14_bot.js
 15_update.js
 16a_render_env.js
@@ -50,6 +51,7 @@ _head.html
 17c_ui_boons.js
 17d_ui_screens.js
 17e_ui_pact.js
+17f_ui_forge.js
 18_debug.js
 18b_lab.js
 19_main.js

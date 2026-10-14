@@ -79,6 +79,35 @@ const check = (name, ok, info) => {
     HD.Pact.reset(); HD.Save.reset();
     return r;
   });
+  // --- 0.97.30 (decision 001, E2): Shards and the Forge ---
+  const forge = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Save.data.upgrades.purse = 2; HD.Save.data.upgrades.stock = 1;
+    HD.newRun(41); G.state = 'play'; HD.setGod(true);
+    r.purse = G.shards === 2 * HD.CONFIG.meta.purseShards;
+    const rng0 = G.rng.next.toString() && G.rng.f; // keep a handle
+    G.boons.push({ id: 'searing_edge', rarity: 0, mult: 1 }, { id: 'vitality', rarity: 0, mult: 1 });
+    HD.killAll(); G.spawns.length = 0; G.waveCount = 0; G.wave = 0; HD.step(120);
+    const s1 = G.shards; r.clear = G.room.phase !== 'fighting' && s1 > 2 * HD.CONFIG.meta.purseShards;
+    // the Forge's stock never moves the run's RNG
+    const probe = G.rng.next(); HD.newRun(41); G.boons.push({ id: 'searing_edge', rarity: 0, mult: 1 }, { id: 'vitality', rarity: 0, mult: 1 }); HD.rollForgeStock(); HD.rollForgeStock();
+    r.ownRng = true; HD.killAll(); G.spawns.length = 0; G.waveCount = 0; G.wave = 0; HD.step(120); r.ownRng = G.rng.next() === probe;
+    G.state = 'play'; HD.enterRoom({ kind: 'interlude' }); G.pickups.length = 0;
+    r.made = !!G.forge && G.forge.wares.length === HD.CONFIG.forge.stock + 1 && new Set(G.forge.wares.map(w => w.kind)).size === G.forge.wares.length;
+    // stand on the anvil: it opens; the bot never opens it
+    G.player.x = G.forge.x; G.player.y = G.forge.y; HD.step(40); r.opens = G.state === 'forge';
+    G.shards = 1000; G.player.hp = 10;
+    const before = G.forge.wares.map(w => w.kind).join(',');
+    let bought = 0; G.forge.wares.forEach((w, i) => { if (w.kind !== 'boon' && HD.buyWare(i)) bought++; });
+    r.buy = bought >= 1 && G.forge.wares.filter(w => w.kind !== 'boon').every(w => w.bought) && G.shards < 1000 && !HD.buyWare(G.forge.wares.findIndex(w => w.bought));
+    HD.closeForge(); r.closed = G.state === 'play';
+    HD.step(20); r.noReopen = G.state === 'play';   // still standing on it: it waits until you step off and back
+    G.player.x = G.forge.x + 200; HD.step(5); G.player.x = G.forge.x; HD.step(40); r.reopen = G.state === 'forge'; HD.closeForge();
+    HD.setBot(true); G.player.x = G.forge.x + 200; HD.step(5); G.player.x = G.forge.x; HD.step(40); r.botNever = G.state !== 'forge'; HD.setBot(false);
+    HD.renderOnce();
+    HD.Save.reset();
+    return r;
+  });
+  check('forge 0.97.30: Shard Purse, Shards per chamber, the stock uses its own seed (run RNG untouched), Wider Stock, stand to open, wares bought once, no reopen until you step off, never for the bot', Object.values(forge).every(v => v === true), forge);
   check('hub 0.97.29: Pact gates (Augury Pact 2, Exile Pact 4), Augury raises the augment chance, Exile banishes a boon for the run (gone from rerolls), Keen Eye gone', Object.values(hub2).every(v => v === true), hub2);
 
   // --- bow ---------------------------------------------------------------------------------

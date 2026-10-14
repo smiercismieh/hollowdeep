@@ -328,6 +328,10 @@ function drawHUD() {
   text(sub, 56, 48, 12, COLORS.uiDim, 'left', '600');
   if (G.pactLevel) drawPactHud(56 + Math.max(measureW(head, 18, '700') * 1.05, measureW(sub, 12, '600')) + 26);   // 0.97.23: Pact badge + Deadline torch (17e)
   // top-right: embers, kills, time
+  if (forgeOn()) {   // 0.97.30: Shards, left of the Embers
+    const fl = G.shardFlash || 0; if (fl > 0) G.shardFlash = Math.max(0, fl - 1 / 40);
+    drawShardIcon(1012, 26, 9 + fl * 3); text(String(G.shards || 0), 1026, 27, 19, fl > 0 ? '#ffffff' : '#bfe0ff', 'left', '800');
+  }
   drawRewardIcon('ember', 1096, 26, 11);   // 0.89: bigger (was icon 8, text 15)
   text(String(G.runEmbers), 1112, 27, 21, '#ffc56b', 'left', '800');
   if (G.embersShrine > 0) text(`+${G.embersShrine} safe`, 1112, 48, 10, COLORS.uiDim, 'left', '700');   // banked at the shrine this run

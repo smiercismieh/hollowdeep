@@ -27,7 +27,7 @@ function clearRoomEntities() {
   G.clearReq = 0;
   G.enemies.length = 0; G.projectiles.length = 0; G.spawns.length = 0;
   G.hazards.length = 0; G.rings.length = 0; G.fires.length = 0; G.pickups.length = 0; G.ghosts.length = 0;
-  G.corpses.length = 0; G.arrows.length = 0; G.runes.length = 0; G.firePools.length = 0; G.zones.length = 0; G.shafts = []; G.fountain = null; G.shrine = null;
+  G.corpses.length = 0; G.arrows.length = 0; G.runes.length = 0; G.firePools.length = 0; G.zones.length = 0; G.shafts = []; G.fountain = null; G.shrine = null; G.forge = null;
 }
 
 function newRun(seed) {
@@ -41,6 +41,7 @@ function newRun(seed) {
   G.boons = []; G.boonRej = {}; G.boonCd = {}; G.slotRej = {}; G.slotCd = {}; G.fortifyHp = 0; G.rerolls = CONFIG.run.startRerolls; G.boonOffer = null; G.summary = null; G.bonusMaxHp = 0;
   G.lastShotSlot = -1e9; G.hitstop = 0; G.trauma = 0; G.hurtFlash = 0; G.deathT = 0; G.exit = null; G.banked = false;
   applyMeta();
+  G.shards = upgradeTier('purse') * CONFIG.meta.purseShards; G.shardFlash = 0;   // 0.97.30: the Forge's currency (this run only)
   pactBeginRun();   // 0.97.23: the Pact's ranks for this run (all 0 = the plain game)
   G.rerolls = pr('scarce') ? 0 : CONFIG.run.startRerolls + upgradeTier('fortune');   // Scarce Gifts: no rerolls
   G.player = makePlayer();

@@ -38,6 +38,10 @@ window.addEventListener('keydown', e => {
   if (c === 'Enter' && G.state === 'title') { Sfx.init(); goHub(); }
   else if (c === 'Enter' && G.state === 'hub' && !G.hubConfirm) startGame();
   if (c === 'Escape' && G.state === 'hub' && G.hubConfirm) G.hubConfirm = false;
+  if (G.state === 'forge') {   // 0.97.30: the Forge (13b)
+    if (c === 'Escape') { closeForge(); return; }
+    const k = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(c); if (k >= 0) { buyWare(k); return; }
+  }
   if (G.state === 'boon' && G.boonOffer && G.boonOffer.t > 0.25) {
     if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3') { Sfx.play('ui'); if (G.boonOffer.banishing) banishCard(+c.slice(5) - 1); else choosePick(+c.slice(5) - 1); return; }   // 0.97.19: the first swap asks once; 0.97.29: or banishes
     const asking = G.boonOffer.confirm !== undefined && G.boonOffer.confirm !== null;

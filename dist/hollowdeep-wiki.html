@@ -171,7 +171,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.29';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.30';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -299,11 +299,23 @@ const CONFIG = {
     // 0.97.29 (decision 001): flat bonuses capped (Might / Vigor 3, Swiftness / Quick Dash 2), Keen Eye gone, Augury and Exile new;
     // the whole hub 4530 (E2 adds Shard Purse and Wider Stock: ~7080), about 5-8 runs of a good player at Pact 0 (guessed)
     upgrades: { vigor: [40, 120, 240], might: [50, 150, 300], swiftness: [60, 180], quickdash: [60, 180],
-      secondchance: [500], fortune: [100, 300], arsenal: [150], sorcery: [150], augury: [250, 600], exile: [300, 800] },
-    pactGate: { augury: 2, exile: 4 },   // 0.97.29: buyable only after a victory at this Pact level or higher (any weapon)
+      secondchance: [500], fortune: [100, 300], arsenal: [150], sorcery: [150], augury: [250, 600], exile: [300, 800], purse: [150, 400, 800], stock: [1200] },   // purse / stock: 0.97.30 (the Forge)
+    pactGate: { augury: 2, exile: 4, stock: 8 },   // 0.97.29: buyable only after a victory at this Pact level or higher (any weapon)
     vigorHp: 10, mightDmg: 0.05, swiftMove: 0.04, quickDashRecharge: 0.10, reviveHpPct: 0.5, reviveInvuln: 2.0,
     auguryAug: 0.05,   // Augury: + this augment-card chance per tier (base CONFIG.boons.augmentChance 0.25)
     exileBanish: 1,    // Exile: banishes per run per tier (a banished boon leaves this run's pool; its card is dealt again)
+    purseShards: 25,   // 0.97.30 Shard Purse: Shards at the start of a run per tier
+  },
+
+  // 0.97.30 (night decision 001, build E2): Shards, a currency for this run only (no Pact multiplier, lost at the end), and the Forge,
+  // an anvil in every Threshold that sells for them. Income is fixed (no G.rng draw); the stock is rolled from its own seed.
+  forge: {
+    on: true,
+    clear: 8, perBiome: 2, elite: 10, boss: 40,   // Shards per chamber cleared = clear + perBiome x biome (1-4), + elite in elite chambers; a boss + boss. ~110-150 per biome (calculated)
+    stock: 3,                                      // wares per visit (Wider Stock +1); each is bought once
+    x: 1040, yOff: 120, r: 40, openHold: 0.35,     // the anvil: right of the shrine, lower half of the floor; stand on it this long to open
+    mendPct: 0.30, whetHp: 15,
+    wares: { boon: { price: 120, w: 1 }, temper: { price: 90, w: 1 }, augment: { price: 140, w: 1 }, mend: { price: 70, w: 0.8 }, whet: { price: 80, w: 0.8 }, reroll: { price: 40, w: 0.6 } },   // prices guessed (decision 001)
   },
 
   boss: {
@@ -874,6 +886,10 @@ window.addEventListener('keydown', e => {
   if (c === 'Enter' && G.state === 'title') { Sfx.init(); goHub(); }
   else if (c === 'Enter' && G.state === 'hub' && !G.hubConfirm) startGame();
   if (c === 'Escape' && G.state === 'hub' && G.hubConfirm) G.hubConfirm = false;
+  if (G.state === 'forge') {   // 0.97.30: the Forge (13b)
+    if (c === 'Escape') { closeForge(); return; }
+    const k = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(c); if (k >= 0) { buyWare(k); return; }
+  }
   if (G.state === 'boon' && G.boonOffer && G.boonOffer.t > 0.25) {
     if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3') { Sfx.play('ui'); if (G.boonOffer.banishing) banishCard(+c.slice(5) - 1); else choosePick(+c.slice(5) - 1); return; }   // 0.97.19: the first swap asks once; 0.97.29: or banishes
     const asking = G.boonOffer.confirm !== undefined && G.boonOffer.confirm !== null;
@@ -1230,7 +1246,7 @@ function clearRoomEntities() {
   G.clearReq = 0;
   G.enemies.length = 0; G.projectiles.length = 0; G.spawns.length = 0;
   G.hazards.length = 0; G.rings.length = 0; G.fires.length = 0; G.pickups.length = 0; G.ghosts.length = 0;
-  G.corpses.length = 0; G.arrows.length = 0; G.runes.length = 0; G.firePools.length = 0; G.zones.length = 0; G.shafts = []; G.fountain = null; G.shrine = null;
+  G.corpses.length = 0; G.arrows.length = 0; G.runes.length = 0; G.firePools.length = 0; G.zones.length = 0; G.shafts = []; G.fountain = null; G.shrine = null; G.forge = null;
 }
 
 function newRun(seed) {
@@ -1244,6 +1260,7 @@ function newRun(seed) {
   G.boons = []; G.boonRej = {}; G.boonCd = {}; G.slotRej = {}; G.slotCd = {}; G.fortifyHp = 0; G.rerolls = CONFIG.run.startRerolls; G.boonOffer = null; G.summary = null; G.bonusMaxHp = 0;
   G.lastShotSlot = -1e9; G.hitstop = 0; G.trauma = 0; G.hurtFlash = 0; G.deathT = 0; G.exit = null; G.banked = false;
   applyMeta();
+  G.shards = upgradeTier('purse') * CONFIG.meta.purseShards; G.shardFlash = 0;   // 0.97.30: the Forge's currency (this run only)
   pactBeginRun();   // 0.97.23: the Pact's ranks for this run (all 0 = the plain game)
   G.rerolls = pr('scarce') ? 0 : CONFIG.run.startRerolls + upgradeTier('fortune');   // Scarce Gifts: no rerolls
   G.player = makePlayer();
@@ -1278,7 +1295,9 @@ const UPGRADES = [
   { id: 'sorcery', name: 'Sorcery', fam: '190,140,255', per: () => 'The Staff is unlocked', step: () => 'Unlocks the Staff' },
   // 0.97.29 (decision 001): run-changing upgrades instead of Keen Eye; a Pact gate (CONFIG.meta.pactGate) opens them
   { id: 'augury', name: 'Augury', fam: '199,125,255', per: t => `Augment cards ${Math.round((CONFIG.boons.augmentChance + CONFIG.meta.auguryAug * t) * 100)}% per offer`, step: () => `Augment cards +${Math.round(CONFIG.meta.auguryAug * 100)}% per offer` },
+  { id: 'purse', name: 'Shard Purse', fam: '150,200,255', per: t => `Start each run with ${CONFIG.meta.purseShards * t} Shards`, step: () => `+${CONFIG.meta.purseShards} Shards at the start of a run` },   // 0.97.30
   { id: 'exile', name: 'Exile', fam: '255,120,170', per: t => `Banish ${CONFIG.meta.exileBanish * t} boon${CONFIG.meta.exileBanish * t > 1 ? 's' : ''} per run from offers`, step: () => `+${CONFIG.meta.exileBanish} banish per run (boon picks)` },
+  { id: 'stock', name: 'Wider Stock', fam: '255,200,120', per: () => `The Forge offers ${CONFIG.forge.stock + 1} wares`, step: () => `The Forge offers ${CONFIG.forge.stock + 1} wares, not ${CONFIG.forge.stock}` },   // 0.97.30
 ];
 // 0.97.29: the highest Pact level won with any weapon (records in the Pact's own key), -1 = no victory yet
 function pactBestWon() { let b = -1; if (Pact.data) for (const w in Pact.data.best) b = Math.max(b, Pact.data.best[w].lv); return b; }
@@ -1353,7 +1372,8 @@ const TIPS = {
   shrine: { panel: true, delay: 1.6, title: 'Carried Embers are at risk', lines: () => [
     `If you fall or abandon the run, you keep only ${Math.round(CONFIG.run.deathKeep * 100)}% of the Embers you carry.`,
     `Every boss you defeat multiplies the Embers you still carry by ×${CONFIG.run.bossEmberMult}.`,
-    'Stand on the shrine to bank them: safe for good, but they stop growing.'] },
+    'Stand on the shrine to bank them: safe for good, but they stop growing.',
+    'The anvil is the Forge: it sells for Shards, earned in chambers and lost when the run ends.'] },
   swap: { title: 'Swapping a slot boon' },
 };
 const DOOR_TIP = {
@@ -1410,6 +1430,7 @@ function bankRun(victory) {
   G.embersKept = kept; G.embersLost = carried - kept;
   if (G.lab) { RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon')); return; }   // 0.97.26: a Lab run banks nothing, sets no record, counts in no stat (18b)
   const banked = pactEmbers(kept); G.embersPact = (G.embersPact || 0) + banked - kept;   // 0.97.23: the Pact multiplies banked Embers
+  if (G.shards > 0) RunLog.ev('shardsLeft', G.shards);   // 0.97.30: unspent Shards are lost
   pactRecordRun(victory);   // 0.97.23: the record for this weapon (before the log closes, so the log can note it)
   RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon'));
   const s = Save.data.stats;
@@ -1437,6 +1458,7 @@ function bankAtShrine() {
 // After a boss falls: whatever you still carry grows.
 function applyBossEmberBonus() {
   collectLooseEmbers();
+  if (G.biome < CONFIG.biomes.length - 1) gainShards(CONFIG.forge.boss, 'boss');   // 0.97.30: spend them at the next Forge
   if (G.runEmbers <= 0) return;
   const n = Math.round(G.runEmbers * (CONFIG.run.bossEmberMult - 1));
   if (n > 0) { G.runEmbers += n; toast(`Carried Embers ×${CONFIG.run.bossEmberMult}: +${n}`); }
@@ -5208,6 +5230,7 @@ function enterRoom(door) {
     const midY = (FLOOR.y0 + FLOOR.y1) / 2;
     G.fountain = { x: 400, y: midY, r: 52, used: false };
     G.shrine = { x: 640, y: midY + 80, r: 34, hold: 0, used: false };   // bank the carried Embers here
+    makeForge(midY);   // 0.97.30: the Forge (13b)
     if (pr('scarce') >= CONFIG.pact.scarce.thresholdBoon) { G.room.reward = null; G.room.phase = 'open'; banner(biomeDef().name, 'Catch your breath. Go on.', 2.2); }   // 0.97.23: Scarce Gifts, no gift here
     else {
       G.room.reward = 'boon'; G.room.phase = 'reward';
@@ -5282,6 +5305,7 @@ function updateRoom(dt) {
       if (sh.hold >= CONFIG.run.shrineHold) { sh.used = true; sh.banked = G.runEmbers; bankAtShrine(); ringFx(sh.x, sh.y, 10, 110, 0.5, '#ffc56b', 7); }
     } else sh.hold = Math.max(0, sh.hold - dt * 2);
   }
+  updateForge(dt);   // 0.97.30 (13b)
   if (room.phase === 'open') {
     // doors: touching an open door's threshold leaves the room
     if (!G.exit && !p.dead) {
@@ -5314,6 +5338,7 @@ function chamberCleared() {
   G.biomeCleared = G.chamber; G.combatCleared++;
   RunLog.cleared();
   augChamberCleared();   // Fortify
+  gainShards(shardsForClear());   // 0.97.30: the Forge's currency (13b)
   for (const k of G.pickups) if (k.kind === 'ember') k.vacuum = true;   // collect every ember at once
   G.room.phase = 'reward';
   banner('Chamber Cleared', G.room.reward ? 'Claim your reward' : '', 1.4);
@@ -5527,6 +5552,96 @@ function updateWaves(dt) {
   } else if (alive === 0) chamberCleared();
 }
 
+// =====================================================================================
+// §13b THE FORGE (0.97.30, night decision 001, build E2): Shards and the Threshold anvil
+// =====================================================================================
+// Shards are earned in a run only (fixed income: no G.rng draw), spent at the Forge in each Threshold, lost when the run ends.
+// The Forge's stock is rolled from its own seed (run seed + biome), so opening it never moves the run's G.rng; buying a
+// boon opens the normal boon pick (that one uses G.rng, like any offer). The bot never opens it.
+const FORGE_WARES = {
+  boon: { name: 'Boon', icon: 'boon', desc: () => 'Choose 1 of 3 new boons.' },
+  temper: { name: 'Temper', icon: 'upgrade', desc: w => `${BOON_BY_ID[w.target].name}: Common → Rare.` },
+  augment: { name: 'Augment', icon: 'augment', desc: w => `${BOON_BY_ID[w.target].name}: ${AUG_BY_ID[w.aug].name}.` },
+  mend: { name: 'Mend', icon: 'heal', desc: () => `Heal ${Math.round(CONFIG.forge.mendPct * 100)}% of your max HP.` },
+  whet: { name: 'Whetstone', icon: 'maxhp', desc: () => `+${CONFIG.forge.whetHp} max HP for this run.` },
+  reroll: { name: 'Reroll', icon: 'reroll', desc: () => '+1 boon reroll for this run.' },
+};
+const forgeOn = () => CONFIG.forge.on;
+// Shards for a cleared chamber of the current biome (G.biome 0-3)
+function shardsForClear() {
+  const F = CONFIG.forge, B = biomeDef();
+  return F.clear + F.perBiome * (G.biome + 1) + ((B.eliteChambers || []).includes(G.chamber) ? F.elite : 0);
+}
+function gainShards(n, why) {
+  if (!forgeOn() || n <= 0) return;
+  G.shards = (G.shards || 0) + n; G.shardFlash = 1;
+  RunLog.ev('shards', n);
+  if (why) toast(`+${n} Shards (${why})`);
+}
+// A ware is still valid when you buy it (a swap may have taken the boon it was rolled for)
+function forgeWareValid(w) {
+  if (w.kind === 'temper') { const o = G.boons.find(b => b.id === w.target); return !!o && o.rarity === 0; }
+  if (w.kind === 'augment') { const o = G.boons.find(b => b.id === w.target); return !!o && !(o.augs || []).includes(w.aug); }
+  if (w.kind === 'boon') return BOONS.some(b => !b.combo && !G.boons.some(o => o.id === b.id));
+  if (w.kind === 'mend') return G.player && G.player.hp < G.player.maxHp;
+  return true;
+}
+function rollForgeStock() {
+  const F = CONFIG.forge, rng = new RNG((G.seed ^ Math.imul(0x9E3779B1, G.biome + 1)) >>> 0);
+  const n = F.stock + upgradeTier('stock'), out = [];
+  const commons = G.boons.filter(b => b.rarity === 0 && !BOON_BY_ID[b.id].combo);
+  const keep = G.rng; G.rng = rng; const aug = rollAugment([], true); G.rng = keep;   // the Forge's own seed, never the run's
+  const kinds = Object.keys(F.wares).filter(k => !(k === 'temper' && !commons.length) && !(k === 'augment' && !aug));
+  while (out.length < n && kinds.length) {
+    const k = rng.weighted(kinds.map(x => [x, F.wares[x].w]));
+    kinds.splice(kinds.indexOf(k), 1);
+    const w = { kind: k, price: F.wares[k].price, bought: false };
+    if (k === 'temper') w.target = commons[Math.floor(rng.next() * commons.length)].id;
+    if (k === 'augment') { w.target = aug.boon; w.aug = aug.id; }
+    out.push(w);
+  }
+  return out;
+}
+function makeForge(midY) {
+  if (!forgeOn()) { G.forge = null; return; }
+  const F = CONFIG.forge;
+  G.forge = { x: F.x, y: midY + F.yOff, r: F.r, hold: 0, armed: true, wares: rollForgeStock() };
+}
+function updateForge(dt) {
+  const f = G.forge, p = G.player; if (!f || !p || p.dead || G.bot || G.exit) return;
+  const d = dist(p.x, p.y, f.x, f.y);
+  if (d > f.r * 1.6) { f.armed = true; f.hold = 0; return; }
+  if (!f.armed || d > f.r) { f.hold = Math.max(0, f.hold - dt * 2); return; }
+  f.hold += dt;
+  if (f.hold >= CONFIG.forge.openHold) openForge();
+}
+function openForge() {
+  const f = G.forge; if (!f) return;
+  f.armed = false; f.hold = 0; f.t = 0;
+  G.state = 'forge'; Input.clear(); Sfx.play('boonOpen');
+  RunLog.ev('forgeOpen');
+}
+function closeForge() {
+  if (G.state !== 'forge') return;
+  G.state = 'play'; Input.attackAt = Input.specialAt = Input.dashAt = -1e9; Sfx.play('ui');
+}
+function buyWare(i) {
+  const f = G.forge, w = f && f.wares[i]; if (!w || w.bought) return false;
+  if ((G.shards || 0) < w.price || !forgeWareValid(w)) { Sfx.play('block'); return false; }
+  G.shards -= w.price; w.bought = true;
+  RunLog.ev('forge:' + w.kind);
+  const p = G.player, F = CONFIG.forge;
+  switch (w.kind) {
+    case 'boon': G.state = 'play'; openBoonPick(null); break;   // the normal pick; back to the Threshold after it
+    case 'temper': { const o = G.boons.find(b => b.id === w.target); o.rarity = 1; o.mult = CONFIG.boons.rarities[1].mult; recalcStats(); toast(`${BOON_BY_ID[o.id].name} tempered to Rare`); break; }
+    case 'augment': { const o = G.boons.find(b => b.id === w.target); o.augs = (o.augs || []).concat(w.aug); recalcStats(); toast(`${BOON_BY_ID[o.id].name}: ${AUG_BY_ID[w.aug].name}`); break; }
+    case 'mend': healPlayer(Math.round(p.maxHp * F.mendPct)); break;
+    case 'whet': G.bonusMaxHp = (G.bonusMaxHp || 0) + F.whetHp; recalcStats(); healPlayer(F.whetHp, false, true); toast(`+${F.whetHp} max HP`); break;
+    case 'reroll': G.rerolls++; toast('+1 reroll'); break;
+  }
+  if (w.kind !== 'boon') Sfx.play('buy');
+  return true;
+}
 // =====================================================================================
 // §14 BOT — simple autopilot for smoke tests (not a good player, just a busy one)
 // =====================================================================================
@@ -8493,6 +8608,7 @@ function drawWorld(alpha) {
   drawDoors();
   drawFountain();
   drawShrine();
+  drawForgeObj();   // 0.97.30 (17f)
   drawFires();
   drawZones();
   drawFirePools();
@@ -12982,6 +13098,10 @@ function drawHUD() {
   text(sub, 56, 48, 12, COLORS.uiDim, 'left', '600');
   if (G.pactLevel) drawPactHud(56 + Math.max(measureW(head, 18, '700') * 1.05, measureW(sub, 12, '600')) + 26);   // 0.97.23: Pact badge + Deadline torch (17e)
   // top-right: embers, kills, time
+  if (forgeOn()) {   // 0.97.30: Shards, left of the Embers
+    const fl = G.shardFlash || 0; if (fl > 0) G.shardFlash = Math.max(0, fl - 1 / 40);
+    drawShardIcon(1012, 26, 9 + fl * 3); text(String(G.shards || 0), 1026, 27, 19, fl > 0 ? '#ffffff' : '#bfe0ff', 'left', '800');
+  }
   drawRewardIcon('ember', 1096, 26, 11);   // 0.89: bigger (was icon 8, text 15)
   text(String(G.runEmbers), 1112, 27, 21, '#ffc56b', 'left', '800');
   if (G.embersShrine > 0) text(`+${G.embersShrine} safe`, 1112, 48, 10, COLORS.uiDim, 'left', '700');   // banked at the shrine this run
@@ -13994,6 +14114,88 @@ function pactSummaryLine(ranks) {
   const parts = PACT.filter(m => ranks[m.id]).map(m => `${m.name} ${ROMAN[ranks[m.id]]}`);
   return parts.join('  ·  ');
 }
+// --- 0.97.30 the Forge (13b): Shard icon, the anvil in the Threshold, the trade screen ------------------------------
+function drawShardIcon(x, y, s, a = 1) {   // a pale blue crystal shard
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha *= a;
+  ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * 0.62, -s * 0.15); ctx.lineTo(s * 0.25, s); ctx.lineTo(-s * 0.4, s * 0.55); ctx.lineTo(-s * 0.6, -s * 0.3); ctx.closePath();
+  ctx.fillStyle = '#9fd4ff'; ctx.fill(); ctx.lineWidth = Math.max(1.2, s * 0.16); ctx.strokeStyle = COLORS.outline; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(-s * 0.05, s * 0.2); ctx.lineTo(s * 0.25, s); ctx.moveTo(-s * 0.05, s * 0.2); ctx.lineTo(-s * 0.6, -s * 0.3);
+  ctx.lineWidth = Math.max(0.8, s * 0.08); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.stroke();
+  ctx.restore();
+}
+// The anvil: a stone block with an iron anvil on top; the floor ring lights while you can open it (static shapes, cheap)
+function drawForgeObj() {
+  const f = G.forge; if (!f) return;
+  const x = f.x, y = f.y, DL = look().door, h = clamp(f.hold / CONFIG.forge.openHold, 0, 1), open = f.armed;
+  ctx.save();
+  const gy = y + 6, rx = 50, ry = 26;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.beginPath(); ctx.ellipse(x, gy, rx, ry, 0, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(150,200,255,${open ? 0.3 + 0.12 * Math.sin(AT * 3) : 0.12})`; ctx.stroke();
+  if (h > 0) { ctx.beginPath(); ctx.ellipse(x, gy, rx, ry, 0, -Math.PI / 2, -Math.PI / 2 + TAU * h); ctx.lineWidth = 5; ctx.strokeStyle = '#9fd4ff'; ctx.stroke(); }
+  ctx.restore();
+  const yb = y - 10;
+  ctx.beginPath(); ctx.ellipse(x + 3, yb + 4, 36, 13, 0, 0, TAU); ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fill();
+  // stone block (front face + top)
+  const bw = 30, bh = 20, top = yb - bh;
+  ctx.beginPath(); ctx.rect(x - bw, top, bw * 2, bh); ctx.fillStyle = DL.stones[1]; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = COLORS.outline; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - bw, top); ctx.lineTo(x - bw + 8, top - 8); ctx.lineTo(x + bw + 8, top - 8); ctx.lineTo(x + bw, top); ctx.closePath(); ctx.fillStyle = DL.stones[2]; ctx.fill(); ctx.stroke();
+  // anvil: horn to the left, body, face
+  const ay = top - 8;
+  ctx.beginPath();
+  ctx.moveTo(x - 14, ay); ctx.lineTo(x + 14, ay); ctx.lineTo(x + 10, ay - 8); ctx.lineTo(x + 24, ay - 12); ctx.lineTo(x + 24, ay - 20);
+  ctx.lineTo(x - 18, ay - 20); ctx.quadraticCurveTo(x - 34, ay - 19, x - 40, ay - 14); ctx.quadraticCurveTo(x - 28, ay - 12, x - 12, ay - 10); ctx.closePath();
+  ctx.fillStyle = '#3b4252'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = COLORS.outline; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 17, ay - 19); ctx.lineTo(x + 23, ay - 19); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(200,220,255,0.55)'; ctx.stroke();
+  // a few shards on the face
+  drawShardIcon(x - 4, ay - 25, 5); drawShardIcon(x + 8, ay - 24, 4);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(x + 2, ay - 24, 30, '150,200,255', 0.25 + 0.08 * Math.sin(AT * 2.5)); ctx.restore();
+  text('THE FORGE', x, y - 80, 12, '#9fd4ff', 'center', '800');
+  const left = f.wares.filter(w => !w.bought).length;
+  text(left ? `Stand here to trade · ${G.shards || 0} Shards` : 'Sold out', x, y + 48, 12, COLORS.ui, 'center', '700');
+  ctx.restore();
+}
+function drawForgeScreen() {
+  const f = G.forge; if (!f) return;
+  f.t = (f.t || 0) + 1 / 60;
+  ctx.fillStyle = 'rgba(6,4,14,0.82)'; ctx.fillRect(0, 0, 1280, 720);
+  ctx.save(); ctx.shadowColor = 'rgba(150,200,255,0.5)'; ctx.shadowBlur = 18;
+  titleText('The Forge', 640, 98, 40, '#e6f3ff', 'center');
+  ctx.restore();
+  text('Shards are earned in chambers and lost when the run ends.', 640, 132, 14, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE);
+  drawShardIcon(608, 168, 11); text(String(G.shards || 0), 624, 169, 22, '#cfe8ff', 'left', '800');
+  const n = f.wares.length, W = 236, H = 250, gap = 22, x0 = 640 - (W * n + gap * (n - 1)) / 2, y0 = 200;
+  f.wares.forEach((w, i) => {
+    const x = x0 + i * (W + gap), D = FORGE_WARES[w.kind], valid = forgeWareValid(w), afford = (G.shards || 0) >= w.price;
+    const can = !w.bought && valid && afford;
+    roundRectPath(ctx, x, y0, W, H, 14); ctx.fillStyle = 'rgba(18,14,34,0.96)'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = w.bought ? 'rgba(255,255,255,0.12)' : can ? 'rgba(150,200,255,0.75)' : 'rgba(130,110,210,0.35)'; ctx.stroke();
+    ctx.save(); if (w.bought) ctx.globalAlpha = 0.4;
+    const ic = { boon: 'boon', temper: 'boon', augment: 'boon', mend: 'heal', whet: 'maxhp' }[w.kind];
+    if (ic) drawRewardIcon(ic, x + W / 2, y0 + 56, 26); else drawUpgradeIcon('fortune', x + W / 2, y0 + 56, 24, '255,225,77');
+    if (w.kind === 'temper') text('▲', x + W / 2 + 26, y0 + 34, 16, '#5fb4ff', 'center', '800');
+    if (w.kind === 'augment') text('+', x + W / 2 + 26, y0 + 34, 20, '#ffd36b', 'center', '800');
+    titleText(D.name, x + W / 2, y0 + 110, 22, '#ffffff', 'center');
+    ctx.font = `500 14px ${FONT_UI}`;
+    wrapLines(D.desc(w), W - 36).slice(0, 3).forEach((l, j) => text(l, x + W / 2, y0 + 142 + j * 19, 14, COLORS.ui, 'center', '500'));
+    ctx.restore();
+    const bx = x + 24, by = y0 + H - 50, bw = W - 48, bh = 34;
+    if (w.bought) text('SOLD', x + W / 2, by + bh / 2, 14, COLORS.uiDim, 'center', '800');
+    else if (!valid) text(w.kind === 'mend' ? 'Already at full HP' : 'No longer fits', x + W / 2, by + bh / 2, 13, COLORS.uiDim, 'center', '700');
+    else {
+      if (can) UI.buttons.push({ x: bx, y: by, w: bw, h: bh, onClick: () => buyWare(i) });
+      const over = can && Input.mouseX >= bx && Input.mouseX <= bx + bw && Input.mouseY >= by && Input.mouseY <= by + bh;
+      roundRectPath(ctx, bx, by, bw, bh, 8); ctx.fillStyle = can ? (over ? 'rgba(150,200,255,0.28)' : 'rgba(150,200,255,0.14)') : 'rgba(255,255,255,0.04)'; ctx.fill();
+      ctx.lineWidth = 1.2; ctx.strokeStyle = can ? 'rgba(170,215,255,0.85)' : 'rgba(255,255,255,0.15)'; ctx.stroke();
+      ctx.save(); ctx.globalAlpha = can ? 1 : 0.5;
+      drawShardIcon(x + W / 2 - 30, by + bh / 2, 8);
+      text(`Buy  ${w.price}`, x + W / 2 - 16, by + bh / 2 + 1, 15, can ? '#e0f0ff' : COLORS.uiDim, 'left', '800');
+      ctx.restore();
+    }
+    text(String(i + 1), x + 16, y0 + 18, 12, COLORS.uiDim, 'left', '800');
+  });
+  UI.button('forgeLeave', 540, 486, 200, 44, 'Leave', closeForge, true);
+  text(`1–${n} to buy  ·  Esc to leave  ·  each ware once`, 640, 560, 12, COLORS.uiDim, 'center', '500');
+}
 // =====================================================================================
 // §18 DEBUG — overlay, hitboxes, cheat keys (only with ?debug=1)
 // =====================================================================================
@@ -14463,16 +14665,17 @@ function render(alpha) {
     ctx.save(); ctx.translate(sx, sy);
     drawWorld(alpha);
     ctx.restore();
-    if (G.state === 'play' || G.state === 'pause' || G.state === 'boon') drawHUD();
+    if (G.state === 'play' || G.state === 'pause' || G.state === 'boon' || G.state === 'forge') drawHUD();
     if (G.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${G.fade})`; ctx.fillRect(0, 0, 1280, 720); }
     if (G.state === 'boon') drawBoonPick();
+    if (G.state === 'forge') drawForgeScreen();   // 0.97.30 (17f)
     if (G.state === 'pause') drawPause();
     if (G.state === 'dead' || G.state === 'complete') drawSummary();
   }
   if (G.state === 'play') { drawTip(); drawBanner(); }   // not over the pause menu (0.97.19: the tip panel under the banner)
   if (G.settingsOpen && (G.state === 'title' || G.state === 'hub' || G.state === 'pause')) drawSettings();
   else G.settingsOpen = false;
-  if (G.state !== 'dead' && G.state !== 'complete' && G.state !== 'boon') drawToasts();
+  if (G.state !== 'dead' && G.state !== 'complete' && G.state !== 'boon' && G.state !== 'forge') drawToasts();
   if (DEBUG && G.state !== 'title') drawDebug();
   drawCursor();
   ctx.restore();
@@ -14527,6 +14730,7 @@ window.HD = {
   step(n = 1) { for (let i = 0; i < n; i++) update(DT); },
   spawn(type) { if (type === 'swarmer') queuePack(0); else queueSpawn(type, 0); },
   pickBoon, rerollBoons, skipBoons, openBoonPick, BOONS,
+  openForge, closeForge, buyWare, rollForgeStock, shardsForClear, enterRoom,   // 0.97.30
   Save, buyUpgrade, setWeapon, goHub, abandonRun, applyMeta, UPGRADES, Bot, UI, banishCard, upgradeOpen, pactBestWon,   // 0.97.29
   Pact, PACT, setPactRank, clearPact, pactLevel, pactUnlocked, RunLog,
   Lab, LAB_ON, LAB_STAGES, labStart, labBench, labTick, labRunsFor, labStageRoom, labReplayBuild, startGame,   // 0.97.26
@@ -15251,7 +15455,8 @@ const Wiki = (() => {
         <div class="card"><h3>Staff</h3><p class="flavor">Przytrzymanie: serie 3 pocisków, każde trafienie daje ładunek (Charge). Specjal: runa pod kursorem wybucha z opóźnieniem i zużywa cały ładunek; ignoruje tarcze, pełna przełamuje osłonę i przerywa zamachy. Odblokowanie: Sorcery.</p>
           ${kv(CONFIG.staff, [['bolt.damage', 'obrażenia pocisku'], ['burst', 'pociski w serii'], ['burstGap', 'odstęp w serii [s]'], ['recovery', 'przerwa po serii [s]'], ['bolt.speed', 'prędkość pocisku'], ['bolt.life', 'czas lotu [s]'], ['moveMultFiring', 'ruch przy strzelaniu'], ['chargeMax', 'maks. ładunek']])}
           <h4>Specjal (runa)</h4>${kv(CONFIG.staff.rune, [['damage', 'obrażenia (0 ład.)'], ['damagePerCharge', '+ za ładunek'], ['radius', 'promień (0 ład.)'], ['radiusPerCharge', '+ px za ładunek'], ['delay', 'opóźnienie [s]'], ['range', 'zasięg [px]'], ['cooldown', 'odnowienie [s]']])}</div>
-        <div class="card"><h3>Ulepszenia huba</h3><div class="tbl-wrap"><table><thead><tr><th>Ulepszenie</th><th>Poziom</th><th class="n">Koszty</th><th class="n">Razem</th></tr></thead><tbody>${ups}</tbody></table></div><p class="g" style="margin-top:6px;color:var(--dim)">Wszystkie razem: <span class="num">${total}</span> Emberów.</p></div>
+        <div class="card"><h3>Ulepszenia huba</h3><div class="tbl-wrap"><table><thead><tr><th>Ulepszenie</th><th>Poziom</th><th class="n">Koszty</th><th class="n">Razem</th></tr></thead><tbody>${ups}</tbody></table></div><p class="g" style="margin-top:6px;color:var(--dim)">Wszystkie razem: <span class="num">${total}</span> Emberów. Od 0.97.29 część kafelków otwiera wygrana na danym poziomie Paktu: ${Object.entries(M.pactGate || {}).map(([k, v]) => esc((UPGRADES.find(u => u.id === k) || { name: k }).name) + ' ' + v).join(', ')}.</p></div>
+        <div class="card"><h3>Kuźnia i Odłamki (0.97.30)</h3><p class="g">Odłamki to waluta tylko na run (bez mnożnika Paktu, przepadają na końcu). Za komnatę: ${CONFIG.forge.clear} + ${CONFIG.forge.perBiome} × numer biomu, komnata z elitą +${CONFIG.forge.elite}, boss +${CONFIG.forge.boss}. Kuźnia (kowadło w każdym Threshold) pokazuje ${CONFIG.forge.stock} towary (Wider Stock: +1), każdy do kupienia raz; oferta z własnego seeda, nie rusza losowania runu.</p><div class="tbl-wrap"><table><thead><tr><th>Towar</th><th>Działanie</th><th class="n">Cena</th><th class="n">Waga</th></tr></thead><tbody>${Object.entries(CONFIG.forge.wares).map(([k, w]) => `<tr><td>${esc(FORGE_WARES[k].name)}</td><td>${esc(k === 'temper' ? 'posiadany boon Common → Rare' : k === 'augment' ? 'augment do posiadanego boona (pokazany na karcie)' : FORGE_WARES[k].desc({}))}</td><td class="n">${w.price}</td><td class="n">${w.w}</td></tr>`).join('')}</tbody></table></div></div>
       </div></section>`;
   }
 

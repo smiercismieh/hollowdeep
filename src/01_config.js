@@ -124,11 +124,23 @@ const CONFIG = {
     // 0.97.29 (decision 001): flat bonuses capped (Might / Vigor 3, Swiftness / Quick Dash 2), Keen Eye gone, Augury and Exile new;
     // the whole hub 4530 (E2 adds Shard Purse and Wider Stock: ~7080), about 5-8 runs of a good player at Pact 0 (guessed)
     upgrades: { vigor: [40, 120, 240], might: [50, 150, 300], swiftness: [60, 180], quickdash: [60, 180],
-      secondchance: [500], fortune: [100, 300], arsenal: [150], sorcery: [150], augury: [250, 600], exile: [300, 800] },
-    pactGate: { augury: 2, exile: 4 },   // 0.97.29: buyable only after a victory at this Pact level or higher (any weapon)
+      secondchance: [500], fortune: [100, 300], arsenal: [150], sorcery: [150], augury: [250, 600], exile: [300, 800], purse: [150, 400, 800], stock: [1200] },   // purse / stock: 0.97.30 (the Forge)
+    pactGate: { augury: 2, exile: 4, stock: 8 },   // 0.97.29: buyable only after a victory at this Pact level or higher (any weapon)
     vigorHp: 10, mightDmg: 0.05, swiftMove: 0.04, quickDashRecharge: 0.10, reviveHpPct: 0.5, reviveInvuln: 2.0,
     auguryAug: 0.05,   // Augury: + this augment-card chance per tier (base CONFIG.boons.augmentChance 0.25)
     exileBanish: 1,    // Exile: banishes per run per tier (a banished boon leaves this run's pool; its card is dealt again)
+    purseShards: 25,   // 0.97.30 Shard Purse: Shards at the start of a run per tier
+  },
+
+  // 0.97.30 (night decision 001, build E2): Shards, a currency for this run only (no Pact multiplier, lost at the end), and the Forge,
+  // an anvil in every Threshold that sells for them. Income is fixed (no G.rng draw); the stock is rolled from its own seed.
+  forge: {
+    on: true,
+    clear: 8, perBiome: 2, elite: 10, boss: 40,   // Shards per chamber cleared = clear + perBiome x biome (1-4), + elite in elite chambers; a boss + boss. ~110-150 per biome (calculated)
+    stock: 3,                                      // wares per visit (Wider Stock +1); each is bought once
+    x: 1040, yOff: 120, r: 40, openHold: 0.35,     // the anvil: right of the shrine, lower half of the floor; stand on it this long to open
+    mendPct: 0.30, whetHp: 15,
+    wares: { boon: { price: 120, w: 1 }, temper: { price: 90, w: 1 }, augment: { price: 140, w: 1 }, mend: { price: 70, w: 0.8 }, whet: { price: 80, w: 0.8 }, reroll: { price: 40, w: 0.6 } },   // prices guessed (decision 001)
   },
 
   boss: {

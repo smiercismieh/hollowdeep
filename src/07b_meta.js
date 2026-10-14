@@ -12,7 +12,9 @@ const UPGRADES = [
   { id: 'sorcery', name: 'Sorcery', fam: '190,140,255', per: () => 'The Staff is unlocked', step: () => 'Unlocks the Staff' },
   // 0.97.29 (decision 001): run-changing upgrades instead of Keen Eye; a Pact gate (CONFIG.meta.pactGate) opens them
   { id: 'augury', name: 'Augury', fam: '199,125,255', per: t => `Augment cards ${Math.round((CONFIG.boons.augmentChance + CONFIG.meta.auguryAug * t) * 100)}% per offer`, step: () => `Augment cards +${Math.round(CONFIG.meta.auguryAug * 100)}% per offer` },
+  { id: 'purse', name: 'Shard Purse', fam: '150,200,255', per: t => `Start each run with ${CONFIG.meta.purseShards * t} Shards`, step: () => `+${CONFIG.meta.purseShards} Shards at the start of a run` },   // 0.97.30
   { id: 'exile', name: 'Exile', fam: '255,120,170', per: t => `Banish ${CONFIG.meta.exileBanish * t} boon${CONFIG.meta.exileBanish * t > 1 ? 's' : ''} per run from offers`, step: () => `+${CONFIG.meta.exileBanish} banish per run (boon picks)` },
+  { id: 'stock', name: 'Wider Stock', fam: '255,200,120', per: () => `The Forge offers ${CONFIG.forge.stock + 1} wares`, step: () => `The Forge offers ${CONFIG.forge.stock + 1} wares, not ${CONFIG.forge.stock}` },   // 0.97.30
 ];
 // 0.97.29: the highest Pact level won with any weapon (records in the Pact's own key), -1 = no victory yet
 function pactBestWon() { let b = -1; if (Pact.data) for (const w in Pact.data.best) b = Math.max(b, Pact.data.best[w].lv); return b; }
@@ -87,7 +89,8 @@ const TIPS = {
   shrine: { panel: true, delay: 1.6, title: 'Carried Embers are at risk', lines: () => [
     `If you fall or abandon the run, you keep only ${Math.round(CONFIG.run.deathKeep * 100)}% of the Embers you carry.`,
     `Every boss you defeat multiplies the Embers you still carry by ×${CONFIG.run.bossEmberMult}.`,
-    'Stand on the shrine to bank them: safe for good, but they stop growing.'] },
+    'Stand on the shrine to bank them: safe for good, but they stop growing.',
+    'The anvil is the Forge: it sells for Shards, earned in chambers and lost when the run ends.'] },
   swap: { title: 'Swapping a slot boon' },
 };
 const DOOR_TIP = {
@@ -144,6 +147,7 @@ function bankRun(victory) {
   G.embersKept = kept; G.embersLost = carried - kept;
   if (G.lab) { RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon')); return; }   // 0.97.26: a Lab run banks nothing, sets no record, counts in no stat (18b)
   const banked = pactEmbers(kept); G.embersPact = (G.embersPact || 0) + banked - kept;   // 0.97.23: the Pact multiplies banked Embers
+  if (G.shards > 0) RunLog.ev('shardsLeft', G.shards);   // 0.97.30: unspent Shards are lost
   pactRecordRun(victory);   // 0.97.23: the record for this weapon (before the log closes, so the log can note it)
   RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon'));
   const s = Save.data.stats;
@@ -171,6 +175,7 @@ function bankAtShrine() {
 // After a boss falls: whatever you still carry grows.
 function applyBossEmberBonus() {
   collectLooseEmbers();
+  if (G.biome < CONFIG.biomes.length - 1) gainShards(CONFIG.forge.boss, 'boss');   // 0.97.30: spend them at the next Forge
   if (G.runEmbers <= 0) return;
   const n = Math.round(G.runEmbers * (CONFIG.run.bossEmberMult - 1));
   if (n > 0) { G.runEmbers += n; toast(`Carried Embers ×${CONFIG.run.bossEmberMult}: +${n}`); }

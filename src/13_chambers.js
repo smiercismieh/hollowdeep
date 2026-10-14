@@ -36,6 +36,7 @@ function enterRoom(door) {
     const midY = (FLOOR.y0 + FLOOR.y1) / 2;
     G.fountain = { x: 400, y: midY, r: 52, used: false };
     G.shrine = { x: 640, y: midY + 80, r: 34, hold: 0, used: false };   // bank the carried Embers here
+    makeForge(midY);   // 0.97.30: the Forge (13b)
     if (pr('scarce') >= CONFIG.pact.scarce.thresholdBoon) { G.room.reward = null; G.room.phase = 'open'; banner(biomeDef().name, 'Catch your breath. Go on.', 2.2); }   // 0.97.23: Scarce Gifts, no gift here
     else {
       G.room.reward = 'boon'; G.room.phase = 'reward';
@@ -110,6 +111,7 @@ function updateRoom(dt) {
       if (sh.hold >= CONFIG.run.shrineHold) { sh.used = true; sh.banked = G.runEmbers; bankAtShrine(); ringFx(sh.x, sh.y, 10, 110, 0.5, '#ffc56b', 7); }
     } else sh.hold = Math.max(0, sh.hold - dt * 2);
   }
+  updateForge(dt);   // 0.97.30 (13b)
   if (room.phase === 'open') {
     // doors: touching an open door's threshold leaves the room
     if (!G.exit && !p.dead) {
@@ -142,6 +144,7 @@ function chamberCleared() {
   G.biomeCleared = G.chamber; G.combatCleared++;
   RunLog.cleared();
   augChamberCleared();   // Fortify
+  gainShards(shardsForClear());   // 0.97.30: the Forge's currency (13b)
   for (const k of G.pickups) if (k.kind === 'ember') k.vacuum = true;   // collect every ember at once
   G.room.phase = 'reward';
   banner('Chamber Cleared', G.room.reward ? 'Claim your reward' : '', 1.4);

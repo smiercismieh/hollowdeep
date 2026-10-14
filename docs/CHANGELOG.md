@@ -2,6 +2,13 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.30 (night E2: Shards and the Forge)
+- Shards (`13b_forge.js`, `CONFIG.forge`): a run-only currency. Income fixed (no `G.rng` draw): `clear` 8 + `perBiome` 2 x biome (1-4) per cleared chamber, +`elite` 10 in elite chambers, +`boss` 40 for bosses 1-3. About 110-150 per biome (calculated). Lost at the end of a run (`RunLog.ev('shardsLeft')`), never multiplied by the Pact. HUD: crystal + count left of the Embers.
+- The Forge: an anvil in every Threshold (`makeForge`, right of the shrine). Stand on it `openHold` 0.35 s to open the trade screen (`G.state = 'forge'`, the game waits); it opens again only after you step off. Stock: `stock` 3 wares (+1 with Wider Stock) out of 6, weighted, each bought once, rolled from its own seed (run seed x biome) so the run's RNG never moves; the augment ware is rolled with that seed too and shown on the card. Wares: Boon (opens the normal pick) 120, Temper (an owned Common -> Rare) 90, Augment 140, Mend 30% 70 (Drought applies), Whetstone +15 max HP 80, Reroll +1 40. A ware that no longer fits (swapped boon, full HP) cannot be bought. Keys 1-4, Esc leaves. The bot never opens it. Log: `forgeOpen`, `forge:<ware>`, `shards`.
+- Hub (12 places now full): Shard Purse 3 tiers (150/400/800, +25 Shards at the start of a run each), Wider Stock (1200, Pact >= 8). The whole hub 7080.
+- Threshold tip (shrine) gets one line about the Forge. Codex: Forge and Shards table, Pact gates in the hub table.
+- Regression: new check "forge 0.97.30". Pact 0 replay against 0.97.24 still passes (Shards and the Forge draw nothing from the run RNG; the bot never opens the Forge).
+
 ## 0.97.29 (night E1: the hub that changes the run, save reset 5)
 - Night 2026-10-15 (Maciej asleep, autonomous; council of 5 personas in `docs/council/`, decision `docs/decisions/001-hub-i-ekonomia.md`). Branch `night/2026-10-15`.
 - Hub: 12 places (3 x 4 grid, tile 244 x 104). Flat bonuses capped: Vigor 3 (40/120/240), Might 3 (50/150/300), Swiftness 2, Quick Dash 2 (60/180); Second Chance 500, Fortune 100/300, Arsenal / Sorcery 150. Keen Eye removed (rarity weights were not felt in a run, KNOWN_ISSUES #65).

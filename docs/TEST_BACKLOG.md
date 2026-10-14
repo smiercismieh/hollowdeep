@@ -4,6 +4,11 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
+### 0.97.30 – noc: Odłamki i Kuźnia (E2)
+- [ ] Kuźnia w każdym Threshold: czy wiadomo bez czytania, że to sklep (kowadło, napis, licznik Odłamków w HUD obok Emberów)? Czy otwieranie przez stanięcie na kowadle jest wygodne, a nie przypadkowe?
+- [ ] Ceny: ile kupujesz na Threshold (cel 1–2 rzeczy) i czy oszczędzasz na później (np. augment przed Kingiem)? Co kupujesz najczęściej, a czego nigdy? Log: `forge:<towar>`, niewydane `shardsLeft`.
+- [ ] Czy któryś towar jest zawsze najlepszy (np. Boon, Mend przy niskim HP)? Wtedy do zmiany cena albo waga.
+
 ### 0.97.29 – noc: hub zmieniający run (E1), reset save'a
 - [ ] Reset save'a (wersja 5): komunikat na tytule czytelny, 3 linie mieszczą się w ramce; rekordy Paktu (ramka w hubie) zostały.
 - [ ] Hub 3 × 4: czy kafelki są czytelne (mniejsze niż dotąd), czy „Win at Pact N to unlock” jasno mówi, co zrobić?
