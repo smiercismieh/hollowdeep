@@ -40,7 +40,7 @@ const check = (name, ok, info) => {
     const persisted = HD.Save.data.embers === 123 && HD.Save.data.upgrades.vigor === 1 && HD.Save.data.weapon === 'bow';
     localStorage.setItem(HD.CONFIG.meta.saveKey, JSON.stringify({ version: HD.CONFIG.meta.saveVersion, embers: -5, upgrades: { vigor: 99, bogus: 3 }, weapon: 'axe' }));
     HD.Save.load();
-    const sanitized = HD.Save.data.embers === 0 && HD.Save.data.upgrades.vigor === 5 && !HD.Save.data.upgrades.bogus && HD.Save.data.weapon === 'blade';
+    const sanitized = HD.Save.data.embers === 0 && HD.Save.data.upgrades.vigor === HD.CONFIG.meta.upgrades.vigor.length && !HD.Save.data.upgrades.bogus && HD.Save.data.weapon === 'blade';
     localStorage.setItem(HD.CONFIG.meta.saveKey, '{garbage'); HD.Save.load();
     const garbage = HD.Save.data.embers === 0;
     HD.Save.data.settings.volume = 0.3; HD.Save.data.embers = 50; HD.Save.reset();
@@ -51,7 +51,7 @@ const check = (name, ok, info) => {
     // version 2 (0.72-0.81) is old now too
     const v1 = HD.Save.wasReset; localStorage.setItem(HD.CONFIG.meta.saveKey, '{"version":2,"embers":700,"upgrades":{"might":2},"settings":{"volume":0.4}}');
     HD.Save.wasReset = false; HD.Save.load();
-    const v2 = HD.Save.wasReset; localStorage.setItem(HD.CONFIG.meta.saveKey, '{"version":3,"embers":900,"upgrades":{"arsenal":1,"sorcery":1},"settings":{"volume":0.4}}');   // 0.97.18: version 3 (0.82-0.97.17) is old too
+    const v2 = HD.Save.wasReset; localStorage.setItem(HD.CONFIG.meta.saveKey, '{"version":4,"embers":900,"upgrades":{"arsenal":1,"sorcery":1},"settings":{"volume":0.4}}');   // 0.97.18: version 3 (0.82-0.97.17) is old too
     HD.Save.wasReset = false; HD.Save.load();
     const oldVersionReset = v1 && v2 && HD.Save.wasReset && HD.Save.data.embers === 0 && !HD.Save.data.upgrades.vigor && !HD.Save.data.upgrades.arsenal && HD.Save.data.settings.volume === 0.4
       && JSON.parse(localStorage.getItem(HD.CONFIG.meta.saveKey)).version === HD.CONFIG.meta.saveVersion;
@@ -59,6 +59,27 @@ const check = (name, ok, info) => {
     return { bought, persisted, sanitized, garbage, resetKeepsSettings, oldVersionReset };
   });
   check('meta: buy, persist, sanitize, garbage, reset keeps settings, old save version resets', Object.values(meta).every(Boolean), meta);
+
+  // --- 0.97.29 (decision 001): the hub that changes the run: Pact gates, Augury, Exile ---
+  const hub2 = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.embers = 99999;
+    r.twelve = HD.UPGRADES.length <= 12 && !HD.UPGRADES.some(u => u.id === 'keeneye') && HD.UPGRADES.every(u => HD.CONFIG.meta.upgrades[u.id]);
+    r.gated = !HD.upgradeOpen('augury') && !HD.buyUpgrade('augury') && !HD.buyUpgrade('exile') && HD.pactBestWon() === -1;
+    HD.Pact.data.best.blade = { lv: 4, time: 900, ranks: {}, v: 'test', date: '' };
+    r.open = HD.pactBestWon() === 4 && HD.buyUpgrade('augury') && HD.buyUpgrade('augury') && HD.buyUpgrade('exile');
+    HD.newRun(31); G.state = 'play';
+    r.meta = Math.abs(G.metaAug - 2 * HD.CONFIG.meta.auguryAug) < 1e-9 && G.banishes === 1 && G.banishMax === 1;
+    HD.openBoonPick(() => {}); const o = G.boonOffer;
+    const i = o.cards.findIndex(c => !c.aug && c.upgrade === undefined && c.rarity !== 3), id = o.cards[i].id;
+    r.banish = HD.banishCard(i) && G.banishes === 0 && G.banished.includes(id) && !o.cards.some(c => c.id === id) && !HD.banishCard(0);
+    let seen = false; for (let k = 0; k < 40; k++) { HD.rerollBoons(); G.rerolls = 5; if (G.boonOffer.cards.some(c => c.id === id)) seen = true; }
+    r.gone = !seen;
+    // the hub draws 12 tiles inside the floor
+    HD.goHub(); HD.renderOnce(); r.hubOk = G.state === 'hub';
+    HD.Pact.reset(); HD.Save.reset();
+    return r;
+  });
+  check('hub 0.97.29: Pact gates (Augury Pact 2, Exile Pact 4), Augury raises the augment chance, Exile banishes a boon for the run (gone from rerolls), Keen Eye gone', Object.values(hub2).every(v => v === true), hub2);
 
   // --- bow ---------------------------------------------------------------------------------
   const bow = await page.evaluate(() => {
@@ -1227,7 +1248,7 @@ const check = (name, ok, info) => {
 
   // --- meta costs: upgrade list total stays in the 8-9 won-run range ----------------------
   const costTotal = await page.evaluate(() => Object.values(HD.CONFIG.meta.upgrades).flat().reduce((a, b) => a + b, 0));
-  check('meta: full upgrade list costs 3400-4000 Embers (about 5 won runs)', costTotal >= 3400 && costTotal <= 4000, { costTotal });
+  check('meta: full upgrade list costs 4200-8000 Embers (0.97.29, decision 001: about 5-8 runs of a good player at Pact 0)', costTotal >= 4200 && costTotal <= 8000, { costTotal });
 
   // --- regression: Second Chance firing inside the projectile loop --------------------------
   const revive = await page.evaluate(() => {

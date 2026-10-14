@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.28';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.29';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -153,13 +153,17 @@ const CONFIG = {
 
   meta: {
     saveKey: 'hollowdeep.save.v1',
-    saveVersion: 4,   // a save with another version is incompatible: progress restarts (settings are kept). 4 = 0.97.18 (Maciej: playtests of the new boon powers start from a fresh save)
-    resetNote: ['This version changed the boons (slots, weaker Passives),', 'so your old save was retired for a clean test.', 'Progress starts fresh. Your settings and run log were kept.'],   // the one-time notice on the title (3 lines)
-    // Ember cost per tier. A won 3-biome run banks ~730-770 Embers (Maciej 0.81, blade and bow).
-    // 0.82: every cost ×1.5 (list 2460 -> 3710, about 5 wins). First tiers stay cheap.
-    upgrades: { vigor: [25, 60, 120, 205, 300], might: [30, 85, 165, 270, 405], swiftness: [40, 115, 240], quickdash: [40, 115, 240],
-      secondchance: [375], fortune: [70, 240], keeneye: [45, 135, 255], arsenal: [135], sorcery: [135] },   // sorcery (0.96): unlocks the Staff
+    saveVersion: 5,   // a save with another version is incompatible: progress restarts (settings are kept). 4 = 0.97.18 (fresh save for the new boon powers); 5 = 0.97.29 (night 2026-10-15: the hub that changes the run, decision 001)
+    resetNote: ['This version rebuilt the upgrades in the hub', '(fewer flat bonuses, new run-changing ones, Pact unlocks),', 'so your old save was retired. Pact records, settings and the run log were kept.'],   // the one-time notice on the title (3 lines)
+    // Ember cost per tier. A won run banks ~1500-1750 Embers at Pact 0 (logs 0.97.4-0.97.23).
+    // 0.97.29 (decision 001): flat bonuses capped (Might / Vigor 3, Swiftness / Quick Dash 2), Keen Eye gone, Augury and Exile new;
+    // the whole hub 4530 (E2 adds Shard Purse and Wider Stock: ~7080), about 5-8 runs of a good player at Pact 0 (guessed)
+    upgrades: { vigor: [40, 120, 240], might: [50, 150, 300], swiftness: [60, 180], quickdash: [60, 180],
+      secondchance: [500], fortune: [100, 300], arsenal: [150], sorcery: [150], augury: [250, 600], exile: [300, 800] },
+    pactGate: { augury: 2, exile: 4 },   // 0.97.29: buyable only after a victory at this Pact level or higher (any weapon)
     vigorHp: 10, mightDmg: 0.05, swiftMove: 0.04, quickDashRecharge: 0.10, reviveHpPct: 0.5, reviveInvuln: 2.0,
+    auguryAug: 0.05,   // Augury: + this augment-card chance per tier (base CONFIG.boons.augmentChance 0.25)
+    exileBanish: 1,    // Exile: banishes per run per tier (a banished boon leaves this run's pool; its card is dealt again)
   },
 
   boss: {
@@ -731,9 +735,11 @@ window.addEventListener('keydown', e => {
   else if (c === 'Enter' && G.state === 'hub' && !G.hubConfirm) startGame();
   if (c === 'Escape' && G.state === 'hub' && G.hubConfirm) G.hubConfirm = false;
   if (G.state === 'boon' && G.boonOffer && G.boonOffer.t > 0.25) {
-    if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3') { Sfx.play('ui'); choosePick(+c.slice(5) - 1); return; }   // 0.97.19: the first swap asks once
+    if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3') { Sfx.play('ui'); if (G.boonOffer.banishing) banishCard(+c.slice(5) - 1); else choosePick(+c.slice(5) - 1); return; }   // 0.97.19: the first swap asks once; 0.97.29: or banishes
     const asking = G.boonOffer.confirm !== undefined && G.boonOffer.confirm !== null;
     if (c === 'Escape' && asking) G.boonOffer.confirm = null;
+    if (c === 'Escape' && G.boonOffer.banishing) G.boonOffer.banishing = false;   // 0.97.29 Exile
+    if (c === 'KeyB' && !asking && G.banishes > 0) { G.boonOffer.banishing = !G.boonOffer.banishing; Sfx.play('ui'); }
     if (c === 'KeyR' && !asking) rerollBoons();
     if (c === 'KeyX' && !asking) skipBoons();   // 0.97.10
   }
@@ -1128,10 +1134,16 @@ const UPGRADES = [
   { id: 'quickdash', name: 'Quick Dash', fam: '95,243,255', per: t => `−${Math.round(CONFIG.meta.quickDashRecharge * 100 * t)}% dash recharge`, step: () => `−${Math.round(CONFIG.meta.quickDashRecharge * 100)}% dash recharge` },
   { id: 'secondchance', name: 'Second Chance', fam: '255,214,110', per: () => `Revive once per run at ${Math.round(CONFIG.meta.reviveHpPct * 100)}% HP`, step: () => `Revive once per run at ${Math.round(CONFIG.meta.reviveHpPct * 100)}% HP` },
   { id: 'fortune', name: 'Fortune', fam: '255,225,77', per: t => `+${t} boon reroll${t > 1 ? 's' : ''} per run`, step: () => '+1 boon reroll per run' },
-  { id: 'keeneye', name: 'Keen Eye', fam: '199,125,255', per: t => `Rare +${4 * t}, Epic +${2 * t} offer weight`, step: () => 'Better Rare and Epic odds' },
   { id: 'arsenal', name: 'Arsenal', fam: '143,216,255', per: () => 'The Bow is unlocked', step: () => 'Unlocks the Bow' },
   { id: 'sorcery', name: 'Sorcery', fam: '190,140,255', per: () => 'The Staff is unlocked', step: () => 'Unlocks the Staff' },
+  // 0.97.29 (decision 001): run-changing upgrades instead of Keen Eye; a Pact gate (CONFIG.meta.pactGate) opens them
+  { id: 'augury', name: 'Augury', fam: '199,125,255', per: t => `Augment cards ${Math.round((CONFIG.boons.augmentChance + CONFIG.meta.auguryAug * t) * 100)}% per offer`, step: () => `Augment cards +${Math.round(CONFIG.meta.auguryAug * 100)}% per offer` },
+  { id: 'exile', name: 'Exile', fam: '255,120,170', per: t => `Banish ${CONFIG.meta.exileBanish * t} boon${CONFIG.meta.exileBanish * t > 1 ? 's' : ''} per run from offers`, step: () => `+${CONFIG.meta.exileBanish} banish per run (boon picks)` },
 ];
+// 0.97.29: the highest Pact level won with any weapon (records in the Pact's own key), -1 = no victory yet
+function pactBestWon() { let b = -1; if (Pact.data) for (const w in Pact.data.best) b = Math.max(b, Pact.data.best[w].lv); return b; }
+const upgradeGate = id => (CONFIG.meta.pactGate || {})[id] || 0;
+const upgradeOpen = id => !upgradeGate(id) || pactBestWon() >= upgradeGate(id);
 // Weapons and the upgrade that unlocks each (0.96: the Staff takes the 9th slot).
 const WEAPON_UNLOCK = { blade: null, bow: 'arsenal', staff: 'sorcery' };
 function weaponUnlocked(w, ups) {
@@ -1224,7 +1236,7 @@ function upgradeTier(id) { return (Save.data && Save.data.upgrades[id]) || 0; }
 function upgradeNextCost(id) { const c = upgradeCosts(id), t = upgradeTier(id); return t < c.length ? c[t] : null; }
 function buyUpgrade(id) {
   const cost = upgradeNextCost(id);
-  if (cost === null || Save.data.embers < cost) { Sfx.play('block'); return false; }
+  if (cost === null || Save.data.embers < cost || !upgradeOpen(id)) { Sfx.play('block'); return false; }
   Save.data.embers -= cost;
   Save.data.upgrades[id] = upgradeTier(id) + 1;
   Save.write();
@@ -1244,7 +1256,8 @@ function applyMeta() {
   G.metaMove = 1 + t('swiftness') * M.swiftMove;
   G.metaDashRecharge = 1 - t('quickdash') * M.quickDashRecharge;
   G.revivesLeft = t('secondchance');
-  G.metaKeen = t('keeneye');
+  G.metaAug = t('augury') * M.auguryAug;   // 0.97.29
+  G.banishes = G.banishMax = t('exile') * M.exileBanish; G.banished = [];   // 0.97.29: Exile
   G.weapon = G.lab && G.lab.opts.weapon ? G.lab.opts.weapon : weaponUnlocked(Save.data.weapon) ? Save.data.weapon : 'blade';   // 0.97.26: a Lab run names its weapon
 }
 // Moves the run's Embers into the bank exactly once per run (death, victory or abandon).
@@ -2181,8 +2194,8 @@ function recalcStats() {
 
 function rarityWeights() {
   const B = CONFIG.boons, depth = pr('scarce') ? 0 : Math.max(0, G.combatCleared);   // 0.97.23: Scarce Gifts keeps rarity flat
-  const rare = B.rarities[1].weight + B.rareGainPerChamber * depth + (G.metaKeen || 0) * 4;
-  const epic = B.rarities[2].weight + B.epicGainPerChamber * depth + (G.metaKeen || 0) * 2;
+  const rare = B.rarities[1].weight + B.rareGainPerChamber * depth;
+  const epic = B.rarities[2].weight + B.epicGainPerChamber * depth;
   const common = Math.max(10, 100 - rare - epic);
   return [[0, common], [1, rare], [2, epic]];
 }
@@ -2224,7 +2237,8 @@ function fillCard(picks, exclude) {
 function rollOffers(exclude = []) {
   const taken = new Set(G.boons.map(b => b.id)), cd = G.boonCd || {};
   // fresh: not owned, not on this screen (reroll), not sitting out after being turned down (0.97.16)
-  const pool = BOONS.filter(b => !b.combo && !taken.has(b.id) && !exclude.includes(b.id) && !(cd[b.id] > 0));
+  const ban = G.banished || [];   // 0.97.29: Exile
+  const pool = BOONS.filter(b => !b.combo && !taken.has(b.id) && !exclude.includes(b.id) && !(cd[b.id] > 0) && !ban.includes(b.id));
   let picks = [];
   const bag = pool.slice();
   while (picks.length < 3 && bag.length) picks.push(rolledBoon(bag.splice(Math.floor(G.rng.next() * bag.length), 1)[0]));
@@ -2248,7 +2262,7 @@ function rollOffers(exclude = []) {
     const f = fillCard(picks, exclude);
     if (f) { picks.push(f); continue; }
     if (spare.length) { picks.push(spare.pop()); continue; }
-    const rest = BOONS.filter(b => !b.combo && !taken.has(b.id) && !picks.some(c => c.id === b.id));
+    const rest = BOONS.filter(b => !b.combo && !taken.has(b.id) && !picks.some(c => c.id === b.id) && !ban.includes(b.id));
     if (!rest.length) break;
     const last = rolledBoon(rest[Math.floor(G.rng.next() * rest.length)]); last.fill = true; picks.push(last);
   }
@@ -2327,6 +2341,24 @@ function rerollBoons() {
   G.boonOffer.cards = rollOffers(G.boonOffer.cards.flatMap(c => c.aug ? [c.id, c.aug] : [c.id]));
   G.boonOffer.t = 0;
   Sfx.play('ui');
+}
+// 0.97.29 Exile (hub): banish a fresh boon's card: that boon leaves this run's pool and the card is dealt again
+const canBanish = c => !!c && !c.aug && c.upgrade === undefined && c.rarity !== 3;
+function banishCard(i) {
+  const o = G.boonOffer;
+  if (!o || !(G.banishes > 0) || !canBanish(o.cards[i])) return false;
+  const c = o.cards[i];
+  G.banishes--; (G.banished || (G.banished = [])).push(c.id);
+  RunLog.ev('banish:' + c.id);
+  const taken = new Set(G.boons.map(b => b.id)), cd = G.boonCd || {}, onScreen = o.cards.map(x => x.id);
+  const pool = BOONS.filter(b => !b.combo && !taken.has(b.id) && !onScreen.includes(b.id) && !G.banished.includes(b.id) && !(cd[b.id] > 0));
+  let nc = pool.length ? rolledBoon(pool[Math.floor(G.rng.next() * pool.length)]) : fillCard(o.cards.filter((x, j) => j !== i), onScreen);
+  if (nc) o.cards[i] = nc; else o.cards.splice(i, 1);
+  o.banishing = false;
+  toast(`${BOON_BY_ID[c.id].name} banished for this run`);
+  Sfx.play('ui');
+  if (!o.cards.length) skipBoons();
+  return true;
 }
 // 0.97.10: turn the offer down (button or X) for a few carried Embers; nothing changes in your build.
 function skipBoons() {
@@ -2713,7 +2745,7 @@ const augsFor = boonId => AUGMENTS.filter(a => a.boon === boonId);
 function rollAugment(exclude = [], force = false) {   // force (0.97.16): no chance roll (thin-pool fill)
   const opts = [];
   for (const b of G.boons) for (const a of augsFor(b.id)) if (!(b.augs || []).includes(a.id) && !exclude.includes(a.id) && (!a.weapons || a.weapons.includes(G.weapon))) opts.push(a);
-  if (!opts.length || (!force && !G.rng.chance(CONFIG.boons.augmentChance))) return null;
+  if (!opts.length || (!force && !G.rng.chance(CONFIG.boons.augmentChance + (G.metaAug || 0)))) return null;
   return opts[Math.floor(G.rng.next() * opts.length)];
 }
 function applyAugments(s) {
@@ -12836,7 +12868,10 @@ function drawUpgradeIcon(id, x, y, s, rgb) {
     case 'quickdash': ctx.moveTo(-k, 0); ctx.lineTo(k * 0.4, 0); ctx.moveTo(-k * 0.6, -k * 0.6); ctx.lineTo(k * 0.2, -k * 0.6); ctx.moveTo(-k * 0.6, k * 0.6); ctx.lineTo(k * 0.2, k * 0.6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(k * 0.4, -k * 0.5); ctx.lineTo(k, 0); ctx.lineTo(k * 0.4, k * 0.5); ctx.closePath(); ctx.fill(); break;
     case 'secondchance': ctx.arc(0, -k * 0.45, k * 0.45, 0, TAU); ctx.moveTo(0, 0); ctx.lineTo(0, k); ctx.moveTo(-k * 0.6, k * 0.3); ctx.lineTo(k * 0.6, k * 0.3); ctx.stroke(); break;
     case 'fortune': ctx.moveTo(k * 0.6, -k * 0.2); ctx.arc(0, -k * 0.2, k * 0.6, 0, Math.PI * 1.6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-k * 0.2, -k * 0.95); ctx.lineTo(-k * 0.65, -k * 0.6); ctx.lineTo(-k * 0.1, -k * 0.45); ctx.fill(); ctx.beginPath(); ctx.arc(0, k * 0.65, k * 0.18, 0, TAU); ctx.fill(); break;
-    case 'keeneye': ctx.moveTo(-k, 0); ctx.quadraticCurveTo(0, -k, k, 0); ctx.quadraticCurveTo(0, k, -k, 0); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, k * 0.32, 0, TAU); ctx.fill(); break;
+    case 'augury': ctx.moveTo(-k, 0); ctx.quadraticCurveTo(0, -k, k, 0); ctx.quadraticCurveTo(0, k, -k, 0); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, k * 0.32, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(0, -k * 1.05); ctx.lineTo(0, -k * 0.7); ctx.moveTo(-k * 0.7, -k * 0.85); ctx.lineTo(-k * 0.5, -k * 0.6); ctx.moveTo(k * 0.7, -k * 0.85); ctx.lineTo(k * 0.5, -k * 0.6); ctx.stroke(); break;   // 0.97.29: an eye with rays
+    case 'exile': ctx.rect(-k * 0.55, -k * 0.75, k * 1.1, k * 1.5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-k, k); ctx.lineTo(k, -k); ctx.stroke(); break;   // 0.97.29: a struck-through card
+    case 'purse': ctx.moveTo(-k * 0.7, -k * 0.2); ctx.lineTo(0, -k); ctx.lineTo(k * 0.7, -k * 0.2); ctx.lineTo(0, k); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-k * 0.7, -k * 0.2); ctx.lineTo(k * 0.7, -k * 0.2); ctx.stroke(); break;   // E2: a shard
+    case 'stock': for (let i = 0; i < 4; i++) { ctx.rect(-k + i * k * 0.52, -k * 0.35, k * 0.4, k * 0.7); } ctx.stroke(); break;   // E2: four wares
     case 'sorcery': ctx.arc(0, 0, k * 0.95, 0, TAU); for (let i = 0; i <= 3; i++) { const q = -Math.PI / 2 + i * TAU / 3; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(q) * k * 0.95, Math.sin(q) * k * 0.95); } ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, k * 0.2, 0, TAU); ctx.fill(); break;
     case 'arsenal': ctx.arc(-k * 0.5, 0, k, -1.1, 1.1); ctx.moveTo(-k * 0.5 + Math.cos(1.1) * k, -Math.sin(1.1) * k); ctx.lineTo(-k * 0.5 + Math.cos(1.1) * k, Math.sin(1.1) * k); ctx.moveTo(-k * 0.6, 0); ctx.lineTo(k * 0.9, 0); ctx.stroke(); break;
   }
@@ -12931,29 +12966,34 @@ function drawHub() {
   drawEmberPill(1236, 32, D.embers, 'EMBERS');
   // --- upgrades grid ---
   text('PERMANENT UPGRADES', 60, 172, 12, COLORS.cyan, 'left', '800');
-  const cw = 244, ch = 130, gap = 12, x0 = 60, y0 = 186;
+  const cw = 244, ch = 104, gap = 10, x0 = 60, y0 = 184;   // 0.97.29: 3 x 4 (12 upgrades), floor 184-640
   UPGRADES.forEach((u, i) => {
     const x = x0 + (i % 3) * (cw + gap), y = y0 + Math.floor(i / 3) * (ch + gap);
-    const tier = upgradeTier(u.id), costs = upgradeCosts(u.id), cost = upgradeNextCost(u.id), maxed = cost === null, afford = !maxed && D.embers >= cost;
+    const tier = upgradeTier(u.id), costs = upgradeCosts(u.id), cost = upgradeNextCost(u.id), maxed = cost === null, open = upgradeOpen(u.id), afford = !maxed && open && D.embers >= cost;
     const flash = G.hubFlash && G.hubFlash.id === u.id ? Math.max(0, 1 - G.hubFlash.t / 0.6) : 0;
     roundRectPath(ctx, x, y, cw, ch, 12);
     ctx.fillStyle = 'rgba(18,13,34,0.92)'; ctx.fill();
     ctx.lineWidth = 1.5 + flash * 2; ctx.strokeStyle = flash > 0 ? `rgba(${u.fam},${0.5 + flash * 0.5})` : maxed ? `rgba(${u.fam},0.55)` : 'rgba(130,110,210,0.35)'; ctx.stroke();
-    drawUpgradeIcon(u.id, x + 30, y + 30, 17, u.fam);
-    text(u.name, x + 58, y + 24, 16, '#ffffff', 'left', '700');
+    ctx.save(); if (!open) ctx.globalAlpha = 0.5;
+    drawUpgradeIcon(u.id, x + 28, y + 25, 15, u.fam);
+    text(u.name, x + 54, y + 20, 16, '#ffffff', 'left', '700');
     // tier pips
     for (let k = 0; k < costs.length; k++) {
-      drawDiamond(x + 64 + k * 15, y + 43, 5);
+      drawDiamond(x + 60 + k * 15, y + 36, 5);
       ctx.fillStyle = k < tier ? `rgb(${u.fam})` : 'rgba(255,255,255,0.08)'; ctx.fill();
       ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${u.fam},0.7)`; ctx.stroke();
     }
     ctx.font = `500 12px ${FONT_UI}`;
     const now = tier > 0 ? 'Now: ' + u.per(tier) : 'Not owned';
-    fitText(now, x + 16, y + 63, cw - 32, 12, tier > 0 ? COLORS.ui : COLORS.uiDim, 'left', '600');
-    if (!maxed) fitText('Next: ' + u.step(tier), x + 16, y + 79, cw - 32, 12, COLORS.uiDim, 'left', '500');
+    fitText(now, x + 14, y + 52, cw - 28, 12, tier > 0 ? COLORS.ui : COLORS.uiDim, 'left', '600');
+    if (!maxed) fitText('Next: ' + u.step(tier), x + 14, y + 66, cw - 28, 12, COLORS.uiDim, 'left', '500');
+    ctx.restore();
     // buy button (clear gap under the text block)
-    const bx = x + 16, by = y + ch - 34, bw = cw - 32, bh = 26;
-    if (maxed) {
+    const bx = x + 14, by = y + ch - 25, bw = cw - 28, bh = 20;
+    if (!open) {   // 0.97.29: a Pact gate (decision 001)
+      roundRectPath(ctx, bx, by, bw, bh, 7); ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(190,140,255,0.45)'; ctx.stroke();
+      text(`Win at Pact ${upgradeGate(u.id)} to unlock`, x + cw / 2, by + bh / 2 + 1, 12, '#d6b8ff', 'center', '800');
+    } else if (maxed) {
       text('MAXED', x + cw / 2, by + bh / 2 + 1, 12, `rgb(${u.fam})`, 'center', '800');
     } else {
       UI.buttons.push({ x: bx, y: by, w: bw, h: bh, onClick: () => buyUpgrade(u.id) });
@@ -13393,8 +13433,8 @@ function drawBoonPick() {
     const over = Input.mouseX >= x && Input.mouseX <= x + W && Input.mouseY >= y0 && Input.mouseY <= y0 + H;
     const hv = UI.hover['card' + i] = lerp(UI.hover['card' + i] || 0, over ? 1 : 0, 0.25);
     const y = y0 + (1 - easeOutBack(appear)) * 60 - hv * 8;
-    UI.buttons.push({ x, y: y0, w: W, h: H, onClick: () => choosePick(i) });
-    ctx.save(); ctx.globalAlpha = appear;
+    UI.buttons.push({ x, y: y0, w: W, h: H, onClick: () => o.banishing ? banishCard(i) : choosePick(i) });
+    ctx.save(); ctx.globalAlpha = appear * (o.banishing && !canBanish(c) ? 0.35 : 1);   // 0.97.29 Exile: only fresh boons can go
     if (c.replaces) drawReplaceBack(c, x, y0 + (1 - easeOutBack(appear)) * 60, W, H);   // 0.97.11: the old boon's card sticks out behind
     // 0.97.13 (Maciej: too many colours): the border alone shows the quality (thick, a soft glow in its colour, a drop
     // shadow for depth); the icon shows the family; everything else on the card is neutral.
@@ -13439,15 +13479,25 @@ function drawBoonPick() {
     else if (c.rarity === 3) drawTypePill('COMBO', x, y, W, edge);
     else if (up) drawTypePill('UPGRADE', x, y, W, edge);
     else if (!c.replaces) drawComboPairHint(c.id, x, y, W, H);   // 0.97.12: a REPLACES card uses that space for what it replaces (they overlapped)
+    if (o.banishing && canBanish(c)) {   // 0.97.29 Exile: the card you would banish
+      roundRectPath(ctx, x + 2, y + 2, W - 4, H - 4, 14); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,120,170,' + (0.5 + over * 0.5) + ')'; ctx.stroke();
+      roundRectPath(ctx, x + W / 2 - 60, y - 12, 120, 24, 8); ctx.fillStyle = 'rgba(60,14,36,0.97)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,120,170,0.8)'; ctx.stroke();
+      text('BANISH', x + W / 2, y + 1, 12, '#ffb0d0', 'center', '800');
+    }
     ctx.restore();
   });
-  const canReroll = G.rerolls > 0;
-  if (canReroll) UI.button('reroll', 420, 524, 200, 40, `Reroll (${G.rerolls})`, rerollBoons);
-  else { roundRectPath(ctx, 420, 524, 200, 40, 10); ctx.fillStyle = 'rgba(30,24,50,0.6)'; ctx.fill(); text('No rerolls left', 520, 545, 15, COLORS.uiDim, 'center', '600'); }
-  UI.button('skipBoon', 660, 524, 200, 40, `Skip (+${CONFIG.boons.skipEmbers} Embers)`, skipBoons);   // 0.97.10
+  const canReroll = G.rerolls > 0, exile = (G.banishMax || 0) > 0;   // 0.97.29: three buttons when Exile is owned
+  const bx = exile ? [300, 540, 780] : [420, 0, 660];
+  if (canReroll) UI.button('reroll', bx[0], 524, 200, 40, `Reroll (${G.rerolls})`, rerollBoons);
+  else { roundRectPath(ctx, bx[0], 524, 200, 40, 10); ctx.fillStyle = 'rgba(30,24,50,0.6)'; ctx.fill(); text('No rerolls left', bx[0] + 100, 545, 15, COLORS.uiDim, 'center', '600'); }
+  if (exile) {
+    if (G.banishes > 0) UI.button('banish', bx[1], 524, 200, 40, o.banishing ? 'Cancel banish' : `Banish (${G.banishes})`, () => { o.banishing = !o.banishing; Sfx.play('ui'); });
+    else { roundRectPath(ctx, bx[1], 524, 200, 40, 10); ctx.fillStyle = 'rgba(30,24,50,0.6)'; ctx.fill(); text('No banishes left', bx[1] + 100, 545, 15, COLORS.uiDim, 'center', '600'); }
+  }
+  UI.button('skipBoon', bx[2], 524, 200, 40, `Skip (+${CONFIG.boons.skipEmbers} Embers)`, skipBoons);   // 0.97.10
   text(canReroll ? `${G.rerolls} reroll${G.rerolls === 1 ? '' : 's'} left for this run · free, they do not refill until the next run`
     : 'Rerolls refill at the start of each run (Fortune adds more)', 640, 582, 12, COLORS.uiDim, 'center', '600');
-  text('1 / 2 / 3 to choose  ·  R to reroll  ·  X to skip', 640, 604, 12, COLORS.uiDim, 'center', '500');
+  text(o.banishing ? 'Click a new boon to banish it from this run  ·  B or Esc to cancel' : exile ? '1 / 2 / 3 to choose  ·  R to reroll  ·  B to banish  ·  X to skip' : '1 / 2 / 3 to choose  ·  R to reroll  ·  X to skip', 640, 604, 12, o.banishing ? '#ffb0d0' : COLORS.uiDim, 'center', '500');
   drawBoonBar();   // owned boons stay readable (and hoverable) above the dim overlay
   if (o.confirm !== undefined && o.confirm !== null) drawSwapConfirm(o);
   else drawHelpTip();
@@ -14337,7 +14387,7 @@ window.HD = {
   step(n = 1) { for (let i = 0; i < n; i++) update(DT); },
   spawn(type) { if (type === 'swarmer') queuePack(0); else queueSpawn(type, 0); },
   pickBoon, rerollBoons, skipBoons, openBoonPick, BOONS,
-  Save, buyUpgrade, setWeapon, goHub, abandonRun, applyMeta, UPGRADES, Bot, UI,
+  Save, buyUpgrade, setWeapon, goHub, abandonRun, applyMeta, UPGRADES, Bot, UI, banishCard, upgradeOpen, pactBestWon,   // 0.97.29
   Pact, PACT, setPactRank, clearPact, pactLevel, pactUnlocked, RunLog,
   Lab, LAB_ON, LAB_STAGES, labStart, labBench, labTick, labRunsFor, labStageRoom, labReplayBuild, startGame,   // 0.97.26
   renderOnce() { render(1); },

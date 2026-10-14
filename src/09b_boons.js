@@ -108,8 +108,8 @@ function recalcStats() {
 
 function rarityWeights() {
   const B = CONFIG.boons, depth = pr('scarce') ? 0 : Math.max(0, G.combatCleared);   // 0.97.23: Scarce Gifts keeps rarity flat
-  const rare = B.rarities[1].weight + B.rareGainPerChamber * depth + (G.metaKeen || 0) * 4;
-  const epic = B.rarities[2].weight + B.epicGainPerChamber * depth + (G.metaKeen || 0) * 2;
+  const rare = B.rarities[1].weight + B.rareGainPerChamber * depth;
+  const epic = B.rarities[2].weight + B.epicGainPerChamber * depth;
   const common = Math.max(10, 100 - rare - epic);
   return [[0, common], [1, rare], [2, epic]];
 }
@@ -151,7 +151,8 @@ function fillCard(picks, exclude) {
 function rollOffers(exclude = []) {
   const taken = new Set(G.boons.map(b => b.id)), cd = G.boonCd || {};
   // fresh: not owned, not on this screen (reroll), not sitting out after being turned down (0.97.16)
-  const pool = BOONS.filter(b => !b.combo && !taken.has(b.id) && !exclude.includes(b.id) && !(cd[b.id] > 0));
+  const ban = G.banished || [];   // 0.97.29: Exile
+  const pool = BOONS.filter(b => !b.combo && !taken.has(b.id) && !exclude.includes(b.id) && !(cd[b.id] > 0) && !ban.includes(b.id));
   let picks = [];
   const bag = pool.slice();
   while (picks.length < 3 && bag.length) picks.push(rolledBoon(bag.splice(Math.floor(G.rng.next() * bag.length), 1)[0]));
@@ -175,7 +176,7 @@ function rollOffers(exclude = []) {
     const f = fillCard(picks, exclude);
     if (f) { picks.push(f); continue; }
     if (spare.length) { picks.push(spare.pop()); continue; }
-    const rest = BOONS.filter(b => !b.combo && !taken.has(b.id) && !picks.some(c => c.id === b.id));
+    const rest = BOONS.filter(b => !b.combo && !taken.has(b.id) && !picks.some(c => c.id === b.id) && !ban.includes(b.id));
     if (!rest.length) break;
     const last = rolledBoon(rest[Math.floor(G.rng.next() * rest.length)]); last.fill = true; picks.push(last);
   }
@@ -254,6 +255,24 @@ function rerollBoons() {
   G.boonOffer.cards = rollOffers(G.boonOffer.cards.flatMap(c => c.aug ? [c.id, c.aug] : [c.id]));
   G.boonOffer.t = 0;
   Sfx.play('ui');
+}
+// 0.97.29 Exile (hub): banish a fresh boon's card: that boon leaves this run's pool and the card is dealt again
+const canBanish = c => !!c && !c.aug && c.upgrade === undefined && c.rarity !== 3;
+function banishCard(i) {
+  const o = G.boonOffer;
+  if (!o || !(G.banishes > 0) || !canBanish(o.cards[i])) return false;
+  const c = o.cards[i];
+  G.banishes--; (G.banished || (G.banished = [])).push(c.id);
+  RunLog.ev('banish:' + c.id);
+  const taken = new Set(G.boons.map(b => b.id)), cd = G.boonCd || {}, onScreen = o.cards.map(x => x.id);
+  const pool = BOONS.filter(b => !b.combo && !taken.has(b.id) && !onScreen.includes(b.id) && !G.banished.includes(b.id) && !(cd[b.id] > 0));
+  let nc = pool.length ? rolledBoon(pool[Math.floor(G.rng.next() * pool.length)]) : fillCard(o.cards.filter((x, j) => j !== i), onScreen);
+  if (nc) o.cards[i] = nc; else o.cards.splice(i, 1);
+  o.banishing = false;
+  toast(`${BOON_BY_ID[c.id].name} banished for this run`);
+  Sfx.play('ui');
+  if (!o.cards.length) skipBoons();
+  return true;
 }
 // 0.97.10: turn the offer down (button or X) for a few carried Embers; nothing changes in your build.
 function skipBoons() {

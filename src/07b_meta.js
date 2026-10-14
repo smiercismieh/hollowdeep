@@ -8,10 +8,16 @@ const UPGRADES = [
   { id: 'quickdash', name: 'Quick Dash', fam: '95,243,255', per: t => `−${Math.round(CONFIG.meta.quickDashRecharge * 100 * t)}% dash recharge`, step: () => `−${Math.round(CONFIG.meta.quickDashRecharge * 100)}% dash recharge` },
   { id: 'secondchance', name: 'Second Chance', fam: '255,214,110', per: () => `Revive once per run at ${Math.round(CONFIG.meta.reviveHpPct * 100)}% HP`, step: () => `Revive once per run at ${Math.round(CONFIG.meta.reviveHpPct * 100)}% HP` },
   { id: 'fortune', name: 'Fortune', fam: '255,225,77', per: t => `+${t} boon reroll${t > 1 ? 's' : ''} per run`, step: () => '+1 boon reroll per run' },
-  { id: 'keeneye', name: 'Keen Eye', fam: '199,125,255', per: t => `Rare +${4 * t}, Epic +${2 * t} offer weight`, step: () => 'Better Rare and Epic odds' },
   { id: 'arsenal', name: 'Arsenal', fam: '143,216,255', per: () => 'The Bow is unlocked', step: () => 'Unlocks the Bow' },
   { id: 'sorcery', name: 'Sorcery', fam: '190,140,255', per: () => 'The Staff is unlocked', step: () => 'Unlocks the Staff' },
+  // 0.97.29 (decision 001): run-changing upgrades instead of Keen Eye; a Pact gate (CONFIG.meta.pactGate) opens them
+  { id: 'augury', name: 'Augury', fam: '199,125,255', per: t => `Augment cards ${Math.round((CONFIG.boons.augmentChance + CONFIG.meta.auguryAug * t) * 100)}% per offer`, step: () => `Augment cards +${Math.round(CONFIG.meta.auguryAug * 100)}% per offer` },
+  { id: 'exile', name: 'Exile', fam: '255,120,170', per: t => `Banish ${CONFIG.meta.exileBanish * t} boon${CONFIG.meta.exileBanish * t > 1 ? 's' : ''} per run from offers`, step: () => `+${CONFIG.meta.exileBanish} banish per run (boon picks)` },
 ];
+// 0.97.29: the highest Pact level won with any weapon (records in the Pact's own key), -1 = no victory yet
+function pactBestWon() { let b = -1; if (Pact.data) for (const w in Pact.data.best) b = Math.max(b, Pact.data.best[w].lv); return b; }
+const upgradeGate = id => (CONFIG.meta.pactGate || {})[id] || 0;
+const upgradeOpen = id => !upgradeGate(id) || pactBestWon() >= upgradeGate(id);
 // Weapons and the upgrade that unlocks each (0.96: the Staff takes the 9th slot).
 const WEAPON_UNLOCK = { blade: null, bow: 'arsenal', staff: 'sorcery' };
 function weaponUnlocked(w, ups) {
@@ -104,7 +110,7 @@ function upgradeTier(id) { return (Save.data && Save.data.upgrades[id]) || 0; }
 function upgradeNextCost(id) { const c = upgradeCosts(id), t = upgradeTier(id); return t < c.length ? c[t] : null; }
 function buyUpgrade(id) {
   const cost = upgradeNextCost(id);
-  if (cost === null || Save.data.embers < cost) { Sfx.play('block'); return false; }
+  if (cost === null || Save.data.embers < cost || !upgradeOpen(id)) { Sfx.play('block'); return false; }
   Save.data.embers -= cost;
   Save.data.upgrades[id] = upgradeTier(id) + 1;
   Save.write();
@@ -124,7 +130,8 @@ function applyMeta() {
   G.metaMove = 1 + t('swiftness') * M.swiftMove;
   G.metaDashRecharge = 1 - t('quickdash') * M.quickDashRecharge;
   G.revivesLeft = t('secondchance');
-  G.metaKeen = t('keeneye');
+  G.metaAug = t('augury') * M.auguryAug;   // 0.97.29
+  G.banishes = G.banishMax = t('exile') * M.exileBanish; G.banished = [];   // 0.97.29: Exile
   G.weapon = G.lab && G.lab.opts.weapon ? G.lab.opts.weapon : weaponUnlocked(Save.data.weapon) ? Save.data.weapon : 'blade';   // 0.97.26: a Lab run names its weapon
 }
 // Moves the run's Embers into the bank exactly once per run (death, victory or abandon).

@@ -118,13 +118,17 @@ const CONFIG = {
 
   meta: {
     saveKey: 'hollowdeep.save.v1',
-    saveVersion: 4,   // a save with another version is incompatible: progress restarts (settings are kept). 4 = 0.97.18 (Maciej: playtests of the new boon powers start from a fresh save)
-    resetNote: ['This version changed the boons (slots, weaker Passives),', 'so your old save was retired for a clean test.', 'Progress starts fresh. Your settings and run log were kept.'],   // the one-time notice on the title (3 lines)
-    // Ember cost per tier. A won 3-biome run banks ~730-770 Embers (Maciej 0.81, blade and bow).
-    // 0.82: every cost ×1.5 (list 2460 -> 3710, about 5 wins). First tiers stay cheap.
-    upgrades: { vigor: [25, 60, 120, 205, 300], might: [30, 85, 165, 270, 405], swiftness: [40, 115, 240], quickdash: [40, 115, 240],
-      secondchance: [375], fortune: [70, 240], keeneye: [45, 135, 255], arsenal: [135], sorcery: [135] },   // sorcery (0.96): unlocks the Staff
+    saveVersion: 5,   // a save with another version is incompatible: progress restarts (settings are kept). 4 = 0.97.18 (fresh save for the new boon powers); 5 = 0.97.29 (night 2026-10-15: the hub that changes the run, decision 001)
+    resetNote: ['This version rebuilt the upgrades in the hub', '(fewer flat bonuses, new run-changing ones, Pact unlocks),', 'so your old save was retired. Pact records, settings and the run log were kept.'],   // the one-time notice on the title (3 lines)
+    // Ember cost per tier. A won run banks ~1500-1750 Embers at Pact 0 (logs 0.97.4-0.97.23).
+    // 0.97.29 (decision 001): flat bonuses capped (Might / Vigor 3, Swiftness / Quick Dash 2), Keen Eye gone, Augury and Exile new;
+    // the whole hub 4530 (E2 adds Shard Purse and Wider Stock: ~7080), about 5-8 runs of a good player at Pact 0 (guessed)
+    upgrades: { vigor: [40, 120, 240], might: [50, 150, 300], swiftness: [60, 180], quickdash: [60, 180],
+      secondchance: [500], fortune: [100, 300], arsenal: [150], sorcery: [150], augury: [250, 600], exile: [300, 800] },
+    pactGate: { augury: 2, exile: 4 },   // 0.97.29: buyable only after a victory at this Pact level or higher (any weapon)
     vigorHp: 10, mightDmg: 0.05, swiftMove: 0.04, quickDashRecharge: 0.10, reviveHpPct: 0.5, reviveInvuln: 2.0,
+    auguryAug: 0.05,   // Augury: + this augment-card chance per tier (base CONFIG.boons.augmentChance 0.25)
+    exileBanish: 1,    // Exile: banishes per run per tier (a banished boon leaves this run's pool; its card is dealt again)
   },
 
   boss: {

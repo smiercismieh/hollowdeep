@@ -362,8 +362,8 @@ function drawBoonPick() {
     const over = Input.mouseX >= x && Input.mouseX <= x + W && Input.mouseY >= y0 && Input.mouseY <= y0 + H;
     const hv = UI.hover['card' + i] = lerp(UI.hover['card' + i] || 0, over ? 1 : 0, 0.25);
     const y = y0 + (1 - easeOutBack(appear)) * 60 - hv * 8;
-    UI.buttons.push({ x, y: y0, w: W, h: H, onClick: () => choosePick(i) });
-    ctx.save(); ctx.globalAlpha = appear;
+    UI.buttons.push({ x, y: y0, w: W, h: H, onClick: () => o.banishing ? banishCard(i) : choosePick(i) });
+    ctx.save(); ctx.globalAlpha = appear * (o.banishing && !canBanish(c) ? 0.35 : 1);   // 0.97.29 Exile: only fresh boons can go
     if (c.replaces) drawReplaceBack(c, x, y0 + (1 - easeOutBack(appear)) * 60, W, H);   // 0.97.11: the old boon's card sticks out behind
     // 0.97.13 (Maciej: too many colours): the border alone shows the quality (thick, a soft glow in its colour, a drop
     // shadow for depth); the icon shows the family; everything else on the card is neutral.
@@ -408,15 +408,25 @@ function drawBoonPick() {
     else if (c.rarity === 3) drawTypePill('COMBO', x, y, W, edge);
     else if (up) drawTypePill('UPGRADE', x, y, W, edge);
     else if (!c.replaces) drawComboPairHint(c.id, x, y, W, H);   // 0.97.12: a REPLACES card uses that space for what it replaces (they overlapped)
+    if (o.banishing && canBanish(c)) {   // 0.97.29 Exile: the card you would banish
+      roundRectPath(ctx, x + 2, y + 2, W - 4, H - 4, 14); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,120,170,' + (0.5 + over * 0.5) + ')'; ctx.stroke();
+      roundRectPath(ctx, x + W / 2 - 60, y - 12, 120, 24, 8); ctx.fillStyle = 'rgba(60,14,36,0.97)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,120,170,0.8)'; ctx.stroke();
+      text('BANISH', x + W / 2, y + 1, 12, '#ffb0d0', 'center', '800');
+    }
     ctx.restore();
   });
-  const canReroll = G.rerolls > 0;
-  if (canReroll) UI.button('reroll', 420, 524, 200, 40, `Reroll (${G.rerolls})`, rerollBoons);
-  else { roundRectPath(ctx, 420, 524, 200, 40, 10); ctx.fillStyle = 'rgba(30,24,50,0.6)'; ctx.fill(); text('No rerolls left', 520, 545, 15, COLORS.uiDim, 'center', '600'); }
-  UI.button('skipBoon', 660, 524, 200, 40, `Skip (+${CONFIG.boons.skipEmbers} Embers)`, skipBoons);   // 0.97.10
+  const canReroll = G.rerolls > 0, exile = (G.banishMax || 0) > 0;   // 0.97.29: three buttons when Exile is owned
+  const bx = exile ? [300, 540, 780] : [420, 0, 660];
+  if (canReroll) UI.button('reroll', bx[0], 524, 200, 40, `Reroll (${G.rerolls})`, rerollBoons);
+  else { roundRectPath(ctx, bx[0], 524, 200, 40, 10); ctx.fillStyle = 'rgba(30,24,50,0.6)'; ctx.fill(); text('No rerolls left', bx[0] + 100, 545, 15, COLORS.uiDim, 'center', '600'); }
+  if (exile) {
+    if (G.banishes > 0) UI.button('banish', bx[1], 524, 200, 40, o.banishing ? 'Cancel banish' : `Banish (${G.banishes})`, () => { o.banishing = !o.banishing; Sfx.play('ui'); });
+    else { roundRectPath(ctx, bx[1], 524, 200, 40, 10); ctx.fillStyle = 'rgba(30,24,50,0.6)'; ctx.fill(); text('No banishes left', bx[1] + 100, 545, 15, COLORS.uiDim, 'center', '600'); }
+  }
+  UI.button('skipBoon', bx[2], 524, 200, 40, `Skip (+${CONFIG.boons.skipEmbers} Embers)`, skipBoons);   // 0.97.10
   text(canReroll ? `${G.rerolls} reroll${G.rerolls === 1 ? '' : 's'} left for this run · free, they do not refill until the next run`
     : 'Rerolls refill at the start of each run (Fortune adds more)', 640, 582, 12, COLORS.uiDim, 'center', '600');
-  text('1 / 2 / 3 to choose  ·  R to reroll  ·  X to skip', 640, 604, 12, COLORS.uiDim, 'center', '500');
+  text(o.banishing ? 'Click a new boon to banish it from this run  ·  B or Esc to cancel' : exile ? '1 / 2 / 3 to choose  ·  R to reroll  ·  B to banish  ·  X to skip' : '1 / 2 / 3 to choose  ·  R to reroll  ·  X to skip', 640, 604, 12, o.banishing ? '#ffb0d0' : COLORS.uiDim, 'center', '500');
   drawBoonBar();   // owned boons stay readable (and hoverable) above the dim overlay
   if (o.confirm !== undefined && o.confirm !== null) drawSwapConfirm(o);
   else drawHelpTip();

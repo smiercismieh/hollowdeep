@@ -167,7 +167,7 @@ const augsFor = boonId => AUGMENTS.filter(a => a.boon === boonId);
 function rollAugment(exclude = [], force = false) {   // force (0.97.16): no chance roll (thin-pool fill)
   const opts = [];
   for (const b of G.boons) for (const a of augsFor(b.id)) if (!(b.augs || []).includes(a.id) && !exclude.includes(a.id) && (!a.weapons || a.weapons.includes(G.weapon))) opts.push(a);
-  if (!opts.length || (!force && !G.rng.chance(CONFIG.boons.augmentChance))) return null;
+  if (!opts.length || (!force && !G.rng.chance(CONFIG.boons.augmentChance + (G.metaAug || 0)))) return null;
   return opts[Math.floor(G.rng.next() * opts.length)];
 }
 function applyAugments(s) {

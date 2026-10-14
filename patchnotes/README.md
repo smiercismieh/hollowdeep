@@ -6,6 +6,7 @@ Techniczny opis zmian (po angielsku): `docs/CHANGELOG.md`. Lista do sprawdzenia 
 
 | Wersja | Temat |
 |---|---|
+| [0.97.29](v0.97.29.md) | Noc E1: hub 12 miejsc, mniej płaskich bonusów, nowe Augury i Exile (za Pakt 2 / 4), reset save'a 5 |
 | [0.97.28](v0.97.28.md) | Tryby zabarwienia (dokładne / 60 Hz / pół rozdzielczości / oba) i bench Tint A/B w Labie |
 | [0.97.27](v0.97.27.md) | Zabarwienie zamrożonych / podpalonych wrogów jak w 0.97.24 (cofnięte 0.97.25); bench: kolumna tint, scena Frost crowd |
 | [0.97.26](v0.97.26.md) | Lab (`?lab=1`): bench wydajności na stałych scenach, start od biomu / bossa z buildem wygenerowanym albo z logu |

@@ -4,6 +4,13 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
+### 0.97.29 – noc: hub zmieniający run (E1), reset save'a
+- [ ] Reset save'a (wersja 5): komunikat na tytule czytelny, 3 linie mieszczą się w ramce; rekordy Paktu (ramka w hubie) zostały.
+- [ ] Hub 3 × 4: czy kafelki są czytelne (mniejsze niż dotąd), czy „Win at Pact N to unlock” jasno mówi, co zrobić?
+- [ ] Ceny: ile runów do wykupienia całego huba (cel 5–8 runów dobrego gracza; dziś 2.4 wygranej)? Czy po 2–3 wygranych jest jeszcze na co zbierać?
+- [ ] Exile (po wygranej na Pakcie 4): przycisk Banish / klawisz B na wyborze boona, klik w kartę nowego boona. Czy banicja zmienia Twoje buildy (np. wyrzucenie pasywki, której nigdy nie bierzesz)?
+- [ ] Augury: czy częstsze augmenty (30–35%) czuć w runie?
+
 ### 0.97.28 – tryby zabarwienia (Tint A/B)
 - [ ] Lab > **Tint A/B** (ok. 7 min, Frame cap Off, ręce z dala), potem eksport. Tabela: Kiln i dwór w 4 trybach; najważniejsze kolumny JS95, p99 i FPS.
 - [ ] Wygląd: Lab > Boss Kiln (albo Start of Court), w wierszu Tint wybierz „60 Hz”, potem „Half res”, potem „60 Hz + half”; zamroź Kilna frost novą (Staff / Glacial Step albo dowolny mróz). Czy któryś tryb wygląda gorzej niż „exact”? 60 Hz: kolor może minimalnie nie nadążać za ruchem; half res: miększa krawędź.

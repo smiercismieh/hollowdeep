@@ -39,9 +39,11 @@ window.addEventListener('keydown', e => {
   else if (c === 'Enter' && G.state === 'hub' && !G.hubConfirm) startGame();
   if (c === 'Escape' && G.state === 'hub' && G.hubConfirm) G.hubConfirm = false;
   if (G.state === 'boon' && G.boonOffer && G.boonOffer.t > 0.25) {
-    if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3') { Sfx.play('ui'); choosePick(+c.slice(5) - 1); return; }   // 0.97.19: the first swap asks once
+    if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3') { Sfx.play('ui'); if (G.boonOffer.banishing) banishCard(+c.slice(5) - 1); else choosePick(+c.slice(5) - 1); return; }   // 0.97.19: the first swap asks once; 0.97.29: or banishes
     const asking = G.boonOffer.confirm !== undefined && G.boonOffer.confirm !== null;
     if (c === 'Escape' && asking) G.boonOffer.confirm = null;
+    if (c === 'Escape' && G.boonOffer.banishing) G.boonOffer.banishing = false;   // 0.97.29 Exile
+    if (c === 'KeyB' && !asking && G.banishes > 0) { G.boonOffer.banishing = !G.boonOffer.banishing; Sfx.play('ui'); }
     if (c === 'KeyR' && !asking) rerollBoons();
     if (c === 'KeyX' && !asking) skipBoons();   // 0.97.10
   }

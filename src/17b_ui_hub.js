@@ -13,7 +13,10 @@ function drawUpgradeIcon(id, x, y, s, rgb) {
     case 'quickdash': ctx.moveTo(-k, 0); ctx.lineTo(k * 0.4, 0); ctx.moveTo(-k * 0.6, -k * 0.6); ctx.lineTo(k * 0.2, -k * 0.6); ctx.moveTo(-k * 0.6, k * 0.6); ctx.lineTo(k * 0.2, k * 0.6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(k * 0.4, -k * 0.5); ctx.lineTo(k, 0); ctx.lineTo(k * 0.4, k * 0.5); ctx.closePath(); ctx.fill(); break;
     case 'secondchance': ctx.arc(0, -k * 0.45, k * 0.45, 0, TAU); ctx.moveTo(0, 0); ctx.lineTo(0, k); ctx.moveTo(-k * 0.6, k * 0.3); ctx.lineTo(k * 0.6, k * 0.3); ctx.stroke(); break;
     case 'fortune': ctx.moveTo(k * 0.6, -k * 0.2); ctx.arc(0, -k * 0.2, k * 0.6, 0, Math.PI * 1.6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-k * 0.2, -k * 0.95); ctx.lineTo(-k * 0.65, -k * 0.6); ctx.lineTo(-k * 0.1, -k * 0.45); ctx.fill(); ctx.beginPath(); ctx.arc(0, k * 0.65, k * 0.18, 0, TAU); ctx.fill(); break;
-    case 'keeneye': ctx.moveTo(-k, 0); ctx.quadraticCurveTo(0, -k, k, 0); ctx.quadraticCurveTo(0, k, -k, 0); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, k * 0.32, 0, TAU); ctx.fill(); break;
+    case 'augury': ctx.moveTo(-k, 0); ctx.quadraticCurveTo(0, -k, k, 0); ctx.quadraticCurveTo(0, k, -k, 0); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, k * 0.32, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(0, -k * 1.05); ctx.lineTo(0, -k * 0.7); ctx.moveTo(-k * 0.7, -k * 0.85); ctx.lineTo(-k * 0.5, -k * 0.6); ctx.moveTo(k * 0.7, -k * 0.85); ctx.lineTo(k * 0.5, -k * 0.6); ctx.stroke(); break;   // 0.97.29: an eye with rays
+    case 'exile': ctx.rect(-k * 0.55, -k * 0.75, k * 1.1, k * 1.5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-k, k); ctx.lineTo(k, -k); ctx.stroke(); break;   // 0.97.29: a struck-through card
+    case 'purse': ctx.moveTo(-k * 0.7, -k * 0.2); ctx.lineTo(0, -k); ctx.lineTo(k * 0.7, -k * 0.2); ctx.lineTo(0, k); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-k * 0.7, -k * 0.2); ctx.lineTo(k * 0.7, -k * 0.2); ctx.stroke(); break;   // E2: a shard
+    case 'stock': for (let i = 0; i < 4; i++) { ctx.rect(-k + i * k * 0.52, -k * 0.35, k * 0.4, k * 0.7); } ctx.stroke(); break;   // E2: four wares
     case 'sorcery': ctx.arc(0, 0, k * 0.95, 0, TAU); for (let i = 0; i <= 3; i++) { const q = -Math.PI / 2 + i * TAU / 3; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(q) * k * 0.95, Math.sin(q) * k * 0.95); } ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, k * 0.2, 0, TAU); ctx.fill(); break;
     case 'arsenal': ctx.arc(-k * 0.5, 0, k, -1.1, 1.1); ctx.moveTo(-k * 0.5 + Math.cos(1.1) * k, -Math.sin(1.1) * k); ctx.lineTo(-k * 0.5 + Math.cos(1.1) * k, Math.sin(1.1) * k); ctx.moveTo(-k * 0.6, 0); ctx.lineTo(k * 0.9, 0); ctx.stroke(); break;
   }
@@ -108,29 +111,34 @@ function drawHub() {
   drawEmberPill(1236, 32, D.embers, 'EMBERS');
   // --- upgrades grid ---
   text('PERMANENT UPGRADES', 60, 172, 12, COLORS.cyan, 'left', '800');
-  const cw = 244, ch = 130, gap = 12, x0 = 60, y0 = 186;
+  const cw = 244, ch = 104, gap = 10, x0 = 60, y0 = 184;   // 0.97.29: 3 x 4 (12 upgrades), floor 184-640
   UPGRADES.forEach((u, i) => {
     const x = x0 + (i % 3) * (cw + gap), y = y0 + Math.floor(i / 3) * (ch + gap);
-    const tier = upgradeTier(u.id), costs = upgradeCosts(u.id), cost = upgradeNextCost(u.id), maxed = cost === null, afford = !maxed && D.embers >= cost;
+    const tier = upgradeTier(u.id), costs = upgradeCosts(u.id), cost = upgradeNextCost(u.id), maxed = cost === null, open = upgradeOpen(u.id), afford = !maxed && open && D.embers >= cost;
     const flash = G.hubFlash && G.hubFlash.id === u.id ? Math.max(0, 1 - G.hubFlash.t / 0.6) : 0;
     roundRectPath(ctx, x, y, cw, ch, 12);
     ctx.fillStyle = 'rgba(18,13,34,0.92)'; ctx.fill();
     ctx.lineWidth = 1.5 + flash * 2; ctx.strokeStyle = flash > 0 ? `rgba(${u.fam},${0.5 + flash * 0.5})` : maxed ? `rgba(${u.fam},0.55)` : 'rgba(130,110,210,0.35)'; ctx.stroke();
-    drawUpgradeIcon(u.id, x + 30, y + 30, 17, u.fam);
-    text(u.name, x + 58, y + 24, 16, '#ffffff', 'left', '700');
+    ctx.save(); if (!open) ctx.globalAlpha = 0.5;
+    drawUpgradeIcon(u.id, x + 28, y + 25, 15, u.fam);
+    text(u.name, x + 54, y + 20, 16, '#ffffff', 'left', '700');
     // tier pips
     for (let k = 0; k < costs.length; k++) {
-      drawDiamond(x + 64 + k * 15, y + 43, 5);
+      drawDiamond(x + 60 + k * 15, y + 36, 5);
       ctx.fillStyle = k < tier ? `rgb(${u.fam})` : 'rgba(255,255,255,0.08)'; ctx.fill();
       ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${u.fam},0.7)`; ctx.stroke();
     }
     ctx.font = `500 12px ${FONT_UI}`;
     const now = tier > 0 ? 'Now: ' + u.per(tier) : 'Not owned';
-    fitText(now, x + 16, y + 63, cw - 32, 12, tier > 0 ? COLORS.ui : COLORS.uiDim, 'left', '600');
-    if (!maxed) fitText('Next: ' + u.step(tier), x + 16, y + 79, cw - 32, 12, COLORS.uiDim, 'left', '500');
+    fitText(now, x + 14, y + 52, cw - 28, 12, tier > 0 ? COLORS.ui : COLORS.uiDim, 'left', '600');
+    if (!maxed) fitText('Next: ' + u.step(tier), x + 14, y + 66, cw - 28, 12, COLORS.uiDim, 'left', '500');
+    ctx.restore();
     // buy button (clear gap under the text block)
-    const bx = x + 16, by = y + ch - 34, bw = cw - 32, bh = 26;
-    if (maxed) {
+    const bx = x + 14, by = y + ch - 25, bw = cw - 28, bh = 20;
+    if (!open) {   // 0.97.29: a Pact gate (decision 001)
+      roundRectPath(ctx, bx, by, bw, bh, 7); ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(190,140,255,0.45)'; ctx.stroke();
+      text(`Win at Pact ${upgradeGate(u.id)} to unlock`, x + cw / 2, by + bh / 2 + 1, 12, '#d6b8ff', 'center', '800');
+    } else if (maxed) {
       text('MAXED', x + cw / 2, by + bh / 2 + 1, 12, `rgb(${u.fam})`, 'center', '800');
     } else {
       UI.buttons.push({ x: bx, y: by, w: bw, h: bh, onClick: () => buyUpgrade(u.id) });
