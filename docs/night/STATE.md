@@ -10,7 +10,7 @@
 - [x] 0. Repo, gałąź, wznowienia, lektura docs
 - [x] 1. Rada: `docs/council/` (5 person)
 - [ ] A. E: hub i ekonomia: rada → decyzja 001 (zrobione) → E1 0.97.29 (zrobione) → E2 0.97.30 (zrobione) → E3 wstrzymane (aneks decyzji 001, DO DECYZJI MAĆKA). FAZA A ZAMKNIĘTA
-- [ ] B. F: warianty broni
+- [x] B. F: warianty broni (decyzja 002, 0.97.31)
 - [ ] C. D.2: Wrathful Lords III
 - [ ] D. (opcjonalnie) karta wyniku / seed tygodnia / siatka celów
 - [ ] Koniec: REPORT.md, NEXT_PROMPT.md, project_write, usunięcie wznowień
@@ -23,12 +23,14 @@ UWAGA: proxy sesji odrzuca push tagów (HTTP 403, także przez API). Tagi są ty
 |---|---|---|
 | 0.97.29 | a5879e2 | E1: hub 12 miejsc, Augury, Exile, bramki Paktu, saveVersion 5 |
 | 0.97.30 | dd0ceda | E2: Odłamki + Kuźnia, Shard Purse, Wider Stock |
+| 0.97.31 | 9f79563 | F: warianty Riposte / Volley / Glyphs, odblokowanie Pakt 2 |
 
 ## Następne
 
-Faza B (F, warianty broni): rada → decyzja 002 → build 0.97.31.
+Faza C (D.2, Wrathful Lords III): rada → decyzja 003 → build 0.97.32.
 
 ## Otwarte decyzje / DO DECYZJI MAĆKA
 
 - Mnożnik Emberów Paktu 0.10 → 0.03 i boss ×1.35 tylko na Embery z biomu (Tomasz, decyzja 001).
+- Riposte: odbijanie sparowanych pocisków; augment do puli za pierwszą wygraną wariantem (Kuba).
 - Krzywa Paktu 0 (aneks decyzji 001): (a) globalnie / (b) balans broni 0.98 / (c) tylko Pakt.
