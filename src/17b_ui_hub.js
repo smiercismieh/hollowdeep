@@ -205,7 +205,8 @@ function drawHub() {
   const wk = pactUnlocked();   // 0.97.36: the Weekly Descent (07e), after the first victory
   UI.button('descend', wx, 556, wk ? ww - 120 : ww, 60, pactUnlocked() && pactLevel() ? `Descend  ·  Pact ${pactLevel()}` : 'Descend', startGame, true);
   if (wk) UI.button('weekly', wx + ww - 110, 556, 110, 60, 'Weekly', () => { G.weekOpen = true; G.pactOpen = false; Sfx.play('ui'); });
-  text('Enter to descend', wx + ww / 2, 634, 11, COLORS.uiDim, 'center', '600');
+  const ngo = pactUnlocked() ? nextGoal() : null;   // 0.97.37: one line with the next goal (decision 004, Ola); the grid is on the Pact screen
+  fitText(ngo ? `Enter to descend  ·  Next goal: ${ngo.row.name} at Pact ${ngo.step}` : 'Enter to descend', wx + ww / 2, 634, ww, 11, ngo ? '#ffe08a' : COLORS.uiDim, 'center', '600');
   // --- footer: reset + title ---
   // utilities on the bottom wall strip (656-720), the floor is kept for upgrades and weapons
   UI.button('title2', 60, 671, 120, 34, 'Menu', quitToTitle);

@@ -6,6 +6,7 @@ Techniczny opis zmian (po angielsku): `docs/CHANGELOG.md`. Lista do sprawdzenia 
 
 | Wersja | Temat |
 |---|---|
+| [0.97.37](v0.97.37.md) | Tura 2: podpowiedź o Kuźni, „Next goal” pod Descend, Codex |
 | [0.97.36](v0.97.36.md) | Tura 2: Weekly Descent – wspólny run tygodnia do porównań ze znajomymi |
 | [0.97.35](v0.97.35.md) | Tura 2: Lab – wariant broni dla startu od etapu, bench Volley; poprawki echa Kinga |
 | [0.97.34](v0.97.34.md) | Tura 2: siatka celów (Goals na ekranie Paktu) |

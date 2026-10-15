@@ -92,6 +92,10 @@ const TIPS = {
     `Every boss you defeat multiplies the Embers you still carry by ×${CONFIG.run.bossEmberMult}.`,
     'Stand on the shrine to bank them: safe for good, but they stop growing.',
     'The anvil is the Forge: it sells for Shards, earned in chambers and lost when the run ends.'] },
+  forge: { panel: true, delay: 1.6, title: 'The Forge', lines: () => [   // 0.97.37: for players who saw the shrine tip before the Forge existed
+    'The anvil sells for Shards: a boon, tempering, an augment, healing, max HP, a reroll.',
+    `You earn Shards by clearing chambers (more in elite chambers, ${CONFIG.forge.boss} for a boss).`,
+    'They are lost when the run ends. Stand on the anvil to trade.'] },
   swap: { title: 'Swapping a slot boon' },
 };
 const DOOR_TIP = {
@@ -147,10 +151,10 @@ function bankRun(victory) {
   // a win banks everything carried; falling or abandoning keeps only a share
   const carried = G.runEmbers, kept = victory ? carried : Math.floor(carried * CONFIG.run.deathKeep);
   G.embersKept = kept; G.embersLost = carried - kept;
+  if (G.shards > 0) RunLog.ev('shardsLeft', G.shards);   // 0.97.30: unspent Shards are lost
   if (G.lab) { RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon')); return; }
   if (G.week) { weekRecordRun(victory); RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon')); return; }   // 0.97.36: the Weekly Descent banks nothing and sets no Pact record (07e)   // 0.97.26: a Lab run banks nothing, sets no record, counts in no stat (18b)
   const banked = pactEmbers(kept); G.embersPact = (G.embersPact || 0) + banked - kept;   // 0.97.23: the Pact multiplies banked Embers
-  if (G.shards > 0) RunLog.ev('shardsLeft', G.shards);   // 0.97.30: unspent Shards are lost
   pactRecordRun(victory);   // 0.97.23: the record for this weapon (before the log closes, so the log can note it)
   RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon'));
   const s = Save.data.stats;

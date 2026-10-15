@@ -81,6 +81,25 @@ def main(paths, full=False):
         if pc.get('lv'):   # 0.97.23: the Pact of the run (absent / lv 0 = the plain game)
             ranks = ' '.join(f"{k} {v}" for k, v in sorted((pc.get('ranks') or {}).items()))
             print(f"   pact {pc['lv']}: {ranks}  (+{pc.get('embers', 0)} Embers{', NEW RECORD' if pc.get('record') else ''})")
+        # 0.97.29-0.97.37 (night 2026-10-15): variant, weekly, Forge, Exile, Riposte, Volley, Glyphs, Lords III echoes
+        ev = {}
+        for x in r['rooms']:
+            for k, v in (x.get('ev') or {}).items():
+                ev[k] = ev.get(k, 0) + v
+        night = []
+        if r.get('variant'): night.append(f"variant {r['variant']}")
+        if r.get('week'): night.append(f"WEEKLY {r['week']}")
+        if ev.get('shards'): night.append(f"shards +{ev['shards']}" + (f", left {ev['shardsLeft']}" if ev.get('shardsLeft') else ''))
+        fb = {k[6:]: v for k, v in ev.items() if k.startswith('forge:')}
+        if fb or ev.get('forgeOpen'): night.append(f"forge opened {ev.get('forgeOpen', 0)}, bought {top(fb, 6) if fb else 'nothing'}")
+        bn = [k[7:] for k in ev if k.startswith('banish:')]
+        if bn: night.append('banished ' + ', '.join(bn))
+        for k in ('parry', 'parryMiss', 'riposte', 'recall', 'glyph', 'glyphBlast', 'glyphFade', 'resultCopied'):
+            if ev.get(k): night.append(f"{k} {ev[k]}")
+        ec = {k[5:]: v for k, v in ev.items() if k.startswith('echo:')}
+        if ec: night.append('echoes ' + top(ec, 4))
+        if night:
+            print('   night: ' + ' · '.join(night))
         for b in range(4):
             rooms = [x for x in r['rooms'] if x['b'] == b]
             if not rooms:

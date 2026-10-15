@@ -57,7 +57,10 @@ function enterRoom(door) {
   initShafts();   // 0.97: the court's sunshafts (none elsewhere)
   G.doors = door.kind === 'boss' ? [{ x: CONFIG.arena.bossDoorX, kind: G.biome >= CONFIG.biomes.length - 1 ? 'exit' : 'interlude', reward: null, sealed: true }] : withWs('map', makeDoors);   // 0.97.36: the week's room stream (07e)
   RunLog.enterRoom();
-  if (G.room.kind === 'interlude' && G.shrine) showTip('shrine');   // 0.97.19: the first Threshold explains carried Embers
+  if (G.room.kind === 'interlude' && G.shrine) {   // 0.97.19: the first Threshold explains carried Embers; 0.97.37: the Forge once for those who saw that before
+    if (tipOn('shrine')) { showTip('shrine'); markTip('forge'); }
+    else if (G.forge) showTip('forge');
+  }
 }
 
 function makeDoors() {

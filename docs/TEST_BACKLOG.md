@@ -4,6 +4,10 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
+### 0.97.37 – tura 2: podpowiedź Kuźni, następny cel w hubie
+- [ ] Pierwszy Threshold po aktualizacji: panel „The Forge” (raz). Czy tłumaczy wystarczająco?
+- [ ] Hub: linia „Next goal” pod Descend – czy pomaga, czy przeszkadza?
+
 ### 0.97.36 – tura 2: Weekly Descent
 - [ ] Hub > Weekly: panel czytelny (broń, Pakt, zasady, pierwsze / najlepsze podejście)? Zagraj 2 podejścia: czy pierwsze komnaty, drzwi i oferty boonów są takie same?
 - [ ] Kolega na tym samym buildzie: czy ma ten sam tydzień (kod), te same sale i oferty? Porównajcie karty wyników (Copy result).

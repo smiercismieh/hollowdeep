@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.36';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.37';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -1274,6 +1274,10 @@ const TIPS = {
     `Every boss you defeat multiplies the Embers you still carry by ×${CONFIG.run.bossEmberMult}.`,
     'Stand on the shrine to bank them: safe for good, but they stop growing.',
     'The anvil is the Forge: it sells for Shards, earned in chambers and lost when the run ends.'] },
+  forge: { panel: true, delay: 1.6, title: 'The Forge', lines: () => [   // 0.97.37: for players who saw the shrine tip before the Forge existed
+    'The anvil sells for Shards: a boon, tempering, an augment, healing, max HP, a reroll.',
+    `You earn Shards by clearing chambers (more in elite chambers, ${CONFIG.forge.boss} for a boss).`,
+    'They are lost when the run ends. Stand on the anvil to trade.'] },
   swap: { title: 'Swapping a slot boon' },
 };
 const DOOR_TIP = {
@@ -1329,10 +1333,10 @@ function bankRun(victory) {
   // a win banks everything carried; falling or abandoning keeps only a share
   const carried = G.runEmbers, kept = victory ? carried : Math.floor(carried * CONFIG.run.deathKeep);
   G.embersKept = kept; G.embersLost = carried - kept;
+  if (G.shards > 0) RunLog.ev('shardsLeft', G.shards);   // 0.97.30: unspent Shards are lost
   if (G.lab) { RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon')); return; }
   if (G.week) { weekRecordRun(victory); RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon')); return; }   // 0.97.36: the Weekly Descent banks nothing and sets no Pact record (07e)   // 0.97.26: a Lab run banks nothing, sets no record, counts in no stat (18b)
   const banked = pactEmbers(kept); G.embersPact = (G.embersPact || 0) + banked - kept;   // 0.97.23: the Pact multiplies banked Embers
-  if (G.shards > 0) RunLog.ev('shardsLeft', G.shards);   // 0.97.30: unspent Shards are lost
   pactRecordRun(victory);   // 0.97.23: the record for this weapon (before the log closes, so the log can note it)
   RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon'));
   const s = Save.data.stats;
@@ -1398,7 +1402,7 @@ const RunLog = {
   begin() {
     if (this.cur) this.end('restart');   // a run restarted from the pause menu never banked
     this.cur = {
-      v: VERSION, date: new Date().toISOString(), weapon: G.weapon, variant: G.variant || undefined, seed: G.seed,   // 0.97.31: weapon variant
+      v: VERSION, date: new Date().toISOString(), weapon: G.weapon, variant: G.variant || undefined, week: G.week ? G.week.id : undefined, seed: G.seed,   // 0.97.36: the Weekly Descent   // 0.97.31: weapon variant
       upgrades: Object.assign({}, Save.data.upgrades), bot: !!G.bot, log: 2,   // log 2 (0.97.6): per room dealt / heal / ev / killsBy, boss fight detail
       rooms: [], picks: [], revives: [], rerolls: 0,
       env: Object.assign(this.envInfo(), { hz: screenHz(), cap: opt('fpsCap') || 0 }),   // 0.97.17: browser, GPU, canvas size (for the per-room frame times); 0.97.24: screen refresh, frame cap
@@ -5558,7 +5562,10 @@ function enterRoom(door) {
   initShafts();   // 0.97: the court's sunshafts (none elsewhere)
   G.doors = door.kind === 'boss' ? [{ x: CONFIG.arena.bossDoorX, kind: G.biome >= CONFIG.biomes.length - 1 ? 'exit' : 'interlude', reward: null, sealed: true }] : withWs('map', makeDoors);   // 0.97.36: the week's room stream (07e)
   RunLog.enterRoom();
-  if (G.room.kind === 'interlude' && G.shrine) showTip('shrine');   // 0.97.19: the first Threshold explains carried Embers
+  if (G.room.kind === 'interlude' && G.shrine) {   // 0.97.19: the first Threshold explains carried Embers; 0.97.37: the Forge once for those who saw that before
+    if (tipOn('shrine')) { showTip('shrine'); markTip('forge'); }
+    else if (G.forge) showTip('forge');
+  }
 }
 
 function makeDoors() {
@@ -13636,7 +13643,8 @@ function drawHub() {
   const wk = pactUnlocked();   // 0.97.36: the Weekly Descent (07e), after the first victory
   UI.button('descend', wx, 556, wk ? ww - 120 : ww, 60, pactUnlocked() && pactLevel() ? `Descend  ·  Pact ${pactLevel()}` : 'Descend', startGame, true);
   if (wk) UI.button('weekly', wx + ww - 110, 556, 110, 60, 'Weekly', () => { G.weekOpen = true; G.pactOpen = false; Sfx.play('ui'); });
-  text('Enter to descend', wx + ww / 2, 634, 11, COLORS.uiDim, 'center', '600');
+  const ngo = pactUnlocked() ? nextGoal() : null;   // 0.97.37: one line with the next goal (decision 004, Ola); the grid is on the Pact screen
+  fitText(ngo ? `Enter to descend  ·  Next goal: ${ngo.row.name} at Pact ${ngo.step}` : 'Enter to descend', wx + ww / 2, 634, ww, 11, ngo ? '#ffe08a' : COLORS.uiDim, 'center', '600');
   // --- footer: reset + title ---
   // utilities on the bottom wall strip (656-720), the floor is kept for upgrades and weapons
   UI.button('title2', 60, 671, 120, 34, 'Menu', quitToTitle);

@@ -241,6 +241,17 @@ const check = (name, ok, info) => {
     return r;
   });
   check('weekly 0.97.36: UTC weeks, hand-checked Pacts 6-10, no upgrades / variants, room and offer streams survive extra combat RNG, its own record (no Embers, no Pact record), card line', Object.values(week).every(v => v === true), week);
+  // --- 0.97.37: the Forge tip for players who saw the shrine tip before the Forge existed ---
+  const ftip = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Save.data.settings.tips = true; HD.Save.data.settings.seen = { shrine: true };
+    HD.newRun(81); G.state = 'play'; HD.setBot(false); HD.killAll(); HD.enterRoom({ kind: 'interlude' });
+    r.forgeTip = !!G.tip && G.tip.id === 'forge' && !!HD.Save.data.settings.seen.forge;
+    HD.Save.data.settings.seen = {}; HD.newRun(82); G.state = 'play'; HD.killAll(); HD.enterRoom({ kind: 'interlude' });
+    r.shrineFirst = !!G.tip && G.tip.id === 'shrine' && !!HD.Save.data.settings.seen.forge;
+    HD.Save.data.settings.seen = {}; HD.Save.reset();
+    return r;
+  });
+  check('tips 0.97.37: the Forge tip shows once for players who already saw the shrine tip; new players get the shrine tip (with its Forge line) only', Object.values(ftip).every(v => v === true), ftip);
   check('hub 0.97.29: Pact gates (Augury Pact 2, Exile Pact 4), Augury raises the augment chance, Exile banishes a boon for the run (gone from rerolls), Keen Eye gone', Object.values(hub2).every(v => v === true), hub2);
 
   // --- bow ---------------------------------------------------------------------------------

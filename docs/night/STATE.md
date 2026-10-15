@@ -40,4 +40,5 @@ NOC ZAKOŃCZONA. Następny krok: playtest Maćka (REPORT.md), potem NEXT_PROMPT.
 
 - Wznowienia: trig_01Qu6hcm5oa9YiytKaMfxR9M (06:44), trig_01UGEpUNBbruEFjxdxKEiU56 (07:29) – usunąć na koniec.
 - Plan: rada nad fazą D (siatka celów, karta wyniku, seed tygodnia, przekucie gniazda) → decyzja 004 → buildy 0.97.33+; na koniec REPORT / NEXT_PROMPT / Projekt.
-- Krok: rada D.
+- Zrobione: rada D (decyzja 004), 0.97.33 karta wyniku, 0.97.34 siatka celów, 0.97.35 Lab z wariantami + poprawki echa Kinga, 0.97.36 Weekly Descent, 0.97.37 podpowiedź Kuźni / Next goal / logsum.
+- Krok: koniec tury 2 (release 0.97.37, Projekt, usunięcie wznowień).

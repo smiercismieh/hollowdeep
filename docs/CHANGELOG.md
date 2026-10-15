@@ -2,6 +2,13 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.37 (night 2: Forge tip, next goal in the hub, Codex)
+- Tips: a `forge` panel tip (07b) at the first Threshold with a Forge for players whose `seen` already has `shrine` (the seen list survives the save reset, so the Forge line inside the shrine tip never reached them); new players get the shrine tip, which marks `forge` seen.
+- Hub: under Descend, "Enter to descend · Next goal: <row> at Pact <n>" from `nextGoal()` once the Pact is open (decision 004, Ola: one visible line, the grid stays on the Pact screen).
+- Codex: a card for the result card, the goals grid and the Weekly Descent (numbers from CONFIG).
+- Run log: `week` (the Weekly Descent id) on the run; `shardsLeft` is noted before the Lab / weekly early returns of `bankRun`. `tools/logsum.py` prints a `night:` line per run (variant, WEEKLY, Shards gained / left, Forge opened / bought, banishes, parry / parryMiss / riposte, recall, glyph / glyphBlast / glyphFade, echoes, result copied).
+- Regression: new check "tips 0.97.37". Bot soak (headless, god mode): full runs with Riposte, Volley, Glyphs, Lords III + Horde I and Glyphs + Lords III all reach the victory without page errors.
+
 ## 0.97.36 (night 2: the Weekly Descent)
 - The Weekly Descent (`07e_week.js`, `CONFIG.week`, decision 004 addendum): `weekInfo()` (ISO week in UTC, `fnv1a("hollowdeep|<id>|<ruleset>")`, weapon and one of 7 hand-checked Pact sets from the seed, days left), `startWeekly()` (seed of the week, no hub upgrades: `Save.data.upgrades` swapped out while `newRun` reads it), `applyMeta` (weapon of the week, no variant), `pactBeginRun` (the week's ranks), `bankRun` / `bankAtShrine` (nothing banked, no Pact record; `weekRecordRun`: tries, first and best in `hollowdeep.week.v1`), `goHub` clears it, Restart / Rise Again = another try.
 - Streams (only with `G.week`): `weekRoom()` in `enterRoom` reseeds `G.ws.map` (arena, doors) and `G.ws.waves` (`spawnWave`) per room; `withOffer` reseeds offers per offer number (`openBoonPick`, `rerollBoons`); combat stays on `G.rng`. Outside a weekly run all three are pass-throughs (Pact 0 replay passes).
