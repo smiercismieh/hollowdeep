@@ -62,6 +62,10 @@ function drawPactScreen() {
   text(`of ${PACT_MAX}`, sx + measureW(String(lv), 44, '700') + 14, U.row0 + 50, 13, COLORS.uiDim, 'left', '600');
   text(lv ? `Embers banked ×${pactEmberMultOf(lv).toFixed(1)}` : 'Level 0: the plain game', sx, U.row0 + 78, 14, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
   text('BEST VICTORY PER WEAPON', sx, U.row0 + 112, 11, '#ff9a8a', 'left', '800');
+  { const gx = sx + sw - 92, gy = U.row0 + 100, gov = Input.mouseX >= gx && Input.mouseX <= gx + 92 && Input.mouseY >= gy && Input.mouseY <= gy + 24;   // 0.97.34: the goals grid (17h)
+    roundRectPath(ctx, gx, gy, 92, 24, 7); ctx.fillStyle = gov ? 'rgba(255,224,138,0.22)' : 'rgba(255,224,138,0.10)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,224,138,0.75)'; ctx.stroke();
+    text('Goals ›', gx + 46, gy + 13, 12, '#ffe08a', 'center', '800');
+    UI.buttons.push({ x: gx, y: gy, w: 92, h: 24, onClick: () => { G.goalsOpen = true; Sfx.play('ui'); } }); }
   PACT_WEAPONS.forEach((w, i) => {
     const yy = U.row0 + 134 + i * 20, b = Pact.data && Pact.data.best[w];
     text(WEAPON_NAMES[w], sx, yy, 13, weaponUnlocked(w) ? COLORS.ui : COLORS.uiDim, 'left', '700');

@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.33';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.34';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -177,6 +177,8 @@ const CONFIG = {
     mendPct: 0.30, whetHp: 15,
     wares: { boon: { price: 120, w: 1 }, temper: { price: 90, w: 1 }, augment: { price: 140, w: 1 }, mend: { price: 70, w: 0.8 }, whet: { price: 80, w: 0.8 }, reroll: { price: 40, w: 0.6 } },   // prices guessed (decision 001)
   },
+  goals: { steps: [0, 4, 8, 12, 16, 20, 25, 30] },   // 0.97.34 (decision 004): Pact thresholds of the goals grid (Tomasz; matches the hub gates 2 / 4 / 8)
+
   // 0.97.31 (night decision 002, build F): one weapon variant each, rules not numbers (10b_variants.js). Base weapons untouched.
   variants: {
     on: true,
@@ -753,6 +755,7 @@ window.addEventListener('keydown', e => {
   Input.keys.add(c);
   if (c === 'Space' || c === 'ShiftLeft' || c === 'ShiftRight') Input.dashAt = G.clock;
   if (c === 'Escape' && G.settingsOpen) { G.settingsOpen = false; return; }
+  if ((c === 'Escape' || c === 'Enter') && G.state === 'hub' && G.pactOpen && G.goalsOpen && !G.hubConfirm) { G.goalsOpen = false; Sfx.play('ui'); return; }   // 0.97.34: back to the Pact screen
   if ((c === 'Escape' || c === 'Enter') && G.state === 'hub' && G.pactOpen && !G.hubConfirm) { G.pactOpen = false; Sfx.play('ui'); return; }   // 0.97.23: the Pact screen
   if ((c === 'Escape' || c === 'Enter') && G.state === 'hub' && G.labOpen && !G.hubConfirm) { if (c === 'Escape') { G.labOpen = false; Sfx.play('ui'); } return; }   // 0.97.26: the Lab screen (Enter does not descend under it)
   // run summary: Enter = run again, Esc = back to the hub (once the buttons are shown)
@@ -13535,7 +13538,8 @@ function drawHub() {
   if (LAB_ON) UI.button('lab', 668, 671, 100, 34, 'Lab', () => { G.labOpen = true; G.pactOpen = false; });   // 0.97.26: only with ?lab=1 (18b)
   text('v' + VERSION, 1236, 688, 12, COLORS.uiDim, 'right', '700');
   if (!Save.persistent) fitText('Your browser blocks storage here, so progress lasts only until this tab closes.', 672, 688, 500, 12, '#ffb3be', 'left', '600');
-  if (G.pactOpen && !G.hubConfirm) drawPactScreen();   // 0.97.23 (17e)
+  if (G.pactOpen && G.goalsOpen && !G.hubConfirm) drawGoalsScreen();   // 0.97.34 (17h)
+  else if (G.pactOpen && !G.hubConfirm) drawPactScreen();   // 0.97.23 (17e)
   else if (G.labOpen && LAB_ON && !G.hubConfirm) drawLabScreen();   // 0.97.26 (18b)
   // --- reset confirmation ---
   if (G.hubConfirm) {
@@ -14293,6 +14297,10 @@ function drawPactScreen() {
   text(`of ${PACT_MAX}`, sx + measureW(String(lv), 44, '700') + 14, U.row0 + 50, 13, COLORS.uiDim, 'left', '600');
   text(lv ? `Embers banked ×${pactEmberMultOf(lv).toFixed(1)}` : 'Level 0: the plain game', sx, U.row0 + 78, 14, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
   text('BEST VICTORY PER WEAPON', sx, U.row0 + 112, 11, '#ff9a8a', 'left', '800');
+  { const gx = sx + sw - 92, gy = U.row0 + 100, gov = Input.mouseX >= gx && Input.mouseX <= gx + 92 && Input.mouseY >= gy && Input.mouseY <= gy + 24;   // 0.97.34: the goals grid (17h)
+    roundRectPath(ctx, gx, gy, 92, 24, 7); ctx.fillStyle = gov ? 'rgba(255,224,138,0.22)' : 'rgba(255,224,138,0.10)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,224,138,0.75)'; ctx.stroke();
+    text('Goals ›', gx + 46, gy + 13, 12, '#ffe08a', 'center', '800');
+    UI.buttons.push({ x: gx, y: gy, w: 92, h: 24, onClick: () => { G.goalsOpen = true; Sfx.play('ui'); } }); }
   PACT_WEAPONS.forEach((w, i) => {
     const yy = U.row0 + 134 + i * 20, b = Pact.data && Pact.data.best[w];
     text(WEAPON_NAMES[w], sx, yy, 13, weaponUnlocked(w) ? COLORS.ui : COLORS.uiDim, 'left', '700');
@@ -14462,6 +14470,60 @@ function copyResult() {
     say(ok ? 'Copied (also shown: Esc to close)' : 'Select all and copy (Ctrl+C), Esc to close');
   };
   try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, box); else box(); } catch (e) { box(); }
+}
+// --- 0.97.34 (night decision 004): the goals grid, a modal opened from the Pact screen -------------------------------
+// Rows: every weapon, base and variant. Columns: Pact thresholds (CONFIG.goals.steps). A cell is lit when the row's best
+// victory reached it; the lowest unlit cell of each open row is its next goal. Pure reading of the Pact records (no RNG, no save).
+function goalBest(w, v) {   // best victory level of a weapon (v = null) or a variant, -1 = none
+  const b = Pact.data && (v ? (Pact.data.bestV || {})[v] : Pact.data.best[w]);
+  return b ? b.lv : -1;
+}
+function goalRows() {
+  const rows = [];
+  for (const w of PACT_WEAPONS) {
+    rows.push({ w, v: null, name: WEAPON_NAMES[w], open: weaponUnlocked(w), why: weaponUnlocked(w) ? '' : `needs ${UPGRADES.find(u => u.id === WEAPON_UNLOCK[w]).name}` });
+    const V = CONFIG.variants.on ? variantOf(w) : null;
+    if (V) rows.push({ w, v: V.id, name: `${WEAPON_NAMES[w]} · ${V.name}`, open: variantUnlocked(w), why: variantUnlocked(w) ? '' : `win at Pact ${CONFIG.variants.unlockPact}` });
+  }
+  return rows;
+}
+// the next goal over all open rows: the lowest threshold still unlit (ties: the first row)
+function nextGoal() {
+  let best = null;
+  for (const r of goalRows()) {
+    if (!r.open) continue;
+    const lv = goalBest(r.w, r.v), step = CONFIG.goals.steps.find(s => s > lv);
+    if (step === undefined) continue;
+    if (!best || step < best.step) best = { step, row: r };
+  }
+  return best;
+}
+function drawGoalsScreen() {
+  const S = CONFIG.goals.steps, x0 = 90, y0 = 96, W = 1100, H = 520;
+  UI.buttons.length = 0;
+  ctx.fillStyle = 'rgba(4,2,10,0.82)'; ctx.fillRect(0, 0, 1280, 720);
+  roundRectPath(ctx, x0, y0, W, H, 16); ctx.fillStyle = 'rgba(20,10,22,0.98)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,110,110,0.55)'; ctx.stroke();
+  titleText('GOALS', x0 + 30, y0 + 44, 30, '#ffe0d8', 'left');
+  text('Win with each weapon and variant at a higher Pact. A lit cell = a victory at that level or above.', x0 + 30, y0 + 72, 13, COLORS.uiDim, 'left', '500');
+  const rows = goalRows(), nameW = 230, cx0 = x0 + 30 + nameW, cw = Math.floor((W - 60 - nameW) / S.length), rh = 44, ry0 = y0 + 132;
+  S.forEach((s, j) => text(`Pact ${s}`, cx0 + j * cw + cw / 2, ry0 - 18, 12, '#ff9a8a', 'center', '800'));
+  const ng = nextGoal();
+  rows.forEach((r, i) => {
+    const y = ry0 + i * rh, lv = goalBest(r.w, r.v), next = r.open ? S.find(s => s > lv) : undefined;
+    fitText(r.name, x0 + 30, y + rh / 2, nameW - 12, 14, r.open ? (r.v ? '#ffe08a' : '#ffffff') : COLORS.uiDim, 'left', '700');
+    S.forEach((s, j) => {
+      const cx = cx0 + j * cw + 4, cy = y + 5, w = cw - 8, h = rh - 10, lit = lv >= s, isNext = next === s, isGoal = ng && ng.row === r && ng.step === s;
+      roundRectPath(ctx, cx, cy, w, h, 8);
+      ctx.fillStyle = lit ? 'rgba(255,190,120,0.30)' : 'rgba(255,255,255,0.03)'; ctx.fill();
+      ctx.lineWidth = isGoal ? 2.5 : 1; ctx.strokeStyle = isGoal ? '#ffe08a' : isNext ? 'rgba(255,224,138,0.55)' : lit ? 'rgba(255,190,120,0.7)' : 'rgba(255,255,255,0.10)'; ctx.stroke();
+      if (lit) text('✓', cx + w / 2, cy + h / 2 + 1, 15, '#ffe0c0', 'center', '800');
+      else if (isNext) text('next', cx + w / 2, cy + h / 2 + 1, 11, '#ffe08a', 'center', '700');
+    });
+    if (!r.open) { ctx.fillStyle = 'rgba(20,10,22,0.6)'; ctx.fillRect(cx0, y + 3, cw * S.length, rh - 6); fitText(r.why, cx0 + cw * S.length / 2, y + rh / 2, cw * S.length - 20, 12, '#c9a8ff', 'center', '700'); }
+  });
+  const by = y0 + H - 60;
+  fitText(ng ? `Next goal: win with the ${ng.row.name} at Pact ${ng.step} or higher.` : 'Every open goal is done.', x0 + 30, by + 21, W - 320, 14, '#ffe08a', 'left', '700');
+  UI.button('goalsdone', x0 + W - 230, by, 200, 42, 'Back', () => { G.goalsOpen = false; Sfx.play('ui'); }, true);
 }
 // =====================================================================================
 // §18 DEBUG — overlay, hitboxes, cheat keys (only with ?debug=1)
@@ -14997,7 +15059,7 @@ window.HD = {
   step(n = 1) { for (let i = 0; i < n; i++) update(DT); },
   spawn(type) { if (type === 'swarmer') queuePack(0); else queueSpawn(type, 0); },
   pickBoon, rerollBoons, skipBoons, openBoonPick, BOONS,
-  resultCard, resultHash,   // 0.97.33
+  resultCard, resultHash, goalRows, goalBest, nextGoal,   // 0.97.33-34
   openForge, closeForge, buyWare, rollForgeStock, shardsForClear, enterRoom,   // 0.97.30
   Save, buyUpgrade, setWeapon, goHub, abandonRun, applyMeta, UPGRADES, Bot, UI, banishCard, upgradeOpen, pactBestWon,   // 0.97.29
   Pact, PACT, setPactRank, clearPact, pactLevel, pactUnlocked, RunLog,

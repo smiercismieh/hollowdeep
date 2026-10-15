@@ -188,6 +188,21 @@ const check = (name, ok, info) => {
     return r;
   });
   check('result card 0.97.33: after a run, 4-8 lines with version, weapon, Pact, seed, slots and a checksum code; stable', Object.values(card).every(v => v === true), card);
+  // --- 0.97.34 (decision 004): the goals grid ---
+  const goals = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.stats.wins = 2;
+    HD.Pact.data.best.blade = { lv: 9, time: 900, ranks: {}, v: 't', date: '' }; HD.Pact.data.bestV = { riposte: { lv: 4, time: 900, ranks: {}, v: 't', date: '' } };
+    const rows = HD.goalRows();
+    r.rows = rows.length === 6 && rows.filter(x => x.open).length === 3;   // Blade, Riposte, Bow (Staff locked, Volley needs a Pact 2 bow win)
+    r.best = HD.goalBest('blade', null) === 9 && HD.goalBest('blade', 'riposte') === 4 && HD.goalBest('bow', null) === -1;
+    const ng = HD.nextGoal(); r.next = !!ng && ng.step === 0 && ng.row.w === 'bow' && !ng.row.v;
+    HD.goHub(); G.pactOpen = true; G.goalsOpen = true; HD.renderOnce();
+    r.buttons = HD.UI.buttons.length === 1 && HD.UI.buttons.every(b => b.x >= 40 && b.x + b.w <= 1240 && b.y >= 64 && b.y + b.h <= 656);
+    HD.UI.buttons[0].onClick(); r.back = !G.goalsOpen && G.pactOpen;
+    G.pactOpen = false; HD.Pact.reset(); HD.Save.reset();
+    return r;
+  });
+  check('goals 0.97.34: grid rows per weapon and variant, best levels from the records, the next goal, the screen keeps its button on the floor and goes back to the Pact', Object.values(goals).every(v => v === true), goals);
   check('hub 0.97.29: Pact gates (Augury Pact 2, Exile Pact 4), Augury raises the augment chance, Exile banishes a boon for the run (gone from rerolls), Keen Eye gone', Object.values(hub2).every(v => v === true), hub2);
 
   // --- bow ---------------------------------------------------------------------------------
@@ -1210,7 +1225,7 @@ const check = (name, ok, info) => {
     const F = HD.CONFIG.arena.floor, onFloor = b => b.x >= F.x0 && b.y >= F.y0 && b.x + b.w <= F.x1 && b.y + b.h <= F.y1;
     const box = HD.UI.buttons.find(b => b.x === 860 && b.y === 462); if (box) box.onClick(); HD.renderOnce();
     const btns = HD.UI.buttons.slice(), pip = btns.find(b => b.w === 32); if (pip) pip.onClick();
-    r.ui = !!box && G.pactOpen && btns.every(onFloor) && btns.length === 2 + PACT.reduce((s, m) => s + m.max, 0) && HD.pactLevel() === 1;
+    r.ui = !!box && G.pactOpen && btns.every(onFloor) && btns.length === 3 + PACT.reduce((s, m) => s + m.max, 0) && HD.pactLevel() === 1;   // 0.97.34: + Goals
     HD.clearPact(); G.pactOpen = false; HD.Save.reset(); HD.Pact.reset();
     return r;
   });

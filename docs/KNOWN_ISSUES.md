@@ -89,6 +89,7 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 94 | Pakt | Echo Kinga (korzenie) może trwać, gdy King wejdzie w gardę / ripostę (reakcja na Twoje ciosy): wtedy dwa zagrożenia naraz. Linie korzeni rysowane pod kolumnami dworu (bez `columnAlpha`). | 0.97.32 | Ś |
 | 95 | Pakt | Wygrana z Lords III nie ma osobnej nagrody poza rekordem (rangi zapisane w rekordzie). Trofeum / znak DO DECYZJI. | 0.97.32 | N |
 | 96 | Karta wyniku | Kod na końcu karty to suma kontrolna linii: łapie literówki, nie oszustwa (wszystko offline). Seed na karcie nie pozwala powtórzyć runu (jeden strumień RNG: pierwsza inna decyzja rozjeżdża resztę). | 0.97.33 | N |
+| 97 | Cele | Siatka nie daje nagród (świadomie: bez mocy); progi zgadnięte (Tomasz). Rekordy sprzed 0.97.31 nie mają wariantów, więc ich wiersze startują puste. | 0.97.34 | N |
 
 ## Naprawione
 

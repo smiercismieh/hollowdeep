@@ -214,7 +214,8 @@ function drawHub() {
   if (LAB_ON) UI.button('lab', 668, 671, 100, 34, 'Lab', () => { G.labOpen = true; G.pactOpen = false; });   // 0.97.26: only with ?lab=1 (18b)
   text('v' + VERSION, 1236, 688, 12, COLORS.uiDim, 'right', '700');
   if (!Save.persistent) fitText('Your browser blocks storage here, so progress lasts only until this tab closes.', 672, 688, 500, 12, '#ffb3be', 'left', '600');
-  if (G.pactOpen && !G.hubConfirm) drawPactScreen();   // 0.97.23 (17e)
+  if (G.pactOpen && G.goalsOpen && !G.hubConfirm) drawGoalsScreen();   // 0.97.34 (17h)
+  else if (G.pactOpen && !G.hubConfirm) drawPactScreen();   // 0.97.23 (17e)
   else if (G.labOpen && LAB_ON && !G.hubConfirm) drawLabScreen();   // 0.97.26 (18b)
   // --- reset confirmation ---
   if (G.hubConfirm) {

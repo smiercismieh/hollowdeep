@@ -2,6 +2,10 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.34 (night 2: the goals grid)
+- Goals grid (`17h_ui_goals.js`, `CONFIG.goals.steps` 0/4/8/12/16/20/25/30, decision 004): a modal from the Pact screen ("Goals ›" next to BEST VICTORY PER WEAPON). Rows: each weapon and its variant (locked rows say what opens them), cells lit from `Pact.data.best` / `bestV`, the lowest unlit cell of each open row marked "next", and one next goal over all rows (`nextGoal()`) named under the grid. Nothing on the hub floor; Esc / Enter / Back return to the Pact screen. Pure reading, no RNG.
+- Regression: new check "goals 0.97.34".
+
 ## 0.97.33 (night 2: the result card)
 - Result card (`17g_result.js`, decision `docs/decisions/004-faza-d.md`): `resultCard()` builds 5-7 lines from the summary, the build and the last run-log entry (boss rooms: time, damage taken or "untouched"): version, weapon · variant, Pact level and ranks, result, time, chambers, foes, seed, damage taken and max HP, Attack / Special / Dash with rarity and augment count, other boons, and `code XXXXXX` (FNV-1a of the lines: catches typos, not cheats).
 - Summary screen: "Copy result" button (760, 506) and key C; `navigator.clipboard`, else a selected textarea (Esc closes). The summary shows no toasts, so a line under the button says what happened (`G.resultMsg`). Log: `resultCopied`.

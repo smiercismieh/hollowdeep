@@ -4,6 +4,10 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
+### 0.97.34 – tura 2: siatka celów
+- [ ] Hub > ramka Paktu > „Goals ›”: czy tabela daje Ci powód do następnego runu (np. „Bow · Volley na Pakcie 4”)? Czy progi 0 / 4 / 8 / … / 30 mają sens przy Twoich poziomach?
+- [ ] Czy „Next goal” powinien być też w hubie (jedna linia w ramce Paktu)? Rada była podzielona.
+
 ### 0.97.33 – tura 2: karta wyniku
 - [ ] Po runie „Copy result” (albo C) i wklej znajomym: czy tekst się mieści i czy czegoś brakuje (Twoje boony, augmenty, obrażenia na bossach)? Czy schowek działa z pliku z dysku (jeśli nie, pojawia się pole z zaznaczonym tekstem)?
 - [ ] Czy znajomi faktycznie porównują karty? To warunek budowy seeda tygodnia (projekt w decyzji 004).
