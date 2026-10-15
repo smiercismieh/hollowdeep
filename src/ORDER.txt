@@ -23,6 +23,7 @@ _head.html
 11d_foe_variants.js
 11e_enemies_court.js
 11f_affixes.js
+11g_echo.js
 12_projectiles.js
 13_chambers.js
 13b_forge.js

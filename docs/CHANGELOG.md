@@ -2,6 +2,13 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.32 (night D.2: Wrathful Lords III (echoes))
+- Wrathful Lords rank 3 (`11g_echo.js`, `CONFIG.pact.lords.echo`, decision `docs/decisions/003-spaczeni-wladcy.md`): every boss borrows one attack of another. Warden <- the Kiln rain (4 lobs, phases 2-3), Kiln <- the Warden slams march (phase 2 only), Thornmother <- the Warden ring of orbs (phases 2-3), King <- the Thornmother root lines (3 lines, phase 2 only). Donor numbers from the donor CONFIG, x the host biome (hurtPlayer), telegraphs +0.15 s.
+- An echo replaces one attack pick: it starts only when the host is idle and about to pick, holds the pick (`idleT`) until it is over, `afterPhase` 4 s after a phase change, every 14 s, never while you are in hurt i-frames; dropped if the host leaves idle (King guard, phase). Cue: a donor-coloured floor ring under the host for 0.7 s; "Echo of <donor>" under the boss bar; `src` "<host>: echo of <donor>'s <attack>" (log, death screen). Root lines are a new small system (`G.echoLines`, ground: `hurtGround`, cleared by `flushClears`, clipped to the floor). Log: `echo:<donor>`.
+- Pact: Lords max 3 (rank 3 desc "As II, and every boss borrows one attack from another boss."), Pact max 28 -> 30. Ranks < 3: no echo code runs, no RNG draw (Pact 0 replay passes).
+- Lab: bench scenes `lords3w` (Warden) and `lords3k` (King) with Lords III (new ids, old scenes unchanged).
+- Regression: new check "lords III 0.97.32".
+
 ## 0.97.31 (night F: weapon variants Riposte, Volley, Glyphs)
 - Weapon variants (`10b_variants.js`, `CONFIG.variants`, decision `docs/decisions/002-warianty-broni.md`). `G.variant` (null = base) from `chosenVariant` in `applyMeta` (never in the Lab). Every hook returns early for the base weapons; Pact 0 replay against 0.97.24 passes.
 - Blade · Riposte: RMB starts a 0.22 s guard (`p.parry`; moves x0.35). `hurtPlayer` -> `tryParry`: a blow whose source is within `reach` 110 px, or a shot, is parried (no damage, 0.25 s untouchable, Special-slot boons / augments fire, `riposteT` 1.5 s, cd 0.3 s). Ground marks never: `hurtGround()` (hazards, rings, pools, zones, Kiln fissure / meltdown, Thornmother roots, King rend). A miss: 0.4 s without attack / dash / special, cd 1.2 s. The next swing in `riposteT` hits as kind `special` with a forced crit (`hitEnemy` `o.crit`, no RNG draw). Log: `parry`, `parryMiss`, `riposte`.

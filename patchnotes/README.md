@@ -6,6 +6,7 @@ Techniczny opis zmian (po angielsku): `docs/CHANGELOG.md`. Lista do sprawdzenia 
 
 | Wersja | Temat |
 |---|---|
+| [0.97.32](v0.97.32.md) | Noc D.2: Wrathful Lords III – każdy boss pożycza atak innego bossa (echo) |
 | [0.97.31](v0.97.31.md) | Noc F: warianty broni Riposte (miecz), Volley (łuk), Glyphs (kostur); odblokowanie za Pakt 2 |
 | [0.97.30](v0.97.30.md) | Noc E2: Odłamki (waluta runu) i Kuźnia w każdym Threshold; Shard Purse, Wider Stock |
 | [0.97.29](v0.97.29.md) | Noc E1: hub 12 miejsc, mniej płaskich bonusów, nowe Augury i Exile (za Pakt 2 / 4), reset save'a 5 |

@@ -23,8 +23,9 @@ const PACT = [
       'No rerolls, flat rarity, fewer boon doors, no boon in the Threshold.'][r - 1] },
   { id: 'deadline', name: 'Deadline', max: 3, cost: 1, rgb: '255,210,120',
     desc: r => `${fmtTime(CONFIG.pact.deadline.limit[r - 1])} for each biome's chambers, then −${CONFIG.pact.deadline.drain} HP per second until the boss.` },
-  { id: 'lords', name: 'Wrathful Lords', max: 2, cost: 2, rgb: '255,70,90',
+  { id: 'lords', name: 'Wrathful Lords', max: 3, cost: 2, rgb: '255,70,90',   // 0.97.32: rank 3 = echoes (11g)
     desc: r => {
+      if (r >= 3) return 'As II, and every boss borrows one attack from another boss.';
       const L = CONFIG.pact.lords, t = L.thresholds[r - 1].map(x => Math.round(x * 100) + '%').join(' and ');
       return `Bosses change phase at ${t} health${L.rec[r - 1] < 1 ? `, and recover ${Math.round((1 - L.rec[r - 1]) * 100)}% faster` : ''}.`;
     } },

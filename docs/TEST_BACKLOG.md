@@ -4,6 +4,13 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
+### 0.97.32 – noc: Wrathful Lords III (D.2)
+- [ ] Pakt: Wrathful Lords III (6 pkt). Czy echo jest czytelne: pierścień w kolorze dawcy pod bossem, napis „Echo of …” pod paskiem HP, telegraf jak u dawcy (+0.15 s)?
+- [ ] Czy echo kiedykolwiek nakłada się na telegraf gospodarza (np. King: garda w trakcie korzeni)? Zgłoś każdą sytuację bez wyjścia.
+- [ ] Czy III jest trudniejsza od II, czy łatwiejsza (boss w trakcie echa tylko chodzi = okno na obrażenia)? Log: `echo:*`, czasy walk.
+- [ ] King F2: linie korzeni za kolumnami dworu – czy widać telegraf?
+- [ ] Lab: bench `lords3w` / `lords3k` przed i po (wydajność, #62).
+
 ### 0.97.31 – noc: warianty broni (F)
 - [ ] Odblokowanie: wygraj bronią na Pakcie ≥ 2 → podsumowanie mówi „Riposte unlocked”, na karcie broni przełącznik Base / wariant.
 - [ ] Riposte: czy okno 0.22 s jest uczciwe (dwór, King: seria, riposta Oathknighta; strzały Bonecallera)? Czy jasne, co da się parować (ciosy, pociski), a czego nie (kręgi, strefy, linie na ziemi)? Czy kara za pudło (0.4 s) jest za ostra / za lekka? Log: `parry` / `parryMiss`.

@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.31';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.32';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -404,7 +404,16 @@ const CONFIG = {
     drought: { heal: [0.75, 0.5, 0.25] },   // every heal x this (doors, fountains, boons); a revive is not a heal
     scarce: { boonWeight: 0.25, thresholdBoon: 3 },   // rank 1: no rerolls, rarity does not grow with depth; rank 2: boon door weight; rank >= thresholdBoon: no boon in the Threshold
     deadline: { limit: [240, 200, 165], drain: 2, warn: 30 },   // seconds of chamber time per biome (pause and boon picks stop it); then drain HP per second until the boss door
-    lords: { thresholds: [[0.75, 0.45], [0.75, 0.45]], rec: [1, 0.75] },   // per rank: rank 1: phases come earlier; rank 2: + boss recovery x0.75 (D.2 adds rank 3)
+    lords: { thresholds: [[0.75, 0.45], [0.75, 0.45], [0.75, 0.45]], rec: [1, 0.75, 0.75],   // per rank: rank 1: phases come earlier; rank 2: + boss recovery x0.75; rank 3 (0.97.32): + an echo
+      // 0.97.32 (night decision 003): each boss borrows one attack of another (11g). every = s between echoes (Tomasz 14), afterPhase = s after a phase
+      // change before the first, cue = the donor-coloured ring under the host first, extraTell = s added to the donor's telegraph (Marta +0.15),
+      // wallPad = lobs land this far from walls; hold = how long the host's own pick waits. Donor numbers are the donor's own CONFIG (x the host biome).
+      echo: { every: 14, afterPhase: 4, cue: 0.7, extraTell: 0.15, wallPad: 60,
+        warden: { donor: 'kiln', kind: 'rain', what: 'rain', count: 4, phases: [2, 3], hold: 1.6 },
+        kiln: { donor: 'warden', kind: 'slams', what: 'slams', phases: [2], hold: 1.4 },
+        thorn: { donor: 'warden', kind: 'burst', what: 'ring of orbs', phases: [2, 3], hold: 0.9 },
+        king: { donor: 'thorn', kind: 'roots', what: 'roots', count: 3, phases: [2], hold: 1.5 } },   // Kiln: not in the meltdown (Marta); King: never in his phase 3 (his finale; #62)
+    },
     anointed: { elite: [1, 1, 2], extra: [0, 1, 2], champion: [0, 0, 1] },   // affixes per elite; affixed foes in the last wave of every chamber; affixes on the Champion
     affix: {
       volatile: { radius: 80, delay: 0.9, damage: 16 },                // on death: a ring, then a blast
@@ -430,6 +439,8 @@ const CONFIG = {
       { id: 'kiln', name: 'The Kiln Colossus', short: 'Kiln', weapon: 'staff', build: 'frost', b: 1, at: 'boss', t: 60, seed: 2602 },
       { id: 'thorn', name: 'The Thornmother', weapon: 'staff', build: 'frost', b: 2, at: 'boss', t: 60, seed: 2603 },
       { id: 'king', name: 'The Eclipsed King', weapon: 'staff', build: 'frost', b: 3, at: 'boss', t: 90, seed: 2604 },
+      { id: 'lords3w', name: 'Warden, Lords III', weapon: 'staff', build: 'frost', b: 0, at: 'boss', t: 60, seed: 2611, pact: { lords: 3 } },   // 0.97.32: echoes (new ids; old scenes unchanged)
+      { id: 'lords3k', name: 'King, Lords III', weapon: 'staff', build: 'frost', b: 3, at: 'boss', t: 90, seed: 2614, pact: { lords: 3 } },
       { id: 'court', name: 'Court, Horde III', short: 'Court', weapon: 'staff', build: 'frost', b: 3, at: 5, t: 60, seed: 2605, pact: { horde: 3, anointed: 2 } },
       { id: 'vault', name: 'Vault, Horde III', weapon: 'blade', build: 'fire', b: 2, at: 5, t: 60, seed: 2606, pact: { horde: 3 } },
       { id: 'crowd', name: 'Frost crowd', weapon: 'staff', build: 'frost', b: 1, at: 6, t: 60, seed: 2607, pact: { horde: 3, relentless: 1 } },   // 0.97.27: many slowed bodies at once (frost tint)
@@ -1115,7 +1126,7 @@ function clearRoomEntities() {
   G.clearReq = 0;
   G.enemies.length = 0; G.projectiles.length = 0; G.spawns.length = 0;
   G.hazards.length = 0; G.rings.length = 0; G.fires.length = 0; G.pickups.length = 0; G.ghosts.length = 0;
-  G.corpses.length = 0; G.arrows.length = 0; G.runes.length = 0; G.firePools.length = 0; G.zones.length = 0; G.shafts = []; G.planted = []; G.recalls = []; G.fountain = null; G.shrine = null; G.forge = null;
+  G.corpses.length = 0; G.arrows.length = 0; G.runes.length = 0; G.firePools.length = 0; G.zones.length = 0; G.shafts = []; G.planted = []; G.recalls = []; G.echoLines = []; G.fountain = null; G.shrine = null; G.forge = null;
 }
 
 function newRun(seed) {
@@ -1620,8 +1631,9 @@ const PACT = [
       'No rerolls, flat rarity, fewer boon doors, no boon in the Threshold.'][r - 1] },
   { id: 'deadline', name: 'Deadline', max: 3, cost: 1, rgb: '255,210,120',
     desc: r => `${fmtTime(CONFIG.pact.deadline.limit[r - 1])} for each biome's chambers, then −${CONFIG.pact.deadline.drain} HP per second until the boss.` },
-  { id: 'lords', name: 'Wrathful Lords', max: 2, cost: 2, rgb: '255,70,90',
+  { id: 'lords', name: 'Wrathful Lords', max: 3, cost: 2, rgb: '255,70,90',   // 0.97.32: rank 3 = echoes (11g)
     desc: r => {
+      if (r >= 3) return 'As II, and every boss borrows one attack from another boss.';
       const L = CONFIG.pact.lords, t = L.thresholds[r - 1].map(x => Math.round(x * 100) + '%').join(' and ');
       return `Bosses change phase at ${t} health${L.rec[r - 1] < 1 ? `, and recover ${Math.round((1 - L.rec[r - 1]) * 100)}% faster` : ''}.`;
     } },
@@ -1805,6 +1817,7 @@ function flushClears() {
   if (!G.clearReq) return;
   G.projectiles.length = 0; G.hazards.length = 0; G.firePools.length = 0; G.zones.length = 0;
   if (G.clearReq & 2) G.rings.length = 0;
+  if (G.echoLines) G.echoLines.length = 0;   // 0.97.32
   G.clearReq = 0;
 }
 function shake(a) { G.trauma = Math.min(1, G.trauma + a); }
@@ -3686,6 +3699,7 @@ function updateEnemy(e, dt) {
   updateStatuses(e, dt);
   if (e.dead) return;
   if (G.pactLevel) pactQuicken(e, dt);   // 0.97.23: Relentless / Swift / Wrathful Lords (recovery only, never wind-ups)
+  if (G.pactLevel && e.def.boss && echoOn(e)) updateEcho(e, dt);   // 0.97.32: Wrathful Lords III (11g)
   if (e.affixes) affixUpdate(e, dt);   // 0.97.23: Anointed (11f)
   e.def.update(e, dt);
   if (e.def.boss || (G.duel && e.type === 'champion')) RunLog.bossTick(e);   // 0.97.6: states and phases for the log
@@ -5110,6 +5124,118 @@ function affixOnDeath(e) {
   }
 }
 // =====================================================================================
+// §11g WRATHFUL LORDS III: ECHOES (0.97.32, night decision 003, build D.2)
+// =====================================================================================
+// At Wrathful Lords rank 3 every boss borrows one attack of another boss ("echo"). The echo REPLACES one of the host's
+// own attack choices: it starts only when the host is idle and about to pick an attack, holds the host's pick until it is
+// over (the host keeps walking), never in a phase transition, never right after you were hit, and never in the King's
+// phase 3. It is built from shared systems (lobs, ground slams, a ring of orbs, root lines), drawn in the donor's colours,
+// with a cue under the host (a floor ring in the donor colour) and the donor's name under the boss bar.
+// Below rank 3 nothing here runs and nothing draws from G.rng (the plain game and Lords I-II are untouched).
+const ECHO_DONOR = { warden: 'The Hollow Warden', kiln: 'The Kiln Colossus', thorn: 'The Thornmother', king: 'The Eclipsed King' };
+const ECHO_RGB = { kiln: '255,150,70', warden: '255,106,122', thorn: '150,210,90', king: '255,214,110' };
+const echoCfg = e => CONFIG.pact.lords.echo[e.type] || null;
+function echoOn(e) { return pr('lords') >= 3 && e.def.boss && !!echoCfg(e); }
+function updateEcho(e, dt) {
+  const C = echoCfg(e), L = CONFIG.pact.lords.echo;
+  if (e.echoPh !== e.phase) { e.echoPh = e.phase; e.echoT = Math.max(e.echoT || 0, L.afterPhase); }   // a new phase: a breath first
+  const p = G.player;
+  if (e.echo) { echoStep(e, C, dt); return; }
+  if (!C.phases.includes(e.phase)) return;
+  if (e.echoT > 0) { e.echoT -= dt; return; }
+  if (e.state !== 'idle' || e.idleT > 0.12 || !p || p.dead || p.hurtT > 0) return;   // not right after you were hit (hurt i-frames)
+  e.echo = { t: 0, n: 0, next: 0, cue: L.cue };
+  e.idleT = L.cue + C.hold;   // the host's own pick waits until the echo is over
+  RunLog.ev('echo:' + C.donor);
+  Sfx.play('bossGrowl');
+}
+function echoSrc(e, C) { return `${ECHO_DONOR[e.type]}: echo of ${ECHO_DONOR[C.donor].replace('The ', 'the ')}'s ${C.what}`; }
+function echoStep(e, C, dt) {
+  const E = e.echo, p = G.player, L = CONFIG.pact.lords.echo;
+  E.t += dt;
+  if (e.state !== 'idle' || !p) { e.echo = null; e.echoT = L.every; return; }   // the host was interrupted (guard, phase): the echo is dropped
+  if (E.t < E.cue) return;
+  const src = echoSrc(e, C), keep = G.hurtSrc; G.hurtSrc = src;
+  if (C.kind === 'rain') {   // the Kiln's rain: lobs at you, then around you
+    const K = CONFIG.kiln.rain;
+    E.next -= dt;
+    if (E.next <= 0 && E.n < C.count) {
+      E.next = K.interval; E.n++;
+      let tx = p.x, ty = p.y;
+      if (E.n > 1) { const a = G.rng.range(0, TAU), r = G.rng.range(40, K.spread); tx = p.x + Math.cos(a) * r; ty = p.y + Math.sin(a) * r; }
+      tx = clamp(tx, FLOOR.x0 + L.wallPad, FLOOR.x1 - L.wallPad); ty = clamp(ty, FLOOR.y0 + L.wallPad, FLOOR.y1 - L.wallPad);
+      G.hazards.push({ src, x: tx, y: ty, r: K.radius, t: 0, delay: K.flight + L.extraTell, dmg: K.damage, done: false, kind: 'lob', sx: e.x, sy: e.y - e.r * 0.6, arc: K.arc });
+      Sfx.play('lob');
+    }
+    if (E.n >= C.count) { e.echo = null; e.echoT = L.every; }
+  } else if (C.kind === 'slams') {   // the Warden's march of slams, from the host's edge towards you
+    const S = CONFIG.boss.slams, dir = Math.atan2(p.y - e.y, p.x - e.x);
+    for (let i = 0; i < S.count; i++) {
+      const dd = e.r + 50 + i * S.spacing;
+      const hx = clamp(e.x + Math.cos(dir) * dd, FLOOR.x0 + 30, FLOOR.x1 - 30), hy = clamp(e.y + Math.sin(dir) * dd, FLOOR.y0 + 30, FLOOR.y1 - 30);
+      G.hazards.push({ src, x: hx, y: hy, r: S.radius, t: -i * S.interval, delay: S.delay + L.extraTell, dmg: S.damage, done: false, kind: 'slam' });
+    }
+    e.echo = null; e.echoT = L.every;
+  } else if (C.kind === 'burst') {   // the Warden's ring of orbs (fly through a gap)
+    const n = CONFIG.boss.burst.count, off = G.rng.range(0, TAU);
+    for (let i = 0; i < n; i++) spawnBossProjectile(e, off + i * TAU / n);
+    ringFx(e.x, e.y, e.r, e.r * 2.2, 0.3, '#ff6a7a', 6); shake(0.2); Sfx.play('burst');
+    e.echo = null; e.echoT = L.every;
+  } else if (C.kind === 'roots') {   // the Thornmother's root lines, from the host through the hall
+    const T = CONFIG.thorn.roots, base = Math.atan2(p.y - e.y, p.x - e.x), n = C.count;
+    for (let i = 0; i < n; i++) G.echoLines.push({ src, x: e.x, y: e.y, a: base + (i - (n - 1) / 2) * T.spread, len: T.length, w: T.width, t: 0, tell: T.windup + L.extraTell, active: T.active, dmg: T.damage, hit: false });
+    Sfx.play('bossGrowl');
+    e.echo = null; e.echoT = L.every;
+  }
+  G.hurtSrc = keep;
+}
+function inEchoLine(l, x, y, pad) {
+  const dx = x - l.x, dy = y - l.y, along = dx * Math.cos(l.a) + dy * Math.sin(l.a), perp = Math.abs(-dx * Math.sin(l.a) + dy * Math.cos(l.a));
+  return along > 0 && along < l.len + pad && perp < l.w / 2 + pad;
+}
+function updateEchoLines(dt) {
+  if (!G.echoLines || !G.echoLines.length) return;
+  const p = G.player, hr = CONFIG.player.hurtRadius;
+  let w = 0;
+  for (const l of G.echoLines) {
+    l.t += dt;
+    if (l.t >= l.tell && !l.hit && p && !p.dead && !p.dash && inEchoLine(l, p.x, p.y, hr * 0.6)) { G.hurtSrc = l.src; if (hurtGround(l.dmg, l.x, l.y)) l.hit = true; }
+    if (l.t < l.tell + l.active) G.echoLines[w++] = l;
+  }
+  G.echoLines.length = w;
+}
+// floor layer: the cue under the host, the root lines (telegraph strip, then thorns)
+function drawEchoes() {
+  const b = G.room && G.room.kind === 'boss' ? G.enemies.find(o => o.def.boss && o.echo) : null;
+  if (b && echoCfg(b)) {
+    const rgb = ECHO_RGB[echoCfg(b).donor], k = clamp(b.echo.t / CONFIG.pact.lords.echo.cue, 0, 1);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.beginPath(); ctx.ellipse(b.x, b.y + 4, b.r * (1.1 + 0.6 * k), b.r * (0.55 + 0.3 * k), 0, 0, TAU); ctx.lineWidth = 3 + 3 * k; ctx.strokeStyle = `rgba(${rgb},${0.35 + 0.5 * k})`; ctx.stroke();
+    ctx.restore();
+  }
+  if (!G.echoLines || !G.echoLines.length) return;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(FLOOR.x0, FLOOR.y0, FLOOR.x1 - FLOOR.x0, FLOOR.y1 - FLOOR.y0); ctx.clip();   // the lines stop at the walls (the HUD stays clear)
+  for (const l of G.echoLines) {
+    const ex = l.x + Math.cos(l.a) * l.len, ey = l.y + Math.sin(l.a) * l.len, live = l.t >= l.tell, k = clamp(l.t / l.tell, 0, 1);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = live ? 'rgba(120,80,40,0.95)' : `rgba(150,210,90,${0.18 + 0.3 * k})`; ctx.lineWidth = l.w * (live ? 1 : 0.4 + 0.6 * k);
+    ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(ex, ey); ctx.stroke();
+    if (!live) { ctx.strokeStyle = `rgba(190,240,120,${0.5 + 0.4 * k})`; ctx.lineWidth = 1.6; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]); }
+    else {   // thorns along the line
+      ctx.fillStyle = '#d8f27a';
+      for (let d = 30; d < l.len; d += 46) { const x = l.x + Math.cos(l.a) * d, y = l.y + Math.sin(l.a) * d; ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x, y - 16); ctx.lineTo(x + 5, y); ctx.closePath(); ctx.fill(); }
+    }
+  }
+  ctx.restore();
+}
+// under the boss bar while an echo runs: whose attack it is
+function drawEchoLabel(e, y) {
+  if (!e.echo || !echoCfg(e)) return;
+  const C = echoCfg(e);
+  text(`Echo of ${ECHO_DONOR[C.donor]}`, 640, y, 11, `rgb(${ECHO_RGB[C.donor]})`, 'center', '800');
+}
+// =====================================================================================
 // §12 PROJECTILES — enemy shots, global cap, staggered fire slots
 // =====================================================================================
 function aliveEnemyProjectiles() { return G.projectiles.length; }
@@ -6074,6 +6200,7 @@ function update(dt) {
       updateFires(dt); flushClears();
       updateFirePools(dt); flushClears();
       updateZones(dt); flushClears();
+      updateEchoLines(dt);   // 0.97.32 (11g)
       updateShafts(dt); flushClears();   // the court's sunshafts (16p)
     }
     let w = 0;
@@ -6986,6 +7113,7 @@ function drawBossBar() {
   if (e.untargetable && e.state !== 'leap_air') text('INVULNERABLE', 640 + w / 2 - 4, 16, 10, '#ffb3be', 'right', '800');
   if (e.def.pressureBar && e.phase < 3) drawPressureBar(e, y + h + 6);
   if (e.def.subBar) e.def.subBar(e, y + h + 6);   // 0.97.4: the Thornmother's roots / petals
+  if (e.echo) drawEchoLabel(e, y + h + (e.def.subBar || e.def.pressureBar ? 30 : 10));   // 0.97.32: Wrathful Lords III (11g)
 }
 // 0.97.2: the Kiln's Pressure, a thin gauge under its health bar (full = it overheats)
 function drawPressureBar(e, y) {
@@ -8692,6 +8820,7 @@ function drawWorld(alpha) {
   drawHazardsAndRings(alpha);
   drawBossTelegraphs(alpha);
   drawGroundTelegraphs(alpha);
+  drawEchoes();   // 0.97.32: Wrathful Lords III (11g)
   drawRunes(); drawRunePreview();   // the Staff's runes (0.96, 16o)
   if (G.variant) drawVariantFx(alpha);   // 0.97.31 (10b)
   drawPickups(alpha);

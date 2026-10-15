@@ -43,6 +43,7 @@ function flushClears() {
   if (!G.clearReq) return;
   G.projectiles.length = 0; G.hazards.length = 0; G.firePools.length = 0; G.zones.length = 0;
   if (G.clearReq & 2) G.rings.length = 0;
+  if (G.echoLines) G.echoLines.length = 0;   // 0.97.32
   G.clearReq = 0;
 }
 function shake(a) { G.trauma = Math.min(1, G.trauma + a); }

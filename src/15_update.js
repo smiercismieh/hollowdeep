@@ -55,6 +55,7 @@ function update(dt) {
       updateFires(dt); flushClears();
       updateFirePools(dt); flushClears();
       updateZones(dt); flushClears();
+      updateEchoLines(dt);   // 0.97.32 (11g)
       updateShafts(dt); flushClears();   // the court's sunshafts (16p)
     }
     let w = 0;

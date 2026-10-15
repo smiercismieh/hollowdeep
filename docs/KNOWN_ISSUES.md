@@ -66,7 +66,6 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 69 | Pakt | Afiksy: prosta grafika (pierścień u stóp, ikona nad paskiem HP, bańka osłony). Mortar korzysta ze wspólnego limitu strzałów (`reserveShotSlot`), więc może opóźniać strzały innych strzelców. Bańka Warded przy dużych modelach zasłania część sylwetki. Czytelność w tłumie niesprawdzona przez człowieka. | 0.97.23 | Ś |
 | 70 | Pakt | Drought tnie też małe leczenia (Bloodletting 1 HP → 0.25 HP), więc HP bywa ułamkowe (HUD pokazuje w górę). Wskrzeszenie i wypełnienie nowego max HP (drzwi max HP, Vitality, Fortify) nie są cięte. | 0.97.23 | N |
 | 71 | Run log | Przy Pakcie > 0 pole `embers` runu zawiera premię Paktu za Embery zabankowane w kapliczce (koniec runu jej nie zawiera); pełna premia jest w `pact.embers`. | 0.97.23 | N |
-| 72 | Pakt | Wrathful Lords: ranga III (dodatkowy atak każdego bossa) przesunięta do D.2. Champion (pojedynek w dworze) nie podlega Lords, tylko Relentless i Anointed III. | 0.97.23 | N |
 | 73 | Pakt | Rekordy liczą tylko runy bez trybu boga i bota. Wygrane sprzed 0.97.23 trafiły do rekordów Paktu 0 tylko z logu runów tej przeglądarki (ostatnie 60 runów). | 0.97.23 | N |
 | 74 | Wydajność | Horde (do +50% wrogów) i afiksy (dodatkowe pierścienie, bańki, cząstki Swift) dokładają pracy GPU; na prawdziwych kartach niemierzone (powiązane z #61, #62). | 0.97.23 | Ś |
 | 75 | Pakt | Save (Embery, ulepszenia) jest wspólny dla 0.97.22 i 0.97.23: Embery pomnożone przez Pakt trafiają do tego samego banku, a ulepszenia kupione za nie (np. Keen Eye, #65) działają też w runach 0.97.22, które mierzą rzadkość. | 0.97.23 | N |
@@ -86,9 +85,13 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 90 | Riposte | Sparowany pocisk znika (bez odbicia). „Z bliska” to źródło ciosu w promieniu 110 px: duże ciosy obszarowe z ciała bossa (tupnięcie Wardena, wydech Kilna z bliska) też da się sparować. Animacja zasłony to tylko złoty łuk przed postacią. | 0.97.31 | Ś |
 | 91 | Volley | Wbite strzały i powroty rysowane w warstwie podłogi (pod postaciami). Strzała, która trafiła wroga, wbija się w miejscu trafienia. Bench w Labie nie ma sceny z Volley. | 0.97.31 | N |
 | 92 | Pakt | Starszy build zapisujący klucz Paktu nie zna `bestV` (rekordy wariantów) i je usunie. | 0.97.31 | N |
+| 93 | Pakt | Wrathful Lords III: pary, częstość (14 s) i liczby zgadnięte; bot nie umie ocenić, czy echo jest uczciwe. Kiln (marsz) i Thornmother (kule) sprawdzone tylko w teście, nie na zrzucie. | 0.97.32 | W |
+| 94 | Pakt | Echo Kinga (korzenie) może trwać, gdy King wejdzie w gardę / ripostę (reakcja na Twoje ciosy): wtedy dwa zagrożenia naraz. Linie korzeni rysowane pod kolumnami dworu (bez `columnAlpha`). | 0.97.32 | Ś |
+| 95 | Pakt | Wygrana z Lords III nie ma osobnej nagrody poza rekordem (rangi zapisane w rekordzie). Trofeum / znak DO DECYZJI. | 0.97.32 | N |
 
 ## Naprawione
 
+- 0.97.32: #72 Wrathful Lords: ranga III (dodatkowy atak każdego bossa) zrobiona jako echo ataku innego bossa.
 - 0.97.29: #65 Keen Eye (wagi rzadkości) usunięte z huba; zastąpione przez Exile.
 - 0.97.27: #79 wycofane: zabarwienie z obrysu (0.97.25) miało widoczne piksele na krawędziach modeli (Maciej); wraca dokładne zabarwienie z 0.97.24, koszt wydajności jako #83.
 - 0.97.24: #64 karta REPLACES z szansą 50% zabierała wymianę, gdy gniazdo miało nie ten boon (Maciej czekał z wyborem do gniazda): wymiana znowu w każdej ofercie, a gniazdo, którego wymiany odrzucisz 2 razy, odpoczywa 4 oferty.

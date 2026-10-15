@@ -369,7 +369,16 @@ const CONFIG = {
     drought: { heal: [0.75, 0.5, 0.25] },   // every heal x this (doors, fountains, boons); a revive is not a heal
     scarce: { boonWeight: 0.25, thresholdBoon: 3 },   // rank 1: no rerolls, rarity does not grow with depth; rank 2: boon door weight; rank >= thresholdBoon: no boon in the Threshold
     deadline: { limit: [240, 200, 165], drain: 2, warn: 30 },   // seconds of chamber time per biome (pause and boon picks stop it); then drain HP per second until the boss door
-    lords: { thresholds: [[0.75, 0.45], [0.75, 0.45]], rec: [1, 0.75] },   // per rank: rank 1: phases come earlier; rank 2: + boss recovery x0.75 (D.2 adds rank 3)
+    lords: { thresholds: [[0.75, 0.45], [0.75, 0.45], [0.75, 0.45]], rec: [1, 0.75, 0.75],   // per rank: rank 1: phases come earlier; rank 2: + boss recovery x0.75; rank 3 (0.97.32): + an echo
+      // 0.97.32 (night decision 003): each boss borrows one attack of another (11g). every = s between echoes (Tomasz 14), afterPhase = s after a phase
+      // change before the first, cue = the donor-coloured ring under the host first, extraTell = s added to the donor's telegraph (Marta +0.15),
+      // wallPad = lobs land this far from walls; hold = how long the host's own pick waits. Donor numbers are the donor's own CONFIG (x the host biome).
+      echo: { every: 14, afterPhase: 4, cue: 0.7, extraTell: 0.15, wallPad: 60,
+        warden: { donor: 'kiln', kind: 'rain', what: 'rain', count: 4, phases: [2, 3], hold: 1.6 },
+        kiln: { donor: 'warden', kind: 'slams', what: 'slams', phases: [2], hold: 1.4 },
+        thorn: { donor: 'warden', kind: 'burst', what: 'ring of orbs', phases: [2, 3], hold: 0.9 },
+        king: { donor: 'thorn', kind: 'roots', what: 'roots', count: 3, phases: [2], hold: 1.5 } },   // Kiln: not in the meltdown (Marta); King: never in his phase 3 (his finale; #62)
+    },
     anointed: { elite: [1, 1, 2], extra: [0, 1, 2], champion: [0, 0, 1] },   // affixes per elite; affixed foes in the last wave of every chamber; affixes on the Champion
     affix: {
       volatile: { radius: 80, delay: 0.9, damage: 16 },                // on death: a ring, then a blast
@@ -395,6 +404,8 @@ const CONFIG = {
       { id: 'kiln', name: 'The Kiln Colossus', short: 'Kiln', weapon: 'staff', build: 'frost', b: 1, at: 'boss', t: 60, seed: 2602 },
       { id: 'thorn', name: 'The Thornmother', weapon: 'staff', build: 'frost', b: 2, at: 'boss', t: 60, seed: 2603 },
       { id: 'king', name: 'The Eclipsed King', weapon: 'staff', build: 'frost', b: 3, at: 'boss', t: 90, seed: 2604 },
+      { id: 'lords3w', name: 'Warden, Lords III', weapon: 'staff', build: 'frost', b: 0, at: 'boss', t: 60, seed: 2611, pact: { lords: 3 } },   // 0.97.32: echoes (new ids; old scenes unchanged)
+      { id: 'lords3k', name: 'King, Lords III', weapon: 'staff', build: 'frost', b: 3, at: 'boss', t: 90, seed: 2614, pact: { lords: 3 } },
       { id: 'court', name: 'Court, Horde III', short: 'Court', weapon: 'staff', build: 'frost', b: 3, at: 5, t: 60, seed: 2605, pact: { horde: 3, anointed: 2 } },
       { id: 'vault', name: 'Vault, Horde III', weapon: 'blade', build: 'fire', b: 2, at: 5, t: 60, seed: 2606, pact: { horde: 3 } },
       { id: 'crowd', name: 'Frost crowd', weapon: 'staff', build: 'frost', b: 1, at: 6, t: 60, seed: 2607, pact: { horde: 3, relentless: 1 } },   // 0.97.27: many slowed bodies at once (frost tint)

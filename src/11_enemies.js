@@ -58,6 +58,7 @@ function updateEnemy(e, dt) {
   updateStatuses(e, dt);
   if (e.dead) return;
   if (G.pactLevel) pactQuicken(e, dt);   // 0.97.23: Relentless / Swift / Wrathful Lords (recovery only, never wind-ups)
+  if (G.pactLevel && e.def.boss && echoOn(e)) updateEcho(e, dt);   // 0.97.32: Wrathful Lords III (11g)
   if (e.affixes) affixUpdate(e, dt);   // 0.97.23: Anointed (11f)
   e.def.update(e, dt);
   if (e.def.boss || (G.duel && e.type === 'champion')) RunLog.bossTick(e);   // 0.97.6: states and phases for the log

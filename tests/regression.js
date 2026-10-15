@@ -152,6 +152,26 @@ const check = (name, ok, info) => {
     return r;
   });
   check('variants 0.97.31: locked until a Pact 2 win, saved; Riposte parries a blow (not a ground mark), a miss locks, the next swing is a Special crit; Volley plants up to 6 and recalls them through foes; Glyphs: max 3, erupt on a foe, fade', Object.values(vari).every(v => v === true), vari);
+  // --- 0.97.32 (decision 003, D.2): Wrathful Lords III echoes ---
+  const echo = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(true); HD.setBot(false);
+    const fight = (b, lords) => {
+      HD.Save.data.stats.wins = 1; HD.Pact.data.ranks = lords ? { lords } : {}; HD.newRun(61 + b); G.state = 'play'; HD.killAll(); G.spawns.length = 0;
+      for (let i = 0; i < b; i++) G.biome = i + 1; HD.enterRoom({ kind: 'boss' }); HD.step(200);
+      const e = G.enemies.find(o => o.def.boss); e.hp = e.maxHp * 0.6; HD.step(400);   // into phase 2, past the after-phase breath
+      const seen = { echo: 0, hz: 0, lines: 0, src: '' };
+      for (let i = 0; i < 1500 && G.state === 'play'; i++) { HD.step(1); if (e.echo) seen.echo++; seen.hz = Math.max(seen.hz, G.hazards.filter(h => /echo of/.test(h.src || '')).length); seen.lines = Math.max(seen.lines, G.echoLines.length); const pj = G.projectiles.find(q => /echo of/.test(q.src || '')); if (pj) seen.src = pj.src; if (e.hp < e.maxHp * 0.5) e.hp = e.maxHp * 0.6; }
+      return seen;
+    };
+    const w = fight(0, 3); r.warden = w.echo > 0 && w.hz > 0;
+    const k = fight(3, 3); r.king = k.echo > 0 && k.lines > 0;
+    const t = fight(2, 3); r.thorn = t.echo > 0 && /Thornmother: echo of the Hollow Warden/.test(t.src);
+    const w2 = fight(0, 2); r.rank2none = w2.echo === 0 && w2.hz === 0;
+    r.desc = HD.PACT.find(m => m.id === 'lords').max === 3;
+    HD.Pact.reset(); HD.Save.reset(); HD.setGod(false);
+    return r;
+  });
+  check('lords III 0.97.32: Warden echoes the Kiln rain, the King the Thornmother roots, the Thornmother the Warden orbs (src names the donor); rank 2 has none', Object.values(echo).every(v => v === true), echo);
   check('hub 0.97.29: Pact gates (Augury Pact 2, Exile Pact 4), Augury raises the augment chance, Exile banishes a boon for the run (gone from rerolls), Keen Eye gone', Object.values(hub2).every(v => v === true), hub2);
 
   // --- bow ---------------------------------------------------------------------------------
@@ -1101,7 +1121,7 @@ const check = (name, ok, info) => {
     fresh(); HD.Save.data.stats.wins = 1; HD.setPactRank('horde', 2); HD.setPactRank('lords', 9); HD.Pact.data.best.bow = { lv: 3, time: 900, ranks: { horde: 2 }, v: 'x', date: '' }; HD.Pact.write();
     localStorage.setItem(HD.CONFIG.meta.saveKey, JSON.stringify({ version: HD.CONFIG.meta.saveVersion, embers: 5, upgrades: {}, weapon: 'blade', stats: { runs: 1, wins: 1, bestDepth: 0, totalEmbers: 0 } }));
     HD.Save.load(); HD.Pact.load();
-    r.storage = HD.Pact.data.ranks.horde === 2 && HD.Pact.data.ranks.lords === 2 && HD.Pact.data.best.bow.lv === 3 && HD.pactLevel() === 2 + 4;
+    r.storage = HD.Pact.data.ranks.horde === 2 && HD.Pact.data.ranks.lords === HD.PACT.find(m => m.id === 'lords').max && HD.Pact.data.best.bow.lv === 3 && HD.pactLevel() === 2 + 2 * HD.PACT.find(m => m.id === 'lords').max;   // 0.97.32: Lords max 3
     localStorage.setItem(C.key, '{"ranks":{"horde":7,"bogus":2},"best":{"blade":{"lv":-1,"time":5},"axe":{"lv":1,"time":5}},"wins":"x"}'); HD.Pact.load();
     r.sanitized = HD.Pact.data.ranks.horde === 3 && !HD.Pact.data.ranks.bogus && !HD.Pact.data.best.blade && !HD.Pact.data.best.axe && HD.Pact.data.wins === 0;
     localStorage.setItem(C.key, '{garbage'); HD.Pact.load(); r.garbage = HD.pactLevel() === 0;

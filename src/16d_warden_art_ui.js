@@ -113,6 +113,7 @@ function drawBossBar() {
   if (e.untargetable && e.state !== 'leap_air') text('INVULNERABLE', 640 + w / 2 - 4, 16, 10, '#ffb3be', 'right', '800');
   if (e.def.pressureBar && e.phase < 3) drawPressureBar(e, y + h + 6);
   if (e.def.subBar) e.def.subBar(e, y + h + 6);   // 0.97.4: the Thornmother's roots / petals
+  if (e.echo) drawEchoLabel(e, y + h + (e.def.subBar || e.def.pressureBar ? 30 : 10));   // 0.97.32: Wrathful Lords III (11g)
 }
 // 0.97.2: the Kiln's Pressure, a thin gauge under its health bar (full = it overheats)
 function drawPressureBar(e, y) {
