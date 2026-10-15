@@ -54,12 +54,23 @@ function makeForge(midY) {
   G.forge = { x: F.x, y: midY + F.yOff, r: F.r, hold: 0, armed: true, wares: rollForgeStock() };
 }
 function updateForge(dt) {
-  const f = G.forge, p = G.player; if (!f || !p || p.dead || G.bot || G.exit) return;
+  const f = G.forge, p = G.player; if (!f || !p || p.dead || G.exit) return;
+  if (G.bot) { if (Bot.shop && !f.botDone) botShop(f); return; }   // 0.97.38: the bot never opens the screen; with Bot.shop it buys directly
   const d = dist(p.x, p.y, f.x, f.y);
   if (d > f.r * 1.6) { f.armed = true; f.hold = 0; return; }
   if (!f.armed || d > f.r) { f.hold = Math.max(0, f.hold - dt * 2); return; }
   f.hold += dt;
   if (f.hold >= CONFIG.forge.openHold) openForge();
+}
+// 0.97.38 (balance runs): augment > temper > boon > whetstone > mend (below 70% HP) > reroll, while the Shards last
+function botShop(f) {
+  f.botDone = true;
+  const order = ['augment', 'temper', 'boon', 'whet', 'mend', 'reroll'];
+  for (const k of order) {
+    const i = f.wares.findIndex(w => w.kind === k && !w.bought);
+    if (i < 0 || (k === 'mend' && G.player.hp > G.player.maxHp * 0.7)) continue;
+    if ((G.shards || 0) >= f.wares[i].price && buyWare(i) && k === 'boon') break;   // the boon pick takes over; the bot picks it on its next step
+  }
 }
 function openForge() {
   const f = G.forge; if (!f) return;

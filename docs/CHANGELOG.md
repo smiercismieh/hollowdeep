@@ -2,6 +2,11 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.38 (night 2: the bot shops and recalls (balance runs))
+- Bot (14): `Bot.shop` (default off, so the Pact 0 replay is untouched): `updateForge` calls `botShop` once per Forge (augment > temper > boon > whetstone > mend below 70% HP > reroll while the Shards last; a boon opens the normal pick). Volley: RMB only with `Bot.volleyRecall` 4+ planted arrows. Riposte: the bot never presses RMB (it cannot time a parry).
+- Balance probe (mortal bot, Pact 0, seeds 201-203): wins base / + Forge / variant: Blade 2 / 3 / -, Bow 0 / 1 / Volley 2, Staff 2 / 1 / Glyphs 1 (n = 3, noisy; decision 004 addendum 2).
+- Regression: new check "bot 0.97.38".
+
 ## 0.97.37 (night 2: Forge tip, next goal in the hub, Codex)
 - Tips: a `forge` panel tip (07b) at the first Threshold with a Forge for players whose `seen` already has `shrine` (the seen list survives the save reset, so the Forge line inside the shrine tip never reached them); new players get the shrine tip, which marks `forge` seen.
 - Hub: under Descend, "Enter to descend · Next goal: <row> at Pact <n>" from `nextGoal()` once the Pact is open (decision 004, Ola: one visible line, the grid stays on the Pact screen).

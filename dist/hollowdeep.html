@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.37';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.38';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -5924,12 +5924,23 @@ function makeForge(midY) {
   G.forge = { x: F.x, y: midY + F.yOff, r: F.r, hold: 0, armed: true, wares: rollForgeStock() };
 }
 function updateForge(dt) {
-  const f = G.forge, p = G.player; if (!f || !p || p.dead || G.bot || G.exit) return;
+  const f = G.forge, p = G.player; if (!f || !p || p.dead || G.exit) return;
+  if (G.bot) { if (Bot.shop && !f.botDone) botShop(f); return; }   // 0.97.38: the bot never opens the screen; with Bot.shop it buys directly
   const d = dist(p.x, p.y, f.x, f.y);
   if (d > f.r * 1.6) { f.armed = true; f.hold = 0; return; }
   if (!f.armed || d > f.r) { f.hold = Math.max(0, f.hold - dt * 2); return; }
   f.hold += dt;
   if (f.hold >= CONFIG.forge.openHold) openForge();
+}
+// 0.97.38 (balance runs): augment > temper > boon > whetstone > mend (below 70% HP) > reroll, while the Shards last
+function botShop(f) {
+  f.botDone = true;
+  const order = ['augment', 'temper', 'boon', 'whet', 'mend', 'reroll'];
+  for (const k of order) {
+    const i = f.wares.findIndex(w => w.kind === k && !w.bought);
+    if (i < 0 || (k === 'mend' && G.player.hp > G.player.maxHp * 0.7)) continue;
+    if ((G.shards || 0) >= f.wares[i].price && buyWare(i) && k === 'boon') break;   // the boon pick takes over; the bot picks it on its next step
+  }
 }
 function openForge() {
   const f = G.forge; if (!f) return;
@@ -5962,6 +5973,8 @@ function buyWare(i) {
 // §14 BOT — simple autopilot for smoke tests (not a good player, just a busy one)
 // =====================================================================================
 const Bot = {
+  shop: false,       // 0.97.38: buy at the Forge (balance runs only; off keeps the Pact 0 replay)
+  volleyRecall: 4,   // 0.97.38: Volley: recall at this many planted arrows
   src: { mx: 0, my: 0, aimX: 640, aimY: 360, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 },
   strafe: 1, strafeT: 0, rng: new RNG(99),
   reaction: 0.25,   // seconds before the bot reacts to a threat (a human-ish delay)
@@ -6247,6 +6260,10 @@ const Bot = {
     if (th) { mx = th.x; my = th.y; if (wantDash && p.dashCharges > 0 && !p.dash) s.dashAt = G.clock; }
     const l = Math.hypot(mx, my);
     if (l > 1e-6) { s.mx = mx / l; s.my = my / l; }
+    // 0.97.38: weapon variants (10b). The bot cannot time a parry, so Riposte never presses RMB (it plays the plain
+    // combo); Volley calls its arrows back once enough are planted.
+    if (G.variant === 'riposte') s.specialAt = -1e9;
+    else if (G.variant === 'volley') s.specialAt = G.planted && G.planted.length >= this.volleyRecall && p.specialCd <= 0 ? G.clock : -1e9;
     return s;
   },
 };

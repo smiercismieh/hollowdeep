@@ -252,6 +252,22 @@ const check = (name, ok, info) => {
     return r;
   });
   check('tips 0.97.37: the Forge tip shows once for players who already saw the shrine tip; new players get the shrine tip (with its Forge line) only', Object.values(ftip).every(v => v === true), ftip);
+  // --- 0.97.38: the bot can shop at the Forge (balance runs only) and recall Volley arrows ---
+  const bot38 = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.setGod(true);
+    r.off = HD.Bot.shop === false;
+    HD.setWeapon('blade'); HD.newRun(85); G.state = 'play'; G.boons.push({ id: 'searing_edge', rarity: 0, mult: 1 }); HD.killAll(); HD.enterRoom({ kind: 'interlude' }); G.pickups.length = 0;
+    G.shards = 1000; HD.setBot(true); HD.Bot.shop = true; HD.step(5); if (G.state === 'boon') HD.pickBoon(0);
+    r.shopped = G.forge.botDone && G.forge.wares.some(w => w.bought) && G.shards < 1000 && G.state !== 'forge';
+    HD.Bot.shop = false;
+    for (const x of ['bow']) HD.Pact.data.best[x] = { lv: 2, time: 900, ranks: {}, v: 't', date: '' }; HD.Save.data.stats.wins = 1;
+    setVariant('bow', 'volley'); HD.setWeapon('bow'); HD.newRun(86); G.state = 'play';
+    let recalls = 0; for (let i = 0; i < 40; i++) { HD.step(60); if (G.state === 'boon') HD.pickBoon(0); if (G.recalls.length) recalls++; }
+    r.recall = recalls > 0;
+    HD.setBot(false); HD.setGod(false); setVariant('bow', null); HD.Save.reset(); HD.Pact.reset();
+    return r;
+  });
+  check('bot 0.97.38: Bot.shop off by default; with it the bot buys at the Forge without opening the screen; the bot recalls Volley arrows', Object.values(bot38).every(v => v === true), bot38);
   check('hub 0.97.29: Pact gates (Augury Pact 2, Exile Pact 4), Augury raises the augment chance, Exile banishes a boon for the run (gone from rerolls), Keen Eye gone', Object.values(hub2).every(v => v === true), hub2);
 
   // --- bow ---------------------------------------------------------------------------------

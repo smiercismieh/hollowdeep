@@ -2,6 +2,8 @@
 // §14 BOT — simple autopilot for smoke tests (not a good player, just a busy one)
 // =====================================================================================
 const Bot = {
+  shop: false,       // 0.97.38: buy at the Forge (balance runs only; off keeps the Pact 0 replay)
+  volleyRecall: 4,   // 0.97.38: Volley: recall at this many planted arrows
   src: { mx: 0, my: 0, aimX: 640, aimY: 360, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 },
   strafe: 1, strafeT: 0, rng: new RNG(99),
   reaction: 0.25,   // seconds before the bot reacts to a threat (a human-ish delay)
@@ -287,6 +289,10 @@ const Bot = {
     if (th) { mx = th.x; my = th.y; if (wantDash && p.dashCharges > 0 && !p.dash) s.dashAt = G.clock; }
     const l = Math.hypot(mx, my);
     if (l > 1e-6) { s.mx = mx / l; s.my = my / l; }
+    // 0.97.38: weapon variants (10b). The bot cannot time a parry, so Riposte never presses RMB (it plays the plain
+    // combo); Volley calls its arrows back once enough are planted.
+    if (G.variant === 'riposte') s.specialAt = -1e9;
+    else if (G.variant === 'volley') s.specialAt = G.planted && G.planted.length >= this.volleyRecall && p.specialCd <= 0 ? G.clock : -1e9;
     return s;
   },
 };

@@ -43,3 +43,16 @@ Starczyło czasu, więc seed tygodnia wszedł jako **osobny, odwracalny tryb** (
 - w hubie przycisk „Weekly” obok Descend (po pierwszej wygranej), panel z bronią, Paktem, zasadami i wynikami.
 Ograniczenia: skład fali zależy od żywych wrogów (limity strzelców), więc fale mogą się minimalnie różnić; wybory ataków bossów i krytyki są losowe dla każdego; oszustwa nie da się zablokować (offline).
 Jak cofnąć: przycisk „Weekly” zniknie, gdy usuniesz go z `17b_ui_hub.js`; tryb nie zapisuje nic poza własnym kluczem.
+
+## Aneks 2 (0.97.38): bot w Kuźni i z wariantami – pierwszy pomiar (bot, nie człowiek)
+
+Bot śmiertelny (reakcja 0.25 s, idealne uniki), Pakt 0, seedy 201–203, bez ulepszeń mocy; `Bot.shop` kupuje w Kuźni (augment > temper > boon > whetstone > mend < 70% HP > reroll).
+Wynik = wygrane / 3 (szum tej tabeli jest duży: w STATUS ±20–30% na czasach, n = 3):
+
+| Broń | Baza | Baza + Kuźnia | Wariant |
+|---|---|---|---|
+| Blade | 2/3 | 3/3 | (Riposte: bot nie umie parować – nie mierzone) |
+| Bow | 0/3 (wszystkie na Thornmother) | 1/3 | Volley 2/3 |
+| Staff | 2/3 | 1/3 | Glyphs 1/3 |
+
+Wniosek (zgadnięty, mała próba): Kuźnia nie zmienia wyniku bota w sposób widoczny przy n = 3; Volley nie jest słabszy od bazowego łuku (u bota raczej mocniejszy); Glyphs bot gra gorzej niż bazową runą (stawia pułapki tam, gdzie celuje, nie na trasie wroga). Do potwierdzenia logami Maćka.

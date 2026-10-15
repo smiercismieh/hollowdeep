@@ -92,6 +92,7 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 97 | Cele | Siatka nie daje nagród (świadomie: bez mocy); progi zgadnięte (Tomasz). Rekordy sprzed 0.97.31 nie mają wariantów, więc ich wiersze startują puste. | 0.97.34 | N |
 | 98 | Weekly | Te same sale / oferty dla wszystkich tylko na tym samym buildzie i rulesecie. Skład fali zależy od żywych wrogów (limity strzelców), ataki bossów i krytyki są losowe dla każdego. Oszustwa (edycja pliku, localStorage) nie da się zablokować offline. | 0.97.36 | Ś |
 | 99 | Weekly | Broń tygodnia może być zablokowana w hubie (np. łuk bez Arsenal): w trybie tygodnia i tak jest dostępna. Wyniki tygodnia nie trafiają do statystyk huba (Runs / Victories). | 0.97.36 | N |
+| 100 | Bot | Bot nie paruje (Riposte bez RMB), stawia glify tam, gdzie celuje (nie na trasie wroga), a w Kuźni kupuje według stałej kolejności: jego wyniki z wariantami i Kuźnią są tylko orientacyjne. | 0.97.38 | N |
 
 ## Naprawione
 

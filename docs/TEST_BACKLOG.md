@@ -4,6 +4,9 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
+### 0.97.38 – tura 2: bot w Kuźni (narzędzie)
+- [ ] Nic do grania: zmiana dotyczy tylko bota w pomiarach. Jeśli Twoje logi pokażą, że Kuźnia albo Volley / Glyphs są dużo silniejsze lub słabsze niż u bota, porównamy z tabelą w aneksie decyzji 004.
+
 ### 0.97.37 – tura 2: podpowiedź Kuźni, następny cel w hubie
 - [ ] Pierwszy Threshold po aktualizacji: panel „The Forge” (raz). Czy tłumaczy wystarczająco?
 - [ ] Hub: linia „Next goal” pod Descend – czy pomaga, czy przeszkadza?
