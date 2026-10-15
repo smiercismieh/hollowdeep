@@ -17,10 +17,10 @@ Testowane tylko headless (Chromium bez GPU, bez dźwięku): regresja ALL PASSED 
 | 0.97.34 | 5631693 | siatka celów: ekran Paktu → Goals (broń / wariant × Pakt 0–30, następny cel) |
 | 0.97.35 | 9a1e348 | Lab: wariant broni dla startu od etapu, scena benchu Volley; King bez gardy w trakcie echa korzeni, kolumny przezroczyste nad nimi |
 | 0.97.36 | 0864828 | **Weekly Descent**: wspólny run tygodnia (UTC), broń i Pakt z seeda, bez ulepszeń / wariantów / Emberów, własne strumienie RNG sal / ofert, rekord pierwszego i najlepszego podejścia |
-| 0.97.37 | (ostatni commit „v0.97.37”) | podpowiedź o Kuźni (dla tych, co widzieli kapliczkę), „Next goal” pod Descend, Codex, log `week`, `logsum.py` linia `night:` |
+| 0.97.37 | db567fd | podpowiedź o Kuźni (dla tych, co widzieli kapliczkę), „Next goal” pod Descend, Codex, log `week`, `logsum.py` linia `night:` |
 
 **Tagi:** proxy tej sesji odrzuca push tagów (HTTP 403, także przez API), więc tagów `v0.97.29`–`v0.97.37` nie ma na GitHubie. Załóż je u siebie po `git fetch` (komendy dla 0.97.33+ ze skrótami commitów z tabeli):
-`git tag v0.97.29 a5879e2 && git tag v0.97.30 dd0ceda && git tag v0.97.31 9f79563 && git tag v0.97.32 21345d0 && git tag v0.97.33 6fc0e41 && git tag v0.97.34 5631693 && git tag v0.97.35 9a1e348 && git tag v0.97.36 0864828 && git push --tags` (+ `git tag v0.97.37 <sha>` z `git log`).
+`git tag v0.97.29 a5879e2 && git tag v0.97.30 dd0ceda && git tag v0.97.31 9f79563 && git tag v0.97.32 21345d0 && git tag v0.97.33 6fc0e41 && git tag v0.97.34 5631693 && git tag v0.97.35 9a1e348 && git tag v0.97.36 0864828 && git push --tags` && git tag v0.97.37 db567fd.
 
 Każdy commit zawiera archiwum `dist/versions/hollowdeep-v<wersja>.html`, więc każdą wersję otworzysz bez przełączania gałęzi (po merge'u wszystkie są w `dist/versions/`).
 
