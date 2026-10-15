@@ -166,6 +166,17 @@ function updateStatuses(e, dt) {
   }
 }
 
+// 0.97.40 (Maciej, Michał's log): foes drop CONFIG.run.killEmberMult of their Embers (bosses keep theirs), and under
+// Horde the extra foes drop nothing (x 1 / (1 + budget)), so a bigger wave is no longer an Ember bonus. The fraction is
+// carried between kills (G.emberFrac), never rolled: the run's G.rng draws do not change.
+function emberDropValue(e, n) {
+  if (e.def.boss) return n;
+  let m = CONFIG.run.killEmberMult;
+  if (pr('horde')) m /= 1 + pactAt(CONFIG.pact.horde.budget, 'horde');
+  G.emberFrac = (G.emberFrac || 0) + n * m;
+  const v = Math.floor(G.emberFrac + 1e-9); G.emberFrac -= v;
+  return v;
+}
 function killEnemy(e, ang = 0) {
   if (e.dead) return;
   if (e.def.part) {   // 0.97.4: a boss part (Thornmother roots, pods, petals) breaks: no kill, Embers, heal or on-kill effects
@@ -192,7 +203,8 @@ function killEnemy(e, ang = 0) {
   const n = Math.floor(em) + (G.rng.chance(em - Math.floor(em)) ? 1 : 0);
   if (n > 0) {
     const a = G.rng.range(0, TAU), sp = G.rng.range(60, 140);
-    G.pickups.push({ kind: 'ember', x: e.x, y: e.y, px: e.x, py: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, value: n });
+    const v = emberDropValue(e, n);   // 0.97.40: scaled after the draws, so the run's RNG is the same as before
+    if (v > 0) G.pickups.push({ kind: 'ember', x: e.x, y: e.y, px: e.x, py: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, value: v });
   }
   const p = G.player;
   if (G.stats.healOnKill > 0 && p && !p.dead) healPlayer(G.stats.healOnKill * (G.stats.feast && p.hp < p.maxHp * AG().feast.below ? AG().feast.mult : 1), true);

@@ -92,9 +92,10 @@ const check = (name, ok, info) => {
     const probe = G.rng.next(); HD.newRun(41); G.boons.push({ id: 'searing_edge', rarity: 0, mult: 1 }, { id: 'vitality', rarity: 0, mult: 1 }); HD.rollForgeStock(); HD.rollForgeStock();
     r.ownRng = true; HD.killAll(); G.spawns.length = 0; G.waveCount = 0; G.wave = 0; HD.step(120); r.ownRng = G.rng.next() === probe;
     G.state = 'play'; HD.enterRoom({ kind: 'interlude' }); G.pickups.length = 0;
-    r.made = !!G.forge && G.forge.wares.length === HD.CONFIG.forge.stock + 1 && new Set(G.forge.wares.map(w => w.kind)).size === G.forge.wares.length;
+    r.lazy = !!G.forge && G.forge.wares === null;   // 0.97.40 (#102): rolled on the first opening
     // stand on the anvil: it opens; the bot never opens it
     G.player.x = G.forge.x; G.player.y = G.forge.y; HD.step(40); r.opens = G.state === 'forge';
+    r.made = G.forge.wares.length === HD.CONFIG.forge.stock + 1 && new Set(G.forge.wares.map(w => w.kind)).size === G.forge.wares.length;
     G.shards = 1000; G.player.hp = 10;
     const before = G.forge.wares.map(w => w.kind).join(',');
     let bought = 0; G.forge.wares.forEach((w, i) => { if (w.kind !== 'boon' && HD.buyWare(i)) bought++; });
@@ -108,6 +109,39 @@ const check = (name, ok, info) => {
     return r;
   });
   check('forge 0.97.30: Shard Purse, Shards per chamber, the stock uses its own seed (run RNG untouched), Wider Stock, stand to open, wares bought once, no reopen until you step off, never for the bot', Object.values(forge).every(v => v === true), forge);
+  // --- 0.97.40: the Forge refreshes wares that stopped fitting; card texts; no Shards in the last biome; Ember drops ---
+  const f40 = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(true);
+    // a stock with an augment, then that augment is taken elsewhere: the next opening rolls another one
+    let found = false;
+    for (let seed = 400; seed < 520 && !found; seed++) {
+      HD.newRun(seed); G.state = 'play'; G.boons.push({ id: 'searing_edge', rarity: 0, mult: 1 }, { id: 'blazing_wake', rarity: 0, mult: 1 }, { id: 'vitality', rarity: 0, mult: 1 });
+      HD.killAll(); HD.enterRoom({ kind: 'interlude' }); G.pickups.length = 0; G.player.x = G.forge.x; G.player.y = G.forge.y; HD.step(40);
+      if (G.state !== 'forge') continue;
+      const i = G.forge.wares.findIndex(w => w.kind === 'augment'); if (i < 0) { HD.closeForge(); continue; }
+      found = true; const w = G.forge.wares[i];
+      // card text: the augment's description and flavour, the temper's Rare numbers
+      const t = HD.forgeWareText(w); r.augText = t.body === HD.AUG_BY_ID[w.aug].desc() && t.foot === HD.AUG_BY_ID[w.aug].flavor && t.sub.includes(HD.BOON_BY_ID[w.target].name);
+      const tt = HD.forgeWareText({ kind: 'temper', target: 'searing_edge' }); r.temperText = /Now:/.test(tt.foot) && tt.body !== tt.foot;
+      HD.renderOnce();
+      const o = G.boons.find(b => b.id === w.target); const old = w.aug; o.augs = (o.augs || []).concat(old);
+      HD.closeForge(); G.player.x = G.forge.x + 200; HD.step(5); G.player.x = G.forge.x; HD.step(40);
+      const w2 = G.forge.wares[i]; r.refreshed = G.state === 'forge' && HD.forgeWareValid(w2) && !(w2.kind === 'augment' && w2.aug === old);
+      HD.closeForge();
+    }
+    r.found = found;
+    // no Shards for chambers of the last biome
+    G.biome = HD.CONFIG.biomes.length - 1; r.lastBiome = HD.shardsForClear() === 0; G.biome = 0; r.firstBiome = HD.shardsForClear() > 0;
+    // Ember drops: x killEmberMult with no extra RNG draw, Horde extra foes drop nothing, bosses keep theirs
+    HD.newRun(7); G.emberFrac = 0; const husk = { def: { boss: false } }; let sum = 0; for (let i = 0; i < 100; i++) sum += HD.emberDropValue(husk, 1);
+    r.mult = sum === Math.round(100 * HD.CONFIG.run.killEmberMult);
+    G.pact = { horde: 2 }; G.emberFrac = 0; sum = 0; for (let i = 0; i < 100; i++) sum += HD.emberDropValue(husk, 1);
+    r.horde = sum === Math.floor(100 * HD.CONFIG.run.killEmberMult / (1 + HD.CONFIG.pact.horde.budget[1]) + 1e-6); G.pact = {};
+    r.boss = HD.emberDropValue({ def: { boss: true } }, 50) === 50;
+    HD.Save.reset();
+    return r;
+  });
+  check('forge 0.97.40: stock rolled on the first opening, a ware that stopped fitting is rolled again, augment / temper cards show what they do, no Shards in the last biome; Embers: foes x killEmberMult without RNG, Horde extras drop nothing, bosses unchanged', Object.values(f40).every(v => v === true), f40);
   // --- 0.97.31 (decision 002, F): weapon variants ---
   const vari = await page.evaluate(() => {
     const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1;

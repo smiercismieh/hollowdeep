@@ -14,6 +14,13 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 - [ ] Pierwszy Threshold po aktualizacji: panel „The Forge” (raz). Czy tłumaczy wystarczająco?
 - [ ] Hub: linia „Next goal” pod Descend – czy pomaga, czy przeszkadza?
 
+### 0.97.40 – Embery, Horde, poprawki Kuźni, opis Deadline
+- [ ] Embery: ile dostajesz za run (wygrana / śmierć późno) i czy drzwi z Emberami (40 + 8 na komnatę, np. 120 w 10. komnacie) zaczęły wygrywać z boonem albo max HP. Ile runów do wykupienia huba?
+- [ ] Horde: czy na Horde II–III Embery z komnat są mniej więcej takie same jak bez niej (a nie większe).
+- [ ] Kuźnia: karta Augment pokazuje, co robi (opis + cytat), Temper liczby po i „Now:”; czy towar „No longer fits” jeszcze się pojawia (nie powinien).
+- [ ] W biomie 4 licznik Odłamków stoi (napis w Kuźni to mówi). Czy to jasne?
+- [ ] Deadline: opis na ekranie Paktu i „3:20 left in biome” na HUD – czy teraz jasne, że to limit na cały biom?
+
 ### Po logu Michała (0.97.39, 2026-10-15)
 - [ ] Michał: dlaczego porzucił Weekly po 20 s? Czy czuł przycięcia w biomach 2–4 (log: JS do 60 ms)? Jeśli tak, bench z Labu (`?lab=1`, Full bench) z jego komputera.
 - [ ] Michał: wygrana na Pakcie 4 i 8 zestawem, który uważa za „zerowy wzrost” (z Deadline rozumianym poprawnie: limit na cały biom). Log rozstrzygnie #104.

@@ -16,6 +16,7 @@ const forgeOn = () => CONFIG.forge.on;
 // Shards for a cleared chamber of the current biome (G.biome 0-3)
 function shardsForClear() {
   const F = CONFIG.forge, B = biomeDef();
+  if (G.biome >= CONFIG.biomes.length - 1) return 0;   // 0.97.40 (#106): no Forge after the last Threshold, so no Shards there
   return F.clear + F.perBiome * (G.biome + 1) + ((B.eliteChambers || []).includes(G.chamber) ? F.elite : 0);
 }
 function gainShards(n, why) {
@@ -32,26 +33,49 @@ function forgeWareValid(w) {
   if (w.kind === 'mend') return G.player && G.player.hp < G.player.maxHp;
   return true;
 }
-function rollForgeStock() {
-  const F = CONFIG.forge, rng = new RNG((G.seed ^ Math.imul(0x9E3779B1, G.biome + 1)) >>> 0);
-  const n = F.stock + upgradeTier('stock'), out = [];
-  const commons = G.boons.filter(b => b.rarity === 0 && !BOON_BY_ID[b.id].combo);
-  const keep = G.rng; G.rng = rng; const aug = rollAugment([], true); G.rng = keep;   // the Forge's own seed, never the run's
-  const kinds = Object.keys(F.wares).filter(k => !(k === 'temper' && !commons.length) && !(k === 'augment' && !aug));
+const forgeRng = () => new RNG((G.seed ^ Math.imul(0x9E3779B1, G.biome + 1)) >>> 0);   // the Forge's own seed, never the run's
+const forgeCommons = () => G.boons.filter(b => b.rarity === 0 && !BOON_BY_ID[b.id].combo);
+function forgeAug(rng, exclude = []) { const keep = G.rng; G.rng = rng; const a = rollAugment(exclude, true); G.rng = keep; return a; }
+// Fill a ware of kind k for the current build (target boon / augment); false when the kind can't be offered now
+function fillWare(w, rng, exclude = []) {
+  if (w.kind === 'temper') { const c = forgeCommons(); if (!c.length) return false; w.target = c[Math.floor(rng.next() * c.length)].id; }
+  if (w.kind === 'augment') { const a = forgeAug(rng, exclude); if (!a) return false; w.target = a.boon; w.aug = a.id; }
+  return true;
+}
+function rollForgeStock(rng = forgeRng()) {
+  const F = CONFIG.forge, n = F.stock + upgradeTier('stock'), out = [];
+  const kinds = Object.keys(F.wares);
   while (out.length < n && kinds.length) {
     const k = rng.weighted(kinds.map(x => [x, F.wares[x].w]));
     kinds.splice(kinds.indexOf(k), 1);
     const w = { kind: k, price: F.wares[k].price, bought: false };
-    if (k === 'temper') w.target = commons[Math.floor(rng.next() * commons.length)].id;
-    if (k === 'augment') { w.target = aug.boon; w.aug = aug.id; }
-    out.push(w);
+    if (fillWare(w, rng)) out.push(w);
   }
   return out;
+}
+// 0.97.40 (#102): the stock is rolled when you first open the Forge (after the Threshold's boon), not when you enter, and on
+// every opening a ware that stopped fitting (its boon swapped out, the augment or Rare got elsewhere) is rolled again,
+// first as the same kind, else as a kind not in the stock. Bought wares stay as they were.
+function forgeStock(f) {
+  if (!f.wares) { f.rng = forgeRng(); f.wares = rollForgeStock(f.rng); return f.wares; }
+  const F = CONFIG.forge;
+  f.wares.forEach((w, i) => {
+    if (w.bought || forgeWareValid(w) || w.kind === 'mend') return;
+    const taken = f.wares.filter((o, j) => j !== i && o.kind === 'augment' && !o.bought).map(o => o.aug);
+    if (fillWare(w, f.rng, [w.aug, ...taken].filter(Boolean)) && forgeWareValid(w)) return;
+    const kinds = Object.keys(F.wares).filter(k => k !== 'mend' && !f.wares.some(o => o.kind === k));
+    while (kinds.length) {
+      const k = f.rng.weighted(kinds.map(x => [x, F.wares[x].w])); kinds.splice(kinds.indexOf(k), 1);
+      const nw = { kind: k, price: F.wares[k].price, bought: false };
+      if (fillWare(nw, f.rng) && forgeWareValid(nw)) { f.wares[i] = nw; return; }
+    }
+  });
+  return f.wares;
 }
 function makeForge(midY) {
   if (!forgeOn()) { G.forge = null; return; }
   const F = CONFIG.forge;
-  G.forge = { x: F.x, y: midY + F.yOff, r: F.r, hold: 0, armed: true, wares: rollForgeStock() };
+  G.forge = { x: F.x, y: midY + F.yOff, r: F.r, hold: 0, armed: true, wares: null };
 }
 function updateForge(dt) {
   const f = G.forge, p = G.player; if (!f || !p || p.dead || G.exit) return;
@@ -64,7 +88,7 @@ function updateForge(dt) {
 }
 // 0.97.38 (balance runs): augment > temper > boon > whetstone > mend (below 70% HP) > reroll, while the Shards last
 function botShop(f) {
-  f.botDone = true;
+  f.botDone = true; forgeStock(f);
   const order = ['augment', 'temper', 'boon', 'whet', 'mend', 'reroll'];
   for (const k of order) {
     const i = f.wares.findIndex(w => w.kind === k && !w.bought);
@@ -74,7 +98,7 @@ function botShop(f) {
 }
 function openForge() {
   const f = G.forge; if (!f) return;
-  f.armed = false; f.hold = 0; f.t = 0;
+  f.armed = false; f.hold = 0; f.t = 0; forgeStock(f);
   G.state = 'forge'; Input.clear(); Sfx.play('boonOpen');
   RunLog.ev('forgeOpen');
 }

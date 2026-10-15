@@ -144,7 +144,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
-  week: { key: 'hollowdeep.week.v1', ruleset: 1,
+  week: { key: 'hollowdeep.week.v1', ruleset: 2,
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -245,7 +245,8 @@ const CONFIG = {
     healWeightWhenHealthy: 0.04,   // heal doors are rare when HP > 85%
     firstReward: 'boon',
     maxHpGain: 25, healPct: 0.4, fountainHealPct: 0.3,
-    embersBonusBase: 20, embersBonusPerChamber: 4,
+    embersBonusBase: 40, embersBonusPerChamber: 8,   // 0.97.40 (Maciej, Michał's log): 20 + 4 -> 40 + 8, the Ember door is worth taking again
+    killEmberMult: 0.6,    // 0.97.40: Embers dropped by foes (not bosses) x this; the run's RNG draws stay the same (fraction carried in G.emberFrac)
     // Ember economy (0.72): carried Embers are at risk until banked at the Threshold shrine (or a win)
     deathKeep: 0.5,        // falling (or abandoning) banks this share of the carried Embers
     bossEmberMult: 1.35,   // every boss slain multiplies the Embers you still carry (0.82: 1.2 -> 1.35)

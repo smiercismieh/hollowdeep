@@ -101,7 +101,7 @@ function drawPactHud(x) {
   const D = CONFIG.pact.deadline, cur = G.deadline && G.deadline.biome === G.biome ? G.deadline : null;
   const lim = cur ? cur.limit : pactAt(D.limit, 'deadline'), t = cur ? lim - cur.t : lim;
   const out = t <= 0, warn = !out && t <= D.warn, pulse = 0.6 + 0.4 * Math.sin(AT * 8);
-  const label = out ? `TORCH OUT  −${D.drain} HP/s` : fmtTime(Math.ceil(t)), lw = measureW(label, 12, '800') + 34;
+  const label = out ? `TORCH OUT  −${D.drain} HP/s` : `${fmtTime(Math.ceil(t))} left in biome`, lw = measureW(label, 12, '800') + 34;
   roundRectPath(ctx, x, 39, lw, 20, 10); ctx.fillStyle = 'rgba(20,10,8,0.8)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = out ? 'rgba(255,90,100,0.7)' : 'rgba(255,200,120,0.45)'; ctx.stroke();
   drawTorchGlyph(x + 12, 50, 9, out ? 0 : clamp(t / lim, 0, 1));
   text(label, x + 24, 49, 12, out ? `rgba(255,90,100,${pulse})` : warn ? `rgba(255,170,90,${pulse})` : '#ffd79a', 'left', '800');

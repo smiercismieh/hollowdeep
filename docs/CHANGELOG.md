@@ -2,6 +2,16 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.40 (Michał's playtest: Embers, Horde, Forge fixes, Deadline text; decision 005)
+- Embers (Maciej, decision 005): foes (not bosses) drop `CONFIG.run.killEmberMult` 0.6 of their Embers; Ember doors 20 + 4 -> 40 + 8 per chamber. `emberDropValue` (09_combat) scales after the existing draws and carries the fraction in `G.emberFrac`, so the run's `G.rng` is unchanged (the Pact 0 replay against 0.97.24 still matches; its trace has no Embers).
+- Horde (#103): the extra foes drop nothing (drop x 1 / (1 + wave budget)), so a bigger wave is no longer an Ember bonus.
+- Forge (#102): the stock is rolled on the first opening (`forgeStock`), not on entering the Threshold; every opening rolls a ware that stopped fitting again (same kind first, else a kind not in the stock), from the Forge's own RNG. (#101) augment and temper cards show the description (rich text), the augment's flavour and the temper's "Now:" numbers (`forgeWareText`); cards 250 -> 300 px, Leave button lower.
+- Forge (#106): no Shards for chambers of the last biome (no Forge after it); the screen says so.
+- Deadline (#105): description "4:00 of chamber time per biome in total, then −2 HP/s until the boss"; the HUD torch reads "3:20 left in biome".
+- Weekly `ruleset` 1 -> 2 (balance change). Codex: Forge card and an Ember line.
+- Regression: new check "forge 0.97.40"; the forge 0.97.30 check now expects the stock after the first opening.
+- Bot probe (god mode, own door choice, 4 seeds, Embers carried at the end) 0.97.39 -> 0.97.40: 1507 -> 1092, 2052 -> 2192, 1928 -> 1941, 1675 -> 1405 (mean about −9%): the cut depends on how many Ember doors are taken.
+
 ## 0.97.39 (night 2: body blasts cannot be parried)
 - Riposte rule tightened (Marta, decision 002: AoE is never parryable): `hurtGround` instead of `hurtPlayer` for the Warden stomp and leap landing, the Kiln vent, overload blast and exhaust, the Thornmother thorn ring, the King spin and the (Elite) Brute slam. Outside Riposte nothing changes (`hurtGround` only sets `G.noParry`).
 

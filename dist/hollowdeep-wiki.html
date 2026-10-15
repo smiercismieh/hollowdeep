@@ -171,7 +171,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.39';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.40';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -319,7 +319,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
-  week: { key: 'hollowdeep.week.v1', ruleset: 1,
+  week: { key: 'hollowdeep.week.v1', ruleset: 2,
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -420,7 +420,8 @@ const CONFIG = {
     healWeightWhenHealthy: 0.04,   // heal doors are rare when HP > 85%
     firstReward: 'boon',
     maxHpGain: 25, healPct: 0.4, fountainHealPct: 0.3,
-    embersBonusBase: 20, embersBonusPerChamber: 4,
+    embersBonusBase: 40, embersBonusPerChamber: 8,   // 0.97.40 (Maciej, Michał's log): 20 + 4 -> 40 + 8, the Ember door is worth taking again
+    killEmberMult: 0.6,    // 0.97.40: Embers dropped by foes (not bosses) x this; the run's RNG draws stay the same (fraction carried in G.emberFrac)
     // Ember economy (0.72): carried Embers are at risk until banked at the Threshold shrine (or a win)
     deathKeep: 0.5,        // falling (or abandoning) banks this share of the carried Embers
     bossEmberMult: 1.35,   // every boss slain multiplies the Embers you still carry (0.82: 1.2 -> 1.35)
@@ -1293,7 +1294,7 @@ function newRun(seed) {
   G.rng = new RNG(G.seed);
   clearRoomEntities();
   G.particles.length = 0; G.texts.length = 0;
-  G.time = 0; G.runTime = 0; G.kills = 0; G.bossDefeatT = -1; G.bossTime = 0; G.chamber = 1; G.combatCleared = 0; G.runEmbers = 0; G.fountainsUsed = 0;
+  G.time = 0; G.runTime = 0; G.kills = 0; G.bossDefeatT = -1; G.bossTime = 0; G.chamber = 1; G.combatCleared = 0; G.runEmbers = 0; G.emberFrac = 0; G.fountainsUsed = 0;
   G.biome = 0; G.biomeCleared = 0; G.bossesSlain = 0; G.bossTimes = [];
   G.embersShrine = 0; G.embersKept = 0; G.embersLost = 0; G.embersPact = 0;
   G.boons = []; G.boonRej = {}; G.boonCd = {}; G.slotRej = {}; G.slotCd = {}; G.fortifyHp = 0; G.rerolls = CONFIG.run.startRerolls; G.boonOffer = null; G.summary = null; G.bonusMaxHp = 0;
@@ -1796,7 +1797,7 @@ const PACT = [
     desc: r => ['No rerolls. Boon rarity no longer rises with depth.', 'No rerolls, flat rarity, and fewer boon doors.',
       'No rerolls, flat rarity, fewer boon doors, no boon in the Threshold.'][r - 1] },
   { id: 'deadline', name: 'Deadline', max: 3, cost: 1, rgb: '255,210,120',
-    desc: r => `${fmtTime(CONFIG.pact.deadline.limit[r - 1])} for each biome's chambers, then −${CONFIG.pact.deadline.drain} HP per second until the boss.` },
+    desc: r => `${fmtTime(CONFIG.pact.deadline.limit[r - 1])} of chamber time per biome in total, then −${CONFIG.pact.deadline.drain} HP/s until the boss.` },   // 0.97.40 (#105): read as a limit per chamber
   { id: 'lords', name: 'Wrathful Lords', max: 3, cost: 2, rgb: '255,70,90',   // 0.97.32: rank 3 = echoes (11g)
     desc: r => {
       if (r >= 3) return 'As II, and every boss borrows one attack from another boss.';
@@ -2278,6 +2279,17 @@ function updateStatuses(e, dt) {
   }
 }
 
+// 0.97.40 (Maciej, Michał's log): foes drop CONFIG.run.killEmberMult of their Embers (bosses keep theirs), and under
+// Horde the extra foes drop nothing (x 1 / (1 + budget)), so a bigger wave is no longer an Ember bonus. The fraction is
+// carried between kills (G.emberFrac), never rolled: the run's G.rng draws do not change.
+function emberDropValue(e, n) {
+  if (e.def.boss) return n;
+  let m = CONFIG.run.killEmberMult;
+  if (pr('horde')) m /= 1 + pactAt(CONFIG.pact.horde.budget, 'horde');
+  G.emberFrac = (G.emberFrac || 0) + n * m;
+  const v = Math.floor(G.emberFrac + 1e-9); G.emberFrac -= v;
+  return v;
+}
 function killEnemy(e, ang = 0) {
   if (e.dead) return;
   if (e.def.part) {   // 0.97.4: a boss part (Thornmother roots, pods, petals) breaks: no kill, Embers, heal or on-kill effects
@@ -2304,7 +2316,8 @@ function killEnemy(e, ang = 0) {
   const n = Math.floor(em) + (G.rng.chance(em - Math.floor(em)) ? 1 : 0);
   if (n > 0) {
     const a = G.rng.range(0, TAU), sp = G.rng.range(60, 140);
-    G.pickups.push({ kind: 'ember', x: e.x, y: e.y, px: e.x, py: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, value: n });
+    const v = emberDropValue(e, n);   // 0.97.40: scaled after the draws, so the run's RNG is the same as before
+    if (v > 0) G.pickups.push({ kind: 'ember', x: e.x, y: e.y, px: e.x, py: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, value: v });
   }
   const p = G.player;
   if (G.stats.healOnKill > 0 && p && !p.dead) healPlayer(G.stats.healOnKill * (G.stats.feast && p.hp < p.maxHp * AG().feast.below ? AG().feast.mult : 1), true);
@@ -6026,6 +6039,7 @@ const forgeOn = () => CONFIG.forge.on;
 // Shards for a cleared chamber of the current biome (G.biome 0-3)
 function shardsForClear() {
   const F = CONFIG.forge, B = biomeDef();
+  if (G.biome >= CONFIG.biomes.length - 1) return 0;   // 0.97.40 (#106): no Forge after the last Threshold, so no Shards there
   return F.clear + F.perBiome * (G.biome + 1) + ((B.eliteChambers || []).includes(G.chamber) ? F.elite : 0);
 }
 function gainShards(n, why) {
@@ -6042,26 +6056,49 @@ function forgeWareValid(w) {
   if (w.kind === 'mend') return G.player && G.player.hp < G.player.maxHp;
   return true;
 }
-function rollForgeStock() {
-  const F = CONFIG.forge, rng = new RNG((G.seed ^ Math.imul(0x9E3779B1, G.biome + 1)) >>> 0);
-  const n = F.stock + upgradeTier('stock'), out = [];
-  const commons = G.boons.filter(b => b.rarity === 0 && !BOON_BY_ID[b.id].combo);
-  const keep = G.rng; G.rng = rng; const aug = rollAugment([], true); G.rng = keep;   // the Forge's own seed, never the run's
-  const kinds = Object.keys(F.wares).filter(k => !(k === 'temper' && !commons.length) && !(k === 'augment' && !aug));
+const forgeRng = () => new RNG((G.seed ^ Math.imul(0x9E3779B1, G.biome + 1)) >>> 0);   // the Forge's own seed, never the run's
+const forgeCommons = () => G.boons.filter(b => b.rarity === 0 && !BOON_BY_ID[b.id].combo);
+function forgeAug(rng, exclude = []) { const keep = G.rng; G.rng = rng; const a = rollAugment(exclude, true); G.rng = keep; return a; }
+// Fill a ware of kind k for the current build (target boon / augment); false when the kind can't be offered now
+function fillWare(w, rng, exclude = []) {
+  if (w.kind === 'temper') { const c = forgeCommons(); if (!c.length) return false; w.target = c[Math.floor(rng.next() * c.length)].id; }
+  if (w.kind === 'augment') { const a = forgeAug(rng, exclude); if (!a) return false; w.target = a.boon; w.aug = a.id; }
+  return true;
+}
+function rollForgeStock(rng = forgeRng()) {
+  const F = CONFIG.forge, n = F.stock + upgradeTier('stock'), out = [];
+  const kinds = Object.keys(F.wares);
   while (out.length < n && kinds.length) {
     const k = rng.weighted(kinds.map(x => [x, F.wares[x].w]));
     kinds.splice(kinds.indexOf(k), 1);
     const w = { kind: k, price: F.wares[k].price, bought: false };
-    if (k === 'temper') w.target = commons[Math.floor(rng.next() * commons.length)].id;
-    if (k === 'augment') { w.target = aug.boon; w.aug = aug.id; }
-    out.push(w);
+    if (fillWare(w, rng)) out.push(w);
   }
   return out;
+}
+// 0.97.40 (#102): the stock is rolled when you first open the Forge (after the Threshold's boon), not when you enter, and on
+// every opening a ware that stopped fitting (its boon swapped out, the augment or Rare got elsewhere) is rolled again,
+// first as the same kind, else as a kind not in the stock. Bought wares stay as they were.
+function forgeStock(f) {
+  if (!f.wares) { f.rng = forgeRng(); f.wares = rollForgeStock(f.rng); return f.wares; }
+  const F = CONFIG.forge;
+  f.wares.forEach((w, i) => {
+    if (w.bought || forgeWareValid(w) || w.kind === 'mend') return;
+    const taken = f.wares.filter((o, j) => j !== i && o.kind === 'augment' && !o.bought).map(o => o.aug);
+    if (fillWare(w, f.rng, [w.aug, ...taken].filter(Boolean)) && forgeWareValid(w)) return;
+    const kinds = Object.keys(F.wares).filter(k => k !== 'mend' && !f.wares.some(o => o.kind === k));
+    while (kinds.length) {
+      const k = f.rng.weighted(kinds.map(x => [x, F.wares[x].w])); kinds.splice(kinds.indexOf(k), 1);
+      const nw = { kind: k, price: F.wares[k].price, bought: false };
+      if (fillWare(nw, f.rng) && forgeWareValid(nw)) { f.wares[i] = nw; return; }
+    }
+  });
+  return f.wares;
 }
 function makeForge(midY) {
   if (!forgeOn()) { G.forge = null; return; }
   const F = CONFIG.forge;
-  G.forge = { x: F.x, y: midY + F.yOff, r: F.r, hold: 0, armed: true, wares: rollForgeStock() };
+  G.forge = { x: F.x, y: midY + F.yOff, r: F.r, hold: 0, armed: true, wares: null };
 }
 function updateForge(dt) {
   const f = G.forge, p = G.player; if (!f || !p || p.dead || G.exit) return;
@@ -6074,7 +6111,7 @@ function updateForge(dt) {
 }
 // 0.97.38 (balance runs): augment > temper > boon > whetstone > mend (below 70% HP) > reroll, while the Shards last
 function botShop(f) {
-  f.botDone = true;
+  f.botDone = true; forgeStock(f);
   const order = ['augment', 'temper', 'boon', 'whet', 'mend', 'reroll'];
   for (const k of order) {
     const i = f.wares.findIndex(w => w.kind === k && !w.bought);
@@ -6084,7 +6121,7 @@ function botShop(f) {
 }
 function openForge() {
   const f = G.forge; if (!f) return;
-  f.armed = false; f.hold = 0; f.t = 0;
+  f.armed = false; f.hold = 0; f.t = 0; forgeStock(f);
   G.state = 'forge'; Input.clear(); Sfx.play('boonOpen');
   RunLog.ev('forgeOpen');
 }
@@ -14611,7 +14648,7 @@ function drawPactHud(x) {
   const D = CONFIG.pact.deadline, cur = G.deadline && G.deadline.biome === G.biome ? G.deadline : null;
   const lim = cur ? cur.limit : pactAt(D.limit, 'deadline'), t = cur ? lim - cur.t : lim;
   const out = t <= 0, warn = !out && t <= D.warn, pulse = 0.6 + 0.4 * Math.sin(AT * 8);
-  const label = out ? `TORCH OUT  −${D.drain} HP/s` : fmtTime(Math.ceil(t)), lw = measureW(label, 12, '800') + 34;
+  const label = out ? `TORCH OUT  −${D.drain} HP/s` : `${fmtTime(Math.ceil(t))} left in biome`, lw = measureW(label, 12, '800') + 34;
   roundRectPath(ctx, x, 39, lw, 20, 10); ctx.fillStyle = 'rgba(20,10,8,0.8)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = out ? 'rgba(255,90,100,0.7)' : 'rgba(255,200,120,0.45)'; ctx.stroke();
   drawTorchGlyph(x + 12, 50, 9, out ? 0 : clamp(t / lim, 0, 1));
   text(label, x + 24, 49, 12, out ? `rgba(255,90,100,${pulse})` : warn ? `rgba(255,170,90,${pulse})` : '#ffd79a', 'left', '800');
@@ -14657,7 +14694,7 @@ function drawForgeObj() {
   drawShardIcon(x - 4, ay - 25, 5); drawShardIcon(x + 8, ay - 24, 4);
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(x + 2, ay - 24, 30, '150,200,255', 0.25 + 0.08 * Math.sin(AT * 2.5)); ctx.restore();
   text('THE FORGE', x, y - 80, 12, '#9fd4ff', 'center', '800');
-  const left = f.wares.filter(w => !w.bought).length;
+  const left = f.wares ? f.wares.filter(w => !w.bought).length : 1;   // 0.97.40: the stock is rolled on the first opening
   text(left ? `Stand here to trade · ${G.shards || 0} Shards` : 'Sold out', x, y + 48, 12, COLORS.ui, 'center', '700');
   ctx.restore();
 }
@@ -14668,24 +14705,24 @@ function drawForgeScreen() {
   ctx.save(); ctx.shadowColor = 'rgba(150,200,255,0.5)'; ctx.shadowBlur = 18;
   titleText('The Forge', 640, 98, 40, '#e6f3ff', 'center');
   ctx.restore();
-  text('Shards are earned in chambers and lost when the run ends.', 640, 132, 14, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE);
+  text('Shards are earned in chambers (none in the last biome) and lost when the run ends.', 640, 132, 14, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE);
   drawShardIcon(608, 168, 11); text(String(G.shards || 0), 624, 169, 22, '#cfe8ff', 'left', '800');
-  const n = f.wares.length, W = 236, H = 250, gap = 22, x0 = 640 - (W * n + gap * (n - 1)) / 2, y0 = 200;
+  const n = f.wares.length, W = 236, H = 300, gap = 22, x0 = 640 - (W * n + gap * (n - 1)) / 2, y0 = 196;   // 0.97.40: taller cards (augment / temper text)
   f.wares.forEach((w, i) => {
     const x = x0 + i * (W + gap), D = FORGE_WARES[w.kind], valid = forgeWareValid(w), afford = (G.shards || 0) >= w.price;
     const can = !w.bought && valid && afford;
     roundRectPath(ctx, x, y0, W, H, 14); ctx.fillStyle = 'rgba(18,14,34,0.96)'; ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = w.bought ? 'rgba(255,255,255,0.12)' : can ? 'rgba(150,200,255,0.75)' : 'rgba(130,110,210,0.35)'; ctx.stroke();
     ctx.save(); if (w.bought) ctx.globalAlpha = 0.4;
-    const ic = { boon: 'boon', temper: 'boon', augment: 'boon', mend: 'heal', whet: 'maxhp' }[w.kind];
-    if (ic) drawRewardIcon(ic, x + W / 2, y0 + 56, 26); else drawUpgradeIcon('fortune', x + W / 2, y0 + 56, 24, '255,225,77');
-    if (w.kind === 'temper') text('▲', x + W / 2 + 26, y0 + 34, 16, '#5fb4ff', 'center', '800');
-    if (w.kind === 'augment') text('+', x + W / 2 + 26, y0 + 34, 20, '#ffd36b', 'center', '800');
-    titleText(D.name, x + W / 2, y0 + 110, 22, '#ffffff', 'center');
-    ctx.font = `500 14px ${FONT_UI}`;
-    wrapLines(D.desc(w), W - 36).slice(0, 3).forEach((l, j) => text(l, x + W / 2, y0 + 142 + j * 19, 14, COLORS.ui, 'center', '500'));
+    const own = w.target && G.boons.find(b => b.id === w.target);
+    if (own) drawBoonIcon(w.target, own.rarity, x + W / 2, y0 + 54, 56, true);   // 0.97.40 (#101): the boon it changes
+    else { const ic = { boon: 'boon', mend: 'heal', whet: 'maxhp' }[w.kind]; if (ic) drawRewardIcon(ic, x + W / 2, y0 + 54, 26); else drawUpgradeIcon('fortune', x + W / 2, y0 + 54, 24, '255,225,77'); }
+    if (w.kind === 'temper') text('▲', x + W / 2 + 34, y0 + 30, 16, '#5fb4ff', 'center', '800');
+    if (w.kind === 'augment') text('+', x + W / 2 + 34, y0 + 30, 20, '#ffd36b', 'center', '800');
+    titleText(D.name, x + W / 2, y0 + 104, 22, '#ffffff', 'center');
+    drawForgeWareText(w, x, y0, W, H);
     ctx.restore();
-    const bx = x + 24, by = y0 + H - 50, bw = W - 48, bh = 34;
+    const bx = x + 24, by = y0 + H - 46, bw = W - 48, bh = 34;
     if (w.bought) text('SOLD', x + W / 2, by + bh / 2, 14, COLORS.uiDim, 'center', '800');
     else if (!valid) text(w.kind === 'mend' ? 'Already at full HP' : 'No longer fits', x + W / 2, by + bh / 2, 13, COLORS.uiDim, 'center', '700');
     else {
@@ -14700,8 +14737,30 @@ function drawForgeScreen() {
     }
     text(String(i + 1), x + 16, y0 + 18, 12, COLORS.uiDim, 'left', '800');
   });
-  UI.button('forgeLeave', 540, 486, 200, 44, 'Leave', closeForge, true);
-  text(`1–${n} to buy  ·  Esc to leave  ·  each ware once`, 640, 560, 12, COLORS.uiDim, 'center', '500');
+  UI.button('forgeLeave', 540, 520, 200, 44, 'Leave', closeForge, true);
+  text(`1–${n} to buy  ·  Esc to leave  ·  each ware once`, 640, 588, 12, COLORS.uiDim, 'center', '500');
+}
+// 0.97.40 (#101, Michał): an augment shows what it does (and its flavour), a temper the boon's Rare numbers and what it has now,
+// like the cards of a boon pick; the other wares keep their one-line description.
+function forgeWareText(w) {
+  const D = FORGE_WARES[w.kind], b = w.target && BOON_BY_ID[w.target];
+  if (w.kind === 'augment' && b && AUG_BY_ID[w.aug]) { const A = AUG_BY_ID[w.aug]; return { sub: `${b.name} + ${A.name}`, body: A.desc(), foot: A.flavor, italic: true }; }
+  if (w.kind === 'temper' && b) {
+    const R = CONFIG.boons.rarities;
+    return { sub: `${b.name}: Common → Rare`, body: b.desc(R[1].mult), foot: 'Now: ' + changedPart(b.desc(R[0].mult), b.desc(R[1].mult)) };
+  }
+  return { sub: null, body: D.desc(w), foot: null };
+}
+function drawForgeWareText(w, x, y0, W, H) {
+  const t = forgeWareText(w), cx = x + W / 2;
+  let y = y0 + 128;
+  if (t.sub) { fitText(t.sub, cx, y, W - 24, 13, CARD_SUB, 'center', '700'); y += 24; }
+  const all = richWrap(t.body, W - 30, 14), lines = all.slice(0, t.foot ? 4 : 6); lines.sp = all.sp;   // slice drops the space width
+  drawRich(lines, cx, y, 18);
+  if (t.foot) {
+    ctx.font = `${t.italic ? 'italic ' : ''}500 12px ${t.italic ? FONT_TITLE : FONT_UI}`;
+    wrapLines(t.foot, W - 34).slice(0, 2).forEach((l, j) => text(l, cx, y0 + H - 78 + j * 15, 12, COLORS.uiDim, 'center', (t.italic ? 'italic ' : '') + '500', t.italic ? FONT_TITLE : FONT_UI));
+  }
 }
 // --- 0.97.33 (night decision 004): the result card, a few lines of text to paste to friends ----------------------
 // Built from the summary, the build and the run log (boss fights). Pure reading: no RNG, no save. The code at the end is a
@@ -15346,6 +15405,7 @@ window.HD = {
   weekInfo, startWeekly, Week, weekRecordRun, isoWeekUTC,   // 0.97.36
   resultCard, resultHash, goalRows, goalBest, nextGoal,   // 0.97.33-34
   openForge, closeForge, buyWare, rollForgeStock, shardsForClear, enterRoom,   // 0.97.30
+  forgeWareText, forgeWareValid, emberDropValue, AUG_BY_ID, BOON_BY_ID,   // 0.97.40
   Save, buyUpgrade, setWeapon, goHub, abandonRun, applyMeta, UPGRADES, Bot, UI, banishCard, upgradeOpen, pactBestWon,   // 0.97.29
   Pact, PACT, setPactRank, clearPact, pactLevel, pactUnlocked, RunLog,
   Lab, LAB_ON, LAB_STAGES, labStart, labBench, labTick, labRunsFor, labStageRoom, labReplayBuild, startGame,   // 0.97.26
@@ -16073,7 +16133,7 @@ const Wiki = (() => {
         <div class="card"><h3>Ulepszenia huba</h3><div class="tbl-wrap"><table><thead><tr><th>Ulepszenie</th><th>Poziom</th><th class="n">Koszty</th><th class="n">Razem</th></tr></thead><tbody>${ups}</tbody></table></div><p class="g" style="margin-top:6px;color:var(--dim)">Wszystkie razem: <span class="num">${total}</span> Emberów. Od 0.97.29 część kafelków otwiera wygrana na danym poziomie Paktu: ${Object.entries(M.pactGate || {}).map(([k, v]) => esc((UPGRADES.find(u => u.id === k) || { name: k }).name) + ' ' + v).join(', ')}.</p></div>
         <div class="card"><h3>Warianty broni (0.97.31)</h3><p class="g">Odblokowanie: wygrana daną bronią na Pakcie ≥ ${CONFIG.variants.unlockPact}. Wariant ma własny rekord; pierwsza wygrana daje znak ✦ na karcie broni. Liczby: <code>CONFIG.variants</code>.</p><div class="tbl-wrap"><table><thead><tr><th>Broń</th><th>Wariant</th><th>Zasada</th></tr></thead><tbody>${VARIANTS.map(v => `<tr><td>${esc(WEAPON_NAMES[v.weapon])}</td><td>${esc(v.name)}</td><td>${esc(v.long)}</td></tr>`).join('')}</tbody></table></div></div>
         <div class="card"><h3>Porównania i cele (0.97.33–0.97.36)</h3><p class="g"><b>Karta wyniku</b>: po runie „Copy result” (albo C) kopiuje kilka linii (wersja, broń i wariant, Pakt z rangami, wynik, czas, seed, bossowie z obrażeniami, gniazda, boony, kod kontrolny). <b>Siatka celów</b>: ekran Paktu → Goals; wiersze broń / wariant, kolumny Pakt ${CONFIG.goals.steps.join(' / ')}; następny cel także pod przyciskiem Descend. <b>Weekly Descent</b>: tydzień ISO w UTC, broń i jeden z ${CONFIG.week.pacts.length} zestawów Paktu z seeda, bez ulepszeń huba, wariantów i Emberów; sale, drzwi, fale i oferty z własnych strumieni (ruleset ${CONFIG.week.ruleset}); rekord pierwszego i najlepszego podejścia.</p></div>
-        <div class="card"><h3>Kuźnia i Odłamki (0.97.30)</h3><p class="g">Odłamki to waluta tylko na run (bez mnożnika Paktu, przepadają na końcu). Za komnatę: ${CONFIG.forge.clear} + ${CONFIG.forge.perBiome} × numer biomu, komnata z elitą +${CONFIG.forge.elite}, boss +${CONFIG.forge.boss}. Kuźnia (kowadło w każdym Threshold) pokazuje ${CONFIG.forge.stock} towary (Wider Stock: +1), każdy do kupienia raz; oferta z własnego seeda, nie rusza losowania runu.</p><div class="tbl-wrap"><table><thead><tr><th>Towar</th><th>Działanie</th><th class="n">Cena</th><th class="n">Waga</th></tr></thead><tbody>${Object.entries(CONFIG.forge.wares).map(([k, w]) => `<tr><td>${esc(FORGE_WARES[k].name)}</td><td>${esc(k === 'temper' ? 'posiadany boon Common → Rare' : k === 'augment' ? 'augment do posiadanego boona (pokazany na karcie)' : FORGE_WARES[k].desc({}))}</td><td class="n">${w.price}</td><td class="n">${w.w}</td></tr>`).join('')}</tbody></table></div></div>
+        <div class="card"><h3>Kuźnia i Odłamki (0.97.30)</h3><p class="g">Odłamki to waluta tylko na run (bez mnożnika Paktu, przepadają na końcu). Za komnatę: ${CONFIG.forge.clear} + ${CONFIG.forge.perBiome} × numer biomu, komnata z elitą +${CONFIG.forge.elite}, boss +${CONFIG.forge.boss}; w ostatnim biomie nic (po nim nie ma Kuźni, 0.97.40). Kuźnia (kowadło w każdym Threshold) pokazuje ${CONFIG.forge.stock} towary (Wider Stock: +1), każdy do kupienia raz; oferta z własnego seeda, nie rusza losowania runu. Od 0.97.40 losowana przy pierwszym otwarciu, a towar, który przestał pasować (augment zdobyty gdzie indziej, boon wymieniony), losuje się od nowa przy każdym otwarciu.</p><p class="g"><b>Embery (0.97.40)</b>: wrogowie (nie bossowie) upuszczają ×${CONFIG.run.killEmberMult} swoich Emberów (ułamek przechodzi na następne zabójstwa, bez losowania); drzwi z Emberami: ${CONFIG.run.embersBonusBase} + ${CONFIG.run.embersBonusPerChamber} × numer komnaty; pod Horde dodatkowi wrogowie nic nie dają (×1 / (1 + budżet fali)).</p><div class="tbl-wrap"><table><thead><tr><th>Towar</th><th>Działanie</th><th class="n">Cena</th><th class="n">Waga</th></tr></thead><tbody>${Object.entries(CONFIG.forge.wares).map(([k, w]) => `<tr><td>${esc(FORGE_WARES[k].name)}</td><td>${esc(k === 'temper' ? 'posiadany boon Common → Rare' : k === 'augment' ? 'augment do posiadanego boona (pokazany na karcie)' : FORGE_WARES[k].desc({}))}</td><td class="n">${w.price}</td><td class="n">${w.w}</td></tr>`).join('')}</tbody></table></div></div>
       </div></section>`;
   }
 

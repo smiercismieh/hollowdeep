@@ -35,7 +35,7 @@ function newRun(seed) {
   G.rng = new RNG(G.seed);
   clearRoomEntities();
   G.particles.length = 0; G.texts.length = 0;
-  G.time = 0; G.runTime = 0; G.kills = 0; G.bossDefeatT = -1; G.bossTime = 0; G.chamber = 1; G.combatCleared = 0; G.runEmbers = 0; G.fountainsUsed = 0;
+  G.time = 0; G.runTime = 0; G.kills = 0; G.bossDefeatT = -1; G.bossTime = 0; G.chamber = 1; G.combatCleared = 0; G.runEmbers = 0; G.emberFrac = 0; G.fountainsUsed = 0;
   G.biome = 0; G.biomeCleared = 0; G.bossesSlain = 0; G.bossTimes = [];
   G.embersShrine = 0; G.embersKept = 0; G.embersLost = 0; G.embersPact = 0;
   G.boons = []; G.boonRej = {}; G.boonCd = {}; G.slotRej = {}; G.slotCd = {}; G.fortifyHp = 0; G.rerolls = CONFIG.run.startRerolls; G.boonOffer = null; G.summary = null; G.bonusMaxHp = 0;

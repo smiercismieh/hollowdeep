@@ -22,7 +22,7 @@ const PACT = [
     desc: r => ['No rerolls. Boon rarity no longer rises with depth.', 'No rerolls, flat rarity, and fewer boon doors.',
       'No rerolls, flat rarity, fewer boon doors, no boon in the Threshold.'][r - 1] },
   { id: 'deadline', name: 'Deadline', max: 3, cost: 1, rgb: '255,210,120',
-    desc: r => `${fmtTime(CONFIG.pact.deadline.limit[r - 1])} for each biome's chambers, then −${CONFIG.pact.deadline.drain} HP per second until the boss.` },
+    desc: r => `${fmtTime(CONFIG.pact.deadline.limit[r - 1])} of chamber time per biome in total, then −${CONFIG.pact.deadline.drain} HP/s until the boss.` },   // 0.97.40 (#105): read as a limit per chamber
   { id: 'lords', name: 'Wrathful Lords', max: 3, cost: 2, rgb: '255,70,90',   // 0.97.32: rank 3 = echoes (11g)
     desc: r => {
       if (r >= 3) return 'As II, and every boss borrows one attack from another boss.';
