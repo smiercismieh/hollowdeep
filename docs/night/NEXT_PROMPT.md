@@ -5,10 +5,10 @@ Zanim cokolwiek zrobisz, przeczytaj CLAUDE.md, docs/STATUS.md, docs/night/REPORT
 
 ## Stan
 
-- Gałąź `night/2026-10-15` (buildy 0.97.29–0.97.37) czeka na playtest i merge Maćka. Jeśli Maciej jeszcze jej nie zmergował, pracuj na niej (albo na `main` po merge'u); nie zaczynaj od `main` sprzed nocy.
-- 0.97.29: hub 12 miejsc, Augury, Exile, bramki Paktu, saveVersion 5. 0.97.30: Odłamki + Kuźnia w Threshold. 0.97.31: warianty Riposte / Volley / Glyphs. 0.97.32: Wrathful Lords III (echa). Tura 2: 0.97.33 karta wyniku, 0.97.34 siatka celów, 0.97.35 Lab z wariantami + poprawki echa Kinga, 0.97.36 Weekly Descent, 0.97.37 podpowiedź Kuźni, „Next goal”, `logsum.py` linia `night:`.
+- Gałąź `night/2026-10-15` (buildy 0.97.29–0.97.39) czeka na playtest i merge Maćka. Jeśli Maciej jeszcze jej nie zmergował, pracuj na niej (albo na `main` po merge'u); nie zaczynaj od `main` sprzed nocy.
+- 0.97.29: hub 12 miejsc, Augury, Exile, bramki Paktu, saveVersion 5. 0.97.30: Odłamki + Kuźnia w Threshold. 0.97.31: warianty Riposte / Volley / Glyphs. 0.97.32: Wrathful Lords III (echa). Tura 2: 0.97.33 karta wyniku, 0.97.34 siatka celów, 0.97.35 Lab z wariantami + poprawki echa Kinga, 0.97.36 Weekly Descent, 0.97.37 podpowiedź Kuźni, „Next goal”, `logsum.py` linia `night:`, 0.97.38 bot w Kuźni (`Bot.shop`) i z Volley, 0.97.39 Riposte nie paruje wybuchów wokół ciała.
 - `PACT0_BASE` w regresji dalej 0.97.24: noc nie zmieniła zwykłej gry bez nowych ulepszeń (replay seedów zgodny).
-- Tagi v0.97.29–37 nie są na GitHubie (proxy sesji odrzuca push tagów); Maciej zakłada je sam (komendy w REPORT).
+- Tagi v0.97.29–39 nie są na GitHubie (proxy sesji odrzuca push tagów); Maciej zakłada je sam (komendy w REPORT).
 
 ## Otwarte decyzje (DO DECYZJI MAĆKA)
 
@@ -20,10 +20,10 @@ Zanim cokolwiek zrobisz, przeczytaj CLAUDE.md, docs/STATUS.md, docs/night/REPORT
 
 ## Priorytety
 
-1. Playtest nocy: logi z 0.97.37 (`python tools/logsum.py`): zakupy w Kuźni (`forge:*`, `shardsLeft`), banicje (`banish:*`), parowania (`parry` / `parryMiss`), przywołania, glify, echa (`echo:*`), Weekly; linia `night:`. Wnioski do PLAYTESTS / TEST_BACKLOG.
+1. Playtest nocy: logi z 0.97.39 (`python tools/logsum.py`): zakupy w Kuźni (`forge:*`, `shardsLeft`), banicje (`banish:*`), parowania (`parry` / `parryMiss`), przywołania, glify, echa (`echo:*`), Weekly; linia `night:`. Wnioski do PLAYTESTS / TEST_BACKLOG.
 2. Strojenie liczb nocy po danych (ceny Kuźni, okno parowania, Volley, echa).
 3. Faza D zrobiona w turze 2 (decyzja 004): karta wyniku, siatka celów, Weekly Descent. Dalej: czy znajomi faktycznie porównują karty (warunek Agnieszki), ewentualnie karta jako obrazek PNG, nagrody bez mocy za siatkę (tytuły, kolor). Przekucie gniazda odrzucone przez radę.
-4. Bot: nauczyć go Kuźni i wariantów (parowanie), żeby `--balance` coś mierzył. Soak w trybie boga przechodzi każdym wariantem i z Lords III bez błędów.
+4. Bot: umie już Kuźnię (`Bot.shop`) i Volley; brakuje parowania (Riposte) i sensownego stawiania glifów. Tabela z aneksu 2 decyzji 004 to n = 3 – powtórzyć na większej liczbie seedów, gdy przyjdą logi Maćka.
 
 ## Ryzyka
 

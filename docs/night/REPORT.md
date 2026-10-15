@@ -18,9 +18,11 @@ Testowane tylko headless (Chromium bez GPU, bez dźwięku): regresja ALL PASSED 
 | 0.97.35 | 9a1e348 | Lab: wariant broni dla startu od etapu, scena benchu Volley; King bez gardy w trakcie echa korzeni, kolumny przezroczyste nad nimi |
 | 0.97.36 | 0864828 | **Weekly Descent**: wspólny run tygodnia (UTC), broń i Pakt z seeda, bez ulepszeń / wariantów / Emberów, własne strumienie RNG sal / ofert, rekord pierwszego i najlepszego podejścia |
 | 0.97.37 | db567fd | podpowiedź o Kuźni (dla tych, co widzieli kapliczkę), „Next goal” pod Descend, Codex, log `week`, `logsum.py` linia `night:` |
+| 0.97.38 | cb6684d | bot kupuje w Kuźni (tylko pomiary) i przywołuje strzały Volley; pierwsza tabela bota (aneks 2 decyzji 004) |
+| 0.97.39 | 4f2f316 | Riposte nie paruje wybuchów wokół ciała (tupnięcie, skok, wydech, pierścień, obrót, uderzenie Brute'a) |
 
-**Tagi:** proxy tej sesji odrzuca push tagów (HTTP 403, także przez API), więc tagów `v0.97.29`–`v0.97.37` nie ma na GitHubie. Załóż je u siebie po `git fetch` (komendy dla 0.97.33+ ze skrótami commitów z tabeli):
-`git tag v0.97.29 a5879e2 && git tag v0.97.30 dd0ceda && git tag v0.97.31 9f79563 && git tag v0.97.32 21345d0 && git tag v0.97.33 6fc0e41 && git tag v0.97.34 5631693 && git tag v0.97.35 9a1e348 && git tag v0.97.36 0864828 && git tag v0.97.37 db567fd && git push --tags`
+**Tagi:** proxy tej sesji odrzuca push tagów (HTTP 403, także przez API), więc tagów `v0.97.29`–`v0.97.39` nie ma na GitHubie. Załóż je u siebie po `git fetch` (komendy dla 0.97.33+ ze skrótami commitów z tabeli):
+`git tag v0.97.29 a5879e2 && git tag v0.97.30 dd0ceda && git tag v0.97.31 9f79563 && git tag v0.97.32 21345d0 && git tag v0.97.33 6fc0e41 && git tag v0.97.34 5631693 && git tag v0.97.35 9a1e348 && git tag v0.97.36 0864828 && git tag v0.97.37 db567fd && git tag v0.97.38 cb6684d && git tag v0.97.39 4f2f316 && git push --tags`
 
 Każdy commit zawiera archiwum `dist/versions/hollowdeep-v<wersja>.html`, więc każdą wersję otworzysz bez przełączania gałęzi (po merge'u wszystkie są w `dist/versions/`).
 
@@ -49,7 +51,7 @@ Pełne: `docs/decisions/001-hub-i-ekonomia.md`, `002-warianty-broni.md`, `003-sp
 
 Save zresetuje się przy pierwszym uruchomieniu 0.97.29+ (wersja 5); rekordy Paktu, ustawienia i log zostają. Pakt jest więc od razu otwarty, jeśli miałeś rekordy.
 
-1. **0.97.37 (najnowszy, zawiera wszystko)** – graj zwykle:
+1. **0.97.39 (najnowszy, zawiera wszystko)** – graj zwykle:
    - hub 3 × 4: czytelność, ceny, kafelki „Win at Pact N”;
    - Threshold: Kuźnia (stań na kowadle), co kupujesz, ile Odłamków zostaje;
    - po wygranej na Pakcie ≥ 2: przełącznik wariantu na karcie broni; zagraj każdym wariantem;
@@ -58,7 +60,7 @@ Save zresetuje się przy pierwszym uruchomieniu 0.97.29+ (wersja 5); rekordy Pak
 2. Lab (`?lab=1`): bench pełny (nowe sceny `lords3w`, `lords3k`, `volley`); start od etapu z wariantem (wiersz Variant) – szybki test Riposte / Volley / Glyphs bez odblokowania.
 3. Jeśli coś w buildzie jest złe, otwórz archiwum wcześniejszej wersji z `dist/versions/`, żeby zawęzić, który build to zepsuł.
 
-Szczegółowe punkty: `docs/TEST_BACKLOG.md` (sekcje 0.97.29–0.97.37). Logi czytaj `python tools/logsum.py` (nowa linia `night:`).
+Szczegółowe punkty: `docs/TEST_BACKLOG.md` (sekcje 0.97.29–0.97.39). Logi czytaj `python tools/logsum.py` (nowa linia `night:`).
 
 ## Znane problemy i ryzyka (szczegóły w `docs/KNOWN_ISSUES.md`)
 
@@ -68,7 +70,7 @@ Szczegółowe punkty: `docs/TEST_BACKLOG.md` (sekcje 0.97.29–0.97.37). Logi cz
 - Riposte paruje też duże ciosy z ciała bossa z bliska (reguła „źródło ≤ 110 px”).
 - Tagi nie wypchnięte (proxy).
 - Weekly: te same sale i oferty tylko na tym samym buildzie; fale mogą się minimalnie różnić, bossowie i krytyki losowe dla każdego; oszustwa offline nie zablokujesz.
-- Bot (soak w trybie boga) przechodzi grę każdym wariantem i z Lords III bez błędów, ale nie umie parować ani kupować w Kuźni: tabela `--balance` dalej nic z nocy nie mierzy.
+- Bot (soak w trybie boga) przechodzi grę każdym wariantem i z Lords III bez błędów. Od 0.97.38 umie kupować w Kuźni (flaga) i przywoływać strzały; nie umie parować. Pierwsza tabela (n = 3, szum): Kuźnia bez widocznej różnicy, Volley nie słabszy od łuku, Glyphs bot gra gorzej niż runą (aneks 2 decyzji 004).
 - Dlaczego noc stanęła: sesja działała w chmurze, nie na Twoim komputerze; przez ok. 4 h nie odpowiadał klasyfikator uprawnień narzędzi (każde polecenie było odrzucane), a zaplanowane wznowienia dotarły dopiero po jego powrocie. Restart komputera tego nie spowodował.
 
 ## Jak wziąć gałąź do folderu
