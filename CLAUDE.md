@@ -175,3 +175,5 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Night 2026-10-15 systems (decisions in `docs/decisions/`): Shards / the Forge (`13b_forge.js`, `17f_ui_forge.js`): income fixed, stock from its own seed, never `G.rng`; the bot never opens it.
   Weapon variants (`10b_variants.js`): `G.variant` null = base and every hook returns early (keeps the Pact 0 replay); a ground mark that must not be parried calls `hurtGround()`.
   Wrathful Lords III echoes (`11g_echo.js`): run only at rank 3; an echo replaces one attack pick of an idle boss. Hub upgrades can carry a Pact gate (`CONFIG.meta.pactGate`).
+  The Weekly Descent (`07e_week.js`, 0.97.36): rooms / doors / waves / offers use their own streams only while `G.week` is set (`weekRoom`, `withWs`, `withOffer`);
+  bump `CONFIG.week.ruleset` with any balance change, or friends on different builds share a week code but not the same run. `Bot.shop` (0.97.38) stays off outside balance probes.
