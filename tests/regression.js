@@ -203,6 +203,18 @@ const check = (name, ok, info) => {
     return r;
   });
   check('goals 0.97.34: grid rows per weapon and variant, best levels from the records, the next goal, the screen keeps its button on the floor and goes back to the Pact', Object.values(goals).every(v => v === true), goals);
+  // --- 0.97.35: Lab stages can start with a weapon variant; the King never guards while his echo roots are live ---
+  const lab35 = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.setWeapon('bow');
+    const st = HD.LAB_STAGES[0];
+    HD.labStart({ mode: 'play', stage: st, weapon: 'bow', hp: 1, variant: 'volley' }); r.labVariant = G.variant === 'volley' && !!G.lab;
+    HD.labStart({ mode: 'play', stage: st, weapon: 'bow', hp: 1 }); r.labBase = G.variant === null;
+    HD.labStart({ mode: 'play', stage: st, weapon: 'bow', hp: 1, variant: 'riposte' }); r.labWrongWeapon = G.variant === null;
+    HD.goHub();
+    r.scene = HD.CONFIG.lab.bench.some(s => s.id === 'volley' && s.variant === 'volley');
+    return r;
+  });
+  check('lab 0.97.35: a stage starts with the chosen variant (only for its own weapon), the bench has a Volley scene', Object.values(lab35).every(v => v === true), lab35);
   check('hub 0.97.29: Pact gates (Augury Pact 2, Exile Pact 4), Augury raises the augment chance, Exile banishes a boon for the run (gone from rerolls), Keen Eye gone', Object.values(hub2).every(v => v === true), hub2);
 
   // --- bow ---------------------------------------------------------------------------------

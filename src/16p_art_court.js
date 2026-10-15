@@ -152,6 +152,7 @@ function columnAlpha(o, top) {
   for (const h of G.hazards) if (!h.done && behind(h.x, h.y, h.r)) return 0.42;
   for (const s of G.spawns) if (behind(s.x, s.y, 12)) return 0.42;
   for (const pk of G.pickups) if (pk.reward && behind(pk.x, pk.y, 14)) return 0.42;
+  if (G.echoLines) for (const l of G.echoLines) for (let d = 0; d < l.len; d += 40) if (behind(l.x + Math.cos(l.a) * d, l.y + Math.sin(l.a) * d, l.w / 2)) return 0.42;   // 0.97.35: Lords III root lines (11g)
   return 1;
 }
 function drawCourtColumn(o) {

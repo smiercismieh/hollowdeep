@@ -2,6 +2,11 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.35 (night 2: Lab variants, Volley bench, King echo fixes)
+- Lab: a Variant row (Base / the weapon's variant) for stage starts (`Lab.ui.variant`, `labStart` opts `variant`, `applyMeta` takes it in the Lab only for its own weapon); new bench scene `volley` ("Vault, Volley": bow, fire build, Horde III, the Volley variant; bench scenes can name a `variant`). The stage panel moved its Weapon / Pact lines and the Start button down a little to fit the row.
+- Wrathful Lords III (KNOWN_ISSUES from 0.97.32): the King's `tryGuard` returns false while `G.echoLines` has live lines (no guard / riposte on top of his echo); `columnAlpha` also turns a court column see-through when an echo root line runs behind it (sampled every 40 px).
+- Regression: new check "lab 0.97.35".
+
 ## 0.97.34 (night 2: the goals grid)
 - Goals grid (`17h_ui_goals.js`, `CONFIG.goals.steps` 0/4/8/12/16/20/25/30, decision 004): a modal from the Pact screen ("Goals ›" next to BEST VICTORY PER WEAPON). Rows: each weapon and its variant (locked rows say what opens them), cells lit from `Pact.data.best` / `bestV`, the lowest unlit cell of each open row marked "next", and one next goal over all rows (`nextGoal()`) named under the grid. Nothing on the hub floor; Esc / Enter / Back return to the Pact screen. Pure reading, no RNG.
 - Regression: new check "goals 0.97.34".

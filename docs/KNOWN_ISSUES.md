@@ -93,6 +93,7 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 
 ## Naprawione
 
+- 0.97.35: Lords III (0.97.32): King wchodził w gardę / ripostę w trakcie echa korzeni; linie korzeni chowały się za kolumnami dworu.
 - 0.97.32: #72 Wrathful Lords: ranga III (dodatkowy atak każdego bossa) zrobiona jako echo ataku innego bossa.
 - 0.97.29: #65 Keen Eye (wagi rzadkości) usunięte z huba; zastąpione przez Exile.
 - 0.97.27: #79 wycofane: zabarwienie z obrysu (0.97.25) miało widoczne piksele na krawędziach modeli (Maciej); wraca dokładne zabarwienie z 0.97.24, koszt wydajności jako #83.

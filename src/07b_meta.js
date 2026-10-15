@@ -137,7 +137,7 @@ function applyMeta() {
   G.metaAug = t('augury') * M.auguryAug;   // 0.97.29
   G.banishes = G.banishMax = t('exile') * M.exileBanish; G.banished = [];   // 0.97.29: Exile
   G.weapon = G.lab && G.lab.opts.weapon ? G.lab.opts.weapon : weaponUnlocked(Save.data.weapon) ? Save.data.weapon : 'blade';   // 0.97.26: a Lab run names its weapon
-  G.variant = G.lab ? null : chosenVariant(G.weapon);   // 0.97.31: weapon variant (10b), never in the Lab
+  G.variant = G.lab ? (G.lab.opts.variant && VARIANT_BY_ID[G.lab.opts.variant] && VARIANT_BY_ID[G.lab.opts.variant].weapon === G.weapon ? G.lab.opts.variant : null) : chosenVariant(G.weapon);   // 0.97.31: weapon variant (10b); 0.97.35: in the Lab only when a stage asks for it
 }
 // Moves the run's Embers into the bank exactly once per run (death, victory or abandon).
 function bankRun(victory) {

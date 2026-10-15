@@ -4,6 +4,11 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
+### 0.97.35 – tura 2: Lab z wariantami, bench Volley
+- [ ] Lab > Start od etapu > Variant: Riposte / Volley / Glyphs bez odblokowywania (szybki test wariantów na Kingu i w dworze).
+- [ ] Lab > Full bench: nowa scena „Vault, Volley” (6 wbitych strzał i przywołania w tłumie) – wydajność na Twoim GPU.
+- [ ] Lords III na Kingu: czy echo korzeni nie nakłada się już na gardę / ripostę; czy kolumny nie zasłaniają linii.
+
 ### 0.97.34 – tura 2: siatka celów
 - [ ] Hub > ramka Paktu > „Goals ›”: czy tabela daje Ci powód do następnego runu (np. „Bow · Volley na Pakcie 4”)? Czy progi 0 / 4 / 8 / … / 30 mają sens przy Twoich poziomach?
 - [ ] Czy „Next goal” powinien być też w hubie (jedna linia w ramce Paktu)? Rada była podzielona.

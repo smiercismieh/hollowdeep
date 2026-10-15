@@ -14,7 +14,7 @@ const LAB_STAGES = [
 ];
 const labStageName = s => s.at === 'boss' ? CONFIG.biomes[s.b].bossName : 'Start of ' + CONFIG.biomes[s.b].name;
 const Lab = {
-  ui: { stage: 6, src: 'gen', run: 0, hp: 0, tint: 0, clearArm: -1 },   // the Lab screen's choices (this page only)
+  ui: { stage: 6, src: 'gen', run: 0, hp: 0, tint: 0, variant: 0, clearArm: -1 },   // the Lab screen's choices (this page only); 0.97.35: variant 0 = base, 1 = the weapon's variant
   bench: null,       // the bench in progress: { kind: 'quick' | 'full' | 'tint', list (scenes), i, results, started, env }
   lastBench: null,   // the last one finished (or stopped) on this page
 };
@@ -28,6 +28,7 @@ function labStart(opts) {
   G.lab = { mode: opts.mode, opts, info: { mode: opts.mode, stage: labStageName(opts.stage), hp: opts.hp } };
   if (opts.scene) Object.assign(G.lab.info, { scene: opts.scene, bench: Lab.bench && Lab.bench.started, quick: Lab.bench && Lab.bench.kind === 'quick' ? 1 : 0, kind: Lab.bench ? Lab.bench.kind : '' });
   if (opts.tint) G.lab.info.tint = opts.tint;   // 0.97.28: tint mode override (Tint A/B, or the Lab screen's choice)
+  if (opts.variant) G.lab.info.variant = opts.variant;   // 0.97.35: a weapon variant
   G.lab.info.src = opts.build ? 'fixed' : opts.run ? `run ${opts.run.date}` : 'generated';
   if (opts.mode === 'bench') { G.god = true; G.bot = true; G.lab.botSet = true; Bot.rng = new RNG(99); Bot.strafe = 1; Bot.strafeT = 0; }
   const keepU = Save.data.upgrades;
@@ -162,7 +163,7 @@ const labSceneName = (sc, tint) => tint ? (sc.short || sc.name) + ' · ' + (TINT
 function labBenchScene() {
   const B = Lab.bench, sc = B.list[B.i];
   labStart({ mode: 'bench', scene: sc.id, stage: { b: sc.b, at: sc.at }, weapon: sc.weapon, seed: sc.seed, pact: sc.pact || {}, upgrades: {},
-    build: CONFIG.lab.builds[sc.build], hp: 1, limit: sc.t * (B.kind === 'quick' ? CONFIG.lab.benchQuick : 1), tint: sc.tint });
+    build: CONFIG.lab.builds[sc.build], hp: 1, limit: sc.t * (B.kind === 'quick' ? CONFIG.lab.benchQuick : 1), tint: sc.tint, variant: sc.variant });
 }
 // from tick(): a scene ends when its room is won (boss down 1.5 s ago, chamber cleared) or its time is up
 function labTick() {
@@ -251,14 +252,20 @@ function drawLabScreen() {
   fitText(line, bx + bw / 2, y + 158, S.src === 'run' && runs.length > 1 ? bw - 76 : bw, 12, COLORS.ui, 'center', '600');
   text('HP', rx, y + 201, 12, COLORS.uiDim, 'left', '700');
   CONFIG.lab.hp.forEach((h, i) => labChip(bx + i * (bw + 8) / 3, y + 184, (bw + 8) / 3 - 8, 32, `${Math.round(h * 100)}% on arrival`, S.hp === i, () => { S.hp = i; }));
+  const LV = variantOf(weapon);   // 0.97.35: try a weapon variant in a Lab stage, locked or not (night decision 002)
+  if (LV) {
+    text('Variant', rx, y + 238, 12, COLORS.uiDim, 'left', '700');
+    labChip(bx, y + 224, bw / 2 - 4, 28, 'Base', !S.variant, () => { S.variant = 0; });
+    labChip(bx + bw / 2 + 4, y + 224, bw / 2 - 4, 28, LV.name, !!S.variant, () => { S.variant = 1; });
+  }
   const lv = pactLevel();
-  fitText(`Weapon: ${WEAPON_NAMES[weapon] || weapon} (pick it in the hub)  ·  Upgrades: ${S.src === 'run' ? 'as in that run' : 'yours now'}`, rx, y + 240, U.x + U.w - 30 - rx, 12, COLORS.ui, 'left', '600');
-  fitText(lv ? `Pact ${lv} (from the Pact screen): ${pactSummaryLine(Pact.data.ranks)}` : 'Pact 0 (set ranks on the Pact screen; they apply here even while it is locked)', rx, y + 260, U.x + U.w - 30 - rx, 12, lv ? '#ffb8ad' : COLORS.uiDim, 'left', '600');
+  fitText(`Weapon: ${WEAPON_NAMES[weapon] || weapon} (pick it in the hub)  ·  Upgrades: ${S.src === 'run' ? 'as in that run' : 'yours now'}`, rx, y + 266, U.x + U.w - 30 - rx, 12, COLORS.ui, 'left', '600');
+  fitText(lv ? `Pact ${lv} (from the Pact screen): ${pactSummaryLine(Pact.data.ranks)}` : 'Pact 0 (set ranks on the Pact screen; they apply here even while it is locked)', rx, y + 284, U.x + U.w - 30 - rx, 12, lv ? '#ffb8ad' : COLORS.uiDim, 'left', '600');
   const can = S.src === 'gen' || runs.length;
-  UI.button('labStart', bx, y + 284, bw, 50, can ? 'Start' : 'No run to rebuild', () => {
+  UI.button('labStart', bx, y + 298, bw, 40, can ? 'Start' : 'No run to rebuild', () => {
     if (!can) return;
     const r = S.src === 'run' ? runs[S.run] : null;
-    labStart({ mode: 'play', stage: st, weapon, hp: CONFIG.lab.hp[S.hp], run: r, upgrades: r && r.upgrades && typeof r.upgrades === 'object' ? Object.assign({}, r.upgrades) : undefined, tint: S.tint ? TINT_MODES[S.tint] : undefined });
+    labStart({ mode: 'play', stage: st, weapon, hp: CONFIG.lab.hp[S.hp], run: r, upgrades: r && r.upgrades && typeof r.upgrades === 'object' ? Object.assign({}, r.upgrades) : undefined, tint: S.tint ? TINT_MODES[S.tint] : undefined, variant: S.variant && variantOf(weapon) ? variantOf(weapon).id : undefined });
   }, can);
   text('Tint', rx, y + 363, 12, COLORS.uiDim, 'left', '700');   // 0.97.28: frost / burn tint mode for Lab stages (to judge the look of each)
   TINT_MODES.forEach((m, i) => labChip(bx + i * (bw + 8) / 4, y + 346, (bw + 8) / 4 - 8, 30, TINT_LABEL[m], S.tint === i, () => { S.tint = i; }));

@@ -407,6 +407,7 @@ const CONFIG = {
       { id: 'thorn', name: 'The Thornmother', weapon: 'staff', build: 'frost', b: 2, at: 'boss', t: 60, seed: 2603 },
       { id: 'king', name: 'The Eclipsed King', weapon: 'staff', build: 'frost', b: 3, at: 'boss', t: 90, seed: 2604 },
       { id: 'lords3w', name: 'Warden, Lords III', weapon: 'staff', build: 'frost', b: 0, at: 'boss', t: 60, seed: 2611, pact: { lords: 3 } },   // 0.97.32: echoes (new ids; old scenes unchanged)
+      { id: 'volley', name: 'Vault, Volley', weapon: 'bow', build: 'fire', b: 2, at: 5, t: 60, seed: 2615, pact: { horde: 3 }, variant: 'volley' },   // 0.97.35: up to 6 planted arrows + recalls in a crowd
       { id: 'lords3k', name: 'King, Lords III', weapon: 'staff', build: 'frost', b: 3, at: 'boss', t: 90, seed: 2614, pact: { lords: 3 } },
       { id: 'court', name: 'Court, Horde III', short: 'Court', weapon: 'staff', build: 'frost', b: 3, at: 5, t: 60, seed: 2605, pact: { horde: 3, anointed: 2 } },
       { id: 'vault', name: 'Vault, Horde III', weapon: 'blade', build: 'fire', b: 2, at: 5, t: 60, seed: 2606, pact: { horde: 3 } },

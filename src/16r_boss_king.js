@@ -60,6 +60,7 @@ ENEMY_DEFS.king = {
     const toIdle = (rec) => { e.state = 'idle'; e.t = 0; e.idleT = bossT(e, rec !== undefined ? rec : G.rng.range(K.idleTime[0], K.idleTime[1])); };
     const tryGuard = () => {
       if (e.guardCd > 0 || d > K.engage + 60 || !pressedBy(e, K.engage)) return false;
+      if (G.echoLines && G.echoLines.length) return false;   // 0.97.35: no guard / riposte while his echo's root lines are live (Lords III, 11g)
       e.guardCd = K.guard.cooldown;
       if (!G.rng.chance(K.guard.chance[ph])) return false;
       e.state = 'guard'; e.t = 0; Sfx.play('windup'); return true;
