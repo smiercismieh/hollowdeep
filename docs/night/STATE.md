@@ -35,3 +35,9 @@ NOC ZAKOŃCZONA. Następny krok: playtest Maćka (REPORT.md), potem NEXT_PROMPT.
 - Mnożnik Emberów Paktu 0.10 → 0.03 i boss ×1.35 tylko na Embery z biomu (Tomasz, decyzja 001).
 - Riposte: odbijanie sparowanych pocisków; augment do puli za pierwszą wygraną wariantem (Kuba).
 - Krzywa Paktu 0 (aneks decyzji 001): (a) globalnie / (b) balans broni 0.98 / (c) tylko Pakt.
+
+## Tura 2 (2026-10-15 05:42 – ok. 07:45, prośba Maćka po restarcie jego komputera)
+
+- Wznowienia: trig_01Qu6hcm5oa9YiytKaMfxR9M (06:44), trig_01UGEpUNBbruEFjxdxKEiU56 (07:29) – usunąć na koniec.
+- Plan: rada nad fazą D (siatka celów, karta wyniku, seed tygodnia, przekucie gniazda) → decyzja 004 → buildy 0.97.33+; na koniec REPORT / NEXT_PROMPT / Projekt.
+- Krok: rada D.
