@@ -440,7 +440,7 @@ function makeBruteDef(cfg, color, name, flavor, elite) {
           e.wantsMove = false; brake(e, dt, 12);
           if (e.t >= c.windup) {
             // the slam is centred on the brute; telegraph shows exactly this circle
-            if (dist(e.x, e.y, p.x, p.y) < c.slamRadius + CONFIG.player.hurtRadius) hurtPlayer(c.damage, e.x, e.y);
+            if (dist(e.x, e.y, p.x, p.y) < c.slamRadius + CONFIG.player.hurtRadius) hurtGround(c.damage, e.x, e.y);   // 0.97.39
             ringFx(e.x, e.y, 20, c.slamRadius, 0.3, elite ? '#ffb347' : '#ff7a5a', 8);
             smoke(e.x, e.y, 14, 'rgba(70,50,80,0.55)', 16, 160);
             sparks(e.x, e.y, 0, Math.PI, 18, 420, '#ffd2a0', 0.35, 2.5);

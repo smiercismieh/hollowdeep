@@ -68,7 +68,7 @@ ENEMY_DEFS.warden = {
         e.face = turnToward(e.face, toP, 4 * dt);
         if (e.t >= bossT(e, B.stomp.windup)) {
           const R = e.r + B.stomp.radiusPad;
-          if (dist(e.x, e.y, p.x, p.y) < R + CONFIG.player.hurtRadius) hurtPlayer(B.stomp.damage, e.x, e.y);
+          if (dist(e.x, e.y, p.x, p.y) < R + CONFIG.player.hurtRadius) hurtGround(B.stomp.damage, e.x, e.y);   // 0.97.39: a blast round the body, not a parryable blow
           ringFx(e.x, e.y, e.r, R * 1.1, 0.35, '#ff8a6a', 9); smoke(e.x, e.y, 12, 'rgba(70,50,80,0.6)', 16, 180);
           shake(0.45); Sfx.play('slam');
           if (e.pose) e.pose.crouchV = (e.pose.crouchV || 0) + 5;
@@ -166,7 +166,7 @@ ENEMY_DEFS.warden = {
         e.airH = Math.sin(Math.PI * u) * 150;
         if (u >= 1) {
           e.airH = 0; e.airborne = false; e.untargetable = false; e.x = e.tx; e.y = e.ty;
-          if (dist(e.x, e.y, p.x, p.y) < B.leap.radius + CONFIG.player.hurtRadius) hurtPlayer(B.leap.damage, e.x, e.y);
+          if (dist(e.x, e.y, p.x, p.y) < B.leap.radius + CONFIG.player.hurtRadius) hurtGround(B.leap.damage, e.x, e.y);   // 0.97.39
           ringFx(e.x, e.y, 20, B.leap.radius * 1.2, 0.4, '#ff7a5a', 10);
           smoke(e.x, e.y, 18, 'rgba(70,50,80,0.6)', 20, 220); sparks(e.x, e.y, 0, Math.PI, 24, 480, '#ffd2a0', 0.4, 2.5);
           shake(0.7); hitstop(0.06); Sfx.play('land');

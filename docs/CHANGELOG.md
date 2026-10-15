@@ -2,6 +2,9 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.39 (night 2: body blasts cannot be parried)
+- Riposte rule tightened (Marta, decision 002: AoE is never parryable): `hurtGround` instead of `hurtPlayer` for the Warden stomp and leap landing, the Kiln vent, overload blast and exhaust, the Thornmother thorn ring, the King spin and the (Elite) Brute slam. Outside Riposte nothing changes (`hurtGround` only sets `G.noParry`).
+
 ## 0.97.38 (night 2: the bot shops and recalls (balance runs))
 - Bot (14): `Bot.shop` (default off, so the Pact 0 replay is untouched): `updateForge` calls `botShop` once per Forge (augment > temper > boon > whetstone > mend below 70% HP > reroll while the Shards last; a boon opens the normal pick). Volley: RMB only with `Bot.volleyRecall` 4+ planted arrows. Riposte: the bot never presses RMB (it cannot time a parry).
 - Balance probe (mortal bot, Pact 0, seeds 201-203): wins base / + Forge / variant: Blade 2 / 3 / -, Bow 0 / 1 / Volley 2, Staff 2 / 1 / Glyphs 1 (n = 3, noisy; decision 004 addendum 2).

@@ -175,7 +175,7 @@ ENEMY_DEFS.thorn = {
         break;
       case 'ring_w':
         if (e.t >= bossT(e, T.ring.windup)) {
-          if (!p.dead && d < T.ring.radius + CONFIG.player.hurtRadius) { G.hurtSrc = 'The Thornmother: thorn ring'; if (hurtPlayer(T.ring.damage, e.x, e.y)) { p.kvx += dx / d * T.ring.knockback; p.kvy += dy / d * T.ring.knockback; } }
+          if (!p.dead && d < T.ring.radius + CONFIG.player.hurtRadius) { G.hurtSrc = 'The Thornmother: thorn ring'; if (hurtGround(T.ring.damage, e.x, e.y)) { p.kvx += dx / d * T.ring.knockback; p.kvy += dy / d * T.ring.knockback; } }
           ringFx(e.x, e.y, e.r, T.ring.radius * 1.1, 0.4, '#9fe0a0', 12); depthBurst(e.x, e.y, T.ring.radius * 0.6, '160,255,170', '#cfe8a0'); Sfx.play('boom'); shake(0.45);
           idleNext(0.9);
         }

@@ -82,7 +82,7 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 87 | Kuźnia | Ekran Kuźni ukrywa toasty, więc zakup potwierdza tylko napis SOLD i zmiana licznika. Kowadło to prosty rysunek (bez animacji). | 0.97.30 | N |
 | 88 | Bot | Bot nie korzysta z Kuźni, więc tabela `--balance` nie liczy jej mocy. | 0.97.30 | N |
 | 89 | Warianty | Liczby zgadnięte (okno parowania 0.22 s, Volley 14 / 0.3 s, 6 strzał, powrót 12, glify 3 × 10 s). Bot ich nie używa (gra bazą); okna parowania nie stroimy botem (paruje idealnie). | 0.97.31 | W |
-| 90 | Riposte | Sparowany pocisk znika (bez odbicia). „Z bliska” to źródło ciosu w promieniu 110 px: duże ciosy obszarowe z ciała bossa (tupnięcie Wardena, wydech Kilna z bliska) też da się sparować. Animacja zasłony to tylko złoty łuk przed postacią. | 0.97.31 | Ś |
+| 90 | Riposte | Sparowany pocisk znika (bez odbicia; DO DECYZJI). Animacja zasłony to tylko złoty łuk przed postacią. (Od 0.97.39 wybuchy wokół ciała – tupnięcie i skok Wardena, wydechy / odpowietrzenie Kilna, pierścień cierni, obrót Kinga, uderzenie Brute'a – są nieparowalne jak znaki na ziemi.) | 0.97.31 | Ś |
 | 91 | Volley | Wbite strzały i powroty rysowane w warstwie podłogi (pod postaciami). Strzała, która trafiła wroga, wbija się w miejscu trafienia. Bench w Labie nie ma sceny z Volley. | 0.97.31 | N |
 | 92 | Pakt | Starszy build zapisujący klucz Paktu nie zna `bestV` (rekordy wariantów) i je usunie. | 0.97.31 | N |
 | 93 | Pakt | Wrathful Lords III: pary, częstość (14 s) i liczby zgadnięte; bot nie umie ocenić, czy echo jest uczciwe. Kiln (marsz) i Thornmother (kule) sprawdzone tylko w teście, nie na zrzucie. | 0.97.32 | W |
@@ -96,6 +96,7 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 
 ## Naprawione
 
+- 0.97.39: część #90: Riposte parował wybuchy wokół ciała bossów i Brute’a (tupnięcie, skok, wydech, pierścień, obrót, uderzenie); teraz są nieparowalne.
 - 0.97.35: Lords III (0.97.32): King wchodził w gardę / ripostę w trakcie echa korzeni; linie korzeni chowały się za kolumnami dworu.
 - 0.97.32: #72 Wrathful Lords: ranga III (dodatkowy atak każdego bossa) zrobiona jako echo ataku innego bossa.
 - 0.97.29: #65 Keen Eye (wagi rzadkości) usunięte z huba; zastąpione przez Exile.

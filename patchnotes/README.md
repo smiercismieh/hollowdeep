@@ -6,6 +6,7 @@ Techniczny opis zmian (po angielsku): `docs/CHANGELOG.md`. Lista do sprawdzenia 
 
 | Wersja | Temat |
 |---|---|
+| [0.97.39](v0.97.39.md) | Tura 2: Riposte nie paruje wybuchów wokół ciała bossów |
 | [0.97.38](v0.97.38.md) | Tura 2: bot kupuje w Kuźni i przywołuje strzały Volley (tylko pomiary) |
 | [0.97.37](v0.97.37.md) | Tura 2: podpowiedź o Kuźni, „Next goal” pod Descend, Codex |
 | [0.97.36](v0.97.36.md) | Tura 2: Weekly Descent – wspólny run tygodnia do porównań ze znajomymi |

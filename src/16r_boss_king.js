@@ -170,7 +170,7 @@ ENEMY_DEFS.king = {
         const L = K.lunge;
         brake(e, dt, 12);
         if (e.t >= bossT(e, L.spinWindup)) {
-          if (!p.dead && d < L.spinRadius + hr) hurtPlayer(L.spinDamage, e.x, e.y);
+          if (!p.dead && d < L.spinRadius + hr) hurtGround(L.spinDamage, e.x, e.y);   // 0.97.39: the spin is a ring round him
           ringFx(e.x, e.y, e.r, L.spinRadius, 0.25, '#ffd27a', 6); Sfx.play('swing'); shake(0.2);
           e.state = 'recover'; e.t = 0; e.recT = bossT(e, L.recovery);
         }

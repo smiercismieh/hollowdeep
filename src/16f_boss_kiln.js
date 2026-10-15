@@ -237,7 +237,7 @@ ENEMY_DEFS.kiln = {
         if (e.t >= bossT(e, K.exhaust.windup)) {
           const X = K.exhaust;
           if (!p.dead && !p.dash && d < X.range + CONFIG.player.hurtRadius && kilnBehind(e, p.x, p.y, X.arcDeg)) {
-            if (hurtPlayer(X.damage, e.x, e.y)) { p.kvx += dx / d * X.knockback; p.kvy += dy / d * X.knockback; }
+            if (hurtGround(X.damage, e.x, e.y)) { p.kvx += dx / d * X.knockback; p.kvy += dy / d * X.knockback; }
           }
           for (let i = 0; i < 22; i++) {
             const a = e.face + Math.PI + fxRand(-1, 1) * X.arcDeg * Math.PI / 360, s = fxRand(200, 420);
@@ -293,7 +293,7 @@ ENEMY_DEFS.kiln = {
         break;
       case 'vent_w':
         if (e.t >= bossT(e, K.vent.windup)) {
-          if (!p.dead && d < K.vent.radius + CONFIG.player.hurtRadius) { if (hurtPlayer(K.vent.damage, e.x, e.y)) { p.kvx += dx / d * K.vent.knockback; p.kvy += dy / d * K.vent.knockback; } }
+          if (!p.dead && d < K.vent.radius + CONFIG.player.hurtRadius) { if (hurtGround(K.vent.damage, e.x, e.y)) { p.kvx += dx / d * K.vent.knockback; p.kvy += dy / d * K.vent.knockback; } }
           ringFx(e.x, e.y, e.r, K.vent.radius * 1.1, 0.4, '#ffae5a', 12);
           for (let i = 0; i < 24; i++) { const a = i * TAU / 24; addP({ type: 'cinder', x: e.x + Math.cos(a) * e.r, y: e.y + Math.sin(a) * e.r, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, life: 0.45, size: 2.6, drag: 4 }); }
           Sfx.play('boom'); shake(0.45);
@@ -304,7 +304,7 @@ ENEMY_DEFS.kiln = {
         if (e.t >= K.overheat.windup) {
           const O = K.overheat;
           G.hurtSrc = 'The Kiln Colossus: overheat';
-          if (!p.dead && d < O.radius + CONFIG.player.hurtRadius) { if (hurtPlayer(O.damage, e.x, e.y)) { p.kvx += dx / d * O.knockback; p.kvy += dy / d * O.knockback; } }
+          if (!p.dead && d < O.radius + CONFIG.player.hurtRadius) { if (hurtGround(O.damage, e.x, e.y)) { p.kvx += dx / d * O.knockback; p.kvy += dy / d * O.knockback; } }
           ringFx(e.x, e.y, e.r, O.radius * 1.1, 0.45, '#fff1c8', 14); depthBurst(e.x, e.y, O.radius * 0.6, '255,230,180');
           for (let i = 0; i < 30; i++) { const a = i * TAU / 30; addP({ type: 'smoke', x: e.x + Math.cos(a) * e.r, y: e.y + Math.sin(a) * e.r - 10, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 - 40, life: 0.7, size: 12, color: 'rgba(235,230,225,0.55)', drag: 3 }); }
           sparks(e.x + Math.cos(e.face) * e.r, e.y + Math.sin(e.face) * e.r, e.face, 0.8, 16, 360, '#fff1c8', 0.5, 2.5);

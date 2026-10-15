@@ -4,6 +4,9 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
+### 0.97.39 – tura 2: Riposte bez parowania wybuchów
+- [ ] Riposte: czy reguła „parujesz ciosy bronią i pociski, nie wybuchy wokół ciała ani znaki na ziemi” jest czytelna w walce (Warden, Kiln, King)?
+
 ### 0.97.38 – tura 2: bot w Kuźni (narzędzie)
 - [ ] Nic do grania: zmiana dotyczy tylko bota w pomiarach. Jeśli Twoje logi pokażą, że Kuźnia albo Volley / Glyphs są dużo silniejsze lub słabsze niż u bota, porównamy z tabelą w aneksie decyzji 004.
 

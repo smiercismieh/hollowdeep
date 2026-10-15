@@ -171,7 +171,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.38';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.39';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -4333,7 +4333,7 @@ function makeBruteDef(cfg, color, name, flavor, elite) {
           e.wantsMove = false; brake(e, dt, 12);
           if (e.t >= c.windup) {
             // the slam is centred on the brute; telegraph shows exactly this circle
-            if (dist(e.x, e.y, p.x, p.y) < c.slamRadius + CONFIG.player.hurtRadius) hurtPlayer(c.damage, e.x, e.y);
+            if (dist(e.x, e.y, p.x, p.y) < c.slamRadius + CONFIG.player.hurtRadius) hurtGround(c.damage, e.x, e.y);   // 0.97.39
             ringFx(e.x, e.y, 20, c.slamRadius, 0.3, elite ? '#ffb347' : '#ff7a5a', 8);
             smoke(e.x, e.y, 14, 'rgba(70,50,80,0.55)', 16, 160);
             sparks(e.x, e.y, 0, Math.PI, 18, 420, '#ffd2a0', 0.35, 2.5);
@@ -4437,7 +4437,7 @@ ENEMY_DEFS.warden = {
         e.face = turnToward(e.face, toP, 4 * dt);
         if (e.t >= bossT(e, B.stomp.windup)) {
           const R = e.r + B.stomp.radiusPad;
-          if (dist(e.x, e.y, p.x, p.y) < R + CONFIG.player.hurtRadius) hurtPlayer(B.stomp.damage, e.x, e.y);
+          if (dist(e.x, e.y, p.x, p.y) < R + CONFIG.player.hurtRadius) hurtGround(B.stomp.damage, e.x, e.y);   // 0.97.39: a blast round the body, not a parryable blow
           ringFx(e.x, e.y, e.r, R * 1.1, 0.35, '#ff8a6a', 9); smoke(e.x, e.y, 12, 'rgba(70,50,80,0.6)', 16, 180);
           shake(0.45); Sfx.play('slam');
           if (e.pose) e.pose.crouchV = (e.pose.crouchV || 0) + 5;
@@ -4535,7 +4535,7 @@ ENEMY_DEFS.warden = {
         e.airH = Math.sin(Math.PI * u) * 150;
         if (u >= 1) {
           e.airH = 0; e.airborne = false; e.untargetable = false; e.x = e.tx; e.y = e.ty;
-          if (dist(e.x, e.y, p.x, p.y) < B.leap.radius + CONFIG.player.hurtRadius) hurtPlayer(B.leap.damage, e.x, e.y);
+          if (dist(e.x, e.y, p.x, p.y) < B.leap.radius + CONFIG.player.hurtRadius) hurtGround(B.leap.damage, e.x, e.y);   // 0.97.39
           ringFx(e.x, e.y, 20, B.leap.radius * 1.2, 0.4, '#ff7a5a', 10);
           smoke(e.x, e.y, 18, 'rgba(70,50,80,0.6)', 20, 220); sparks(e.x, e.y, 0, Math.PI, 24, 480, '#ffd2a0', 0.4, 2.5);
           shake(0.7); hitstop(0.06); Sfx.play('land');
@@ -7761,7 +7761,7 @@ ENEMY_DEFS.kiln = {
         if (e.t >= bossT(e, K.exhaust.windup)) {
           const X = K.exhaust;
           if (!p.dead && !p.dash && d < X.range + CONFIG.player.hurtRadius && kilnBehind(e, p.x, p.y, X.arcDeg)) {
-            if (hurtPlayer(X.damage, e.x, e.y)) { p.kvx += dx / d * X.knockback; p.kvy += dy / d * X.knockback; }
+            if (hurtGround(X.damage, e.x, e.y)) { p.kvx += dx / d * X.knockback; p.kvy += dy / d * X.knockback; }
           }
           for (let i = 0; i < 22; i++) {
             const a = e.face + Math.PI + fxRand(-1, 1) * X.arcDeg * Math.PI / 360, s = fxRand(200, 420);
@@ -7817,7 +7817,7 @@ ENEMY_DEFS.kiln = {
         break;
       case 'vent_w':
         if (e.t >= bossT(e, K.vent.windup)) {
-          if (!p.dead && d < K.vent.radius + CONFIG.player.hurtRadius) { if (hurtPlayer(K.vent.damage, e.x, e.y)) { p.kvx += dx / d * K.vent.knockback; p.kvy += dy / d * K.vent.knockback; } }
+          if (!p.dead && d < K.vent.radius + CONFIG.player.hurtRadius) { if (hurtGround(K.vent.damage, e.x, e.y)) { p.kvx += dx / d * K.vent.knockback; p.kvy += dy / d * K.vent.knockback; } }
           ringFx(e.x, e.y, e.r, K.vent.radius * 1.1, 0.4, '#ffae5a', 12);
           for (let i = 0; i < 24; i++) { const a = i * TAU / 24; addP({ type: 'cinder', x: e.x + Math.cos(a) * e.r, y: e.y + Math.sin(a) * e.r, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, life: 0.45, size: 2.6, drag: 4 }); }
           Sfx.play('boom'); shake(0.45);
@@ -7828,7 +7828,7 @@ ENEMY_DEFS.kiln = {
         if (e.t >= K.overheat.windup) {
           const O = K.overheat;
           G.hurtSrc = 'The Kiln Colossus: overheat';
-          if (!p.dead && d < O.radius + CONFIG.player.hurtRadius) { if (hurtPlayer(O.damage, e.x, e.y)) { p.kvx += dx / d * O.knockback; p.kvy += dy / d * O.knockback; } }
+          if (!p.dead && d < O.radius + CONFIG.player.hurtRadius) { if (hurtGround(O.damage, e.x, e.y)) { p.kvx += dx / d * O.knockback; p.kvy += dy / d * O.knockback; } }
           ringFx(e.x, e.y, e.r, O.radius * 1.1, 0.45, '#fff1c8', 14); depthBurst(e.x, e.y, O.radius * 0.6, '255,230,180');
           for (let i = 0; i < 30; i++) { const a = i * TAU / 30; addP({ type: 'smoke', x: e.x + Math.cos(a) * e.r, y: e.y + Math.sin(a) * e.r - 10, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 - 40, life: 0.7, size: 12, color: 'rgba(235,230,225,0.55)', drag: 3 }); }
           sparks(e.x + Math.cos(e.face) * e.r, e.y + Math.sin(e.face) * e.r, e.face, 0.8, 16, 360, '#fff1c8', 0.5, 2.5);
@@ -9365,7 +9365,7 @@ ENEMY_DEFS.thorn = {
         break;
       case 'ring_w':
         if (e.t >= bossT(e, T.ring.windup)) {
-          if (!p.dead && d < T.ring.radius + CONFIG.player.hurtRadius) { G.hurtSrc = 'The Thornmother: thorn ring'; if (hurtPlayer(T.ring.damage, e.x, e.y)) { p.kvx += dx / d * T.ring.knockback; p.kvy += dy / d * T.ring.knockback; } }
+          if (!p.dead && d < T.ring.radius + CONFIG.player.hurtRadius) { G.hurtSrc = 'The Thornmother: thorn ring'; if (hurtGround(T.ring.damage, e.x, e.y)) { p.kvx += dx / d * T.ring.knockback; p.kvy += dy / d * T.ring.knockback; } }
           ringFx(e.x, e.y, e.r, T.ring.radius * 1.1, 0.4, '#9fe0a0', 12); depthBurst(e.x, e.y, T.ring.radius * 0.6, '160,255,170', '#cfe8a0'); Sfx.play('boom'); shake(0.45);
           idleNext(0.9);
         }
@@ -12723,7 +12723,7 @@ ENEMY_DEFS.king = {
         const L = K.lunge;
         brake(e, dt, 12);
         if (e.t >= bossT(e, L.spinWindup)) {
-          if (!p.dead && d < L.spinRadius + hr) hurtPlayer(L.spinDamage, e.x, e.y);
+          if (!p.dead && d < L.spinRadius + hr) hurtGround(L.spinDamage, e.x, e.y);   // 0.97.39: the spin is a ring round him
           ringFx(e.x, e.y, e.r, L.spinRadius, 0.25, '#ffd27a', 6); Sfx.play('swing'); shake(0.2);
           e.state = 'recover'; e.t = 0; e.recT = bossT(e, L.recovery);
         }
