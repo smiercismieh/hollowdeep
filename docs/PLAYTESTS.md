@@ -5,6 +5,7 @@ Surowe eksporty logów (od 0.97.20): folder `playtests/` w folderze projektu. Cz
 
 | Wersja | Broń / meta | Wynik | Czas | Bossowie | Uwagi |
 |---|---|---|---|---|---|
+| 0.97.41 (Lab, bench pełny, MacBook) | bot god mode, 10 scen | 10 scen | ok. 8 min | wszystkie sceny benchu | Apple M1 Pro, Chrome 154, 3024×1566 (dpr 2), 120 Hz, bez limitu: 115–120 FPS, p95 9.4–10 ms, JS p95 6–9 ms. Przycięcia 150–270 ms tylko na początku: Warden 10, Kiln 5, Thornmother 2, King 2 (głównie wejście bossa w pierwszych 0.5 s), od sceny lords3w zero klatek > 25 ms. To rozgrzewka (pierwsze użycie rysowania), nie stały koszt. Plik `playtests/2026-10-15-maciej-lab-macbook.json`. |
 | 0.97.39 (Michał) | **Staff · Glyphs**, **Pakt 8** (Hard Hits 2, Relentless 2, Horde 3, Drought 1); hub prawie cały | **wygrana 24/24** (1. podejście), rekord | 17:38 | Warden 1:23, Kiln 0:44, Thornmother 0:46, King 0:58 | Obrażenia 274 (komnaty 117, Warden i Thornmother 0, King 105). Szybciej niż Pakt 2 (18:57) i Pakt 0 (21:47). Glify: 193 postawione, 173 wybuchy. Embery 1944 ×1.8 (+1555 z Paktu, ok. 3 500 do banku). Kuźnia: 2× augment, reroll, whetstone. Rekord zapisał się tylko w `bestV` (Glyphs), więc hub pokazywał „Pakt 2” (naprawione w 0.97.41). Plik `playtests/2026-10-15-michal-2.json`. |
 | 0.97.39 (Michał) | **Staff**, **Pakt 2 (Horde 2)**; Vigor 3, Might 3, Swiftness 1, Quick Dash 2, Fortune 2, Second Chance, Shard Purse 2, Arsenal, Sorcery | **wygrana 24/24**, rekord | 18:57 | Warden 0:51, Kiln 1:00, Thornmother 0:54, King 1:11 | Obrażenia 261 (komnaty 55, biomy 1–2: 0). 499 zabójstw (Pakt 0 kosturem: 422). Embery 2267 (+453 z Paktu). Kuźnia: 2× augment, boon, reroll; zostało 112 Odłamków (cały przychód biomu 4). Glyphs odblokowane. |
 | 0.97.39 (Michał) | **Staff**, Pakt 0; Vigor 3, Might 3, Swiftness 1, Quick Dash 1, Fortune 1, Sorcery | **wygrana 24/24** | 21:47 | Warden 1:06, Kiln 1:12, Thornmother 1:46, King 3:15 | Obrażenia 397 (komnaty 66). Embery 1652. Kuźnia: boon, temper, augment, reroll (390 Odłamków co do jednego). 11 augmentów, Epic 1. |
@@ -62,7 +63,11 @@ Surowe eksporty logów (od 0.97.20): folder `playtests/` w folderze projektu. Cz
 | 0.5 | Bow z ulepszeniami | wygrana (stary run 8 komnat) | 4:30 | Warden 0:48 | Po kilku ulepszeniach biom 1 był za łatwy, stąd biom 2. |
 | 0.5 | Blade | wygrana (8 komnat) | 8–9 min | Warden ok. 1:00–1:37 | Najchętniej wybierane boony: obrażenia, obrażenia z dasha, podpalenie, HP za zabójstwo. |
 
-## Wnioski z logu 0.97.39 (Michał, Pakt 8 kosturem z Glyphs, 2026-10-15)
+## Wnioski z benchu MacBooka (0.97.41, M1 Pro)
+
+- Stały koszt jest niski: JS p95 6–9 ms przy 3024×1566 (więcej pikseli niż u Michała, 2560×1271). Duży koszt JS u Michała (p95 32–37 ms w salach bossów, zintegrowany Radeon) nie wynika więc z samej gry. Hipoteza do sprawdzenia: Chrome rysuje u niego canvas programowo (`chrome://gpu`, wiersz „Canvas”; ustawienie „Użyj akceleracji sprzętowej”).
+- Przycięcia 150–270 ms przy pierwszym wejściu każdego bossa i przy pierwszym użyciu niektórych efektów (Warden: szarża, wybuch; Kiln: faza 2) są na obu maszynach (Michał: 125–139 ms na wejściu Wardena). W benchu znikają po kilku scenach, w prawdziwym runie każdy boss jest „świeży”, więc taka przycinka trafia raz na bossa. Możliwa poprawka: rozgrzać rysowanie bossa poza ekranem w Threshold (#110).
+
 
 - **Przewidywanie Michała się sprawdziło (n = 1):** Pakt 8 zestawem Hard Hits 2 / Relentless 2 / Horde 3 / Drought 1 wygrany w pierwszym podejściu, szybciej i z podobnymi obrażeniami jak Pakt 0 i 2. Modyfikatory komnat nic mu nie zrobiły (komnaty 117 obrażeń przy max HP 180–311), bossowie zadali 157. Bramka Wider Stock (Pakt 8) nie stawia oporu dobremu graczowi z kosturem (#104 potwierdzony dla kostura; dla miecza dalej brak danych).
 - **Mnożnik Paktu ×1.8 to dziś największe źródło Emberów:** z jednego runu ok. 3 500 do banku (1944 × 1.8). Po 0.97.40 (×0.6 z wrogów) mniej, ale mnożnik dalej rośnie liniowo z poziomem. Pakiet Tomasza (0.03 na punkt) wraca jako realna opcja.

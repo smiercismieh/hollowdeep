@@ -142,6 +142,19 @@ const check = (name, ok, info) => {
     return r;
   });
   check('forge 0.97.40: stock rolled on the first opening, a ware that stopped fitting is rolled again, augment / temper cards show what they do, no Shards in the last biome; Embers: foes x killEmberMult without RNG, Horde extras drop nothing, bosses unchanged', Object.values(f40).every(v => v === true), f40);
+  // --- 0.97.43: fullscreen from the game (F or the Settings toggle; a real key press is a user gesture) ---
+  await page.evaluate(() => { HD.G.settingsOpen = false; HD.goHub(); HD.renderOnce(); });
+  await page.keyboard.press('KeyF'); await page.waitForTimeout(300);
+  const fs1 = await page.evaluate(() => !!document.fullscreenElement);
+  await page.keyboard.press('KeyF'); await page.waitForTimeout(300);
+  const fs2 = await page.evaluate(() => !!document.fullscreenElement);
+  const fsUi = await page.evaluate(() => {
+    HD.G.settingsOpen = true; HD.renderOnce();
+    const b = HD.UI.buttons.filter(q => q.y > 520 && q.y < 560 && q.w === 64);   // the toggle row under the tips
+    const ok = b.length === 1 && b[0].y >= 64 && b[0].y + b[0].h <= 656 && HD.UI.buttons.every(q => q.y >= 64 && q.y + q.h <= 656);
+    HD.G.settingsOpen = false; return ok;
+  });
+  check('fullscreen 0.97.43: F enters and leaves fullscreen, Settings has the toggle, every Settings button on the floor', fs1 && !fs2 && fsUi, { fs1, fs2, fsUi });
   // --- 0.97.41: a weapon's best victory includes its variant (level first, then time) ---
   const rec41 = await page.evaluate(() => {
     const r = {}; HD.Pact.reset(); const P = HD.Pact.data;

@@ -14,6 +14,10 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 - [ ] Pierwszy Threshold po aktualizacji: panel „The Forge” (raz). Czy tłumaczy wystarczająco?
 - [ ] Hub: linia „Next goal” pod Descend – czy pomaga, czy przeszkadza?
 
+### 0.97.43 – pełny ekran
+- [ ] MacBook (Chrome, a jeśli możesz Safari): F i przełącznik w Ustawieniach włączają / wyłączają pełny ekran; czy Esc w pełnym ekranie zamyka tylko pełny ekran, czy też pauzuje (oba są do przyjęcia, ale powiedz, co wolisz).
+- [ ] Michał: `chrome://gpu`, wiersz „Canvas” (Hardware accelerated / Software only) – rozstrzyga, skąd JS 30+ ms w salach bossów.
+
 ### 0.97.42 – mnożnik Emberów Paktu 0.05
 - [ ] Hub i ekran Paktu: „Embers ×1.4” przy Pakcie 8, „×1.05” przy Pakcie 1. Czy z niższym mnożnikiem nadal chce się podnosić Pakt (czy rekord / cele wystarczą jako powód)?
 

@@ -110,7 +110,7 @@ function drawTip() {
 function drawSettings() {
   UI.buttons.length = 0;   // modal: nothing behind it reacts
   ctx.fillStyle = 'rgba(4,2,10,0.72)'; ctx.fillRect(0, 0, 1280, 720);
-  const x = 400, y = 100, w = 480, h = 520;   // 0.97.7: the view toggle is gone; 0.97.19: a row for tips; 0.97.24: frame cap
+  const x = 400, y = 76, w = 480, h = 572;   // 0.97.7: the view toggle is gone; 0.97.19: a row for tips; 0.97.24: frame cap; 0.97.43: fullscreen (76-648, on the floor)
   roundRectPath(ctx, x, y, w, h, 16); ctx.fillStyle = 'rgba(18,13,34,0.97)'; ctx.fill();
   ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(95,243,255,0.45)'; ctx.stroke();
   titleText('Settings', 640, y + 46, 30, '#e9fdff', 'center');
@@ -132,6 +132,7 @@ function drawSettings() {
   const nSeen = Object.keys((Save.data && Save.data.settings.seen) || {}).length;
   if (nSeen) UI.button('resetTips', lx, y + 402, 210, 32, 'Show tips again', () => { resetTips(); toast('Tips will show again'); });
   else text('No tip shown yet', lx, y + 418, 12, COLORS.uiDim, 'left', '500');
+  drawToggle('fullscreen', lx, y + 470, 'Fullscreen (F)', isFullscreen(), () => toggleFullscreen());   // 0.97.43: Esc leaves it
   UI.button('closeSettings', 540, y + h - 64, 200, 46, 'Done', () => { G.settingsOpen = false; }, true);
   text(Save.persistent ? 'Saved automatically' : 'Storage is blocked: settings last until the tab closes', 640, y + h - 12, 11, COLORS.uiDim, 'center', '500');
 }

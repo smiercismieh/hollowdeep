@@ -17,6 +17,19 @@ function toLogical(clientX, clientY) {
   return { x: (clientX - View.offX) / View.scale, y: (clientY - View.offY) / View.scale };
 }
 
+// 0.97.43 (Maciej: no F11 on a Mac): fullscreen from the game, Settings toggle or F. Only called from a key or click
+// handler (browsers allow it only during a user gesture); Esc leaves fullscreen (a browser rule).
+const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function toggleFullscreen() {
+  const d = document, el = d.documentElement;
+  try {
+    if (isFullscreen()) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) { toast('Fullscreen is not available in this browser'); return; }
+    const p = req.call(el, { navigationUI: 'hide' });
+    if (p && p.catch) p.catch(() => toast('The browser blocked fullscreen'));
+  } catch (err) { toast('The browser blocked fullscreen'); }
+}
 window.addEventListener('keydown', e => {
   if (WIKI_MODE) return;   // the wiki page has its own controls
   const c = e.code;
@@ -37,6 +50,7 @@ window.addEventListener('keydown', e => {
   }
   if (c === 'Escape') togglePause();
   if (c === 'KeyM') { Sfx.setMuted(!opt('muted')); toast(opt('muted') ? 'Sound muted' : 'Sound on'); }
+  if (c === 'KeyF' && !e.metaKey && !e.ctrlKey) toggleFullscreen();   // 0.97.43
   if (G.settingsOpen) return;   // the settings panel is modal
   if (c === 'Enter' && G.state === 'title') { Sfx.init(); goHub(); }
   else if (c === 'Enter' && G.state === 'hub' && !G.hubConfirm) startGame();

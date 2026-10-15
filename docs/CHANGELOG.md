@@ -2,6 +2,11 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.43 (fullscreen from the game)
+- Input (Maciej: no F11 on a Mac): `toggleFullscreen` / `isFullscreen` (03, standard + webkit prefixed API, a toast when the browser refuses); key F (not with Cmd / Ctrl) and a "Fullscreen (F)" toggle in Settings (panel 100-620 -> 76-648 for the extra row). Called only from key / click handlers (user gesture). Esc leaves fullscreen (browser rule).
+- Regression: new check "fullscreen 0.97.43" (a real F press enters and leaves fullscreen; Settings buttons on the floor).
+- Docs: MacBook bench (M1 Pro, 0.97.41): 115-120 FPS, JS p95 6-9 ms; one 125-270 ms stall when each boss first appears (#110).
+
 ## 0.97.42 (Pact Ember multiplier 0.10 -> 0.05)
 - Pact (Maciej, between Tomasz's 0.03 and 0.10): `CONFIG.pact.emberPerPoint` 0.05, so Pact 8 banks ×1.4 (was ×1.8), Pact 30 ×2.5 (was ×4). Michał's Pact 8 run: about 3 500 -> 2 720 banked (before the 0.97.40 drop cut).
 - Display: `pactMultText` (two decimals, trailing zeros cut: ×1.05, ×1.4) in the hub Pact box, the Pact screen, the shrine toast and the summary; one decimal hid the 0.05 steps.
