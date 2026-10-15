@@ -172,3 +172,6 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Boss hooks (0.97.2): `def.hitMult(e, o, kind)` scales one hit (the Kiln's valves: hit direction `o.kx/ky` along its facing),
   `def.onDamage` runs after it. Boss attacks list their `phases` in CONFIG. No HP floor on phase thresholds (tried in 0.97.2, Maciej: overflow
   past a threshold was only a few % and never mattered).
+- Night 2026-10-15 systems (decisions in `docs/decisions/`): Shards / the Forge (`13b_forge.js`, `17f_ui_forge.js`): income fixed, stock from its own seed, never `G.rng`; the bot never opens it.
+  Weapon variants (`10b_variants.js`): `G.variant` null = base and every hook returns early (keeps the Pact 0 replay); a ground mark that must not be parried calls `hurtGround()`.
+  Wrathful Lords III echoes (`11g_echo.js`): run only at rank 3; an echo replaces one attack pick of an idle boss. Hub upgrades can carry a Pact gate (`CONFIG.meta.pactGate`).

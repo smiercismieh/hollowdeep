@@ -11,9 +11,9 @@
 - [x] 1. Rada: `docs/council/` (5 person)
 - [ ] A. E: hub i ekonomia: rada → decyzja 001 (zrobione) → E1 0.97.29 (zrobione) → E2 0.97.30 (zrobione) → E3 wstrzymane (aneks decyzji 001, DO DECYZJI MAĆKA). FAZA A ZAMKNIĘTA
 - [x] B. F: warianty broni (decyzja 002, 0.97.31)
-- [ ] C. D.2: Wrathful Lords III
-- [ ] D. (opcjonalnie) karta wyniku / seed tygodnia / siatka celów
-- [ ] Koniec: REPORT.md, NEXT_PROMPT.md, project_write, usunięcie wznowień
+- [x] C. D.2: Wrathful Lords III (decyzja 003, 0.97.32)
+- [ ] D. (opcjonalnie) – NIE ZROBIONE (brak czasu: sesja stała ok. 4 h przez niedostępny klasyfikator narzędzi); kandydaci w NEXT_PROMPT.md
+- [x] Koniec: REPORT.md, NEXT_PROMPT.md, project_write, usunięcie wznowień
 
 ## Zrobione (commity, tagi)
 
@@ -24,10 +24,11 @@ UWAGA: proxy sesji odrzuca push tagów (HTTP 403, także przez API). Tagi są ty
 | 0.97.29 | a5879e2 | E1: hub 12 miejsc, Augury, Exile, bramki Paktu, saveVersion 5 |
 | 0.97.30 | dd0ceda | E2: Odłamki + Kuźnia, Shard Purse, Wider Stock |
 | 0.97.31 | 9f79563 | F: warianty Riposte / Volley / Glyphs, odblokowanie Pakt 2 |
+| 0.97.32 | 21345d0 | D.2: Wrathful Lords III (echa) |
 
 ## Następne
 
-Faza C (D.2, Wrathful Lords III): rada → decyzja 003 → build 0.97.32.
+NOC ZAKOŃCZONA. Następny krok: playtest Maćka (REPORT.md), potem NEXT_PROMPT.md.
 
 ## Otwarte decyzje / DO DECYZJI MAĆKA
 
