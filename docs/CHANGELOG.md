@@ -2,6 +2,9 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## Workflow 2026-10-15 (no build): GitHub `main` is the source of truth
+- Maciej: sessions push builds to `main` themselves (night / unattended sessions on a `night/YYYY-MM-DD` branch); his folder is a working copy updated by `aktualizuj.bat` (repo root: stops on local changes, `git pull --ff-only`, tags every `vX.YY.ZZ:` commit and pushes the tags, which the session proxy cannot). Rules in CLAUDE.md, "Working on your own". `.gitattributes`: `*.bat text eol=crlf`.
+
 ## 0.97.45 (version numbers with a two-digit patch)
 - Versioning (Maciej): always `0.XX.YY`. `dist/versions/hollowdeep-v0.97.0..9.html` and `patchnotes/v0.97.0..9.md` renamed to `0.97.00`–`0.97.09` (`git mv`, archive bytes unchanged, so the builds inside still show their old `0.97.1`-style VERSION); every `0.97.N` reference in docs, patchnotes, comments and Codex texts padded. Two-part versions 0.65–0.96 already sort correctly and stay as they were (they existed under those names).
 - `tools/build.py` refuses a VERSION that is not `\d+.\d{2}.\d{2}` (next minor: `0.98.00`).

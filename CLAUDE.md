@@ -43,20 +43,35 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 
 ## Where things live
 
-- **Project folder (source of truth):** `C:\Users\Runpecik\Hollowdeep` on Maciej's PC.
-  Ask for access to that folder if the session doesn't have it.
-- **Cloud session:** stage the files you need into the cloud workspace and build and test
-  there (Python, Node and Playwright are available). Write the changed files back with
-  `device_commit_files`, passing `expectedMtimeMs` so you never overwrite his own edits.
-  Stage `src/`, `tools/`, `tests/` and `docs/` once per session (about 450 KB). Never stage
-  `dist/`; rebuild it instead.
-- **GitHub (since 2026-10-14):** private repo `smiercismieh/hollowdeep`, branch `main`, remote `origin` (the night branch `night/2026-10-15` was merged into `main` on 2026-10-15 and deleted; work on `main`). It is a copy with history;
-  the folder on his PC stays the source of truth, so edit only in the folder (never on github.com). Maciej runs git himself in Git Bash
-  (`cd /c/Users/Runpecik/Hollowdeep`); a session has no shell on his PC unless `device_bash` is present, so don't claim to have committed
-  or pushed. `safe.directory` is already set for the folder (it belongs to another Windows account than the one Git Bash runs as).
-  Committed on purpose: all of `dist/` (`dist/versions/` is needed by the regression suite, `PACT0_BASE`) and `playtests/` (private repo only:
+- **GitHub `main` is the source of truth (Maciej, 2026-10-15).** Private repo `smiercismieh/hollowdeep`, remote `origin`.
+  A session clones it into the cloud workspace (`add_repo`, then `git clone`), builds and tests there and pushes (rules in
+  "Working on your own" below). Python, Node and Playwright are available; launch Chromium with `executablePath: '/opt/pw-browsers/chromium'`.
+- **Maciej's folder** `C:\Users\Runpecik\Hollowdeep` is a working copy of `main`. He updates it by double-clicking
+  `aktualizuj.bat` (repo root: stops on any local change, `git pull --ff-only`, tags every `vX.YY.ZZ:` commit, pushes the tags,
+  shows the version). A session does not write into the folder (no `device_commit_files` there) except when he asks for a file
+  outside git (`Claude outputs/` is gitignored). Never stage `dist/` from his disk; rebuild it.
+  A session has no shell on his PC unless `device_bash` is present, so it cannot run git there; tags come from `aktualizuj.bat`.
+  `safe.directory` is already set for the folder (it belongs to another Windows account than the one Git Bash runs as).
+- Committed on purpose: all of `dist/` (`dist/versions/` is needed by the regression suite, `PACT0_BASE`) and `playtests/` (private repo only:
   before the repo ever goes public, strip `playtests/` from the history first). `.gitignore` holds `node_modules/`, `dist/_check.js`, `Claude outputs/`;
-  `.gitattributes` sets `* text=auto` and `dist/versions/* -text` so archives keep their exact bytes (the build refuses to replace an archive with other content).
+  `.gitattributes` sets `* text=auto`, `dist/versions/* -text` (archives keep their exact bytes; the build refuses to replace an archive
+  with other content) and `*.bat text eol=crlf`.
+
+## Working on your own (Maciej, 2026-10-15)
+
+- **Where to push:** a normal session commits each delivered build straight to `main`. An unattended or night session (Maciej asleep
+  or away, a plan of several builds) works on a branch `night/YYYY-MM-DD` and never commits to `main`; Maciej merges it (fast-forward).
+  Also use a branch, and say so, for anything hard to undo: a `saveVersion` reset, removing a system or files, moving `PACT0_BASE`.
+- **Before a push to `main`:** `node tests/regression.js` says ALL PASSED, the release archive exists, the docs of step 7 are updated.
+  One commit per build, message `vX.YY.ZZ: <short description>` (the `aktualizuj.bat` tags read it) with the attribution lines;
+  doc-only commits start with `docs:`. `git fetch` first: if `origin/main` moved, rebase only when nothing overlaps, else stop and ask.
+- **Never:** force-push, rewrite or squash pushed history, delete branches or tags you did not create, push tags (the session proxy
+  refuses them; the bat makes them), change repo settings, replace another version's archive, push anything from `node_modules/`
+  or a file over 2 MB except `dist/` builds.
+- **Decisions stay his:** autonomy covers implementing what he decided or asked for and fixing clear bugs. Anything the docs mark
+  DO DECYZJI MAĆKA, balance directions and new systems are proposed (decision file, question), not built on `main`.
+- **Report:** every build report ends with the commit hash and "kliknij `aktualizuj.bat`", instead of git commands for him.
+  If the push failed, say so and give him the commands instead.
 
 ## Workflow (keeps every change cheap)
 
@@ -78,15 +93,14 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
    Every known issue also goes into `docs/KNOWN_ISSUES.md` (one numbered list, priority W/Ś/N; Maciej asked in 0.90,
    so the bugs can be fixed together later); move fixed ones to its "Naprawione" section with the version.
 8. `python tools/build.py --release` writes the archive copy (it refuses to replace an archive with other
-   content: bump VERSION first). Deliver `dist/hollowdeep.html`, `dist/hollowdeep-wiki.html` and `dist/versions/hollowdeep-v<VERSION>.html`.
-   Write changed files back to the project folder on his disk. Never overwrite another version's archive copy.
-9. The folder is the source of truth. When STATUS / PLAYTESTS / TEST_BACKLOG / KNOWN_ISSUES / ARCHITECTURE / CLAUDE.md
+   content: bump VERSION first). Push it (step 10) and send `dist/hollowdeep.html` and `dist/hollowdeep-wiki.html` in the chat
+   (`SendUserFile`) for a quick look; his folder gets them through `aktualizuj.bat`. Never overwrite another version's archive copy.
+9. GitHub `main` is the source of truth. When STATUS / PLAYTESTS / TEST_BACKLOG / KNOWN_ISSUES / ARCHITECTURE / CLAUDE.md
    change, also update the copies in the claude.ai Project (`project_write`) so new chats
    start informed. Never upload code or dist to the Project: it costs tokens on every message.
-10. Git (since 2026-10-14): in the build report, after "Następny krok", give Maciej a ready commit message and the routine, in Polish:
-    `git add -A`, `git status --short` (check what goes in: no `node_modules`, `Claude outputs`, files over 2 MB), `git commit -m "v<VERSION>: <short description>"`, `git push`.
-    Commit once per delivered build, after the archive copy exists. Also commit doc-only changes (e.g. after a playtest report) with a message saying so.
-    If `git status` shows an unexpected or large file, tell him before the commit: history can't be cleaned cheaply afterwards.
+10. Git: commit and push as in "Working on your own" (`main` for a normal session, a `night/...` branch for an unattended one).
+    Check `git status --short` before each commit (no `node_modules`, `Claude outputs`, files over 2 MB); if something unexpected or
+    large shows up, ask first: history can't be cleaned cheaply afterwards.
 
 ## Gotchas learned the hard way
 

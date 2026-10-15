@@ -2,6 +2,7 @@
 
 Przeglądarkowy roguelite akcji (inspiracja: Hades). Jeden plik HTML, bez instalacji.
 
+- **Aktualizacja:** kliknij dwa razy `aktualizuj.bat` – pobiera najnowszą wersję z GitHuba (bez nadpisywania Twoich zmian) i zakłada tagi wersji.
 - **Granie:** otwórz `dist/hollowdeep.html` w przeglądarce (`?debug=1` włącza klawisze debugowania). To zawsze najnowszy build.
 - **Codex (wiki):** `dist/hollowdeep-wiki.html` – wszyscy wrogowie, bossowie, boony, gracz i biomy z grafiką z gry, plus podgląd animacji na żywo i arkusz póz z boku. Budowany razem z grą.
 - **Log runów:** w hubie przycisk `Export log` pobiera JSON z ostatnimi 60 runami (do analizy balansu).
