@@ -93,6 +93,8 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 98 | Weekly | Te same sale / oferty dla wszystkich tylko na tym samym buildzie i rulesecie. Skład fali zależy od żywych wrogów (limity strzelców), ataki bossów i krytyki są losowe dla każdego. Oszustwa (edycja pliku, localStorage) nie da się zablokować offline. | 0.97.36 | Ś |
 | 99 | Weekly | Broń tygodnia może być zablokowana w hubie (np. łuk bez Arsenal): w trybie tygodnia i tak jest dostępna. Wyniki tygodnia nie trafiają do statystyk huba (Runs / Victories). | 0.97.36 | N |
 | 100 | Bot | Bot nie paruje (Riposte bez RMB), stawia glify tam, gdzie celuje (nie na trasie wroga), a w Kuźni kupuje według stałej kolejności: jego wyniki z wariantami i Kuźnią są tylko orientacyjne. | 0.97.38 | N |
+| 101 | Kuźnia | (playtest kolegi, 0.97.39) Karta Augment pokazuje tylko „Boon: Nazwa augmentu”, bez opisu działania; tak samo Temper nie mówi, co się zmieni (liczby przed / po). Potrzebny podgląd jak na karcie boona (opis + flavor). | 0.97.30 | W |
+| 102 | Kuźnia | (playtest kolegi, 0.97.39) Augment w ofercie bywa „No longer fits”: oferta jest losowana przy wejściu do Threshold, a ten sam augment można dostać wcześniej z boona Threshold (albo kupić w innej kolejności). Błąd, nie zamierzone: losować ofertę przy pierwszym otwarciu i podmieniać augment, który przestał pasować; tekst „No longer fits” niejasny. | 0.97.30 | W |
 
 ## Naprawione
 
