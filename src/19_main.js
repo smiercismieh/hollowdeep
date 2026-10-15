@@ -146,6 +146,7 @@ window.HD = {
   step(n = 1) { for (let i = 0; i < n; i++) update(DT); },
   spawn(type) { if (type === 'swarmer') queuePack(0); else queueSpawn(type, 0); },
   pickBoon, rerollBoons, skipBoons, openBoonPick, BOONS,
+  resultCard, resultHash,   // 0.97.33
   openForge, closeForge, buyWare, rollForgeStock, shardsForClear, enterRoom,   // 0.97.30
   Save, buyUpgrade, setWeapon, goHub, abandonRun, applyMeta, UPGRADES, Bot, UI, banishCard, upgradeOpen, pactBestWon,   // 0.97.29
   Pact, PACT, setPactRank, clearPact, pactLevel, pactUnlocked, RunLog,

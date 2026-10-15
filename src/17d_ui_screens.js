@@ -199,7 +199,9 @@ function drawSummary() {
   if (G.deathT > (sm.victory ? 0.6 : 0.9)) {
     UI.button('again', 540, 444, 200, 52, sm.victory ? 'New Run' : 'Rise Again', startGame, true);
     UI.button('hub', 540, 506, 200, 44, 'Hub', goHub);
-    text('Enter to go again  ·  Esc for the hub', 640, 572, 12, COLORS.uiDim, 'center', '500');
+    UI.button('copyResult', 760, 506, 180, 44, 'Copy result', copyResult);   // 0.97.33: the result card (17g)
+    if (G.resultMsg && G.clock - G.resultMsg.t < 4) fitText(G.resultMsg.m, 850, 562, 300, 11, '#9fd4ff', 'center', '700');
+    text('Enter to go again  ·  Esc for the hub  ·  C to copy the result', 640, 590, 12, COLORS.uiDim, 'center', '500');
   }
   if (hover) boonTooltip(hover.b.id, hover.b.rarity, hover.b.mult, hover.x, hover.y - 22, hover.b.augs);
 }

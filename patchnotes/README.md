@@ -6,6 +6,7 @@ Techniczny opis zmian (po angielsku): `docs/CHANGELOG.md`. Lista do sprawdzenia 
 
 | Wersja | Temat |
 |---|---|
+| [0.97.33](v0.97.33.md) | Tura 2: karta wyniku (Copy result po runie) |
 | [0.97.32](v0.97.32.md) | Noc D.2: Wrathful Lords III – każdy boss pożycza atak innego bossa (echo) |
 | [0.97.31](v0.97.31.md) | Noc F: warianty broni Riposte (miecz), Volley (łuk), Glyphs (kostur); odblokowanie za Pakt 2 |
 | [0.97.30](v0.97.30.md) | Noc E2: Odłamki (waluta runu) i Kuźnia w każdym Threshold; Shard Purse, Wider Stock |

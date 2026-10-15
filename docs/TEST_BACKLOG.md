@@ -4,6 +4,10 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
+### 0.97.33 – tura 2: karta wyniku
+- [ ] Po runie „Copy result” (albo C) i wklej znajomym: czy tekst się mieści i czy czegoś brakuje (Twoje boony, augmenty, obrażenia na bossach)? Czy schowek działa z pliku z dysku (jeśli nie, pojawia się pole z zaznaczonym tekstem)?
+- [ ] Czy znajomi faktycznie porównują karty? To warunek budowy seeda tygodnia (projekt w decyzji 004).
+
 ### 0.97.32 – noc: Wrathful Lords III (D.2)
 - [ ] Pakt: Wrathful Lords III (6 pkt). Czy echo jest czytelne: pierścień w kolorze dawcy pod bossem, napis „Echo of …” pod paskiem HP, telegraf jak u dawcy (+0.15 s)?
 - [ ] Czy echo kiedykolwiek nakłada się na telegraf gospodarza (np. King: garda w trakcie korzeni)? Zgłoś każdą sytuację bez wyjścia.

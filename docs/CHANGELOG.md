@@ -2,6 +2,11 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.33 (night 2: the result card)
+- Result card (`17g_result.js`, decision `docs/decisions/004-faza-d.md`): `resultCard()` builds 5-7 lines from the summary, the build and the last run-log entry (boss rooms: time, damage taken or "untouched"): version, weapon · variant, Pact level and ranks, result, time, chambers, foes, seed, damage taken and max HP, Attack / Special / Dash with rarity and augment count, other boons, and `code XXXXXX` (FNV-1a of the lines: catches typos, not cheats).
+- Summary screen: "Copy result" button (760, 506) and key C; `navigator.clipboard`, else a selected textarea (Esc closes). The summary shows no toasts, so a line under the button says what happened (`G.resultMsg`). Log: `resultCopied`.
+- Regression: new check "result card 0.97.33".
+
 ## 0.97.32 (night D.2: Wrathful Lords III (echoes))
 - Wrathful Lords rank 3 (`11g_echo.js`, `CONFIG.pact.lords.echo`, decision `docs/decisions/003-spaczeni-wladcy.md`): every boss borrows one attack of another. Warden <- the Kiln rain (4 lobs, phases 2-3), Kiln <- the Warden slams march (phase 2 only), Thornmother <- the Warden ring of orbs (phases 2-3), King <- the Thornmother root lines (3 lines, phase 2 only). Donor numbers from the donor CONFIG, x the host biome (hurtPlayer), telegraphs +0.15 s.
 - An echo replaces one attack pick: it starts only when the host is idle and about to pick, holds the pick (`idleT`) until it is over, `afterPhase` 4 s after a phase change, every 14 s, never while you are in hurt i-frames; dropped if the host leaves idle (King guard, phase). Cue: a donor-coloured floor ring under the host for 0.7 s; "Echo of <donor>" under the boss bar; `src` "<host>: echo of <donor>'s <attack>" (log, death screen). Root lines are a new small system (`G.echoLines`, ground: `hurtGround`, cleared by `flushClears`, clipped to the floor). Log: `echo:<donor>`.

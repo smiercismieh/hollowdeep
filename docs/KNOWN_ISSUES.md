@@ -88,6 +88,7 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 93 | Pakt | Wrathful Lords III: pary, częstość (14 s) i liczby zgadnięte; bot nie umie ocenić, czy echo jest uczciwe. Kiln (marsz) i Thornmother (kule) sprawdzone tylko w teście, nie na zrzucie. | 0.97.32 | W |
 | 94 | Pakt | Echo Kinga (korzenie) może trwać, gdy King wejdzie w gardę / ripostę (reakcja na Twoje ciosy): wtedy dwa zagrożenia naraz. Linie korzeni rysowane pod kolumnami dworu (bez `columnAlpha`). | 0.97.32 | Ś |
 | 95 | Pakt | Wygrana z Lords III nie ma osobnej nagrody poza rekordem (rangi zapisane w rekordzie). Trofeum / znak DO DECYZJI. | 0.97.32 | N |
+| 96 | Karta wyniku | Kod na końcu karty to suma kontrolna linii: łapie literówki, nie oszustwa (wszystko offline). Seed na karcie nie pozwala powtórzyć runu (jeden strumień RNG: pierwsza inna decyzja rozjeżdża resztę). | 0.97.33 | N |
 
 ## Naprawione
 

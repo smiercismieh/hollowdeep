@@ -172,6 +172,22 @@ const check = (name, ok, info) => {
     return r;
   });
   check('lords III 0.97.32: Warden echoes the Kiln rain, the King the Thornmother roots, the Thornmother the Warden orbs (src names the donor); rank 2 has none', Object.values(echo).every(v => v === true), echo);
+  // --- 0.97.33 (decision 004): the result card ---
+  const card = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(true); HD.setBot(true);
+    HD.newRun(71); G.state = 'play';
+    for (let i = 0; i < 60 && G.combatCleared < 3; i++) { HD.step(300); if (G.state === 'boon') HD.pickBoon(0); }
+    HD.setGod(false); HD.setBot(false); const p = G.player; p.hp = 1; p.hurtT = 0; p.invulnT = 0; hurtPlayer(50, p.x + 10, p.y); HD.step(60);
+    const t = HD.resultCard(), t2 = HD.resultCard();
+    r.dead = G.state === 'dead';
+    r.lines = t.split('\n').length >= 4 && t.split('\n').length <= 8;
+    r.fields = t.includes('v' + VERSION) && t.includes('seed 71') && /Pact 0/.test(t) && /Attack: /.test(t) && /^code [0-9A-Z]{6}$/m.test(t);
+    r.stable = t === t2;
+    const body = t.split('\n').slice(0, -1).join('\n'); r.code = t.endsWith('code ' + HD.resultHash(body));
+    HD.Save.reset();
+    return r;
+  });
+  check('result card 0.97.33: after a run, 4-8 lines with version, weapon, Pact, seed, slots and a checksum code; stable', Object.values(card).every(v => v === true), card);
   check('hub 0.97.29: Pact gates (Augury Pact 2, Exile Pact 4), Augury raises the augment chance, Exile banishes a boon for the run (gone from rerolls), Keen Eye gone', Object.values(hub2).every(v => v === true), hub2);
 
   // --- bow ---------------------------------------------------------------------------------

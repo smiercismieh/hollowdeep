@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.32';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.33';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -766,6 +766,7 @@ window.addEventListener('keydown', e => {
   if (c === 'Enter' && G.state === 'title') { Sfx.init(); goHub(); }
   else if (c === 'Enter' && G.state === 'hub' && !G.hubConfirm) startGame();
   if (c === 'Escape' && G.state === 'hub' && G.hubConfirm) G.hubConfirm = false;
+  if (c === 'KeyC' && (G.state === 'dead' || G.state === 'complete') && G.summary && G.deathT > 0.6) copyResult();   // 0.97.33: result card
   if (G.state === 'forge') {   // 0.97.30: the Forge (13b)
     if (c === 'Escape') { closeForge(); return; }
     const k = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(c); if (k >= 0) { buyWare(k); return; }
@@ -14183,7 +14184,9 @@ function drawSummary() {
   if (G.deathT > (sm.victory ? 0.6 : 0.9)) {
     UI.button('again', 540, 444, 200, 52, sm.victory ? 'New Run' : 'Rise Again', startGame, true);
     UI.button('hub', 540, 506, 200, 44, 'Hub', goHub);
-    text('Enter to go again  ·  Esc for the hub', 640, 572, 12, COLORS.uiDim, 'center', '500');
+    UI.button('copyResult', 760, 506, 180, 44, 'Copy result', copyResult);   // 0.97.33: the result card (17g)
+    if (G.resultMsg && G.clock - G.resultMsg.t < 4) fitText(G.resultMsg.m, 850, 562, 300, 11, '#9fd4ff', 'center', '700');
+    text('Enter to go again  ·  Esc for the hub  ·  C to copy the result', 640, 590, 12, COLORS.uiDim, 'center', '500');
   }
   if (hover) boonTooltip(hover.b.id, hover.b.rarity, hover.b.mult, hover.x, hover.y - 22, hover.b.augs);
 }
@@ -14416,6 +14419,49 @@ function drawForgeScreen() {
   });
   UI.button('forgeLeave', 540, 486, 200, 44, 'Leave', closeForge, true);
   text(`1–${n} to buy  ·  Esc to leave  ·  each ware once`, 640, 560, 12, COLORS.uiDim, 'center', '500');
+}
+// --- 0.97.33 (night decision 004): the result card, a few lines of text to paste to friends ----------------------
+// Built from the summary, the build and the run log (boss fights). Pure reading: no RNG, no save. The code at the end is a
+// short checksum of the lines (it catches typos, not cheats: everything is offline, see decision 004).
+const BOSS_SHORT = { warden: 'Warden', kiln: 'Kiln', thorn: 'Thornmother', king: 'King' };
+function resultHash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36).toUpperCase().padStart(6, '0').slice(-6); }
+function resultCard(sm) {
+  sm = sm || G.summary; if (!sm) return '';
+  const W = (WEAPON_NAMES[sm.weapon] || sm.weapon) + (sm.variant && VARIANT_BY_ID[sm.variant] ? ` · ${VARIANT_BY_ID[sm.variant].name}` : '');
+  const ranks = PACT.filter(m => (G.pact || {})[m.id]).map(m => `${m.name} ${ROMAN[G.pact[m.id]]}`).join(', ');
+  const L = [];
+  L.push(`Hollowdeep v${VERSION} · ${W} · Pact ${sm.pactLevel || 0}${ranks ? ` (${ranks})` : ''}`);
+  const where = sm.victory ? 'VICTORY' : sm.bossReached ? `fell to ${sm.bossName}` : `fell in ${sm.biomeName}`;
+  L.push(`${where} · ${fmtTime(sm.time)} · ${sm.chambers} / ${TOTAL_CHAMBERS} chambers · ${sm.kills} foes · seed ${sm.seed}`);
+  // boss fights from the run log: time and damage taken
+  let log = null; try { const runs = RunLog.load(); log = runs.length ? runs[runs.length - 1] : null; } catch (e) { log = null; }
+  if (log && log.seed === sm.seed && log.rooms) {
+    const fights = log.rooms.filter(r => r.kind === 'boss' && r.fight && BOSS_SHORT[r.fight.who]);
+    if (fights.length) L.push('Bosses: ' + fights.map((r, i) => `${BOSS_SHORT[r.fight.who]} ${sm.bossTimes[i] ? fmtTime(sm.bossTimes[i]) : '—'} (${r.dmg ? r.dmg + ' dmg' : 'untouched'})`).join(' · '));
+    const taken = log.rooms.reduce((a, r) => a + (r.dmg || 0), 0); L.push(`Damage taken ${taken} · max HP ${G.player ? G.player.maxHp : '?'}`);
+  }
+  const R = CONFIG.boons.rarities, nm = b => `${BOON_BY_ID[b.id].name} (${R[b.rarity].name}${(b.augs || []).length ? `, ${b.augs.length} aug` : ''})`;
+  const slot = s => { const b = sm.boons.find(o => BOON_BY_ID[o.id].slot === s && !BOON_BY_ID[o.id].combo); return b ? nm(b) : '—'; };
+  L.push(`Attack: ${slot('Attack')} · Special: ${slot('Special')} · Dash: ${slot('Dash')}`);
+  const rest = sm.boons.filter(b => !CONFIG.boons.slots.includes(BOON_BY_ID[b.id].slot) || BOON_BY_ID[b.id].combo);
+  if (rest.length) L.push('Also: ' + rest.map(nm).join(', '));
+  L.push(`code ${resultHash(L.join('\n'))}`);
+  return L.join('\n');
+}
+// copy to the clipboard; a page opened from a file may refuse it, then a text box with the card selected (Esc / click to close)
+function copyResult() {
+  const t = resultCard(); if (!t) return;
+  RunLog.ev && RunLog.ev('resultCopied');
+  const say = m => { G.resultMsg = { m, t: G.clock }; };   // the summary screen shows no toasts: a line under the button
+  const done = () => { say('Copied: paste it to your friends'); Sfx.play('ui'); };
+  const box = () => {
+    let ta = document.getElementById('hdResult');
+    if (!ta) { ta = document.createElement('textarea'); ta.id = 'hdResult'; ta.readOnly = true; Object.assign(ta.style, { position: 'fixed', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: '640px', height: '200px', zIndex: 10, font: '13px monospace', background: '#120d22', color: '#e9fdff', border: '2px solid #5ff3ff', padding: '10px' }); ta.addEventListener('blur', () => ta.remove()); ta.addEventListener('keydown', e => { if (e.key === 'Escape') ta.remove(); }); document.body.appendChild(ta); }
+    ta.value = t; ta.focus(); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    say(ok ? 'Copied (also shown: Esc to close)' : 'Select all and copy (Ctrl+C), Esc to close');
+  };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, box); else box(); } catch (e) { box(); }
 }
 // =====================================================================================
 // §18 DEBUG — overlay, hitboxes, cheat keys (only with ?debug=1)
@@ -14951,6 +14997,7 @@ window.HD = {
   step(n = 1) { for (let i = 0; i < n; i++) update(DT); },
   spawn(type) { if (type === 'swarmer') queuePack(0); else queueSpawn(type, 0); },
   pickBoon, rerollBoons, skipBoons, openBoonPick, BOONS,
+  resultCard, resultHash,   // 0.97.33
   openForge, closeForge, buyWare, rollForgeStock, shardsForClear, enterRoom,   // 0.97.30
   Save, buyUpgrade, setWeapon, goHub, abandonRun, applyMeta, UPGRADES, Bot, UI, banishCard, upgradeOpen, pactBestWon,   // 0.97.29
   Pact, PACT, setPactRank, clearPact, pactLevel, pactUnlocked, RunLog,
