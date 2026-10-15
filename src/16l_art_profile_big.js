@@ -682,7 +682,7 @@ function kilnSidePose(e) {
   if (e.phase >= 3 && st !== 'intro') P.vents = Math.max(P.vents, 0.55);   // meltdown: it glows through every seam
   return P;
 }
-// 0.97.2: the valve assembly on its back (pipe, wheel, pressure gauge). The body always faces the
+// 0.97.02: the valve assembly on its back (pipe, wheel, pressure gauge). The body always faces the
 // camera, so the valves sit on the shoulder away from where it faces: drawn behind the body only
 // when it faces you (they peek out above that shoulder), in front of it otherwise.
 function drawKilnValves(e, front) {
@@ -847,7 +847,7 @@ function drawKilnProfile(e) {
 // =====================================================================================
 // THE THORNMOTHER (front view): a vast carnivorous flower. Roots on the floor, a bark bulb,
 // a thorned S-curved stem that leans toward you, two big leaves, two vine arms, and a
-// head of petals round a toothed maw. 0.97.4: she walks on her roots (phase 2+), cracks a vine
+// head of petals round a toothed maw. 0.97.04: she walks on her roots (phase 2+), cracks a vine
 // arm as a lash, topples when Uprooted, and her heart glows gold while she charges the bloom.
 // =====================================================================================
 function thornSidePose(e) {
@@ -987,7 +987,7 @@ function drawThornmotherProfile(e) {
   const mawR = R0 * (0.75 + 0.35 * open) * (1 + 0.1 * P.recoil);
   circlePath(ctx, 0, 0, mawR); ctx.fillStyle = '#2a0812'; ctx.fill(); outline(2);
   const th = P.throat * (ph === 3 ? 1.2 : 1), gold = P.gold > 0.5;
-  markMuzzle(e, 0, 0);   // seeds and brood pods leave the maw (0.97.4)
+  markMuzzle(e, 0, 0);   // seeds and brood pods leave the maw (0.97.04)
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(0, 0, mawR * (1.2 + th + P.gold * 0.6), gold ? '255,230,140' : '255,90,130', 0.6 * th + 0.3 * P.gold); ctx.restore();
   circlePath(ctx, 0, 0, mawR * (0.45 + 0.15 * P.gold)); ctx.fillStyle = gold ? '#fff3b0' : `rgba(255,${120 + 80 * th | 0},150,1)`; ctx.fill();
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; ctx.beginPath(); ctx.moveTo(Math.cos(a - 0.18) * mawR, Math.sin(a - 0.18) * mawR); ctx.lineTo(Math.cos(a) * mawR * 0.62, Math.sin(a) * mawR * 0.62); ctx.lineTo(Math.cos(a + 0.18) * mawR, Math.sin(a + 0.18) * mawR); ctx.closePath(); ctx.fillStyle = '#f4ead4'; ctx.fill(); outline(1); }

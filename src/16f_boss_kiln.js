@@ -1,6 +1,6 @@
 // =====================================================================================
 // §16f THE KILN COLOSSUS — Cinderworks boss: AI and telegraphs (side-view art: 16l; numbers in CONFIG.kiln)
-// 0.97.2 rebuild: a furnace you overload yourself. Front armored; hits from behind (the valves)
+// 0.97.02 rebuild: a furnace you overload yourself. Front armored; hits from behind (the valves)
 // fill Pressure; full Pressure = Overheat (valves blow, then a long open-core window).
 //   Phase 1 "Banked Fire": stands and turns after you (you can out-circle it). Flame breath across
 //     its front, beams, ember rain; the chimneys blast backwards if you camp behind it.
@@ -23,7 +23,7 @@ function kilnBehind(e, x, y, deg) {
   return Math.abs(angDiff(e.face + Math.PI, Math.atan2(y - e.y, x - e.x))) < deg * Math.PI / 360;
 }
 // Phase 3 lava: the safe rectangle shrinks toward the centre by the same share of the width and of
-// the height (frac of each half), so the floor keeps its proportions (Maciej, 0.97.2).
+// the height (frac of each half), so the floor keeps its proportions (Maciej, 0.97.02).
 function kilnSafeRect(frac) {
   const F = FLOOR, ix = (F.x1 - F.x0) / 2 * frac, iy = (F.y1 - F.y0) / 2 * frac;
   return { x0: F.x0 + ix, y0: F.y0 + iy, x1: F.x1 - ix, y1: F.y1 - iy, ix, iy };
@@ -69,7 +69,7 @@ ENEMY_DEFS.kiln = {
     if (next === 2) { e.vuln = K.armor; e.stokeT = 0; }   // the first Stokers come as soon as it is loose
     if (next === 3) { e.vuln = 1; e.pressure = 0; e.melt = { frac: 0, t: 0 }; }
   },
-  // 0.97.2: hits from behind (their direction runs along its facing) land on the valves.
+  // 0.97.02: hits from behind (their direction runs along its facing) land on the valves.
   hitMult(e, o, kind) {
     e.lastBack = false;
     if (e.phase >= 3 || kind === 'burn' || e.state in KILN_PRESSURE_STATES) return 1;
@@ -364,7 +364,7 @@ ENEMY_DEFS.kiln = {
     if (e.phase < 3 && st !== 'intro') {
       const back = e.face + Math.PI, half = K.valves.arcDeg * Math.PI / 360, R = e.r * 1.9, pr = e.pressure / 100;
       const hot = st === 'overheat_w' || st === 'overheat';
-      // 0.97.2b (Maciej: the back was not readable): a filled cyan sector behind it, not just a thin arc
+      // 0.97.02b (Maciej: the back was not readable): a filled cyan sector behind it, not just a thin arc
       const R2 = R + e.r * 1.1, fl = e.valveFlash > 0 ? 0.12 : 0, pu = 0.5 + 0.5 * Math.sin(AT * (3 + 6 * pr));
       if (!hot) {
         const g = ctx.createRadialGradient(x, y, R * 0.8, x, y, R2);
@@ -484,7 +484,7 @@ ENEMY_DEFS.kiln = {
   },
 };
 
-// Stoker (0.97.2): runs to the Kiln's back and bleeds its valves. Ignores you. Same death flare as a Thrall.
+// Stoker (0.97.02): runs to the Kiln's back and bleeds its valves. Ignores you. Same death flare as a Thrall.
 ENEMY_DEFS.stoker = {
   cfg: CONFIG.enemies.stoker, color: COLORS.stoker, name: 'Stoker',
   flavor: 'It carries the valve key. It only wants to get home.',

@@ -69,7 +69,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 5. `node tests/regression.js` must say ALL PASSED. Add a check when you fix a bug or add a system.
 6. For visual changes, render a screenshot with Playwright (`HD.setManual(true)`,
    `HD.step(n)`, `HD.renderOnce()`) and look at it before you deliver.
-7. Bump `VERSION` in `src/00_header.js`. Three-part from 0.97 (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build; the loop builds (`docs/LOOP_PLAN.md`, C onwards) stay on 0.97.x (Maciej, 2026-10-11). Add a short
+7. Bump `VERSION` in `src/00_header.js`. Always `0.XX.YY` with a two-digit patch (Maciej, 2026-10-15: `0.97.05`, `0.98.00`; files and tags then sort in order; `build.py` refuses anything else; archives and patchnotes 0.97.0–0.97.9 were renamed to `0.97.00`–`0.97.09`). Three-part from 0.97 (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build; the loop builds (`docs/LOOP_PLAN.md`, C onwards) stay on 0.97.x (Maciej, 2026-10-11). Add a short
    entry to `docs/CHANGELOG.md`, update `docs/STATUS.md`, and add the build's "what to test" to
    `docs/TEST_BACKLOG.md` (Maciej's test backlog). When he reports a run, update `docs/PLAYTESTS.md`
    and move checked items in TEST_BACKLOG to "Sprawdzone" with a one-line conclusion.
@@ -116,7 +116,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Never put a `//` comment in the middle of a CONFIG line: everything after it is silently dropped
   (0.81: it disabled the Stalker's pounce). Comments go at the end of the line.
 - Anything that can hurt the player carries a `src` (or runs with `G.hurtSrc` set); otherwise the run log shows `?`.
-- Side view only (0.97.7, Maciej): the top view, its art and the view setting are gone from the game and the Codex.
+- Side view only (0.97.07, Maciej): the top view, its art and the view setting are gone from the game and the Codex.
   Draw new things from the side only; there is no `profileOn()` any more. A new ground telegraph or blast should also call
   `depthCircle` / `depthRim` / `depthBurst` (16l_art_profile_big.js) after the flat circle, or it reads as a sticker on the floor.
 - Side view, enemy shots (0.89): drawing code calls `markMuzzle(e, x, y)` at the weapon tip; `fireEnemyProjectile` /
@@ -129,7 +129,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   `bodySilhouette`, so nothing per type is needed for statuses.
 - Playtest logs: Maciej exports JSON from the hub (`Export log`). Runs may repeat across exports; dedupe by `date`. Save each export in `playtests/`.
   `logsum.py` also prints what was taken per offer (new / upgrade / augment / swap / fill) and the end rarity, augments, max HP and healing.
-  Read them with `python tools/logsum.py <export.json>` first (log 2 from 0.97.6: boss states, phases, damage classes,
+  Read them with `python tools/logsum.py <export.json>` first (log 2 from 0.97.06: boss states, phases, damage classes,
   events); open the raw JSON only for what the summary lacks. A new mechanic worth measuring gets a `RunLog.ev(...)` call.
   Frame times (0.97.17): every room has `perf` (fps, p50/p95/p99/max ms, worst second, >25 / >50 ms frames, JS cpu, peak foes / fx / shots), the run has `env`
   (browser, GPU); `logsum.py --perf` lists every room and (0.97.21) each long frame (`perf.sl`: time, boss state, JS, first use, new foes; 0.97.24: every frame > `CONFIG.perf.logMs` 20 ms, `tk` = tick share of JS; run `env.hz` / `env.cap`). Settings > Frame cap (0.97.24) draws every n-th animation frame (19_main). `cpu` is JS only: a long frame with a short cpu means GPU / compositor. Headless numbers say nothing about his PC.
@@ -143,7 +143,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   (pixel steps on edges): a cheaper tint must keep the exact body shape.
 - Burn stacks (0.94): call `applyBurn(e, dps, src, dur)` with a `src` key of its own for every new fire source (sources with
   the same key refresh each other instead of stacking); read `e.burn.dps` / `e.burn.n`, never write `e.burn` by hand.
-- Boon slots (0.97.8): a boon's `slot` decides exclusivity. Attack / Special / Dash (`CONFIG.boons.slots`) hold one boon each, so a
+- Boon slots (0.97.08): a boon's `slot` decides exclusivity. Attack / Special / Dash (`CONFIG.boons.slots`) hold one boon each, so a
   new boon there replaces the owned one (`markReplace`) and gets as many of its own augments as the old one had (0.97.16, `card.carry`); keep one boon per family per slot.
   A slot boon needs at least 2 augments, or a swap can't carry them. 0.97.22 (Maciej): the upgrade roll and fills lift Common to Rare only (`upgradeMax`); 0.97.24: a Rare comes back as Epic
   only through `epicUpgradeChance` (0.15, never a fill); REPLACES shows in every offer again (`replaceChance` 1), but a slot whose swaps were turned down `slotRejectLimit` times rests `slotCooldown` offers. Before changing offer rules, compare variants with `tools/offersim.js`. Passive numbers live in `CONFIG.boons.passive` (0.97.16). Passive and Combo are unlimited.
@@ -158,7 +158,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Court foes with a guard use `courtGuardBlocks` (parry -> riposte, heavy hits break it). The guard is a readable stance (gold
   arc on the floor + light on the blade) with a short raise where hits still land; keep that tell if the final boss reuses it.
 - Damage from the world to foes (sunshafts) goes through `envDamage`, never `hitEnemy` (no boons, crits or on-hit effects).
-- Boss parts (0.97.4, the Thornmother's roots / pods / petals): enemies with `def.part` (`killEnemy` breaks them without kills,
+- Boss parts (0.97.04, the Thornmother's roots / pods / petals): enemies with `def.part` (`killEnemy` breaks them without kills,
   Embers, heal or on-kill effects; never shoved) and `def.ghost` (no body block). Pin them in their `update` (gusts add velocity
   directly). Set `withered` before `killEnemy` to remove one without its `onDeath`. Their floor marks are drawn from the boss's
   `drawTelegraphs`; `def.subBar(e, y)` draws extra HUD under the boss bar.
@@ -169,8 +169,8 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   A new Pact modifier needs a `PACT` entry (max, cost, desc fitting one row of the Pact screen), its numbers in `CONFIG.pact`,
   a Codex row (automatic) and a line in the "pact" regression check. A new affix: `AFFIXES` + `CONFIG.pact.affix` + a glyph in `drawAffixGlyph`.
   Healing that only fills new max HP passes `gain = true` to `healPlayer` (Drought skips it).
-- Boss hooks (0.97.2): `def.hitMult(e, o, kind)` scales one hit (the Kiln's valves: hit direction `o.kx/ky` along its facing),
-  `def.onDamage` runs after it. Boss attacks list their `phases` in CONFIG. No HP floor on phase thresholds (tried in 0.97.2, Maciej: overflow
+- Boss hooks (0.97.02): `def.hitMult(e, o, kind)` scales one hit (the Kiln's valves: hit direction `o.kx/ky` along its facing),
+  `def.onDamage` runs after it. Boss attacks list their `phases` in CONFIG. No HP floor on phase thresholds (tried in 0.97.02, Maciej: overflow
   past a threshold was only a few % and never mattered).
 - Night 2026-10-15 systems (decisions in `docs/decisions/`): Shards / the Forge (`13b_forge.js`, `17f_ui_forge.js`): income fixed, stock from its own seed, never `G.rng`; the bot never opens it.
   Weapon variants (`10b_variants.js`): `G.variant` null = base and every hook returns early (keeps the Pact 0 replay); a ground mark that must not be parried calls `hurtGround()`.

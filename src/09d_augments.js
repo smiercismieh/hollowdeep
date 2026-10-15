@@ -4,7 +4,7 @@
 // An augment belongs to one boon (`boon`) and is offered only while you own it: at most one augment card
 // per offer (CONFIG.boons.augmentChance). Taken augments live on the owned boon: G.boons[i].augs = [ids].
 // They do not scale with rarity. Numbers: CONFIG.boons.aug. apply(stats) runs in recalcStats after the boons.
-// 0.94: Ember family; 0.95: Rime, Volt, Zephyr, Wraith (2 per boon, 41 in all); 0.97.8: 2 per new slot boon (49).
+// 0.94: Ember family; 0.95: Rime, Volt, Zephyr, Wraith (2 per boon, 41 in all); 0.97.08: 2 per new slot boon (49).
 const AG = () => CONFIG.boons.aug;
 const AUGMENTS = [
   { id: 'lingering_heat', boon: 'searing_edge', name: 'Lingering Heat', flavor: 'The wound keeps the fire.',
@@ -134,7 +134,7 @@ const AUGMENTS = [
   { id: 'adrenaline', boon: 'last_stand', name: 'Adrenaline', flavor: 'The closer to the edge, the faster.',
     desc: () => `+${pct(AG().adrenaline.speed)} move and attack speed while below ${pct(CONFIG.boons.lastStandHp)} HP.`,
     apply: s => { s.adrenaline = 1; } },
-  // 0.97.8: the four new slot boons (2 each)
+  // 0.97.08: the four new slot boons (2 each)
   { id: 'cold_snap', boon: 'hoarfrost', name: 'Cold Snap', flavor: 'The air freezes before the blow.',
     desc: () => `Starting your special slows every foe within ${AG().coldSnap.radius} px like Hoarfrost.`,
     apply: s => { s.coldSnap = 1; } },
@@ -273,13 +273,13 @@ function augAtkMult() {
   const s = G.stats, p = G.player; let m = 1;
   if (s.rhythm && p && G.time - (p.lastHurtAt ?? -1e9) >= AG().rhythm.after) m *= 1 + AG().rhythm.atk;
   if (s.adrenaline && lowHp()) m *= 1 + AG().adrenaline.speed;
-  if (s.tailspin && p && p.updraftT > 0) m *= 1 + AG().tailspin.atk;   // 0.97.8: Tailspin (Updraft)
+  if (s.tailspin && p && p.updraftT > 0) m *= 1 + AG().tailspin.atk;   // 0.97.08: Tailspin (Updraft)
   return m;
 }
 function augMoveMult() {
   const s = G.stats, p = G.player; let m = 1;
   if (s.tailwind && p && p.tailT > 0) m *= 1 + AG().tailwind.move;
-  if (s.updraft && p && p.updraftT > 0) m *= 1 + s.updraft;   // 0.97.8: Updraft
+  if (s.updraft && p && p.updraftT > 0) m *= 1 + s.updraft;   // 0.97.08: Updraft
   if (s.adrenaline && lowHp()) m *= 1 + AG().adrenaline.speed;
   return m;
 }

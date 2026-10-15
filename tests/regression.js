@@ -456,7 +456,7 @@ const check = (name, ok, info) => {
   check('rootbound foes: sporecap cloud hurts, vinelasher pulls, stalker camo/reveal/pounce',
     roots.biome === 'roots' && roots.cloud && roots.cloudHurts && roots.lasher && roots.camo && roots.hitReveals && roots.pounce, roots);
 
-  // --- 0.97.7: the top view is gone: no camera setting, an old save with the top view still loads ---
+  // --- 0.97.07: the top view is gone: no camera setting, an old save with the top view still loads ---
   const view = await page.evaluate(() => {
     const fresh = !('profileArt' in HD.Save.defaults().settings) && !('viewDefault' in HD.Save.defaults().settings);
     localStorage.setItem(HD.CONFIG.meta.saveKey, JSON.stringify({ version: HD.CONFIG.meta.saveVersion, embers: 7, settings: { volume: 0.5, profileArt: false, viewDefault: 2 } }));
@@ -529,7 +529,7 @@ const check = (name, ok, info) => {
     !court.ex && court.biome === 'court' && court.columns && court.shafts >= 1 && court.parried && court.riposteHurts && court.sideLands && court.broken && court.raiseLands && court.cutHurts
     && court.thrustHurts && court.thrown && court.crescentReturns && court.crescentHurts && court.sunHurts && court.sunBurnsFoes && court.colAlpha < 1 && court.duel && court.duelFoes === 'champion', court);
 
-  // --- 0.97.1: The Eclipsed King: phases, guard (parry -> riposte, break -> ×1.5), Rend X, pillars, waves, crescents, all states ---
+  // --- 0.97.01: The Eclipsed King: phases, guard (parry -> riposte, break -> ×1.5), Rend X, pillars, waves, crescents, all states ---
   const king = await page.evaluate(() => {
     const G = HD.G, res = {}; let ex = null;
     try {
@@ -583,7 +583,7 @@ const check = (name, ok, info) => {
     !king.ex && king.boss === 'king' && king.exitDoor && king.awake && king.parried && king.riposteHurts && king.broken && king.vulnDmg === 30 && king.vulnEnds && king.p2 && king.p3
     && king.rendStarts && king.rendHurts && king.rendMisses && king.spent && king.pillars >= 8 && king.sunwave === 5 && king.crescents === 2, king);
 
-  // --- Thornmother (0.97.4): anchors (bark, reply, uproot ×2, regrow elsewhere), parts give nothing on kill,
+  // --- Thornmother (0.97.04): anchors (bark, reply, uproot ×2, regrow elsewhere), parts give nothing on kill,
   // F2 pods hatch / are crushed by her roots, lash, F3 petals -> bared ×1.5, or the pollen wave (dash i-frames cover it) ---
   const thorn = await page.evaluate(() => {
     const G = HD.G, T = HD.CONFIG.thorn; HD.Save.reset(); HD.newRun(17); G.state = 'play'; HD.setGod(false); HD.setBot(false);
@@ -597,7 +597,7 @@ const check = (name, ok, info) => {
     const fresh = () => { p.hurtT = 0; p.invulnT = 0; };
     hold();
     res.anchors = roots().length; res.live = roots().every(a => a.state === 'live' && !a.untargetable);
-    res.clear = T.anchors.layouts.every(L => L.every(([x, y]) => y > b.y || Math.abs(x - b.x) >= 160));   // 0.97.5: no root behind her head in side view
+    res.clear = T.anchors.layouts.every(L => L.every(([x, y]) => y > b.y || Math.abs(x - b.x) >= 160));   // 0.97.05: no root behind her head in side view
     let h = b.hp; hitEnemy(b, 20, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); res.bark = Math.round(h - b.hp);
     // the root you cut answers with lines at you
     const a0 = roots()[0]; p.x = a0.x + 120; p.y = a0.y; hitEnemy(a0, 10, { kind: 'attack', kx: 1, ky: 0, kb: 0 });
@@ -654,7 +654,7 @@ const check = (name, ok, info) => {
     }
     res.dashSafe = dodged && p.hp === h3;
     for (let i = 0; i < 90; i++) { hold(); HD.step(1); }   // let the wave reach the walls
-    const lr = RunLog.room, f = lr && lr.fight;   // 0.97.6: the log saw the fight
+    const lr = RunLog.room, f = lr && lr.fight;   // 0.97.06: the log saw the fight
     res.log = !!(f && f.who === 'thorn' && f.st.uprooted >= 1 && f.st.bared >= 1 && f.st.burst >= 1 && f.st.lash >= 1 && f.pt[1] !== undefined && f.pt[2] !== undefined
       && f.dmg.exposed > 0 && f.dmg.armored > 0 && f.dmg.parts > 0 && lr.ev['broke:thornroot'] >= 3 && lr.ev['hatched:broodpod'] >= 1 && lr.ev['crushed:broodpod'] >= 1 && lr.ev['broke:thornpetal'] >= 4 && lr.ev['pollen:missed'] >= 1);
     return res;
@@ -674,7 +674,7 @@ const check = (name, ok, info) => {
   });
   check('run log: unfinished run recovered as quit', recov.n === 1 && recov.result === 'quit' && recov.rooms >= 1 && recov.left === null, recov);
 
-  // --- Kiln (0.97.2): armored front, valves on the back fill Pressure, overheat window, phase floor,
+  // --- Kiln (0.97.02): armored front, valves on the back fill Pressure, overheat window, phase floor,
   // Stokers bleed Pressure, meltdown lava from the walls; never beams while a lava wedge is down -----
   const kiln = await page.evaluate(() => {
     const G = HD.G, K = HD.CONFIG.kiln; HD.Save.reset(); HD.newRun(11); G.state = 'play'; HD.setGod(true); HD.setBot(false);
@@ -898,7 +898,7 @@ const check = (name, ok, info) => {
     aug2.feast === aug2.feastWant && aug2.leech === 1 && aug2.sunder === aug2.sunderWant && /^(\d+),\1$/.test(aug2.shock) && aug2.defy && aug2.adren === 1.25, aug2);
 
   const HD_SKIP = await page.evaluate(() => HD.CONFIG.boons.skipEmbers);
-  // --- 0.97.8 slots: one boon in Attack / Special / Dash; replacing keeps the higher rarity, drops augments, keeps combos ---
+  // --- 0.97.08 slots: one boon in Attack / Special / Dash; replacing keeps the higher rarity, drops augments, keeps combos ---
   const slots = await page.evaluate(() => {
     const G = HD.G, B = HD.CONFIG.boons; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(61); G.state = 'play'; HD.setGod(true); HD.setBot(false);
     enterRoom({ kind: 'combat', reward: null }); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; G.waveDelay = 1e9; HD.step(2);
@@ -936,11 +936,11 @@ const check = (name, ok, info) => {
     G.boonOffer = null; G.state = 'play';
     return r;
   });
-  check('slots (0.97.8): one Attack / Special / Dash boon (5 each), Second Wind is Passive, a new slot boon replaces (higher rarity kept, as many own augments carried (0.97.16), combo kept), every roll marks it, run log + bot + HUD',
+  check('slots (0.97.08): one Attack / Special / Dash boon (5 each), Second Wind is Passive, a new slot boon replaces (higher rarity kept, as many own augments carried (0.97.16), combo kept), every roll marks it, run log + bot + HUD',
     slots.slots === 'Attack,Special,Dash|Passive' && slots.nAttack === 5 && slots.nSpecial === 5 && slots.nDash === 5 && slots.card === 'searing_edge:1:1.6|-|-' &&
     slots.bot === 1 && slots.carry === '1:true' && slots.after === 'false,1,true,true,true,true' && slots.log === 'heavy_hand:R>searing_edge^1' && slots.roll === '0,true,true' && slots.skip === `0,play,${HD_SKIP},true,-1` && slots.hud === 'Attack,Special,Dash', slots);
 
-  // --- 0.97.8: the four new slot boons and their eight augments -----------------------------------
+  // --- 0.97.08: the four new slot boons and their eight augments -----------------------------------
   const nb = await page.evaluate(() => {
     const G = HD.G, B = HD.CONFIG.boons, A = B.aug; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(62); G.state = 'play'; HD.setGod(true); HD.setBot(false);
     enterRoom({ kind: 'combat', reward: null }); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; G.waveDelay = 1e9; HD.step(2);
@@ -972,7 +972,7 @@ const check = (name, ok, info) => {
     give([['soul_drain', ['hollow_mark']]]); [a, b] = foes([0, 0], [400, 0]); dash(); p.dash = null; r.mark = hit(a, 10, 'attack') + ',' + hit(b, 10, 'attack'); clear();
     return r;
   });
-  check('new slot boons (0.97.8): Hoarfrost slows on special hits, Updraft refills a dash + speed, Reaping heals on special kills, Soul Drain drains (3 heals per dash); 8 augments fire',
+  check('new slot boons (0.97.08): Hoarfrost slows on special hits, Updraft refills a dash + speed, Reaping heals on special kills, Soul Drain drains (3 heals per dash); 8 augments fire',
     nb.hoar === '0.4,2.5' && nb.snap === 'true,false' && nb.edge === '14,10' && nb.up === '1,1.25' && nb.upEnds && nb.cyclone && nb.tailspin === 1.25 &&
     nb.reap === '3,0,1.15' && nb.exec === '17,12' && nb.grim === 2 && nb.drain === '8/8/8/8,3' && nb.walk === 0.35 && nb.mark === '12,10', nb);
 
@@ -1133,7 +1133,7 @@ const check = (name, ok, info) => {
         warden: ['intro', 'transition', 'idle', 'sweep_w', 'sweep_a', 'stomp_w', 'charge_w', 'charge', 'stun', 'burst_w', 'burst_f', 'slams_w', 'slams_a', 'summon', 'leap_c', 'leap_air', 'recover'],
         kiln: ['intro', 'transition', 'idle', 'recover', 'beams_w', 'beams_a', 'breath_w', 'breath', 'exhaust_w', 'slam_w', 'slam_a', 'overheat_w', 'overheat', 'flood_c', 'rain_w', 'vent_w', 'summon'],
         thorn: ['intro', 'transition', 'idle', 'roots_w', 'roots_a', 'ring_w', 'seeds_w', 'pods_w', 'lash_w', 'lash', 'recover', 'uproot', 'uprooted', 'reroot', 'burst', 'bared'],
-        thornroot: ['sprout', 'live'], broodpod: ['grow'], thornpetal: ['live'],   // 0.97.4: her parts
+        thornroot: ['sprout', 'live'], broodpod: ['grow'], thornpetal: ['live'],   // 0.97.04: her parts
         // 0.90: biome 2-3 foes
         thrall: ['chase', 'windup', 'lunge', 'recover', 'stagger'], stoker: ['run', 'feed', 'stagger'], bulwark: ['advance', 'windup', 'bash', 'recover', 'stagger'],
         sporecap: ['walk', 'swell', 'recover', 'stagger'], lasher: ['idle', 'aim', 'lash', 'retract', 'bite_w', 'bite_r', 'stagger'],
@@ -1144,7 +1144,7 @@ const check = (name, ok, info) => {
           if (st !== 'recover' && last !== 'sweep') continue;
           const e = makeEnemy(type, 640, 360); e.state = st; e.t = tt; e.face = tt * 3; e.lastAtk = last; e.recoverT = 0.9; e.backswing = tt > 0.5; e.phase = 1 + (tt * 10 | 0) % 3;
           e.mound = { x0: 640, y0: 360, x1: 700, y1: 400 }; e.airH = st === 'leap_air' ? 80 : 0; e.flash = tt === 0.05 ? 0.05 : 0;
-          if (type === 'thorn' && tt >= 0.8) { e.charge = { t: tt * 2 }; e.lashA = 0.4; } if (type === 'thornroot' && tt >= 0.3) e.reply = { t: tt * 0.6 };   // 0.97.4
+          if (type === 'thorn' && tt >= 0.8) { e.charge = { t: tt * 2 }; e.lashA = 0.4; } if (type === 'thornroot' && tt >= 0.3) e.reply = { t: tt * 0.6 };   // 0.97.04
           if (tt === 0.3) { e.burn = { t: 1, dps: 5, left: 2 }; e.slow = { t: 1, amt: 0.3, left: 2 }; e.hp = e.maxHp / 2; }   // status dressing + hp bar on the side body
           G.enemies.push(e); HD.renderOnce(); G.enemies.length = 0;
         }
@@ -1663,10 +1663,10 @@ const check = (name, ok, info) => {
           HDW.closeInspector();
         } catch (e) { ex = t + ': ' + String(e && e.stack || e).slice(0, 240); break; }
       }
-      // 0.97.7: side view only: no view switch anywhere in the Codex; every pose-sheet row renders
+      // 0.97.07: side view only: no view switch anywhere in the Codex; every pose-sheet row renders
       const view = { noSwitch: !document.querySelector('#opt-side, .opts, [data-act="view"], [data-act="lu-side"], [data-x="side"]') && !('setView' in HDW) && !('VIEW' in HDW) };
       try { HDW.poseAll(); view.poses = true; } catch (e) { ex = ex || 'poses: ' + String(e && e.stack || e).slice(0, 240); }
-      // 0.97.9: the boon filters hide tiles on screen (not just in the DOM), and the chip count matches what is shown
+      // 0.97.09: the boon filters hide tiles on screen (not just in the DOM), and the chip count matches what is shown
       const shown = () => [...document.querySelectorAll('article.boon')].filter(e => e.getClientRects().length).length;
       const press = v => document.querySelector(`[data-act="bf"][data-v="${v}"]`).click();
       const fams = {}; for (const v of ['ember', 'slot:Special', 'combo']) { press(v); fams[v] = shown() + '/' + (document.querySelector(`[data-act="bf"][data-v="${v}"]`).textContent.match(/\((\d+)\)/) || [0, '?'])[1]; }

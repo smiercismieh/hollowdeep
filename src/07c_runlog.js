@@ -20,7 +20,7 @@ const RunLog = {
     if (this.cur) this.end('restart');   // a run restarted from the pause menu never banked
     this.cur = {
       v: VERSION, date: new Date().toISOString(), weapon: G.weapon, variant: G.variant || undefined, week: G.week ? G.week.id : undefined, seed: G.seed,   // 0.97.36: the Weekly Descent   // 0.97.31: weapon variant
-      upgrades: Object.assign({}, Save.data.upgrades), bot: !!G.bot, log: 2,   // log 2 (0.97.6): per room dealt / heal / ev / killsBy, boss fight detail
+      upgrades: Object.assign({}, Save.data.upgrades), bot: !!G.bot, log: 2,   // log 2 (0.97.06): per room dealt / heal / ev / killsBy, boss fight detail
       rooms: [], picks: [], revives: [], rerolls: 0,
       env: Object.assign(this.envInfo(), { hz: screenHz(), cap: opt('fpsCap') || 0 }),   // 0.97.17: browser, GPU, canvas size (for the per-room frame times); 0.97.24: screen refresh, frame cap
       pact: { lv: G.pactLevel || 0, ranks: Object.assign({}, G.pact || {}) },   // 0.97.23: the Pact of this run (lv 0 = the plain game)
@@ -51,7 +51,7 @@ const RunLog = {
     this.tidy(r, t0);
     this.room = null;
   },
-  // 0.97.6: round the running sums and drop empty records, so the export stays readable
+  // 0.97.06: round the running sums and drop empty records, so the export stays readable
   tidy(r, t0) {
     const round = o => { for (const k in o) o[k] = Math.round(o[k]); return o; };
     if (r.dealt) round(r.dealt);
@@ -147,7 +147,7 @@ const RunLog = {
     const cv = typeof canvas !== 'undefined' ? canvas : null;
     return Object.assign({}, this.envCache, { dpr: +(window.devicePixelRatio || 1).toFixed(2), cw: cv ? cv.width : 0, ch: cv ? cv.height : 0 });
   },
-  // --- 0.97.6: what happened, not only what hurt (for balancing) -------------------------------
+  // --- 0.97.06: what happened, not only what hurt (for balancing) -------------------------------
   // r.ev: counters (dash, special, parts broken, hatched pods, fed Stokers, rings missed...);
   // r.dealt: damage the player dealt by kind (burn split by source); r.heal: HP healed;
   // r.killsBy: kills by foe type; r.fight (boss rooms and the court duel): states entered
@@ -187,7 +187,7 @@ const RunLog = {
     const r = this.room; if (!r) return;
     const s = G.hurtSrc || '?', h = r.hits[s] || (r.hits[s] = [0, 0]);
     h[0]++; h[1] += dmg; r.dmg += dmg;
-    const hp = G.player ? Math.max(0, Math.round(G.player.hp)) : 0; if (r.hpMin === undefined || hp < r.hpMin) r.hpMin = hp;   // 0.97.6: lowest HP in the room
+    const hp = G.player ? Math.max(0, Math.round(G.player.hp)) : 0; if (r.hpMin === undefined || hp < r.hpMin) r.hpMin = hp;   // 0.97.06: lowest HP in the room
     this.cur.lastHit = s;
   },
   shrine(n) { if (this.cur) (this.cur.shrines || (this.cur.shrines = [])).push({ room: this.cur.rooms.length - 1, b: G.biome, embers: n }); },   // one entry per banking
@@ -195,7 +195,7 @@ const RunLog = {
   rerolled() { if (this.cur) this.cur.rerolls++; },
   pick(cards, i) {
     if (!this.cur) return;
-    this.cur.picks.push({ room: this.cur.rooms.length - 1, b: G.biome, offered: cards.map(c => (c.fill ? '*' : '') + (c.aug ? c.id + '/' + c.aug + ':A' : c.id + ':' + 'CREX'[c.rarity] + (c.upgrade !== undefined ? '+' : '') + (c.replaces ? '>' + c.replaces + (c.carry && c.carry.length ? '^' + c.carry.length : '') : ''))), took: i });   // '+' = upgrade of an owned boon, 'id/aug:A', '^n' = augments carried by a swap, leading '*' = thin-pool fill (0.97.16) = augment (0.94), '>old' = replaces the slot's boon (0.97.8)
+    this.cur.picks.push({ room: this.cur.rooms.length - 1, b: G.biome, offered: cards.map(c => (c.fill ? '*' : '') + (c.aug ? c.id + '/' + c.aug + ':A' : c.id + ':' + 'CREX'[c.rarity] + (c.upgrade !== undefined ? '+' : '') + (c.replaces ? '>' + c.replaces + (c.carry && c.carry.length ? '^' + c.carry.length : '') : ''))), took: i });   // '+' = upgrade of an owned boon, 'id/aug:A', '^n' = augments carried by a swap, leading '*' = thin-pool fill (0.97.16) = augment (0.94), '>old' = replaces the slot's boon (0.97.08)
     this.checkpoint();
   },
   end(result) {

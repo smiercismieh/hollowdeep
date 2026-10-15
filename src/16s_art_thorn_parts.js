@@ -1,5 +1,5 @@
 // =====================================================================================
-// §16s SIDE-VIEW ART for the Thornmother's parts (0.97.4): Anchor Root, Brood Pod, Heart Petal.
+// §16s SIDE-VIEW ART for the Thornmother's parts (0.97.04): Anchor Root, Brood Pod, Heart Petal.
 // Same frame as 16k: +x = forward, +y = down, origin = the ground point. Poses are pure in (state, e.t).
 // =====================================================================================
 // Anchor Root: a gnarled knot of root arching out of the floor, a sap bulb glowing in the middle.

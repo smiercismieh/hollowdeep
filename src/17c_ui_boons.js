@@ -130,12 +130,12 @@ function drawAugPips(b, x, y, size) {
   }
 }
 function wrapLines(str, maxW) {
-  const words = str.replace(/(\d) (s|px|HP)\b/g, '$1\u00a0$2').split(' '), lines = []; let cur = '';   // 0.97.9: a number keeps its unit
+  const words = str.replace(/(\d) (s|px|HP)\b/g, '$1\u00a0$2').split(' '), lines = []; let cur = '';   // 0.97.09: a number keeps its unit
   for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
   if (cur) lines.push(cur);
   return lines;
 }
-// Owned boons sorted for reading: the three slot boons first (Attack, Special, Dash; 0.97.8), then the rest by
+// Owned boons sorted for reading: the three slot boons first (Attack, Special, Dash; 0.97.08), then the rest by
 // rarity (Epic first), family, slot and name.
 const FAMILY_ORDER = ['ember', 'rime', 'volt', 'zephyr', 'general'];
 const SLOT_ORDER = ['Attack', 'Special', 'Dash', 'Passive'];
@@ -203,7 +203,7 @@ function changedPart(now, next) {
   const nx = new Set(split(next)), diff = split(now).filter(x => !nx.has(x));
   return diff.length ? diff.join(' ') : now;
 }
-// Slot replacement (0.97.8): the boon it pushes out (with its augments) in the flavour's place.
+// Slot replacement (0.97.08): the boon it pushes out (with its augments) in the flavour's place.
 const SLOT_LABEL = { Attack: 'Attack (LMB)', Special: 'Special (RMB)', Dash: 'Dash', Passive: 'Passive' };
 // --- 0.97.13 card text: neutral colours; numbers and key terms in bold white, the rest in a soft grey ---------------
 const CARD_INK = '#e9e4ff', CARD_SUB = '#c9c2e6', CARD_BODY = '#b9b2d8';
@@ -399,7 +399,7 @@ function drawBoonPick() {
     } else if (up) {   // what you have now, instead of the flavour line
       ctx.font = `500 12px ${FONT_UI}`;
       wrapLines('Now: ' + changedPart(b.desc(R0.mult), b.desc(c.mult)), W - 50).slice(0, 2).forEach((l, j) => text(l, x + W / 2, y + H - 40 + j * 16, 12, COLORS.uiDim, 'center', '500'));
-    } else if (c.replaces) drawReplaceNote(c, x, y, W, H);   // 0.97.8: the slot's boon it pushes out
+    } else if (c.replaces) drawReplaceNote(c, x, y, W, H);   // 0.97.08: the slot's boon it pushes out
     else if (c.rarity === 3 || !comboUnlocks(c.id).length) {   // the combo-pair hint takes the flavour's place
       ctx.font = `italic 500 13px ${FONT_TITLE}`;
       wrapLines(b.flavor, W - 50).forEach((l, j) => text(l, x + W / 2, y + H - 34 + j * 17, 13, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE));

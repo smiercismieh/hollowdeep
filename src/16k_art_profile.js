@@ -1,7 +1,7 @@
 // =====================================================================================
 // §16k SIDE-VIEW ART (prototype, 0.83) — the player, the Husk and the Stalker drawn from the
 // side, Brotato-style: the world stays top-down, the body faces left or right (flipped by aim
-// or facing), feet on the entity's position. The only camera since 0.97.7 (top view removed).
+// or facing), feet on the entity's position. The only camera since 0.97.07 (top view removed).
 // Hitboxes are unchanged; heads reach above the collision circle.
 // Frame: +x = forward, +y = down on screen, origin = the entity's position (ground point).
 // =====================================================================================

@@ -12,7 +12,7 @@ const Wiki = (() => {
   const BOSS_ORDER = ['warden', 'kiln', 'thorn', 'king'];
   const HOME = { husk: 0, bonecaller: 0, brute: 0, elite: 0, swarmer: 0, hexer: 0, thrall: 1, flarecaster: 1, bulwark: 1, stoker: 1, sporecap: 2, lasher: 2, stalker: 2, thornroot: 2, broodpod: 2, thornpetal: 2, oathknight: 3, lancer: 3, adept: 3, champion: 3, king: 3, warden: 0, kiln: 1, thorn: 2 };
   const ELITE_OF = { elite: 'brute', champion: 'oathknight' };   // the champion: the court's duel (chamber 3)   // the elite rolls in elite chambers, not from typeWeights
-  const SUMMONED = { stoker: ['kiln', 'faza 2'], thornroot: ['thorn', 'faza 1'], broodpod: ['thorn', 'faza 2'], thornpetal: ['thorn', 'faza 3'] };   // foes / parts only a boss brings in (0.97.2, 0.97.4)
+  const SUMMONED = { stoker: ['kiln', 'faza 2'], thornroot: ['thorn', 'faza 1'], broodpod: ['thorn', 'faza 2'], thornpetal: ['thorn', 'faza 3'] };   // foes / parts only a boss brings in (0.97.02, 0.97.04)
   const CRYPT_FOES = ['husk', 'bonecaller', 'brute', 'elite', 'swarmer', 'hexer'];
 
   // ---- isolation: the codex never touches the player's save or run log ---------------------
@@ -120,7 +120,7 @@ const Wiki = (() => {
   }
 
   // ---- page sections -----------------------------------------------------------------------
-  // Side view only (0.97.7, Maciej): the top view is gone from the game and the Codex.
+  // Side view only (0.97.07, Maciej): the top view is gone from the game and the Codex.
   const FRONT_VIEW = { kiln: 1, thorn: 1 };   // stationary bosses face the camera in the side-view set
   function biomeChips(type) {
     if (!CRYPT_FOES.includes(type)) return '';
@@ -362,10 +362,10 @@ const Wiki = (() => {
     const fams = Object.entries(FAMILIES);
     const rules = `<div class="rules">
       <div><b>Rzadkości</b> (waga startowa): ${R.slice(0, 3).map(r => `<span style="color:${r.color}">${r.name}</span> ×${fmtN(r.mult)} (${r.weight})`).join(', ')}. Co komnatę: Rare +${fmtN(B.rareGainPerChamber)}, Epic +${fmtN(B.epicGainPerChamber)} wagi (z puli Common).</div>
-      <div><b>Gniazda</b> (0.97.8): ${B.slots.join(', ')} mieszczą po jednym boonie; Passive i Combo bez limitu. Boon do zajętego gniazda zastępuje posiadany (karta „REPLACES”): dostaje wyższą z dwóch rzadkości i tyle własnych augmentów (losowych, widocznych na karcie), ile miał stary (0.97.16); wzięte Combo zostaje. Najwyżej jedna karta REPLACES na ofertę (szansa ${pctS(B.replaceChance)}). Od 0.97.24: karty wymiany do jednego gniazda odrzucone ${B.slotRejectLimit} razy = to gniazdo odpoczywa od wymian przez ${B.slotCooldown} oferty (wzięcie wymiany zeruje licznik).</div>
+      <div><b>Gniazda</b> (0.97.08): ${B.slots.join(', ')} mieszczą po jednym boonie; Passive i Combo bez limitu. Boon do zajętego gniazda zastępuje posiadany (karta „REPLACES”): dostaje wyższą z dwóch rzadkości i tyle własnych augmentów (losowych, widocznych na karcie), ile miał stary (0.97.16); wzięte Combo zostaje. Najwyżej jedna karta REPLACES na ofertę (szansa ${pctS(B.replaceChance)}). Od 0.97.24: karty wymiany do jednego gniazda odrzucone ${B.slotRejectLimit} razy = to gniazdo odpoczywa od wymian przez ${B.slotCooldown} oferty (wzięcie wymiany zeruje licznik).</div>
       <div><b>Cienka pula</b> (0.97.16): boon pokazany i nie wzięty ${B.rejectLimit} razy nie pojawia się przez ${B.rejectCooldown} kolejne oferty. Gdy zostaje mniej niż 3 świeżych boonów, wolne miejsca dostają ulepszenie rzadkości (tylko Common → ${R[B.upgradeMax].name}) albo augment (bez losowania szansy).</div>
       <div><b>Ulepszenie</b>: ${pctS(B.upgradeChance)} na wybór, że jedna karta podnosi posiadany boon o rzadkość, tylko Common → ${R[B.upgradeMax].name}; od 0.97.24, gdy to nic nie da, posiadany Rare może wrócić jako Epic z szansą ${pctS(B.epicUpgradeChance)} na ofertę (nigdy z uzupełnienia cienkiej puli). <b>Combo</b>: ${pctS(B.comboChance)} na wybór, gdy masz składniki.</div>
-      <div><b>Augmenty</b> (0.94): ${pctS(B.augmentChance)} na wybór, że jedna karta dodaje augment do posiadanego boona (najwyżej jedna taka karta w ofercie). Augmenty nie zależą od rzadkości. Razem ${AUGMENTS.length}: 9 dla Ember (0.94), po 2 na boon dla reszty rodzin (0.95 i 0.97.8). Boony łączone nie mają augmentów.</div>
+      <div><b>Augmenty</b> (0.94): ${pctS(B.augmentChance)} na wybór, że jedna karta dodaje augment do posiadanego boona (najwyżej jedna taka karta w ofercie). Augmenty nie zależą od rzadkości. Razem ${AUGMENTS.length}: 9 dla Ember (0.94), po 2 na boon dla reszty rodzin (0.95 i 0.97.08). Boony łączone nie mają augmentów.</div>
       <div><b>Podpalenie</b>: tik co ${fmtN(B.burnTick)} s przez ${fmtN(B.burnDuration)} s. Każde źródło ognia to osobny stos z własnym czasem: najsilniejszy zadaje 100%, każdy następny ${pctS(B.burnStackShare)}, liczy się najwyżej ${B.burnMaxStacks}. <b>Spowolnienie</b>: najwyżej ${pctS(B.maxSlow)}. <b>Łańcuch</b>: ${B.chainTargets} cele w ${B.chainRange} px, ${pctS(B.chainDamage)} obrażeń.</div>
       <div><b>Last Stand</b> działa poniżej ${pctS(B.lastStandHp)} HP. Rerolle na start runu: ${CONFIG.run.startRerolls} (+ Fortune).</div></div>`;
     const counts = {}; for (const b of BOONS) counts[b.fam] = (counts[b.fam] || 0) + 1;
@@ -373,7 +373,7 @@ const Wiki = (() => {
       <button class="chip" data-act="bf" data-v="all" aria-pressed="true">Wszystkie (${BOONS.length})</button>
       ${fams.map(([id, f]) => `<button class="chip" data-act="bf" data-v="${id}" aria-pressed="false" style="border-color:${f.color}55">${esc(f.name)} (${BOONS.filter(b => b.fam === id || b.fam2 === id).length})</button>`).join('')}
       <button class="chip" data-act="bf" data-v="combo" aria-pressed="false">Combo (${BOONS.filter(b => b.combo).length})</button>
-      ${['Attack', 'Special', 'Dash', 'Passive'].map(s => `<button class="chip" data-act="bf" data-v="slot:${s}" aria-pressed="false">${s} (${BOONS.filter(b => b.slot === s).length})</button>`).join('')}</div>`;   // counts = what the filter shows (0.97.9)
+      ${['Attack', 'Special', 'Dash', 'Passive'].map(s => `<button class="chip" data-act="bf" data-v="slot:${s}" aria-pressed="false">${s} (${BOONS.filter(b => b.slot === s).length})</button>`).join('')}</div>`;   // counts = what the filter shows (0.97.09)
     const name = id => (BOON_BY_ID[id] || { name: id }).name;
     const cards = BOONS.map(b => {
       const f = FAMILIES[b.fam], f2 = b.fam2 && FAMILIES[b.fam2];
@@ -390,7 +390,7 @@ const Wiki = (() => {
     }).join('');
     return `<section id="boons"><h2>Boony</h2><p class="lede">${BOONS.length} boonów: ${BOONS.filter(b => !b.combo).length} zwykłych w ${fams.length} rodzinach i ${BOONS.filter(b => b.combo).length} łączonych. Opisy to dokładnie teksty z gry; liczby zależne od rzadkości stoją obok siebie w jej kolorach: ${R.slice(0, 3).map(r => `<b style="color:${r.color}">${r.name}</b>`).join(' / ')}.</p>${rules}${filters}<div class="boons">${cards}</div></section>`;
   }
-  // 0.97.9: one sentence for all three rarities when only the numbers differ ("9 / 14.4 / 19.8", in rarity colours);
+  // 0.97.09: one sentence for all three rarities when only the numbers differ ("9 / 14.4 / 19.8", in rarity colours);
   // otherwise one row per rarity as before. A number stays on the line of its unit (no "4 / s." breaks).
   const UNIT = /^(s|px|HP)[.,;)]*$/;
   const glueHtml = str => esc(str).split(' ').reduce((o, w, i) => i ? o + (UNIT.test(w) ? '\u00a0' : ' ') + w : w, '');

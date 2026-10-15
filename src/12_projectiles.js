@@ -70,7 +70,7 @@ function updateHazards(dt) {
       h.done = true;
       if (!p.dead && dist(h.x, h.y, p.x, p.y) < h.r + hr) { G.hurtSrc = h.src || '?'; hurtGround(h.dmg, h.x, h.y); }
       if (h.kind === 'sun') sunFlare(h);   // the court's sunshafts (16p): foes in the light burn too
-      else if (h.look === 'seed') {   // 0.97.4: the Thornmother's seeds and brood pods burst green
+      else if (h.look === 'seed') {   // 0.97.04: the Thornmother's seeds and brood pods burst green
         ringFx(h.x, h.y, h.r * 0.25, h.r * 1.15, 0.34, '#b8e07a', 9);
         sparks(h.x, h.y, -Math.PI / 2, Math.PI, 14, 360, '#d8f27a', 0.4, 2.5);
         smoke(h.x, h.y, 6, 'rgba(40,70,30,0.55)', 14, 70);
@@ -94,7 +94,7 @@ function updateHazards(dt) {
         smoke(h.x, h.y, 6, 'rgba(40,90,60,0.5)', 14, 50);
         Sfx.play('hazard'); shake(0.12);
       }
-      if (h.onLand) h.onLand(h);   // 0.97.4: a brood pod takes root where it lands
+      if (h.onLand) h.onLand(h);   // 0.97.04: a brood pod takes root where it lands
     }
     if (h.t < h.delay + 0.25) G.hazards[w++] = h;
   }
@@ -111,7 +111,7 @@ function updateRings(dt) {
       if (hurtGround(r.dmg, r.x, r.y)) r.hit = true;
     }
     if (r.r < r.maxR) G.rings[w++] = r;
-    else if (!r.hit) RunLog.ev((r.kind || 'ring') + ':missed');   // 0.97.6: e.g. a pollen wave dashed through
+    else if (!r.hit) RunLog.ev((r.kind || 'ring') + ':missed');   // 0.97.06: e.g. a pollen wave dashed through
   }
   G.rings.length = w;
 }

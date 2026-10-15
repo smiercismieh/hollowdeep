@@ -112,10 +112,10 @@ function drawBossBar() {
   for (const t of (B.phaseThresholds ? bossPhaseAt(B) : null) || (B.flare ? [B.flare.below] : [])) ctx.fillRect(x + w * t - 1, y - 2, 2, h + 4);
   if (e.untargetable && e.state !== 'leap_air') text('INVULNERABLE', 640 + w / 2 - 4, 16, 10, '#ffb3be', 'right', '800');
   if (e.def.pressureBar && e.phase < 3) drawPressureBar(e, y + h + 6);
-  if (e.def.subBar) e.def.subBar(e, y + h + 6);   // 0.97.4: the Thornmother's roots / petals
+  if (e.def.subBar) e.def.subBar(e, y + h + 6);   // 0.97.04: the Thornmother's roots / petals
   if (e.echo) drawEchoLabel(e, y + h + (e.def.subBar || e.def.pressureBar ? 30 : 10));   // 0.97.32: Wrathful Lords III (11g)
 }
-// 0.97.2: the Kiln's Pressure, a thin gauge under its health bar (full = it overheats)
+// 0.97.02: the Kiln's Pressure, a thin gauge under its health bar (full = it overheats)
 function drawPressureBar(e, y) {
   const w = 340, x = 640 - w / 2, h = 8, pr = clamp((e.pressure || 0) / 100, 0, 1), hot = e.state === 'overheat_w' || e.state === 'overheat';
   roundRectPath(ctx, x - 2, y - 2, w + 4, h + 4, 4); ctx.fillStyle = 'rgba(6,10,16,0.85)'; ctx.fill();

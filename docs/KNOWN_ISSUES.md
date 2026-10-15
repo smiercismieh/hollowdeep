@@ -8,9 +8,9 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 
 | # | Obszar | Problem | Od | Prio |
 |---|---|---|---|---|
-| 1 | Widok z boku | (biomy 1–3; w biomie 4 naprawione kolumnami w 0.97.0) Przeszkody (bloki, filary) są zawsze rysowane pod postaciami. Postać stojąca tuż za blokiem (wyżej na mapie) rysuje się na nim, zamiast się za nim chować. | 0.86 | Ś |
+| 1 | Widok z boku | (biomy 1–3; w biomie 4 naprawione kolumnami w 0.97.00) Przeszkody (bloki, filary) są zawsze rysowane pod postaciami. Postać stojąca tuż za blokiem (wyżej na mapie) rysuje się na nim, zamiast się za nim chować. | 0.86 | Ś |
 | 2 | Widok z boku | Łuk gracza jest rysowany po staremu, od środka postaci (miecz jest już trzymany w dłoni od 0.89). | 0.89 | Ś |
-| 3 | Widok z boku | Pociski Kilna (deszcz) i promienie Kilna startują z ciała bossa, nie z komina (nasiona Thornmother od 0.97.4 wylatują z paszczy). | 0.85 | Ś |
+| 3 | Widok z boku | Pociski Kilna (deszcz) i promienie Kilna startują z ciała bossa, nie z komina (nasiona Thornmother od 0.97.04 wylatują z paszczy). | 0.85 | Ś |
 | 4 | Widok z boku | Podpalenie i zamrożenie: obrys sylwetki odświeża się co 0.1 s, więc przy szybkim ruchu (wypad, szarża) płomienie i kryształy mogą o ułamek sekundy nie nadążać za ciałem. | 0.90 | N |
 | 5 | Widok z boku | Okręgi ostrzegawcze są pełnymi kołami (bez spłaszczenia perspektywy); głębię dają tylko kurtyna światła, iskry i słupy. Gdy okręgi nachodzą na siebie, kurtyny się sumują i robi się jaśniej (pełnego marszu Wardena nie sprawdzałem). | 0.88 | N |
 | 6 | Widok z boku | Bełt Bonecallera leci na stałej wysokości tułowia, bez łuku balistycznego. | 0.89 | N |
@@ -23,7 +23,7 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 13 | Wydajność | Grafika z boku jest rysowana na żywo w każdej klatce (plus odczyt sylwetki dla podpalonych i zamrożonych wrogów co 0.1 s). Na prawdziwym GPU i przy dużych falach nie mierzyłem. Od 0.97.17 log mierzy czasy klatek w każdej komnacie (`room.perf`); czeka na dane z PC Maćka. | 0.85 | Ś |
 | 14 | Widok z boku | Linia celowania Bonecallera / Vinelashera ma lekkie załamanie w miejscu gracza (do niego schodzi od broni na wysokość tułowia, dalej biegnie poziomo); zwykle zasłonięte przez postać, przesuwa się, gdy gracz się rusza w trakcie celowania. | 0.91 | N |
 | 15 | Balans | Liczby ognia nie są przycięte po stosach (decyzja: liczby po biomie 4). Z wyliczeń: Searing Edge + Blazing Wake = 12/s zamiast 9/s (+33%); 4 źródła na Common ok. 18.5/s zamiast 9/s. Buildy ogniowe są mocniejsze niż w 0.93. | 0.94 | W |
-| 18 | Narzędzia | Bot bierze pierwszą kartę (od 0.97.8: pierwszą, która nie wymienia boona w gnieździe), więc jego buildy są przypadkowe: augmenty i gniazda pojawiają się losowo; pomiar botem nie wycenia wyborów. | 0.94 | N |
+| 18 | Narzędzia | Bot bierze pierwszą kartę (od 0.97.08: pierwszą, która nie wymienia boona w gnieździe), więc jego buildy są przypadkowe: augmenty i gniazda pojawiają się losowo; pomiar botem nie wycenia wyborów. | 0.94 | N |
 | 19 | Augmenty | 41 augmentów sprawdzonych tylko testami regresji (każdy efekt działa w izolacji), bez prawdziwej gry; połączenia (np. Spark Gap + Forked Bolt + Surge, Sunder na pancerzu Kilna, Glacier Skin + Defiance) mogą być za mocne. | 0.95 | W |
 | 20 | Czytelność | Windrunner, Lightfoot, Rhythm, Tailwind, Adrenaline i Mend nie mają własnej grafiki (poza zielonymi iskrami Windrunnera); nie widać, kiedy są aktywne. Do nowych animacji po testach całości. | 0.95 | Ś |
 | 21 | Augmenty | Boony łączone (Combo) nie mają augmentów. | 0.95 | N |
@@ -31,27 +31,27 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 23 | Widok z boku | Pociski Staffa lecą z punktu na ziemi (jak strzały łuku), nie z kryształu kostura. | 0.96 | N |
 | 24 | Staff | Ładunek nie znika między komnatami: kolejną komnatę można zacząć od pełnej runy. Zostawiłem świadomie (do decyzji). | 0.96 | N |
 | 25 | Staff | Heavy Hand daje kosturowi tylko +% obrażeń: Shockwave nie jest oferowany, bo kostur nie ma ciężkiego ataku (pełna runa to specjal). | 0.96 | N |
-| 28 | Balans | Biom 4 i Champion ustawieni „na oko”. Bot (≈ idealne uniki) z 14 boonami traci 0–23 HP na komnatę; kosturem pojedynek trwa 16–21 s (mieczem ok. 35 s). Czwarty biom daje więcej Emberów na wygraną przy tych samych kosztach ulepszeń. | 0.97.0 | W |
-| 29 | Widok z boku | Kolumna robi się przezroczysta, gdy za nią stoi gracz, wróg, okrąg zagrożenia, spawn lub nagroda; długi pas (włócznik, sierp) biegnący za kolumną z daleka może być częściowo zasłonięty. Inne biomy nadal mają problem #1. | 0.97.0 | Ś |
-| 30 | Widok z boku | Słup światła promienia jest dodawany (lighter) na postacie: w jasnym polu kolory postaci bledną. Na prawdziwym GPU niesprawdzone. | 0.97.0 | N |
-| 31 | Widok z boku | Crescent Adept jest prosty (dzwon szaty, maska); sierp w dłoni w ruchu wisi nisko przy boku. | 0.97.0 | N |
-| 32 | Sala | Pasek pojedynku z Championem (pasek bossa) zasłania środkowe drzwi, jak #10. | 0.97.0 | N |
-| 34 | Balans | The Eclipsed King ustawiony „na oko” (HP 10800 po mnożniku biomu). Bot z 18 boonami: 93–174 s, raz zginął (miecz, 16% HP bossa). Obrażenia pojedynczych ciosów wysokie (26–43 po mnożniku). | 0.97.1 | W |
-| 36 | Widok z boku | King rysowany tym samym szkieletem co rycerze (większy, płaszcz, słońce za głową): sylwetka może być za mało „królewska”, tułów jak beczka. | 0.97.1 | Ś |
-| 37 | Czytelność | W F2–F3 naraz bywa dużo telegrafów (pasy fal, filary, łuk serii); niesprawdzone przez człowieka, czy to nie za dużo czerwieni. Kropki liczby cięć mogą chować się pod kręgiem finału. | 0.97.1 | Ś |
-| 38 | Bot | Bot dodge przy Rozdarciu ucieka „między ramiona” X; przy ścianie może nie mieć miejsca (wtedy dash). | 0.97.1 | N |
-| 39 | Balans | Kiln 0.97.2 ustawiony z bota pod obecny stan gry (HP 6110 po mnożniku biomu, mniej niż Thornmother; Ciśnienie 0.2/obr., max 16/s). Bot (≈ idealne uniki) traci 0–56 HP, walczy 46–173 s. Maciej w 0.97.2: 41–58 s, 0–53 obrażeń (jak stary Kiln). Palacze od 0.97.3 wydłużają F2: do sprawdzenia. F3 (wyścig z lawą) do przestrojenia po balansie całej gry (Maciej). | 0.97.2 | W |
-| 40 | Widok z boku | Kiln zawsze patrzy w kamerę: gdy jest zwrócony do gracza, zawory są za ciałem (widać tylko manometr nad barkiem), a korpus częściowo zasłania niebieski wycinek pleców na podłodze (od 0.97.3 wypełniony, nie tylko łuk). Kierunek czyta się głównie z łuku na podłodze i strony, po której jest koło. | 0.97.2 | Ś |
-| 42 | Widok z boku | Palacz to ciało Thralla z kołem zaworu na plecach (bez własnych póz poza mapowaniem bieg / odkręcanie / zatrzymanie). | 0.97.2 | N |
-| 43 | Bot | Bot nie używa dasha, żeby zajść Kilna od tyłu (obchodzi go tylko ruchem); w tabeli `--balance` czasy Kilna dla łuku są długie (130–176 s). | 0.97.2 | N |
-| 44 | Balans | Thornmother 0.97.4 ustawiona z bota (HP bez zmian, 6400): bot śr. 82 s (47–131). Maciej w 0.97.4: 41 / 39 s (cel 51–62), 0 / 66 obrażeń (tylko wachlarz korzeni). Kiln 30–31 s jest teraz najkrótszym bossem, więc krzywa Warden < Kiln < Thornmother < King nie zgadza się w czasie. Do balansu 0.98 (Maciej: szerszy temat). | 0.97.4 | W |
-| 46 | Widok z boku | Thornmother zawsze patrzy w kamerę: kierunek bicza czyta się z klina na podłodze i strony, po której ramię idzie w górę, a nie z obrotu ciała. | 0.97.4 | N |
-| 47 | Sala bossa | Fala pyłku (i inne pierścienie) rysuje się też na górnym murze z paskiem HP bossa (przez ułamek sekundy, gdy przechodzi). | 0.97.4 | N |
-| 50 | Run log | Log 2 nie liczy uników dashem (część ataków sprawdza dasha przed trafieniem, więc licznik byłby niepełny); `<ring>:missed` znaczy „fala nie trafiła”, nie zawsze „przeskoczona” (mogła się skończyć przed graczem). Fazy 2–3 w `fight.phases` zawierają 1.8 s przejścia. | 0.97.6 | N |
-| 48 | Bot | Bot bije boss tylko w oknach (Wyrwana / Serce Odsłonięte) i części poza nimi; nie przetestowano, czy celowo ustawia jej korzenie na strąki (nie robi tego). | 0.97.4 | N |
-| 51 | Czytelność | Hollow Mark (Soul Drain) nie ma znaku na wrogu: nie widać, kto jest oznaczony (+20% przez 3 s). Updraft i Tailspin mają tylko zielony pierścień przy starcie (jak #20). | 0.97.8 | Ś |
-| 52 | Balans | Liczby 4 nowych boonów i 8 augmentów ustawione z wyliczeń, bez gry człowieka; Reaping / Grim Harvest zależą od tego, jak często specjal dobija (kostur: runa, łuk: wachlarz). | 0.97.8 | W |
-| 53 | Balans | Gniazda tną moc runu: bot (te same seedy, tryb boga) gra o 25–35% dłużej, bossowie 3–4 ok. 1.5–2× dłużej. Bot wybiera bez sensu (pierwsza karta bez wymiany), więc gracz złoży silniejszy build; realny spadek sprawdzi playtest. | 0.97.8 | W |
+| 28 | Balans | Biom 4 i Champion ustawieni „na oko”. Bot (≈ idealne uniki) z 14 boonami traci 0–23 HP na komnatę; kosturem pojedynek trwa 16–21 s (mieczem ok. 35 s). Czwarty biom daje więcej Emberów na wygraną przy tych samych kosztach ulepszeń. | 0.97.00 | W |
+| 29 | Widok z boku | Kolumna robi się przezroczysta, gdy za nią stoi gracz, wróg, okrąg zagrożenia, spawn lub nagroda; długi pas (włócznik, sierp) biegnący za kolumną z daleka może być częściowo zasłonięty. Inne biomy nadal mają problem #1. | 0.97.00 | Ś |
+| 30 | Widok z boku | Słup światła promienia jest dodawany (lighter) na postacie: w jasnym polu kolory postaci bledną. Na prawdziwym GPU niesprawdzone. | 0.97.00 | N |
+| 31 | Widok z boku | Crescent Adept jest prosty (dzwon szaty, maska); sierp w dłoni w ruchu wisi nisko przy boku. | 0.97.00 | N |
+| 32 | Sala | Pasek pojedynku z Championem (pasek bossa) zasłania środkowe drzwi, jak #10. | 0.97.00 | N |
+| 34 | Balans | The Eclipsed King ustawiony „na oko” (HP 10800 po mnożniku biomu). Bot z 18 boonami: 93–174 s, raz zginął (miecz, 16% HP bossa). Obrażenia pojedynczych ciosów wysokie (26–43 po mnożniku). | 0.97.01 | W |
+| 36 | Widok z boku | King rysowany tym samym szkieletem co rycerze (większy, płaszcz, słońce za głową): sylwetka może być za mało „królewska”, tułów jak beczka. | 0.97.01 | Ś |
+| 37 | Czytelność | W F2–F3 naraz bywa dużo telegrafów (pasy fal, filary, łuk serii); niesprawdzone przez człowieka, czy to nie za dużo czerwieni. Kropki liczby cięć mogą chować się pod kręgiem finału. | 0.97.01 | Ś |
+| 38 | Bot | Bot dodge przy Rozdarciu ucieka „między ramiona” X; przy ścianie może nie mieć miejsca (wtedy dash). | 0.97.01 | N |
+| 39 | Balans | Kiln 0.97.02 ustawiony z bota pod obecny stan gry (HP 6110 po mnożniku biomu, mniej niż Thornmother; Ciśnienie 0.2/obr., max 16/s). Bot (≈ idealne uniki) traci 0–56 HP, walczy 46–173 s. Maciej w 0.97.02: 41–58 s, 0–53 obrażeń (jak stary Kiln). Palacze od 0.97.03 wydłużają F2: do sprawdzenia. F3 (wyścig z lawą) do przestrojenia po balansie całej gry (Maciej). | 0.97.02 | W |
+| 40 | Widok z boku | Kiln zawsze patrzy w kamerę: gdy jest zwrócony do gracza, zawory są za ciałem (widać tylko manometr nad barkiem), a korpus częściowo zasłania niebieski wycinek pleców na podłodze (od 0.97.03 wypełniony, nie tylko łuk). Kierunek czyta się głównie z łuku na podłodze i strony, po której jest koło. | 0.97.02 | Ś |
+| 42 | Widok z boku | Palacz to ciało Thralla z kołem zaworu na plecach (bez własnych póz poza mapowaniem bieg / odkręcanie / zatrzymanie). | 0.97.02 | N |
+| 43 | Bot | Bot nie używa dasha, żeby zajść Kilna od tyłu (obchodzi go tylko ruchem); w tabeli `--balance` czasy Kilna dla łuku są długie (130–176 s). | 0.97.02 | N |
+| 44 | Balans | Thornmother 0.97.04 ustawiona z bota (HP bez zmian, 6400): bot śr. 82 s (47–131). Maciej w 0.97.04: 41 / 39 s (cel 51–62), 0 / 66 obrażeń (tylko wachlarz korzeni). Kiln 30–31 s jest teraz najkrótszym bossem, więc krzywa Warden < Kiln < Thornmother < King nie zgadza się w czasie. Do balansu 0.98 (Maciej: szerszy temat). | 0.97.04 | W |
+| 46 | Widok z boku | Thornmother zawsze patrzy w kamerę: kierunek bicza czyta się z klina na podłodze i strony, po której ramię idzie w górę, a nie z obrotu ciała. | 0.97.04 | N |
+| 47 | Sala bossa | Fala pyłku (i inne pierścienie) rysuje się też na górnym murze z paskiem HP bossa (przez ułamek sekundy, gdy przechodzi). | 0.97.04 | N |
+| 50 | Run log | Log 2 nie liczy uników dashem (część ataków sprawdza dasha przed trafieniem, więc licznik byłby niepełny); `<ring>:missed` znaczy „fala nie trafiła”, nie zawsze „przeskoczona” (mogła się skończyć przed graczem). Fazy 2–3 w `fight.phases` zawierają 1.8 s przejścia. | 0.97.06 | N |
+| 48 | Bot | Bot bije boss tylko w oknach (Wyrwana / Serce Odsłonięte) i części poza nimi; nie przetestowano, czy celowo ustawia jej korzenie na strąki (nie robi tego). | 0.97.04 | N |
+| 51 | Czytelność | Hollow Mark (Soul Drain) nie ma znaku na wrogu: nie widać, kto jest oznaczony (+20% przez 3 s). Updraft i Tailspin mają tylko zielony pierścień przy starcie (jak #20). | 0.97.08 | Ś |
+| 52 | Balans | Liczby 4 nowych boonów i 8 augmentów ustawione z wyliczeń, bez gry człowieka; Reaping / Grim Harvest zależą od tego, jak często specjal dobija (kostur: runa, łuk: wachlarz). | 0.97.08 | W |
+| 53 | Balans | Gniazda tną moc runu: bot (te same seedy, tryb boga) gra o 25–35% dłużej, bossowie 3–4 ok. 1.5–2× dłużej. Bot wybiera bez sensu (pierwsza karta bez wymiany), więc gracz złoży silniejszy build; realny spadek sprawdzi playtest. | 0.97.08 | W |
 | 56 | Balans | Bloodletting po cięciu nadal leczy dużo w długim runie (ok. 300 zabójstw × 1–3 HP). Do sprawdzenia w logu (pole leczenia); ewentualnie limit na komnatę. | 0.97.16 | Ś |
 | 58 | Run log | Log w localStorage (limit przeglądarki ok. 5 MB); gdy miejsce się skończy, zapis jest po cichu pomijany. 0.97.17 dodaje ok. 5 KB na run (60 runów ≈ 0.3 MB); rozmiaru pełnego logu 60 runów nie mierzyłem. | 0.97.17 | N |
 | 59 | Run log | Pomiar klatek: `cpu` to tylko czas JavaScriptu (rasteryzacja Canvas na GPU jest niewidoczna, widać ją tylko w czasie klatki); FPS jest ograniczony odświeżaniem monitora; Firefox i niektóre przeglądarki podają ogólną nazwę GPU albo pustą. | 0.97.17 | N |
@@ -116,15 +116,15 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 - 0.97.13: od połowy runu większość kart to wymiany (#54): najwyżej 1 karta REPLACES na ofertę (decyzja Maćka).
 - 0.97.12: na karcie REPLACES nakładały się napisy „Replaces …” i „Pairs with …”; lewy box HUD zmieniał szerokość w walce przy stosach Bloodrush (zgłoszenia Maćka).
 - 0.97.11: karta REPLACES myliła się z AUGMENT (ta sama pigułka na górze): teraz stos z kartą starego boona (prośba Maćka).
-- 0.97.10: oferta z trzema kartami REPLACES nie dawała wyjścia (zgłoszenie Maćka z playtestu 0.97.8): Skip + co najmniej jedna karta bez wymiany.
-- 0.97.9: Codex: filtry boonów niczego nie ukrywały (CSS kafelka nadpisywał `hidden`); nazwy augmentów i jednostki łamały się w kafelkach (zgłoszenie Maćka).
-- 0.97.7: widok z góry usunięty z gry i Codeksu (#26 kostur z góry, #27 zastępcze kółka biomu 4 i płaskie kolumny, #35 King z góry, #45 zastępcze kształty Thornmother).
-- 0.97.6: log nie zapisywał zdarzeń mechanik bossów (#49): log 2 (stany bossa, fazy, obrażenia w okna, części, Palacze, fale, zadane obrażenia, leczenie).
-- 0.97.5: górny środkowy korzeń Thornmother był częściowo zasłaniany przez jej głowę w widoku z boku (oba układy z korzeniem u góry mają go teraz z boku).
-- 0.97.4: Thornmother była „wieżyczką” (redesign: korzenie-kotwice, Matka ze strąkami, Kwiat Serca); jej nasiona startowały z ciała, nie z kwiatu (część #3).
-- 0.97.3: Palacze nie pojawiali się w krótkiej fazie 2 (licznik biegł tylko w bezczynności Kilna); plecy Kilna nieczytelne (wypełniony wycinek, niebieskie trafienia, większy pasek); lawa w F3 zalewała górę i dół 2× szybciej niż boki.
-- 0.97.2: Kiln był „wieżyczką” z oknem na zegarze (redesign: Ciśnienie, Przeciążenie, 3 różne fazy).
-- 0.97.1: biom 4 nie miał bossa (#33): The Eclipsed King.
+- 0.97.10: oferta z trzema kartami REPLACES nie dawała wyjścia (zgłoszenie Maćka z playtestu 0.97.08): Skip + co najmniej jedna karta bez wymiany.
+- 0.97.09: Codex: filtry boonów niczego nie ukrywały (CSS kafelka nadpisywał `hidden`); nazwy augmentów i jednostki łamały się w kafelkach (zgłoszenie Maćka).
+- 0.97.07: widok z góry usunięty z gry i Codeksu (#26 kostur z góry, #27 zastępcze kółka biomu 4 i płaskie kolumny, #35 King z góry, #45 zastępcze kształty Thornmother).
+- 0.97.06: log nie zapisywał zdarzeń mechanik bossów (#49): log 2 (stany bossa, fazy, obrażenia w okna, części, Palacze, fale, zadane obrażenia, leczenie).
+- 0.97.05: górny środkowy korzeń Thornmother był częściowo zasłaniany przez jej głowę w widoku z boku (oba układy z korzeniem u góry mają go teraz z boku).
+- 0.97.04: Thornmother była „wieżyczką” (redesign: korzenie-kotwice, Matka ze strąkami, Kwiat Serca); jej nasiona startowały z ciała, nie z kwiatu (część #3).
+- 0.97.03: Palacze nie pojawiali się w krótkiej fazie 2 (licznik biegł tylko w bezczynności Kilna); plecy Kilna nieczytelne (wypełniony wycinek, niebieskie trafienia, większy pasek); lawa w F3 zalewała górę i dół 2× szybciej niż boki.
+- 0.97.02: Kiln był „wieżyczką” z oknem na zegarze (redesign: Ciśnienie, Przeciążenie, 3 różne fazy).
+- 0.97.01: biom 4 nie miał bossa (#33): The Eclipsed King.
 - 0.95: augmenty miała tylko rodzina Ember (teraz wszystkie rodziny); liczby stosów podpalenia nie były widoczne (teraz każdy stos tika osobno, kolor źródła).
 - 0.88: liczby obrażeń pojawiały się w połowie wysokich sylwetek.
 - 0.89: pociski i linia celowania Bonecallera wychodziły ze środka koła pod postacią (teraz z łuku); garnek Flarecastera z chochli.

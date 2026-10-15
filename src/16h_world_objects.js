@@ -591,7 +591,7 @@ function drawHazardsAndRings(alpha) {
       const k = clamp(h.t / h.delay, 0, 1), gx = lerp(h.sx, h.x, k), gy = lerp(h.sy, h.y, k), hgt = Math.sin(Math.PI * k) * h.arc + (h.h0 || 0) * (1 - k);
       ctx.save();
       ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(gx, gy, 7 - 3 * Math.sin(Math.PI * k), 4 - 2 * Math.sin(Math.PI * k), 0, 0, TAU); ctx.fill();
-      const seed = h.look === 'seed', big = h.pod ? 1.5 : 1, mort = h.look === 'mortar';   // 0.97.4: the Thornmother's seeds / brood pods are green; 0.97.23: Mortar affix shots are pink
+      const seed = h.look === 'seed', big = h.pod ? 1.5 : 1, mort = h.look === 'mortar';   // 0.97.04: the Thornmother's seeds / brood pods are green; 0.97.23: Mortar affix shots are pink
       ctx.globalCompositeOperation = 'lighter'; glow(gx, gy - hgt, 26 * big, seed ? '170,240,110' : mort ? '255,122,217' : '255,140,50', 0.85);
       if (Math.random() < 0.5) addP(seed ? { type: 'dot', x: gx + fxRand(-3, 3), y: gy - hgt, vx: fxRand(-20, 20), vy: fxRand(-20, 20), life: 0.35, size: 2, color: '#d8f27a', drag: 2 } : { type: 'cinder', x: gx + fxRand(-3, 3), y: gy - hgt, vx: fxRand(-20, 20), vy: fxRand(-20, 20), life: 0.35, size: 2, drag: 2 });
       ctx.globalCompositeOperation = 'source-over';
@@ -605,7 +605,7 @@ function drawHazardsAndRings(alpha) {
   }
   for (const r of G.rings) {
     ctx.save();
-    const k = r.kind === 'pollen' ? 1 : 1 - r.r / r.maxR, pol = r.kind === 'pollen';   // 0.97.4: the pollen burst keeps full strength to the walls
+    const k = r.kind === 'pollen' ? 1 : 1 - r.r / r.maxR, pol = r.kind === 'pollen';   // 0.97.04: the pollen burst keeps full strength to the walls
     const c0 = pol ? '214,236,90' : '255,120,60', c1 = pol ? '255,252,190' : '255,210,140', c2 = pol ? '230,240,120' : '255,170,100';
     ctx.globalCompositeOperation = 'lighter';
     ctx.strokeStyle = `rgba(${c0},${0.35 * k + 0.15})`; ctx.lineWidth = r.thick + 10;
@@ -802,7 +802,7 @@ function drawParticles() {
         ctx.beginPath(); ctx.moveTo(p.x, p.y);
         for (let i = 1; i < n; i++) { const o = (R() - 0.5) * 18; ctx.lineTo(p.x + dx * i / n + nx * o, p.y + dy * i / n + ny * o); }
         ctx.lineTo(p.x2, p.y2);
-        ctx.strokeStyle = `rgba(${p.rgb || '255,240,120'},0.9)`; ctx.lineWidth = 3; ctx.stroke();   // rgb: Soul Drain's pale violet (0.97.8)
+        ctx.strokeStyle = `rgba(${p.rgb || '255,240,120'},0.9)`; ctx.lineWidth = 3; ctx.stroke();   // rgb: Soul Drain's pale violet (0.97.08)
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
         break;
       }

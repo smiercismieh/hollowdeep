@@ -1,5 +1,5 @@
 // =====================================================================================
-// §16r THE ECLIPSED KING — the Gloaming Court's boss and the final duel (0.97.1): AI, telegraphs,
+// §16r THE ECLIPSED KING — the Gloaming Court's boss and the final duel (0.97.01): AI, telegraphs,
 // art. Numbers in CONFIG.king.
 // A swordsman, not a fortress: he walks you down and fights at sword's reach. Every attack has a
 // floor tell in the game's colours (red = it hurts here, gold = his guard).

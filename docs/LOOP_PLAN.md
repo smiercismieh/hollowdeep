@@ -15,12 +15,12 @@ Embery potem bezwartościowe, kapliczka martwa.
 5. **Widok z góry usuwamy całkowicie** (gra i Codex) przy okazji tych zmian: przełącznik, rysunki z góry, zastępcze kształty, gałęzie `profileOn()`.
    Powód (Maciej): zmiany mechaniki i tak ruszą statystyki wszystkich wrogów; tańsze przyszłe animacje i warianty wrogów.
 
-## Kolejność buildów (Maciej: A i B zaakceptowane i zrobione: 0.97.7, 0.97.8)
+## Kolejność buildów (Maciej: A i B zaakceptowane i zrobione: 0.97.07, 0.97.08)
 
 | # | Build | Zakres | Ruszy save? |
 |---|---|---|---|
-| A | Tylko widok z boku (**zrobione, 0.97.7**) | usunięcie widoku z góry z gry, Codeksu, testów i bota; zero zmian rozgrywki | nie |
-| B | Gniazda (**zrobione, 0.97.8**, wariant a) | wymuszone gniazda Attack / Special / Dash, 4 nowe boony + augmenty, reguła wymiany, UI karty i HUD, bot, Codex | nie |
+| A | Tylko widok z boku (**zrobione, 0.97.07**) | usunięcie widoku z góry z gry, Codeksu, testów i bota; zero zmian rozgrywki | nie |
+| B | Gniazda (**zrobione, 0.97.08**, wariant a) | wymuszone gniazda Attack / Special / Dash, 4 nowe boony + augmenty, reguła wymiany, UI karty i HUD, bot, Codex | nie |
 | C | Pasywki i oferty (**zrobione, 0.97.16**) | pasywki ok. −25%, wymiana przenosi augmenty, cooldown odrzuconych + uzupełnianie cienkiej puli | nie |
 | C2 | Rzadkość i wymiany (**zrobione, 0.97.22**) | ulepszenia tylko Common → Rare (Epic tylko z losowania), karta REPLACES z szansą 50% | nie |
 | D | Pakt (**zrobione, 0.97.23**) | 8 modyfikatorów z rangami, rekord na broń, mnożnik Emberów | nie: własny klucz `hollowdeep.pact.v1` |
@@ -59,7 +59,7 @@ i 3 z nich to mnożniki obrażeń (Kindled Spirit, Brittle, Live Wire), więc sa
 
 ## Build C po playteście gniazd (Maciej, 2026-10-11)
 
-Dane: `PLAYTESTS.md`, wnioski z 0.97.10–0.97.13 (3 wygrane, każda broń raz) i 0.97.8 (śmierć mieczem).
+Dane: `PLAYTESTS.md`, wnioski z 0.97.10–0.97.13 (3 wygrane, każda broń raz) i 0.97.08 (śmierć mieczem).
 
 **Decyzje Maćka:**
 - **Bez limitu pasywek.** Zamiast tego niższe mnożniki i wartości pasywek (Vitality, Ice Ward, Last Stand, Fleet Foot, Live Wire, Brittle, Kindled Spirit, Bloodletting, Second Wind). Powód: limit wymagałby wyboru, co wyrzucić, czyli kolejnej karty wymiany.
@@ -90,12 +90,12 @@ Procentowe +5% wyciąć albo zostawić jako mały koszyk startowy.
 - Czwarta broń: tylko z nowym „czasownikiem”; kandydat: broń z parowaniem (puklerz + krótkie ostrze), pasuje do gardy dworu.
 - Klasy (pomysł Maćka, pkt 3 decyzji).
 
-## Build B: wynik (0.97.8)
+## Build B: wynik (0.97.08)
 
 - Maciej (2026-10-10): wariant (a), czyli 1 boon na gniazdo i pasywki bez limitu; „lećmy z propozycją i zobaczymy”. Podpalenie jest prawie w każdym runie, ale buildy robią się różne z czasem; za mało logów na decyzje o konkretnych boonach.
 - Zrobione zgodnie z projektem (4 boony, 8 augmentów, wymiana, combo zostaje). Liczby w `CONFIG.boons` (hoarfrost, updraft, reaping, soulDrain, aug).
 - Bot, te same seedy (21–24), tryb boga, przed → po: miecz 798 → 1075 s, łuk 985 → 1234 s, kostur 767 → 958 s; boonów na run 18–21 → 12–16; bossowie 3–4 ok. 1.5–2× dłużej. Bot bierze pierwszą kartę bez wymiany, więc jego buildy są przypadkowe; człowiek złoży mocniejszy.
-- Wniosek dla C: gniazda same zabrały dużo mocy. Build C (mniej boonów) dopiero po playteście 0.97.8, inaczej dwie zmiany naraz i nie wiadomo, która co zrobiła.
+- Wniosek dla C: gniazda same zabrały dużo mocy. Build C (mniej boonów) dopiero po playteście 0.97.08, inaczej dwie zmiany naraz i nie wiadomo, która co zrobiła.
 
 ## Build C: wynik (0.97.16)
 

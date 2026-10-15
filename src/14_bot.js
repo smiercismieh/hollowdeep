@@ -39,7 +39,7 @@ const Bot = {
     }
     const [pi, pj] = cellOf(p.x, p.y), pc = pj * n.cols + pi;
     if (pc === goal) return { x: tx - p.x, y: ty - p.y };
-    if (n.field[pc] < 0) {   // 0.97.8: pressed into a block, its cell centre counts as blocked: step to the nearest reachable cell
+    if (n.field[pc] < 0) {   // 0.97.08: pressed into a block, its cell centre counts as blocked: step to the nearest reachable cell
       let bk = -1, bd = 1e9;   // (before, it walked straight at the goal: into the block, forever, e.g. a rooted Vinelasher behind it)
       for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
         const ni = pi + di, nj = pj + dj; if (ni < 0 || nj < 0 || ni >= n.cols || nj >= n.rows) continue;
@@ -72,10 +72,10 @@ const Bot = {
       if (w < best) { best = w; tgt = e; }
     }
     const reward = G.pickups.find(k => k.reward);
-    // 0.97.2 Kiln: Stokers first (they bleed its Pressure); otherwise work its valves from behind
+    // 0.97.02 Kiln: Stokers first (they bleed its Pressure); otherwise work its valves from behind
     const kilnB = G.enemies.find(e => e.type === 'kiln' && !e.dead);
     if (kilnB) { let sb = 1e9; for (const e of G.enemies) if (e.type === 'stoker' && !e.dead) { const d = dist(p.x, p.y, e.x, e.y); if (d < sb) { sb = d; tgt = e; } } }
-    // 0.97.4 Thornmother: her parts first (roots while she is rooted, pods before they hatch, petals while she charges)
+    // 0.97.04 Thornmother: her parts first (roots while she is rooted, pods before they hatch, petals while she charges)
     const thornB = G.enemies.find(e => e.type === 'thorn' && !e.dead);
     if (thornB) {
       let sb = 1e9, pick = null;
@@ -251,7 +251,7 @@ const Bot = {
         if (dl < B.leap.radius + 30) { th = { x: (p.x - boss.tx) / dl, y: (p.y - boss.ty) / dl }; wantDash = boss.t > bossT(boss, B.leap.air) - 0.3; }
       }
     }
-    if (boss && boss.type === 'king') {   // 0.97.1
+    if (boss && boss.type === 'king') {   // 0.97.01
       const K = CONFIG.king, d = dist(p.x, p.y, boss.x, boss.y) || 1, away = { x: (p.x - boss.x) / d, y: (p.y - boss.y) / d };
       if (boss.state === 'combo_w' && boss.t >= Math.min(this.reaction, 0.15)) {
         const C = K.combo, W = bossT(boss, C.windups[boss.cut % C.windups.length]), over = boss.cut === boss.cuts - 1 && boss.phase >= C.finisher.fromPhase;
@@ -280,7 +280,7 @@ const Bot = {
     }
     for (const r of G.rings) {
       const gap = dist(p.x, p.y, r.x, r.y) - r.r;
-      if (r.kind === 'pollen') {   // 0.97.4: it fills the hall; dash into it at the last moment
+      if (r.kind === 'pollen') {   // 0.97.04: it fills the hall; dash into it at the last moment
         if (gap > 0 && gap < 70 && !r.hit) { const l = dist(p.x, p.y, r.x, r.y) || 1; th = { x: (r.x - p.x) / l, y: (r.y - p.y) / l }; wantDash = gap < 38; }
         continue;
       }
@@ -299,7 +299,7 @@ const Bot = {
 
 
 // Boon pick for the autopilot: the first card, unless it would replace a slot boon and another card does not
-// (0.97.8: otherwise the bot keeps swapping its Attack / Special / Dash boons).
+// (0.97.08: otherwise the bot keeps swapping its Attack / Special / Dash boons).
 function botBoonPick() {
   const cards = (G.boonOffer && G.boonOffer.cards) || [];
   const i = cards.findIndex(c => !c.replaces);

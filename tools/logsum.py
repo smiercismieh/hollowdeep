@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Summarise exported Hollowdeep run logs (hub -> Export log), so a playtest can be read without
 opening the JSON. Usage: python tools/logsum.py [--perf] log1.json [log2.json ...]
-Runs are de-duplicated by date. Log 2 fields (0.97.6+: dealt, heal, ev, killsBy, hpMin, fight)
+Runs are de-duplicated by date. Log 2 fields (0.97.06+: dealt, heal, ev, killsBy, hpMin, fight)
 are shown when present; older runs show what they have.
 Frame times (0.97.17+, room.perf + run env): a short block per run (whole run, the worst rooms);
 --perf prints every room."""

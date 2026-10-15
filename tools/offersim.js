@@ -12,7 +12,7 @@
 // The pick model: P(card) ~ exp(w[kind] + rar * rarity) for new boons and swaps, exp(w[kind]) otherwise.
 // Kinds: newP (new Passive), newS (new boon for an empty slot), swap (REPLACES), up (upgrade), aug (augment), combo.
 // Default weights: maximum-likelihood fit to Maciej's 76 offers of 0.97.20 (2026-10-14). A pooled fit to his
-// 165 offers of 0.97.8-0.97.20 gave newS 0.15, swap -2.61, up 1.04, aug 1.05, combo 1.67, rar 0.5: same directions.
+// 165 offers of 0.97.08-0.97.20 gave newS 0.15, swap -2.61, up 1.04, aug 1.05, combo 1.67, rar 0.5: same directions.
 // Limits: no synergy (a swap or augment that fits the build is not worth more), no rerolls / skips; mass = sum of
 // rarity multipliers of non-combo boons (augments not counted), a rough proxy for power, not a balance measure.
 const path = require('path'), fs = require('fs');

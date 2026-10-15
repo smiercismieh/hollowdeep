@@ -133,7 +133,7 @@ function dashEffects(p) {
       }
     }
   }
-  if (st.soulDrain > 0) soulDrain(p, d);   // 0.97.8 (09b)
+  if (st.soulDrain > 0) soulDrain(p, d);   // 0.97.08 (09b)
   if (st.wakeDps > 0) {
     const B = CONFIG.boons;
     if (dist2(p.x, p.y, d.lastWakeX, d.lastWakeY) >= B.wakeSpacing * B.wakeSpacing || d.t <= 1 / 60) {
@@ -427,7 +427,7 @@ function bladeHit(p, h) {
 function startSpecial(p, inp) {
   if (G.variant && variantSpecial(p, inp)) return;   // 0.97.31: Riposte / Volley / Glyphs (10b)
   augOnSpecial(p);   // Discharge
-  boonOnSpecial(p);   // 0.97.8: Updraft, Cold Snap (Hoarfrost)
+  boonOnSpecial(p);   // 0.97.08: Updraft, Cold Snap (Hoarfrost)
   if (G.weapon === 'bow') { fireFan(p); return; }
   if (G.weapon === 'staff') { castRune(p, inp); return; }
   const S = CONFIG.blade.special;

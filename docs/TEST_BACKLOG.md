@@ -156,36 +156,36 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 ### 0.97.11 – karta wymiany
 - [ ] Czy karta REPLACES (stos z kartą starego boona za nią) od razu różni się od augmentu i ulepszenia; czy nadal da się ją wybrać „z rozpędu”.
 
-### 0.97.8 – gniazda boonów
+### 0.97.08 – gniazda boonów
 - [ ] Karta REPLACES: czy od razu widać, co wylatuje i z jaką rzadkością; czy wymiana jest prawdziwym wyborem, a nie oczywistością.
 - [ ] Czy po 2–3 biomach masz poczucie „mojego buildu” (3 gniazda + pasywki), czy raczej garść przypadkowych pasywek.
 - [ ] Nowe boony: Hoarfrost (specjal spowalnia), Updraft (specjal oddaje dasha + szybkość), Reaping (dobicie specjalem leczy), Soul Drain (dash wysysa). Który jest martwy, który za mocny?
 - [ ] Trudność: bot gra o 25–35% dłużej; czy dla ciebie gra zrobiła się wyraźnie trudniejsza (bossowie 3–4, King), czy nadal za łatwo.
 - [ ] Ogień: czy nadal w każdym runie, czy teraz trzeba za niego oddać gniazda.
 
-### 0.97.5 – górny korzeń odsunięty
+### 0.97.05 – górny korzeń odsunięty
 - [ ] Górny korzeń w obu układach (lewo-góra, prawo-góra) widoczny obok głowy Thornmother, niezależnie od tego, w którą stronę się pochyla.
 
-### 0.97.4 – Thornmother przebudowana
-- [ ] Odpowiedź ciętego korzenia (wachlarz linii do ściany): fair dla miecza i dla łuku/kosturu? (w 2 runach 0.97.4 nie trafiła ani razu)
+### 0.97.04 – Thornmother przebudowana
+- [ ] Odpowiedź ciętego korzenia (wachlarz linii do ściany): fair dla miecza i dla łuku/kosturu? (w 2 runach 0.97.04 nie trafiła ani razu)
 - [ ] Wyrwana (6 s ×2): czy to dobre okno; czy kończysz F1 w pierwszym oknie (spodziewam się, że tak), czy widzisz drugi układ korzeni.
 - [ ] F2: Strąki – czy tarcza wzrostu jest czytelna, czy wybór „strąki czy boss” jest prawdziwy, czy ktoś wpadł na to, żeby jej korzeniami kruszyć strąki. Bicz: czy klin wystarcza jako ostrzeżenie.
 - [ ] F3: czy 4 płatki w 8 s to dobry test DPS (bot zbija je zwykle); fala pyłku: czy dash w falę jest czytelny i fair (okno ok. 0.10–0.15 s), czy pojedyncza fala to za mała kara.
 - [ ] Wygląd z boku: chód na korzeniach, bicz (ramię w górze przy głowie), przewrócona Thornmother, złote serce przy ładowaniu, korzeń-kotwica, strąk, płatki.
 
-### 0.97.3 – Kiln po playteście
+### 0.97.03 – Kiln po playteście
 - [ ] Plecy: czy teraz widać, gdzie bić (niebieski wycinek na podłodze, niebieskie liczby trafień, pasek PRESSURE + VALVES: ITS BACK) i czy obchodzenie jest celowe.
 - [ ] Palacze (naprawieni): czy ich widać, czy są priorytetem, czy F2 nie jest za długa.
 - [ ] Lawa w F3 proporcjonalnie do sali.
 
-### 0.97.2 – nadal otwarte
+### 0.97.02 – nadal otwarte
 - [ ] Wydech (kara za stanie za plecami po 1.4 s): czytelny? nie za częsty? (łukiem trafił raz za 24)
 - [ ] Dech pieca: czy klin z kierunkiem omiatania wystarcza.
 - [ ] F3: czy dystansowe bronie nie są za mocno karane (po zmianie proporcji lawy).
 - [ ] Wygląd: koło z manometrem na barku, Palacz.
 
-### 0.97.1 – nadal otwarte
-- [ ] Czytelność w F2–F3: czy nie jest za dużo czerwieni naraz (bez uwag w 0.97.1, do potwierdzenia przy kolejnych runach).
+### 0.97.01 – nadal otwarte
+- [ ] Czytelność w F2–F3: czy nie jest za dużo czerwieni naraz (bez uwag w 0.97.01, do potwierdzenia przy kolejnych runach).
 - [ ] Wygląd Kinga z boku (szkielet rycerza): brak uwag, nie oceniany wprost.
 
 ### 0.96 – Staff (kostur maga), ilustracje broni w hubie
@@ -270,17 +270,17 @@ Testowane równolegle z pracą nad kosturem maga (decyzja Maćka); wnioski z eks
 - 0.97.16 cooldown: działa (Last Stand / Vitality siedziały po 2–3 razy), ale nadal są najczęściej pokazywane.
 - 0.97.18 reset: pierwszy run Maćka na 0.97.20 bez ulepszeń, łuk dopiero po zakupie Arsenal: save wyzerowany, log zachował stare runy.
 - 0.97.17 pomiar klatek: działa w Chrome i Firefoksie (otwarte: czy kolega czuł przycięcia, Maciej zapyta). Maciej (RTX 4080) ok. 233 FPS bez przycięć; kolega (Radeon R9 200, Firefox, 3440×1440) 106 klatek > 50 ms, głównie Kiln i Thornmother (KNOWN_ISSUES #61).
-- 0.97.4 fala pyłku (łuk 0.97.10, 3 z 4 fal trafiły, 105): Maciej: łukiem trudno wytimować dash, na początku wyglądała na nieuniknioną; zostaje bez zmian.
+- 0.97.04 fala pyłku (łuk 0.97.10, 3 z 4 fal trafiły, 105): Maciej: łukiem trudno wytimować dash, na początku wyglądała na nieuniknioną; zostaje bez zmian.
 - 0.97.10 Skip (logi łuk / kostur 0.97.10, miecz 0.97.13): użyty 3 razy, tylko w ofertach z 2–3 wymianami; po limicie 1 wymiany (0.97.13) ani razu. Nie kusi, działa jako wyjście awaryjne.
 - 0.97.13 limit wymian (log miecza): najwyżej 1 karta REPLACES na ofertę, śr. 0.59. Mechanicznie działa; martwe karty przeszły jednak na powtarzające się pasywki (Vitality 10 / 22 ofert): patrz PLAYTESTS.
-- 0.97.9 Codex (filtry, jedno zdanie z liczbami rzadkości): Maciej „eleganckie”.
-- 0.97.7 (run kosturem, wygrana): wszystko wyglądało i działało jak wcześniej, bez problemów. 0.97.6 log 2: eksport z nowymi polami działa (sprawdzone na tym runie, `tools/logsum.py`).
-- 0.83 / 0.87 widok z boku czy z góry, przełącznik na stałe: rozstrzygnięte. Z boku domyślnie od 0.97, widok z góry usunięty w 0.97.7 (Maciej, 0.97.4 i 2026-10-10).
-- 0.97.4 (2 wygrane, miecz i łuk): w F1 od razu wiadomo, że chodzi o korzenie; górny środkowy korzeń zasłaniała jej głowa (odsunięty w 0.97.5). Design faz „bardzo fajny”. Czas 41 / 39 s, poniżej celu 51–62 s; obrażenia 0 / 66 (tylko wachlarz korzeni). Krzywa trudności w czasie się nie zgadza (Kiln 30–31 s najkrótszy): balans 0.98.
-- 0.81 Thornmother (zakopanie, BLOOM OPEN): nieaktualne – boss przebudowany w 0.97.4 (Maciej po 0.97.1: „wieżyczka”, 0–56 obrażeń, 51–62 s). Linie korzeni zostały (bez skarg na czytelność).
-- 0.97.2 (3 runy do Kilna, każda broń): redesign „wyszedł na dobre”, fazy bardziej zróżnicowane. Plecy nieczytelne (bonus tylko przypadkiem), Palaczy nie było widać (błąd: licznik w bezczynności), lawa ma zalewać proporcjonalnie: wszystko poprawione w 0.97.3. Czas 41–58 s, czyli jak stary Kiln (średnio 50 s); obrażenia 0 / 53 / 0. HP zatrzymywane na progu fazy odrzucone przed playtestem (Maciej).
-- 0.97.1 (3 runy, świeży save): King „mega fun to play”, design „10/10”. Miecz zginął na nim (55% HP bossa), łuk 1:25 i kostur 0:57 wygrały; riposta to główne źródło obrażeń, czyli garda działa. Długość walki poniżej celu 2 min: do balansu 0.98, ostrożnie. Bossowie biomów 2–3 do przerobienia później (Maciej).
-- 0.97.0 (3 wygrane, każda broń, świeży save): biom „totalnie odrębny”, klimat do potwierdzenia, na razie bez zastrzeżeń; za łatwo i za mało wrogów (przy obecnym skalowaniu skraca run, balans 0.98.x); garda / lancer / adept nie do ocenienia, bo giną za szybko; promienie słońca pomijalne, ale „git” jako kolejna mechanika do unikania; Champion pewnie za łatwy (10.9–26 s); kolumny z boku OK.
+- 0.97.09 Codex (filtry, jedno zdanie z liczbami rzadkości): Maciej „eleganckie”.
+- 0.97.07 (run kosturem, wygrana): wszystko wyglądało i działało jak wcześniej, bez problemów. 0.97.06 log 2: eksport z nowymi polami działa (sprawdzone na tym runie, `tools/logsum.py`).
+- 0.83 / 0.87 widok z boku czy z góry, przełącznik na stałe: rozstrzygnięte. Z boku domyślnie od 0.97, widok z góry usunięty w 0.97.07 (Maciej, 0.97.04 i 2026-10-10).
+- 0.97.04 (2 wygrane, miecz i łuk): w F1 od razu wiadomo, że chodzi o korzenie; górny środkowy korzeń zasłaniała jej głowa (odsunięty w 0.97.05). Design faz „bardzo fajny”. Czas 41 / 39 s, poniżej celu 51–62 s; obrażenia 0 / 66 (tylko wachlarz korzeni). Krzywa trudności w czasie się nie zgadza (Kiln 30–31 s najkrótszy): balans 0.98.
+- 0.81 Thornmother (zakopanie, BLOOM OPEN): nieaktualne – boss przebudowany w 0.97.04 (Maciej po 0.97.01: „wieżyczka”, 0–56 obrażeń, 51–62 s). Linie korzeni zostały (bez skarg na czytelność).
+- 0.97.02 (3 runy do Kilna, każda broń): redesign „wyszedł na dobre”, fazy bardziej zróżnicowane. Plecy nieczytelne (bonus tylko przypadkiem), Palaczy nie było widać (błąd: licznik w bezczynności), lawa ma zalewać proporcjonalnie: wszystko poprawione w 0.97.03. Czas 41–58 s, czyli jak stary Kiln (średnio 50 s); obrażenia 0 / 53 / 0. HP zatrzymywane na progu fazy odrzucone przed playtestem (Maciej).
+- 0.97.01 (3 runy, świeży save): King „mega fun to play”, design „10/10”. Miecz zginął na nim (55% HP bossa), łuk 1:25 i kostur 0:57 wygrały; riposta to główne źródło obrażeń, czyli garda działa. Długość walki poniżej celu 2 min: do balansu 0.98, ostrożnie. Bossowie biomów 2–3 do przerobienia później (Maciej).
+- 0.97.00 (3 wygrane, każda broń, świeży save): biom „totalnie odrębny”, klimat do potwierdzenia, na razie bez zastrzeżeń; za łatwo i za mało wrogów (przy obecnym skalowaniu skraca run, balans 0.98.x); garda / lancer / adept nie do ocenienia, bo giną za szybko; promienie słońca pomijalne, ale „git” jako kolejna mechanika do unikania; Champion pewnie za łatwy (10.9–26 s); kolumny z boku OK.
 - 0.96 (1 run, wygrana): kostur „mega fun to play”. Siła: „totalnie OP” (bossowie ok. 2× szybciej niż w poprzednich wygranych, ale z Might 5); balansu nie ruszamy do biomu 4 (Maciej: wszystkie 3 bronie z boonami są OP). Pozostałe punkty 0.96 nadal otwarte.
 - 0.94: stosy podpalenia czuć („jest git”). Wybuch Flare Step nie myli się z atakiem wroga (sprawdzone tylko na 1. bossie w god mode). 30% na augment to za dużo: od 0.95 25%. Liczby stosów mają tikać osobno, nie jedną sumą (0.95).
 - 0.93: Hexer (miękki, falujący kaptur + szata z płyt) „elegancko”. Widok z boku Bonecallera, Hexera i Swarmera zaakceptowany.

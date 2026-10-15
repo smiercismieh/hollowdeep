@@ -11,11 +11,11 @@ function damageMult(e, kind) {
   if (e.burn) m *= 1 + s.vsBurning + s.stoke * Math.max(0, (e.burn.n || 1) - 1);   // Stoke: per extra Burn
   if (e.slow) m *= 1 + s.vsSlowed;
   if (p && p.hp < p.maxHp * CONFIG.boons.lastStandHp) m *= 1 + s.lastStand;
-  if (kind === 'special') {   // 0.97.8: Glacial Edge (Hoarfrost), Execution (Reaping)
+  if (kind === 'special') {   // 0.97.08: Glacial Edge (Hoarfrost), Execution (Reaping)
     if (s.glacialEdge && e.slow) m *= 1 + s.glacialEdge;
     if (s.execution && e.hp < e.maxHp * AG().execution.below) m *= 1 + s.execution;
   }
-  if (e.markUntil > G.time) m *= 1 + AG().hollowMark.bonus;   // 0.97.8: Hollow Mark (Soul Drain)
+  if (e.markUntil > G.time) m *= 1 + AG().hollowMark.bonus;   // 0.97.08: Hollow Mark (Soul Drain)
   return m * (G.metaDmg || 1);
 }
 function hitEnemy(e, base, o) {
@@ -24,14 +24,14 @@ function hitEnemy(e, base, o) {
   if (e.def.blocks && !(s.sunder && kind === 'attack') && e.def.blocks(e, o, kind)) return 0;   // e.g. Bulwark shield (Sunder: attacks pass)
   const isBurn = kind === 'burn';
   const crit = !isBurn && (o.crit || G.rng.chance(s.critChance + (e.slow ? s.slowCrit : 0)));   // 0.97.31: o.crit = a forced crit (the Riposte strike), no roll
-  const hm = e.def.hitMult ? e.def.hitMult(e, o, kind) : 1;   // 0.97.2: per-hit multiplier (the Kiln's valves on its back)
+  const hm = e.def.hitMult ? e.def.hitMult(e, o, kind) : 1;   // 0.97.02: per-hit multiplier (the Kiln's valves on its back)
   let dmg = base * damageMult(e, kind) * (crit ? CONFIG.player.critMult + s.critBonus + (e.slow ? s.fractureBonus : 0) : 1) * augVuln(e, kind) * hm;
   dmg = isBurn ? Math.max(0.5, dmg) : Math.max(1, Math.round(dmg));
   let absorbed = 0;
   if (e.ward > 0) { const left = wardAbsorb(e, dmg, o, isBurn); absorbed = dmg - left; dmg = left; }   // 0.97.23: Warded affix (11f)
-  e.hp -= dmg; e.hurtT = 1.2; e.lastKind = kind;   // lastKind: what landed the killing blow (Reaping, 0.97.8)
+  e.hp -= dmg; e.hurtT = 1.2; e.lastKind = kind;   // lastKind: what landed the killing blow (Reaping, 0.97.08)
   if (e.def.onDamage) e.def.onDamage(e, dmg, o, kind, hm);
-  RunLog.dealt(e, dmg, kind, o, hm);   // 0.97.6
+  RunLog.dealt(e, dmg, kind, o, hm);   // 0.97.06
   if (isBurn) {
     if (opt('damageNumbers')) {   // 0.95: every Burn stack ticks on its own; its number sits in its own lane, in its source's colour
       const lane = [0, -26, 26, -52][o.rank || 0] || 0, top = sideArtOn(e) ? lerp(profileTopY(e, e.y), e.y, 0.25) : e.y - e.r - 4;
@@ -46,7 +46,7 @@ function hitEnemy(e, base, o) {
   e.kvx += o.kx * kb; e.kvy += o.ky * kb;
   if (e.def.onHit) e.def.onHit(e, o);
   // armored (Kiln shell) hits read dull grey, exposed-core / valve hits read hot amber
-  const vm = (e.vuln || 1) * hm, armored = vm < 0.999, exposed = vm > 1.001, tint = e.def.hitTint ? e.def.hitTint(e) : null;   // 0.97.2: the Kiln's valve hits read cyan
+  const vm = (e.vuln || 1) * hm, armored = vm < 0.999, exposed = vm > 1.001, tint = e.def.hitTint ? e.def.hitTint(e) : null;   // 0.97.02: the Kiln's valve hits read cyan
   dmgText(e.x + fxRand(-6, 6), sideArtOn(e) ? lerp(profileTopY(e, e.y), e.y, 0.25) : e.y - e.r - 8, absorbed && !dmg ? absorbed : dmg, crit, absorbed && !dmg ? '#8fd8ff' : (kind === 'chain' ? '#fff27a' : crit ? null : tint || (armored ? '#9d97bd' : exposed ? '#ffb347' : null)));
   const a = Math.atan2(o.ky, o.kx);
   sparks(e.x - o.kx * e.r * 0.4, e.y - o.ky * e.r * 0.4, a, 0.7, crit ? 14 : 8, crit ? 560 : 400, crit ? '#fff1a8' : tint || (armored ? '#b9b3d6' : exposed ? '#ffd27a' : '#dffcff'), 0.26, crit ? 3 : 2);
@@ -62,7 +62,7 @@ function hitEnemy(e, base, o) {
     if (s.slowOnHit > 0) applySlow(e, s.slowOnHit, s.frostDur || 2);
     if (s.chainChance > 0 && G.rng.chance(s.chainChance)) chainLightning(e, dmg);
   }
-  if (kind === 'special' && s.hoarSlow > 0) applySlow(e, s.hoarSlow, s.hoarDur);   // 0.97.8: Hoarfrost
+  if (kind === 'special' && s.hoarSlow > 0) applySlow(e, s.hoarSlow, s.hoarDur);   // 0.97.08: Hoarfrost
   if (kind === 'special' && s.cinderBurn > 0) {
     applyBurn(e, s.cinderBurn, 'cinder', s.cinderDur);
     if (s.firebrand) igniteAround(e, s.firebrand, s.cinderBurn, 'cinder', s.cinderDur);
@@ -179,11 +179,11 @@ function emberDropValue(e, n) {
 }
 function killEnemy(e, ang = 0) {
   if (e.dead) return;
-  if (e.def.part) {   // 0.97.4: a boss part (Thornmother roots, pods, petals) breaks: no kill, Embers, heal or on-kill effects
+  if (e.def.part) {   // 0.97.04: a boss part (Thornmother roots, pods, petals) breaks: no kill, Embers, heal or on-kill effects
     e.dead = true; G.corpses.push({ e, t: 0, life: 0.32 });
     sparks(e.x, e.y, ang, 1.1, 14, 460, e.def.color, 0.4, 2.5); dots(e.x, e.y, 12, 200, e.def.color, 0.6, 3.5, 60);
     ringFx(e.x, e.y, e.r * 0.6, e.r * 3, 0.32, e.def.color, 4); Sfx.play('kill'); shake(0.18);
-    if (!e.withered) RunLog.ev((e.crushed ? 'crushed:' : 'broke:') + e.type);   // 0.97.6
+    if (!e.withered) RunLog.ev((e.crushed ? 'crushed:' : 'broke:') + e.type);   // 0.97.06
     if (e.def.onDeath && !e.withered) e.def.onDeath(e);
     return;
   }
@@ -209,7 +209,7 @@ function killEnemy(e, ang = 0) {
   const p = G.player;
   if (G.stats.healOnKill > 0 && p && !p.dead) healPlayer(G.stats.healOnKill * (G.stats.feast && p.hp < p.maxHp * AG().feast.below ? AG().feast.mult : 1), true);
   comboOnKill(e);
-  boonOnKill(e);   // 0.97.8: Reaping
+  boonOnKill(e);   // 0.97.08: Reaping
   augOnKill(e);
   if (e.def.onDeath) { const was = G.hurtSrc; G.hurtSrc = foeName(e) + ': death flare'; e.def.onDeath(e); G.hurtSrc = was; }
   if (e.affixes) affixOnDeath(e);   // 0.97.23: Anointed (Volatile blast)
@@ -232,7 +232,7 @@ function healPlayer(amount, quiet = false, gain = false) {   // gain: filling ne
   const before = p.hp;
   p.hp = Math.min(p.maxHp, p.hp + amount);
   const got = Math.round(p.hp - before);
-  RunLog.healed(p.hp - before);   // 0.97.6
+  RunLog.healed(p.hp - before);   // 0.97.06
   if (got > 0 && !quiet) {
     G.texts.push({ x: p.x, y: p.y - p.r - 12, vx: 0, vy: -60, life: 0.9, max: 0.9, text: '+' + got, color: '#7dffa0', size: 20 });
     dots(p.x, p.y, 12, 120, '#7dffa0', 0.7, 3, -60);

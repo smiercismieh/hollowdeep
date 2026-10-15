@@ -6,7 +6,7 @@ function separateBodies() {
   for (let i = 0; i < es.length; i++) {
     const a = es[i];
     if (a.airborne) continue;
-    const wa = a.def.boss || a.def.part ? 0 : 0.5;   // the boss (and its parts, 0.97.4) is never shoved
+    const wa = a.def.boss || a.def.part ? 0 : 0.5;   // the boss (and its parts, 0.97.04) is never shoved
     for (let j = i + 1; j < es.length; j++) {
       const b = es[j];
       if (b.airborne) continue;

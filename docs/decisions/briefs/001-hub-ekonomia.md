@@ -9,7 +9,7 @@ Bronie: Blade (startowa), Bow (Arsenal, 135), Staff (Sorcery, 135). Boony: 24 w 
 
 ## Ekonomia dziś (policzone z kodu i logów)
 - Jedna waluta: Embery. Wypadają z wrogów i drzwi. Niesione są zagrożone: kapliczka w Threshold bankuje, każdy boss mnoży niesione ×1.35, śmierć zostawia 50%.
-- Wygrana daje 1490–1742 Emberów (13 runów Maćka, 0.97.4–0.97.23), śmierć na Kingu ok. 1000.
+- Wygrana daje 1490–1742 Emberów (13 runów Maćka, 0.97.04–0.97.23), śmierć na Kingu ok. 1000.
 - Hub: 9 ulepszeń, razem 3845: Vigor 5× (+10 max HP, 25–300), Might 5× (+5% obrażeń, 30–405), Swiftness 3× (+4% ruchu), Quick Dash 3× (−10% odnowienia),
   Second Chance (wskrzeszenie 50% HP, 375), Fortune 2× (+1 reroll), Keen Eye 3× (wagi Rare / Epic), Arsenal (Bow), Sorcery (Staff). Hub wykupiony po ok. 2.5 wygranej; potem Embery bez zlewu.
 - Pakt (0.97.23, odblokowany 1. wygraną): 8 modyfikatorów z rangami (Hard Hits, Relentless, Horde, Anointed (afiksy elit), Drought, Scarce Gifts, Deadline, Wrathful Lords), poziom = suma

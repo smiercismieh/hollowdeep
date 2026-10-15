@@ -6,6 +6,7 @@ Techniczny opis zmian (po angielsku): `docs/CHANGELOG.md`. Lista do sprawdzenia 
 
 | Wersja | Temat |
 |---|---|
+| [0.97.45](v0.97.45.md) | Numeracja wersji z dwucyfrową poprawką (0.97.00–0.97.09 przemianowane) |
 | [0.97.44](v0.97.44.md) | Esc z pełnego ekranu pauzuje; porządki przed merge'em nocy |
 | [0.97.43](v0.97.43.md) | Pełny ekran z gry (F, Ustawienia); bench MacBooka |
 | [0.97.42](v0.97.42.md) | Mnożnik Emberów Paktu 0.05 na punkt (Pakt 8 ×1.4) |
@@ -41,16 +42,16 @@ Techniczny opis zmian (po angielsku): `docs/CHANGELOG.md`. Lista do sprawdzenia 
 | [0.97.12](v0.97.12.md) | Ikony na kartach (mysz / spacja, ulepszenie, combo), poprawki karty REPLACES i HUD |
 | [0.97.11](v0.97.11.md) | Karta REPLACES jako stos (karta starego boona za nią) |
 | [0.97.10](v0.97.10.md) | Wybór boona: Skip i nigdy trzy karty REPLACES naraz |
-| [0.97.9](v0.97.9.md) | Codex: filtry boonów działają, czytelniejsze kafelki |
-| [0.97.8](v0.97.8.md) | Gniazda boonów (1 na atak / specjal / dash), 4 nowe boony, 8 augmentów |
-| [0.97.7](v0.97.7.md) | Tylko widok z boku (widok z góry usunięty) |
-| [0.97.6](v0.97.6.md) | Log runów w wersji 2: obrażenia zadane, leczenie, przebieg walk z bossami, tools/logsum.py |
-| [0.97.5](v0.97.5.md) | Górny korzeń Thornmother odsunięty w bok (był zasłaniany przez jej głowę) |
-| [0.97.4](v0.97.4.md) | Thornmother przebudowana: korzenie-kotwice, Matka ze strąkami, Kwiat Serca |
-| [0.97.3](v0.97.3.md) | Kiln po playteście: Palacze naprawieni, czytelne plecy, lawa proporcjonalnie |
-| [0.97.2](v0.97.2.md) | The Kiln Colossus przebudowany: Ciśnienie, Przeciążenie, 3 różne fazy, Palacze |
-| [0.97.1](v0.97.1.md) | The Eclipsed King: finałowy boss (3 fazy, garda, Rozdarcie) |
-| [0.97.0](v0.97.0.md) | Biom 4 The Gloaming Court (bez bossa), widok z boku domyślny, nowa numeracja |
+| [0.97.09](v0.97.09.md) | Codex: filtry boonów działają, czytelniejsze kafelki |
+| [0.97.08](v0.97.08.md) | Gniazda boonów (1 na atak / specjal / dash), 4 nowe boony, 8 augmentów |
+| [0.97.07](v0.97.07.md) | Tylko widok z boku (widok z góry usunięty) |
+| [0.97.06](v0.97.06.md) | Log runów w wersji 2: obrażenia zadane, leczenie, przebieg walk z bossami, tools/logsum.py |
+| [0.97.05](v0.97.05.md) | Górny korzeń Thornmother odsunięty w bok (był zasłaniany przez jej głowę) |
+| [0.97.04](v0.97.04.md) | Thornmother przebudowana: korzenie-kotwice, Matka ze strąkami, Kwiat Serca |
+| [0.97.03](v0.97.03.md) | Kiln po playteście: Palacze naprawieni, czytelne plecy, lawa proporcjonalnie |
+| [0.97.02](v0.97.02.md) | The Kiln Colossus przebudowany: Ciśnienie, Przeciążenie, 3 różne fazy, Palacze |
+| [0.97.01](v0.97.01.md) | The Eclipsed King: finałowy boss (3 fazy, garda, Rozdarcie) |
+| [0.97.00](v0.97.00.md) | Biom 4 The Gloaming Court (bez bossa), widok z boku domyślny, nowa numeracja |
 | [0.96](v0.96.md) | Staff (kostur maga, odblokowanie Sorcery), nowe ilustracje broni w hubie |
 | [0.95](v0.95.md) | Augmenty dla wszystkich rodzin, osobne tiki podpalenia |
 | [0.94](v0.94.md) | Stosy podpalenia, augmenty boonów (Ember) |

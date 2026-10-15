@@ -319,4 +319,4 @@ function drawLasherProfile(e) {
 Object.assign(PROFILE_ART, { thrall: drawThrallProfile, bulwark: drawBulwarkProfile, sporecap: drawSporecapProfile, lasher: drawLasherProfile });
 Object.assign(PROFILE_SCALE, { bulwark: 1.2, sporecap: 1.15, lasher: 1.25 });   // the side bodies read as big as their top views
 Object.assign(PROFILE_TOP, { thrall: -1.45, bulwark: -1.55, sporecap: -1.75, lasher: -1.95 });
-PROFILE_ART.stoker = drawStokerProfile; PROFILE_TOP.stoker = -1.8;   // 0.97.2: a Thrall with a valve wheel on its back (16f)
+PROFILE_ART.stoker = drawStokerProfile; PROFILE_TOP.stoker = -1.8;   // 0.97.02: a Thrall with a valve wheel on its back (16f)

@@ -31,7 +31,7 @@ const BOONS = [
     desc: m => `Dash ends in a frost nova that slows nearby foes by 40% for ${num(2 * m)} s.`, apply: (s, m) => { s.novaSlowDur = Math.max(s.novaSlowDur, 2 * m); } },
   { id: 'brittle', name: 'Brittle', fam: 'rime', slot: 'Passive', flavor: 'Frozen things shatter.',
     desc: m => `Slowed foes take +${pct(PV().brittle * m)} damage.`, apply: (s, m) => { s.vsSlowed += PV().brittle * m; } },
-  { id: 'hoarfrost', name: 'Hoarfrost', fam: 'rime', slot: 'Special', flavor: 'Let the cold do the waiting.',   // 0.97.8
+  { id: 'hoarfrost', name: 'Hoarfrost', fam: 'rime', slot: 'Special', flavor: 'Let the cold do the waiting.',   // 0.97.08
     desc: m => `Special slows foes by ${pct(CONFIG.boons.hoarfrost.slow)} for ${num(CONFIG.boons.hoarfrost.duration * m)} s.`, apply: (s, m) => { s.hoarSlow = Math.max(s.hoarSlow, CONFIG.boons.hoarfrost.slow); s.hoarDur = Math.max(s.hoarDur, CONFIG.boons.hoarfrost.duration * m); } },
   { id: 'ice_ward', name: 'Ice Ward', fam: 'rime', slot: 'Passive', flavor: 'A shell of rime over the soul.',
     desc: m => `Take ${pct(PV().iceWard * m)} less damage.`, apply: (s, m) => { s.dmgTakenMult *= 1 - PV().iceWard * m; } },
@@ -47,11 +47,11 @@ const BOONS = [
   // Zephyr
   { id: 'fleet_foot', name: 'Fleet Foot', fam: 'zephyr', slot: 'Passive', flavor: 'The wind has no grave.',
     desc: m => `+${pct(PV().fleetFoot * m)} move speed.`, apply: (s, m) => { s.moveMult *= 1 + PV().fleetFoot * m; } },
-  { id: 'second_wind', name: 'Second Wind', fam: 'zephyr', slot: 'Passive', flavor: 'One more breath. Always one more.',   // 0.97.8: Passive (a plain stat), was Dash
+  { id: 'second_wind', name: 'Second Wind', fam: 'zephyr', slot: 'Passive', flavor: 'One more breath. Always one more.',   // 0.97.08: Passive (a plain stat), was Dash
     desc: m => `+1 dash charge.` + (m > 1 ? ` Dash recharge −${pct(PV().secondWindRecharge * (m - 1) / 0.6)}.` : ''), apply: (s, m) => { s.dashCharges += 1; s.dashRechargeMult *= 1 - PV().secondWindRecharge * (m - 1) / 0.6; } },
   { id: 'gale_force', name: 'Gale Force', fam: 'zephyr', slot: 'Attack', flavor: 'Strike like the gust, gone like it.',
     desc: m => `+${pct(0.2 * m)} attack speed.`, apply: (s, m) => { s.atkSpeed *= 1 + 0.2 * m; } },
-  { id: 'updraft', name: 'Updraft', fam: 'zephyr', slot: 'Special', flavor: 'Ride the blast out.',   // 0.97.8
+  { id: 'updraft', name: 'Updraft', fam: 'zephyr', slot: 'Special', flavor: 'Ride the blast out.',   // 0.97.08
     desc: m => `Special refills ${CONFIG.boons.updraft.charges} dash charge and gives +${pct(CONFIG.boons.updraft.move * m)} move speed for ${num(CONFIG.boons.updraft.duration)} s.`, apply: (s, m) => { s.updraft = Math.max(s.updraft, CONFIG.boons.updraft.move * m); } },
   { id: 'featherlight', name: 'Featherlight', fam: 'zephyr', slot: 'Dash', flavor: 'Weightless, untouchable.',
     desc: m => `+${pct(0.25 * m)} dash distance, and your dash keeps you untouchable ${num(0.06 * m)} s longer.`, apply: (s, m) => { s.dashDistMult *= 1 + 0.25 * m; s.dashInvulnBonus += 0.06 * m; } },
@@ -62,9 +62,9 @@ const BOONS = [
     desc: m => `Heal ${bloodHeal(m)} HP per kill.`, apply: (s, m) => { s.healOnKill += bloodHeal(m); } },
   { id: 'heavy_hand', name: 'Heavy Hand', fam: 'general', slot: 'Attack', flavor: 'Hit once. Hit hard.',
     desc: m => `+${pct(0.25 * m)} attack damage.`, apply: (s, m) => { s.atkDmg *= 1 + 0.25 * m; } },
-  { id: 'reaping', name: 'Reaping', fam: 'general', slot: 'Special', flavor: 'What falls is gathered.',   // 0.97.8
+  { id: 'reaping', name: 'Reaping', fam: 'general', slot: 'Special', flavor: 'What falls is gathered.',   // 0.97.08
     desc: m => `Special deals +${pct(CONFIG.boons.reaping.dmg * m)} damage. Each foe it kills heals you ${Math.round(CONFIG.boons.reaping.heal * m)} HP.`, apply: (s, m) => { s.specDmg *= 1 + CONFIG.boons.reaping.dmg * m; s.reapHeal = Math.max(s.reapHeal, Math.round(CONFIG.boons.reaping.heal * m)); } },
-  { id: 'soul_drain', name: 'Soul Drain', fam: 'general', slot: 'Dash', flavor: 'Pass through. Take a little.',   // 0.97.8
+  { id: 'soul_drain', name: 'Soul Drain', fam: 'general', slot: 'Dash', flavor: 'Pass through. Take a little.',   // 0.97.08
     desc: m => `Dash drains foes you pass through: ${num(CONFIG.boons.soulDrain.damage * m)} damage and +${CONFIG.boons.soulDrain.heal} HP each (up to ${CONFIG.boons.soulDrain.maxHeals} per dash).`, apply: (s, m) => { s.soulDrain = Math.max(s.soulDrain, CONFIG.boons.soulDrain.damage * m); } },
   { id: 'last_stand', name: 'Last Stand', fam: 'general', slot: 'Passive', flavor: 'Nearly gone is not gone.',
     desc: m => `+${pct(PV().lastStand * m)} damage while below ${pct(CONFIG.boons.lastStandHp)} HP.`, apply: (s, m) => { s.lastStand += PV().lastStand * m; } },
@@ -78,7 +78,7 @@ function baseStats() {
     atkSpeed: 1, specCdMult: 1, dmgTakenMult: 1, healOnKill: 0, maxHpBonus: 0,
     burnOnHit: 0, slowOnHit: 0, chainChance: 0, dashStrike: 0, wakeDps: 0, novaSlowDur: 0, cinderBurn: 0,
     vsBurning: 0, vsSlowed: 0, lastStand: 0,
-    hoarSlow: 0, hoarDur: 0, updraft: 0, reapHeal: 0, soulDrain: 0,   // 0.97.8 slot boons
+    hoarSlow: 0, hoarDur: 0, updraft: 0, reapHeal: 0, soulDrain: 0,   // 0.97.08 slot boons
     coldSnap: 0, glacialEdge: 0, cyclone: 0, tailspin: 0, execution: 0, grimHarvest: 0, wraithwalk: 0, hollowMark: 0,   // their augments
     searDur: 0, wildfire: 0, wakeLife: 0, wakeR: 0, flareStep: 0, cinderDur: 0, firebrand: 0, stoke: 0, fanFlames: 0,   // augments (09d)
     frostDur: 0, rimeShards: 0, novaR: 0, shatterstep: 0, permafrost: 0, fractureBonus: 0, glacierSkin: 0, chillAura: 0,
@@ -113,7 +113,7 @@ function rarityWeights() {
   const common = Math.max(10, 100 - rare - epic);
   return [[0, common], [1, rare], [2, epic]];
 }
-// 0.97.8 slots: Attack / Special / Dash hold one boon each (CONFIG.boons.slots); Passive and Combo are unlimited.
+// 0.97.08 slots: Attack / Special / Dash hold one boon each (CONFIG.boons.slots); Passive and Combo are unlimited.
 const isSlotted = id => CONFIG.boons.slots.includes(BOON_BY_ID[id].slot);
 const ownedInSlot = slot => G.boons.find(b => BOON_BY_ID[b.id].slot === slot) || null;
 // A new boon for a full slot replaces the owned one: the card shows it, and it keeps the higher rarity.
@@ -297,7 +297,7 @@ function pickBoon(i) {
   if (c.aug) { pickAugment(c, def, o); return; }
   const own = c.upgrade !== undefined ? G.boons.find(b => b.id === c.id) : null;
   const gain = own ? c.mult - own.mult : c.mult;
-  const old = c.replaces ? G.boons.find(b => b.id === c.replaces) : null;   // 0.97.8: the slot's boon (and its augments) goes
+  const old = c.replaces ? G.boons.find(b => b.id === c.replaces) : null;   // 0.97.08: the slot's boon (and its augments) goes
   if (old) G.boons.splice(G.boons.indexOf(old), 1);
   if (own) { own.rarity = c.rarity; own.mult = c.mult; }
   else G.boons.push(c.carry && c.carry.length ? { id: c.id, rarity: c.rarity, mult: c.mult, augs: c.carry.slice() } : { id: c.id, rarity: c.rarity, mult: c.mult });   // 0.97.16: carried augments
@@ -329,7 +329,7 @@ function pickAugment(c, def, o) {   // 0.94: the card adds an augment to a boon 
   if (o.onDone) o.onDone();
 }
 
-// --- 0.97.8 slot boons: run-time hooks -----------------------------------------------------------
+// --- 0.97.08 slot boons: run-time hooks -----------------------------------------------------------
 // Special start (from startSpecial, after Discharge): Updraft (+ Cyclone), Cold Snap (Hoarfrost).
 function boonOnSpecial(p) {
   const s = G.stats;

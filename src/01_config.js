@@ -120,7 +120,7 @@ const CONFIG = {
     saveKey: 'hollowdeep.save.v1',
     saveVersion: 5,   // a save with another version is incompatible: progress restarts (settings are kept). 4 = 0.97.18 (fresh save for the new boon powers); 5 = 0.97.29 (night 2026-10-15: the hub that changes the run, decision 001)
     resetNote: ['This version rebuilt the upgrades in the hub', '(fewer flat bonuses, new run-changing ones, Pact unlocks),', 'so your old save was retired. Pact records, settings and the run log were kept.'],   // the one-time notice on the title (3 lines)
-    // Ember cost per tier. A won run banks ~1500-1750 Embers at Pact 0 (logs 0.97.4-0.97.23).
+    // Ember cost per tier. A won run banks ~1500-1750 Embers at Pact 0 (logs 0.97.04-0.97.23).
     // 0.97.29 (decision 001): flat bonuses capped (Might / Vigor 3, Swiftness / Quick Dash 2), Keen Eye gone, Augury and Exile new;
     // the whole hub 4530 (E2 adds Shard Purse and Wider Stock: ~7080), about 5-8 runs of a good player at Pact 0 (guessed)
     upgrades: { vigor: [40, 120, 240], might: [50, 150, 300], swiftness: [60, 180], quickdash: [60, 180],
@@ -227,7 +227,7 @@ const CONFIG = {
       enemyHpMult: 1.6, enemyDmgMult: 1.35 },
     // 0.97: biome 4. Fewer, tougher duellists instead of hordes; open floors with a few tall columns;
     // drifting sunshafts (CONFIG.court.shafts) flare and burn whoever stands in them, foes too.
-    // Chamber 3 is a duel with the Sunsworn Champion (duelChambers). The final boss (0.97.1): The Eclipsed King.
+    // Chamber 3 is a duel with the Sunsworn Champion (duelChambers). The final boss (0.97.01): The Eclipsed King.
     { id: 'court', name: 'The Gloaming Court', short: 'Court', chambers: 6,
       boss: 'king', bossName: 'The Eclipsed King', gate: 'THE SUNSET GATE',
       budgetBase: 18, budgetPerChamber: 3.2,   // foes cost 5-6 here: about 4 foes in chamber 1, 7-8 in chamber 6
@@ -316,7 +316,7 @@ const CONFIG = {
       shockwave: { radius: 70, share: 0.5 },       // Heavy Hand: heavy hits splash
       defiance: { invuln: 1.5 },                   // Last Stand: once per room when a hit drops you below the threshold
       adrenaline: { speed: 0.25 },                 // Last Stand: move and attack speed below the threshold
-      // 0.97.8: augments of the four new slot boons
+      // 0.97.08: augments of the four new slot boons
       coldSnap: { radius: 110 },                   // Hoarfrost: starting the special chills foes this close (Hoarfrost's slow)
       glacialEdge: { bonus: 0.35 },                // Hoarfrost: special damage bonus against slowed foes
       cyclone: { radius: 120, knockback: 380 },    // Updraft: starting the special pushes foes this close away
@@ -328,7 +328,7 @@ const CONFIG = {
     },
     chainRange: 160, chainTargets: 2, chainDamage: 0.5,
     maxSlow: 0.6,
-    // 0.97.8 slots (Maciej, build B): one boon each in Attack (LMB), Special (RMB) and Dash; Passive and Combo unlimited.
+    // 0.97.08 slots (Maciej, build B): one boon each in Attack (LMB), Special (RMB) and Dash; Passive and Combo unlimited.
     // A boon offered for a full slot replaces the one there: it keeps the higher rarity; 0.97.16: as many augments of its own as the old one had.
     slots: ['Attack', 'Special', 'Dash'],
     maxReplaceCards: 1,   // 0.97.13 (Maciej): REPLACES cards per offer, while the pool has other boons
@@ -440,19 +440,19 @@ const COLORS = {
   husk: '#b19a80', bonecaller: '#9a6ad8', brute: '#c46a4a', elite: '#ffb347', swarmer: '#e3d46a', hexer: '#62e39a',
   thrall: '#ff8a4a', stoker: '#ffd27a', flarecaster: '#ffc35a', bulwark: '#c9a98f',
   sporecap: '#b8e07a', lasher: '#5fcf86', stalker: '#7fe0cc',
-  thornroot: '#c9a35a', broodpod: '#b0d86a', thornpetal: '#f08aac', thornPart: '#d8f27a',   // 0.97.4: the Thornmother's parts; thornPart = their hit numbers
+  thornroot: '#c9a35a', broodpod: '#b0d86a', thornpetal: '#f08aac', thornPart: '#d8f27a',   // 0.97.04: the Thornmother's parts; thornPart = their hit numbers
   ui: '#ebe7ff', uiDim: '#8e88b4', uiPanel: 'rgba(18,13,34,0.92)', hp: '#ff4d5e',
 };
 
 // --- Cinderworks additions (kept apart so the crypt blocks above stay readable) ---------
-// The Kiln Colossus (Cinderworks boss), rebuilt in 0.97.2: a furnace you overload yourself.
+// The Kiln Colossus (Cinderworks boss), rebuilt in 0.97.02: a furnace you overload yourself.
 // Its front is armored; hits from behind (the valve side) fill its Pressure, and full Pressure
 // overheats it (a blast, then a long open-core window). Phase 1 it stands and turns; phase 2 it
 // tears loose and walks while Stokers run in to bleed its valves; phase 3 the shell cracks
 // (no armor, no Pressure) and lava creeps in from the walls. HP before the biome multiplier (x1.3);
 // damage before x1.2. Each attack lists the phases it is used in.
 CONFIG.kiln = {
-  hp: 4700, radius: 58, kbResist: 1, embers: 50,   // 0.97.2 (Maciej): ×1.3 = 6110, under the Thornmother (6400); bot fight length ≈ the old Kiln and the Thornmother
+  hp: 4700, radius: 58, kbResist: 1, embers: 50,   // 0.97.02 (Maciej): ×1.3 = 6110, under the Thornmother (6400); bot fight length ≈ the old Kiln and the Thornmother
   introTime: 2.0, phaseThresholds: [0.66, 0.33], phaseTransition: 1.8, phase3Speed: 1.2,
   idleTime: [0.6, 1.0], turnRate: [0.85, 1.45, 1.6],   // rad/s by phase: you can out-circle it in phase 1; later you dash past it
   armor: 0.6,   // damage taken from the front and sides in phases 1-2
@@ -479,7 +479,7 @@ Object.assign(CONFIG.enemies, {
     blastDelay: 0.6, blastRadius: 62, blastDamage: 14,          // death flare
     poolRadius: 44, poolLife: 3.0, poolDamage: 7,               // burning ground left behind
   },
-  // Stoker (0.97.2, the Kiln's phase 2): a Thrall with a valve key. Ignores you, runs to the Kiln's
+  // Stoker (0.97.02, the Kiln's phase 2): a Thrall with a valve key. Ignores you, runs to the Kiln's
   // back and bleeds its Pressure. Same death flare as a Thrall.
   stoker: {
     hp: 40, radius: 13, speed: 112, accel: 8, cost: 0, embers: 1, kbResist: 0.3, staggerTime: 0.3,
@@ -531,19 +531,19 @@ Object.assign(CONFIG.enemies, {
   },
 });
 
-// The Thornmother (Rootbound Vault boss), rebuilt in 0.97.4: her verb is targets and priorities.
+// The Thornmother (Rootbound Vault boss), rebuilt in 0.97.04: her verb is targets and priorities.
 // Phase 1 Rooted: three Anchor Roots hold her down (bark ×0.35 on the body); cut all three and she is
 // Uprooted (a ×2 window), then they grow back in another layout. Phase 2 Mother: she walks on her roots,
 // lashes, and lobs Brood Pods that hatch into Sporecaps unless broken (her own root lines break them too).
 // Phase 3 Heart Bloom: she plants and charges a pollen burst; break the 4 petals to stagger her, or dash
 // through the wave. HP before the biome multiplier (×1.6); damage before ×1.35.
 CONFIG.thorn = {
-  hp: 4000, radius: 50, kbResist: 1, embers: 60,   // 0.97.4: kept (6400 after ×1.6); the target is the old fight length (Maciej 51-62 s), difficulty from mechanics
+  hp: 4000, radius: 50, kbResist: 1, embers: 60,   // 0.97.04: kept (6400 after ×1.6); the target is the old fight length (Maciej 51-62 s), difficulty from mechanics
   introTime: 2.0, phaseThresholds: [0.66, 0.33], phaseTransition: 1.8, phase3Speed: 1.25,
   idleTime: [0.8, 1.3], turnRate: 1.2,
   bark: 0.35,   // phase 1: the body while rooted
   anchors: { sprout: 1.0, uproot: 0.5, uprootedTime: 6.0, uprootedMult: 2.0, reroot: 1.0,   // the roots themselves: CONFIG.enemies.thornroot
-    layouts: [[[470, 130], [955, 440], [325, 440]], [[330, 170], [950, 170], [640, 605]], [[380, 560], [900, 560], [810, 115]]] },   // 0.97.5 (Maciej): no root straight above her (her head hid it in side view)
+    layouts: [[[470, 130], [955, 440], [325, 440]], [[330, 170], [950, 170], [640, 605]], [[380, 560], [900, 560], [810, 115]]] },   // 0.97.05 (Maciej): no root straight above her (her head hid it in side view)
   roots: { phases: [1, 2, 3], windup: 0.95, active: 0.45, count: [3, 3, 4], spread: 0.42, length: 760, width: 26, damage: 16, cooldown: 5.5, secondWave: [false, false, true] },
   ring: { phases: [1, 2, 3], trigger: 110, windup: 0.7, radius: 150, damage: 18, knockback: 460, cooldown: 4 },
   seeds: { phases: [1], windup: 0.6, count: [4, 0, 0], spread: 190, interval: 0.15, flight: 1.0, radius: 46, damage: 12, arc: 200, cloud: { r: 52, life: 2.2, dmg: 6 }, cooldown: 7 },
@@ -553,7 +553,7 @@ CONFIG.thorn = {
   bloom: { phases: [3], first: 0.5, gap: 5.0, charge: 8.0, petals: 4, petalDist: 110, bodyMult: 0.5,
     baredTime: 5.0, baredMult: 1.5, burst: 0.5, waveSpeed: 560, waveThick: 20, waveDamage: 26 },   // waveThick: the hit band (dash i-frames 0.18 s cover it)
 };
-// Her parts (0.97.4): targets with HP, not foes (no Embers, no heal or on-kill effects, never pushed).
+// Her parts (0.97.04): targets with HP, not foes (no Embers, no heal or on-kill effects, never pushed).
 Object.assign(CONFIG.enemies, {
   thornroot: { hp: 160, radius: 22, speed: 0, kbResist: 1, embers: 0,   // Anchor Root (phase 1); the one you cut answers with a fan of root lines at you
     reply: { delay: 0.35, windup: 0.8, active: 0.45, count: 3, spread: 0.32, length: 760, damage: 14, cooldown: 3.0 } },
@@ -615,7 +615,7 @@ CONFIG.court = {
   duel: { shafts: 1, banner: 'A champion bars the way' },
 };
 
-// The Eclipsed King (biome 4 boss, the final duel, 0.97.1). A swordsman, not a fortress: he walks you down,
+// The Eclipsed King (biome 4 boss, the final duel, 0.97.01). A swordsman, not a fortress: he walks you down,
 // chains cuts with changing rhythm, reads your attacks with a parry stance (same tells as the Oathknight),
 // and closes distance with a lunge. Phase 2 (66%): the sun answers him (waves of light, pillars from the roof).
 // Phase 3 (33%): the eclipse - the hall darkens, returning moon crescents, and the Rend: he vanishes and cuts

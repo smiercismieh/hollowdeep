@@ -1,7 +1,7 @@
 // =====================================================================================
 // §16j THE THORNMOTHER — Rootbound Vault boss: AI, her parts, telegraphs (side-view art: 16l, 16s)
 // (numbers in CONFIG.thorn and CONFIG.enemies.thornroot / broodpod / thornpetal).
-// 0.97.4 rebuild: her verb is targets and priorities.
+// 0.97.04 rebuild: her verb is targets and priorities.
 //  F1 Rooted: three Anchor Roots hold her (bark ×0.35). The root you cut answers with a fan of root
 //     lines at you. All three cut = Uprooted (×2 window), then they grow back in another layout.
 //  F2 Mother: she walks on her roots, lashes up close and lobs Brood Pods that hatch into Sporecaps

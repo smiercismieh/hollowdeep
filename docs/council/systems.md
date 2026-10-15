@@ -10,7 +10,7 @@ oddzielenie walut o różnych rolach (meta vs. w runie); progi, które da się z
 **Czego nie znosi:** walut bez zlewu (Embery po 3 wygranych), inflacji (mnożnik Paktu × mnożnik bossa × kapliczka), cen „na oko”,
 nagród, które psują krzywą trudności (pionowa siła z meta zjada trudność Paktu 0), systemów nie do zmierzenia.
 
-**Na co patrzy w Hollowdeep:** dziś wygrana daje 1500–1700 Emberów (log Maćka, 13 runów 0.97.4–0.97.23), cały hub kosztuje 3845, więc
+**Na co patrzy w Hollowdeep:** dziś wygrana daje 1500–1700 Emberów (log Maćka, 13 runów 0.97.04–0.97.23), cały hub kosztuje 3845, więc
 hub wykupiony po ok. 2.5 wygranej. Pakt mnoży Embery ×(1 + 0.1 × poziom), max 28 → ×3.8. Liczy: ile runów do każdego progu,
 co się dzieje z Emberami po wykupieniu, czy nowa waluta w runie ma zlew i decyzję (wydać teraz vs. później), jak sklep wpływa na moc runu w porównaniu
 z drzwiami boona, czy nagrody za siatkę broń × Pakt nie dają mocy, która unieważnia Pakt.

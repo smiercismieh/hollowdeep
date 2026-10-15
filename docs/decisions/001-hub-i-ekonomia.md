@@ -95,7 +95,7 @@ Przeniesione do F (decyzja 002): bez wariantów broni nagrody byłyby puste (Agn
 
 ## Aneks (po E2): E3 wstrzymane, DO DECYZJI MAĆKA
 
-Przed kodem E3 sprawdziłem krzywę naiwnym replayem logów (17 runów z logiem 2: Maciej 0.97.7–0.97.23, kolega, kolega 2; te same trafienia × mnożnik biomu,
+Przed kodem E3 sprawdziłem krzywę naiwnym replayem logów (17 runów z logiem 2: Maciej 0.97.07–0.97.23, kolega, kolega 2; te same trafienia × mnożnik biomu,
 leczenie bez zmian, bez adaptacji gracza; policzone, model pesymistyczny):
 
 | Wariant (biomy 1–4) | Bow / Staff (7 runów): HP na wejściu do bossów | Blade (9 runów): ile replayów kończy się śmiercią |

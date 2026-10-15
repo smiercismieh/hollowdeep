@@ -77,7 +77,7 @@ const Save = {
 };
 // --- player settings (persisted inside the save) ---
 const FPS_CAPS = [0, 120, 60];   // 0.97.24: Settings > Frame cap (0 = off); applied as a whole divisor of the screen refresh (19_main)
-function defaultSettings() { return { volume: 1, shake: CONFIG.feel.screenshake, damageNumbers: CONFIG.feel.damageNumbers, muted: false, tips: true, seen: {}, fpsCap: 0 }; }   // 0.97.24: fpsCap 0 = off (FPS_CAPS)   // 0.97.19: tips (one-time notes for new players) and the ones already shown; kept in the settings so a progress reset does not show them again (0.97.7: no camera setting, side view only)
+function defaultSettings() { return { volume: 1, shake: CONFIG.feel.screenshake, damageNumbers: CONFIG.feel.damageNumbers, muted: false, tips: true, seen: {}, fpsCap: 0 }; }   // 0.97.24: fpsCap 0 = off (FPS_CAPS)   // 0.97.19: tips (one-time notes for new players) and the ones already shown; kept in the settings so a progress reset does not show them again (0.97.07: no camera setting, side view only)
 // 0.97.19 (Maciej): one-time tips for new players. A tip shows once (its id goes into settings.seen when it shows);
 // Settings has a switch for all tips and a button that shows them again. Panel tips (`panel: true`) sit on the floor
 // without pausing until the player leaves the room; 'swap' is the confirm panel on the first REPLACES pick.

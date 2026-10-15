@@ -110,7 +110,7 @@ function drawTip() {
 function drawSettings() {
   UI.buttons.length = 0;   // modal: nothing behind it reacts
   ctx.fillStyle = 'rgba(4,2,10,0.72)'; ctx.fillRect(0, 0, 1280, 720);
-  const x = 400, y = 76, w = 480, h = 572;   // 0.97.7: the view toggle is gone; 0.97.19: a row for tips; 0.97.24: frame cap; 0.97.43: fullscreen (76-648, on the floor)
+  const x = 400, y = 76, w = 480, h = 572;   // 0.97.07: the view toggle is gone; 0.97.19: a row for tips; 0.97.24: frame cap; 0.97.43: fullscreen (76-648, on the floor)
   roundRectPath(ctx, x, y, w, h, 16); ctx.fillStyle = 'rgba(18,13,34,0.97)'; ctx.fill();
   ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(95,243,255,0.45)'; ctx.stroke();
   titleText('Settings', 640, y + 46, 30, '#e9fdff', 'center');

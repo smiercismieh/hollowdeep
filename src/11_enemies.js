@@ -61,7 +61,7 @@ function updateEnemy(e, dt) {
   if (G.pactLevel && e.def.boss && echoOn(e)) updateEcho(e, dt);   // 0.97.32: Wrathful Lords III (11g)
   if (e.affixes) affixUpdate(e, dt);   // 0.97.23: Anointed (11f)
   e.def.update(e, dt);
-  if (e.def.boss || (G.duel && e.type === 'champion')) RunLog.bossTick(e);   // 0.97.6: states and phases for the log
+  if (e.def.boss || (G.duel && e.type === 'champion')) RunLog.bossTick(e);   // 0.97.06: states and phases for the log
   const kk = Math.exp(-10 * dt);
   e.kvx *= kk; e.kvy *= kk;
   e.x += (e.vx + e.kvx) * dt; e.y += (e.vy + e.kvy) * dt;
