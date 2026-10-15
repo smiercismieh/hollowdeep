@@ -14,6 +14,11 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 - [ ] Pierwszy Threshold po aktualizacji: panel „The Forge” (raz). Czy tłumaczy wystarczająco?
 - [ ] Hub: linia „Next goal” pod Descend – czy pomaga, czy przeszkadza?
 
+### Po logu Michała (0.97.39, 2026-10-15)
+- [ ] Michał: dlaczego porzucił Weekly po 20 s? Czy czuł przycięcia w biomach 2–4 (log: JS do 60 ms)? Jeśli tak, bench z Labu (`?lab=1`, Full bench) z jego komputera.
+- [ ] Michał: wygrana na Pakcie 4 i 8 zestawem, który uważa za „zerowy wzrost” (z Deadline rozumianym poprawnie: limit na cały biom). Log rozstrzygnie #104.
+- [ ] Ty: ile runów do wykupienia huba bez bramek (u Michała 5, z czego 3 dalej niż Warden).
+
 ### 0.97.36 – tura 2: Weekly Descent
 - [ ] Hub > Weekly: panel czytelny (broń, Pakt, zasady, pierwsze / najlepsze podejście)? Zagraj 2 podejścia: czy pierwsze komnaty, drzwi i oferty boonów są takie same?
 - [ ] Kolega na tym samym buildzie: czy ma ten sam tydzień (kod), te same sale i oferty? Porównajcie karty wyników (Copy result).
@@ -48,13 +53,11 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ### 0.97.30 – noc: Odłamki i Kuźnia (E2)
 - [ ] Kuźnia w każdym Threshold: czy wiadomo bez czytania, że to sklep (kowadło, napis, licznik Odłamków w HUD obok Emberów)? Czy otwieranie przez stanięcie na kowadle jest wygodne, a nie przypadkowe?
-- [ ] Ceny: ile kupujesz na Threshold (cel 1–2 rzeczy) i czy oszczędzasz na później (np. augment przed Kingiem)? Co kupujesz najczęściej, a czego nigdy? Log: `forge:<towar>`, niewydane `shardsLeft`.
 - [ ] Czy któryś towar jest zawsze najlepszy (np. Boon, Mend przy niskim HP)? Wtedy do zmiany cena albo waga.
 
 ### 0.97.29 – noc: hub zmieniający run (E1), reset save'a
 - [ ] Reset save'a (wersja 5): komunikat na tytule czytelny, 3 linie mieszczą się w ramce; rekordy Paktu (ramka w hubie) zostały.
 - [ ] Hub 3 × 4: czy kafelki są czytelne (mniejsze niż dotąd), czy „Win at Pact N to unlock” jasno mówi, co zrobić?
-- [ ] Ceny: ile runów do wykupienia całego huba (cel 5–8 runów dobrego gracza; dziś 2.4 wygranej)? Czy po 2–3 wygranych jest jeszcze na co zbierać?
 - [ ] Exile (po wygranej na Pakcie 4): przycisk Banish / klawisz B na wyborze boona, klik w kartę nowego boona. Czy banicja zmienia Twoje buildy (np. wyrzucenie pasywki, której nigdy nie bierzesz)?
 - [ ] Augury: czy częstsze augmenty (30–35%) czuć w runie?
 
@@ -229,6 +232,8 @@ Testowane równolegle z pracą nad kosturem maga (decyzja Maćka); wnioski z eks
 
 ## Sprawdzone
 
+- 0.97.30 ceny Kuźni (log Michała, 3 pełne runy): wydaje do ostatniego Odłamka (390 na run: 4 zakupy, ok. 1.3 na Threshold), najczęściej augment i boon, reroll jako reszta, nigdy Mend / Whetstone. Zostaje zawsze 112 = przychód biomu 4 (#106). Oszczędzania na Kinga nie było.
+- 0.97.29 tempo huba (log Michała): wszystko bez bramek + Augury po 5 runach (3 dalej niż Warden). Za szybko względem celu 5–8 runów na cały hub, jeśli bramki Paktu nic nie bronią (#104, #107).
 - 0.97.27 wygląd zabarwienia: Maciej „jest elegancko” (dokładne zabarwienie jak w 0.97.24).
 - 0.97.27 bench pełny (RTX 4080, 1440p, 238 Hz) vs 0.97.26: dokładne zabarwienie kosztuje na dużych ciałach: Kiln JS p95 1.5 → 11 ms, średnio 210 → 185 FPS, najgorsza sekunda 166 → 128; dwór JS p95 6 → 10, najgorsza sekunda 169 → 138; Frost crowd (9 zamrożonych małych) JS p95 2; King, Warden, Vault bez zmian. Nadal 0 klatek > 25 ms. Plik `playtests/2026-10-14-maciej-lab2.json`.
 - 0.97.26 bench pełny (RTX 4080, 2560×1440, 238 Hz, bez limitu, wersja z zabarwieniem z obrysu): wszystkie 6 scen 210–237 FPS, p95 4.5–8.5 ms, p99 8.5–13 ms, max 16.7–20.9 ms, 0 klatek > 25 ms, JS p95 ≤ 6 ms. Na tej karcie w benchu nie ma przycięć; skoki JS 33–41 ms z Kinga w 0.97.23 (gra człowieka) się nie powtórzyły.
