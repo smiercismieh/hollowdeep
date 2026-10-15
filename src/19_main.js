@@ -151,6 +151,7 @@ window.HD = {
   resultCard, resultHash, goalRows, goalBest, nextGoal,   // 0.97.33-34
   openForge, closeForge, buyWare, rollForgeStock, shardsForClear, enterRoom,   // 0.97.30
   forgeWareText, forgeWareValid, emberDropValue, AUG_BY_ID, BOON_BY_ID,   // 0.97.40
+  weaponBest, pactRecordText,   // 0.97.41
   Save, buyUpgrade, setWeapon, goHub, abandonRun, applyMeta, UPGRADES, Bot, UI, banishCard, upgradeOpen, pactBestWon,   // 0.97.29
   Pact, PACT, setPactRank, clearPact, pactLevel, pactUnlocked, RunLog,
   Lab, LAB_ON, LAB_STAGES, labStart, labBench, labTick, labRunsFor, labStageRoom, labReplayBuild, startGame,   // 0.97.26

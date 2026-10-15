@@ -14,6 +14,9 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 - [ ] Pierwszy Threshold po aktualizacji: panel „The Forge” (raz). Czy tłumaczy wystarczająco?
 - [ ] Hub: linia „Next goal” pod Descend – czy pomaga, czy przeszkadza?
 
+### 0.97.41 – rekord broni z wariantem
+- [ ] Hub (ramka Paktu) i ekran Paktu: „Staff best: Pact 8 · 17:38 · Glyphs”, gdy wygrana wariantem jest wyższa niż bazą. Podsumowanie: „New record for the Staff · Glyphs!”.
+
 ### 0.97.40 – Embery, Horde, poprawki Kuźni, opis Deadline
 - [ ] Embery: ile dostajesz za run (wygrana / śmierć późno) i czy drzwi z Emberami (40 + 8 na komnatę, np. 120 w 10. komnacie) zaczęły wygrywać z boonem albo max HP. Ile runów do wykupienia huba?
 - [ ] Horde: czy na Horde II–III Embery z komnat są mniej więcej takie same jak bez niej (a nie większe).
@@ -23,7 +26,7 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ### Po logu Michała (0.97.39, 2026-10-15)
 - [ ] Michał: dlaczego porzucił Weekly po 20 s? Czy czuł przycięcia w biomach 2–4 (log: JS do 60 ms)? Jeśli tak, bench z Labu (`?lab=1`, Full bench) z jego komputera.
-- [ ] Michał: wygrana na Pakcie 4 i 8 zestawem, który uważa za „zerowy wzrost” (z Deadline rozumianym poprawnie: limit na cały biom). Log rozstrzygnie #104.
+- [ ] Michał (albo Ty): Pakt 8 mieczem albo z Deadline 2+, żeby zobaczyć, gdzie Pakt zaczyna boleć.
 - [ ] Ty: ile runów do wykupienia huba bez bramek (u Michała 5, z czego 3 dalej niż Warden).
 
 ### 0.97.36 – tura 2: Weekly Descent
@@ -239,6 +242,7 @@ Testowane równolegle z pracą nad kosturem maga (decyzja Maćka); wnioski z eks
 
 ## Sprawdzone
 
+- Pakt 8 (log Michała, Staff · Glyphs): wygrany w 1. podejściu, 17:38, 274 obrażeń; modyfikatory komnat nie bolą, bramka Paktu 8 nie stawia oporu (#104).
 - 0.97.30 ceny Kuźni (log Michała, 3 pełne runy): wydaje do ostatniego Odłamka (390 na run: 4 zakupy, ok. 1.3 na Threshold), najczęściej augment i boon, reroll jako reszta, nigdy Mend / Whetstone. Zostaje zawsze 112 = przychód biomu 4 (#106). Oszczędzania na Kinga nie było.
 - 0.97.29 tempo huba (log Michała): wszystko bez bramek + Augury po 5 runach (3 dalej niż Warden). Za szybko względem celu 5–8 runów na cały hub, jeśli bramki Paktu nic nie bronią (#104, #107).
 - 0.97.27 wygląd zabarwienia: Maciej „jest elegancko” (dokładne zabarwienie jak w 0.97.24).

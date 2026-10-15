@@ -2,6 +2,10 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.41 (the weapon record includes its variant)
+- Pact (Maciej, Michał's Pact 8 win with Glyphs never showed): `weaponBest(w)` (07d) = the better of `best[w]` and its variant's `bestV` (level first, then time); the hub Pact box and the Pact screen use it and name the variant ("Pact 8 · 17:38 · Glyphs"). The summary says "New record for the Staff · Glyphs!" when the record was the variant's (`recVariant`). Storage unchanged; `Pact.offer` already kept the higher level over a faster lower one.
+- Regression: new check "pact records 0.97.41".
+
 ## 0.97.40 (Michał's playtest: Embers, Horde, Forge fixes, Deadline text; decision 005)
 - Embers (Maciej, decision 005): foes (not bosses) drop `CONFIG.run.killEmberMult` 0.6 of their Embers; Ember doors 20 + 4 -> 40 + 8 per chamber. `emberDropValue` (09_combat) scales after the existing draws and carries the fraction in `G.emberFrac`, so the run's `G.rng` is unchanged (the Pact 0 replay against 0.97.24 still matches; its trace has no Embers).
 - Horde (#103): the extra foes drop nothing (drop x 1 / (1 + wave budget)), so a bigger wave is no longer an Ember bonus.

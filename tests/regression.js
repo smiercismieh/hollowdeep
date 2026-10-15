@@ -142,6 +142,21 @@ const check = (name, ok, info) => {
     return r;
   });
   check('forge 0.97.40: stock rolled on the first opening, a ware that stopped fitting is rolled again, augment / temper cards show what they do, no Shards in the last biome; Embers: foes x killEmberMult without RNG, Horde extras drop nothing, bosses unchanged', Object.values(f40).every(v => v === true), f40);
+  // --- 0.97.41: a weapon's best victory includes its variant (level first, then time) ---
+  const rec41 = await page.evaluate(() => {
+    const r = {}; HD.Pact.reset(); const P = HD.Pact.data;
+    P.best.staff = { lv: 2, time: 1137, ranks: {}, v: 't', date: '' }; P.bestV.glyphs = { lv: 8, time: 1058.8, ranks: {}, v: 't', date: '' };
+    r.variantHigher = HD.weaponBest('staff').lv === 8 && /Pact 8 .* Glyphs/.test(HD.pactRecordText('staff'));
+    P.best.staff = { lv: 9, time: 2000, ranks: {}, v: 't', date: '' }; r.baseHigher = HD.weaponBest('staff').lv === 9 && !/Glyphs/.test(HD.pactRecordText('staff'));
+    P.best.staff = { lv: 8, time: 1000, ranks: {}, v: 't', date: '' }; r.tieTime = !HD.weaponBest('staff').variant;
+    delete P.best.staff; r.onlyVariant = HD.weaponBest('staff').variant === 'glyphs';
+    r.none = HD.pactRecordText('bow') === 'no victory yet';
+    // the record keeps the higher level even when a lower level was faster
+    r.levelFirst = HD.Pact.offer('blade', { lv: 2, time: 900, ranks: {} }) && HD.Pact.offer('blade', { lv: 8, time: 1500, ranks: {} }) && !HD.Pact.offer('blade', { lv: 2, time: 600, ranks: {} }) && P.best.blade.lv === 8;
+    HD.Pact.reset();
+    return r;
+  });
+  check('pact records 0.97.41: the weapon line shows its variant win when it is higher (level first, then time), a higher level always replaces a faster lower one', Object.values(rec41).every(v => v === true), rec41);
   // --- 0.97.31 (decision 002, F): weapon variants ---
   const vari = await page.evaluate(() => {
     const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1;

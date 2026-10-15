@@ -6,6 +6,7 @@ Techniczny opis zmian (po angielsku): `docs/CHANGELOG.md`. Lista do sprawdzenia 
 
 | Wersja | Temat |
 |---|---|
+| [0.97.41](v0.97.41.md) | Rekord broni w hubie i na ekranie Paktu uwzględnia wygraną wariantem |
 | [0.97.40](v0.97.40.md) | Embery z wrogów ×0.6, drzwi z Emberami 40 + 8, Horde bez Emberów, poprawki Kuźni, opis Deadline |
 | [0.97.39](v0.97.39.md) | Tura 2: Riposte nie paruje wybuchów wokół ciała bossów |
 | [0.97.38](v0.97.38.md) | Tura 2: bot kupuje w Kuźni i przywołuje strzały Volley (tylko pomiary) |

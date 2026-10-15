@@ -4,8 +4,8 @@
 // =====================================================================================
 const ROMAN = ['', 'I', 'II', 'III'];
 function pactRecordText(w) {
-  const b = Pact.data && Pact.data.best[w];
-  return b ? `Pact ${b.lv} · ${fmtTime(b.time)}` : 'no victory yet';
+  const b = weaponBest(w);   // 0.97.41: base or variant, whichever is higher (level first)
+  return b ? `Pact ${b.lv} · ${fmtTime(b.time)}${b.variant ? ' · ' + VARIANT_BY_ID[b.variant].name : ''}` : 'no victory yet';
 }
 // hub, under the weapons (replaces the Runs / Victories / Best box once the Pact is open)
 function drawPactBox(x, y, w, h) {
@@ -67,7 +67,7 @@ function drawPactScreen() {
     text('Goals ›', gx + 46, gy + 13, 12, '#ffe08a', 'center', '800');
     UI.buttons.push({ x: gx, y: gy, w: 92, h: 24, onClick: () => { G.goalsOpen = true; Sfx.play('ui'); } }); }
   PACT_WEAPONS.forEach((w, i) => {
-    const yy = U.row0 + 134 + i * 20, b = Pact.data && Pact.data.best[w];
+    const yy = U.row0 + 134 + i * 20, b = weaponBest(w);
     text(WEAPON_NAMES[w], sx, yy, 13, weaponUnlocked(w) ? COLORS.ui : COLORS.uiDim, 'left', '700');
     fitText(pactRecordText(w), sx + 64, yy, sw - 64, 13, b ? '#ffffff' : COLORS.uiDim, 'left', b ? '700' : '500');
   });

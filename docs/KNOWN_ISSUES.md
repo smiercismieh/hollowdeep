@@ -93,12 +93,14 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 98 | Weekly | Te same sale / oferty dla wszystkich tylko na tym samym buildzie i rulesecie. Skład fali zależy od żywych wrogów (limity strzelców), ataki bossów i krytyki są losowe dla każdego. Oszustwa (edycja pliku, localStorage) nie da się zablokować offline. | 0.97.36 | Ś |
 | 99 | Weekly | Broń tygodnia może być zablokowana w hubie (np. łuk bez Arsenal): w trybie tygodnia i tak jest dostępna. Wyniki tygodnia nie trafiają do statystyk huba (Runs / Victories). | 0.97.36 | N |
 | 100 | Bot | Bot nie paruje (Riposte bez RMB), stawia glify tam, gdzie celuje (nie na trasie wroga), a w Kuźni kupuje według stałej kolejności: jego wyniki z wariantami i Kuźnią są tylko orientacyjne. | 0.97.38 | N |
-| 104 | Pakt | (log Michała) Modyfikatory tylko komnat (Horde, Relentless) kosztują tyle samo punktów co Hard Hits, a nie dotykają bossów; dla łuku / kostura (komnaty bez obrażeń) prawie nic nie kosztują, więc bramki Paktu 4 / 8 w hubie mogą nic nie bronić. Niesprawdzone powyżej Paktu 2. | 0.97.29 | Ś |
+| 104 | Pakt | (log Michała) Modyfikatory tylko komnat (Horde, Relentless) kosztują tyle samo punktów co Hard Hits, a nie dotykają bossów; dla łuku / kostura (komnaty bez obrażeń) prawie nic nie kosztują. Potwierdzone: Michał wygrał Pakt 8 (HH2, Rel2, Horde3, Drought1) kosturem z Glyphs w 1. podejściu, szybciej niż Pakt 0. Bramki 4 / 8 nie bronią. Mnożnik ×1.8 dał ok. 3 500 Emberów z jednego runu. DO DECYZJI. | 0.97.29 | Ś |
+| 109 | Pakt | Siatka celów (Goals) dalej pokazuje bazę i wariant osobno (świadomie); rekord broni w hubie to lepszy z nich. | 0.97.41 | N |
 | 107 | Ekonomia | (log Michała) Hub bez bramek (3930) + Augury wykupiony po 5 runach (3 doszły dalej niż Warden); śmierć na Kingu daje 82% Emberów wygranej (kapliczki). 0.97.40 zmienia przychód (×0.6 z wrogów, drzwi 40 + 8), ale liczby zgadnięte; bot: średnio ok. −9%, zależnie od liczby drzwi z Emberami. Po wykupieniu huba Embery dalej nie mają zlewu. | 0.97.29 | Ś |
 | 108 | Kuźnia | Augment „Mend” (Vitality) ma tę samą nazwę co towar Mend w Kuźni. | 0.97.30 | N |
 
 ## Naprawione
 
+- 0.97.41: hub i ekran Paktu pokazywały tylko rekord bazowej broni; wygrana wariantem (Michał: Pakt 8 z Glyphs) się nie wyświetlała. Teraz lepszy z obu (poziom, potem czas), z nazwą wariantu.
 - 0.97.40: #101 karty augmentu i tempera w Kuźni bez opisu działania; #102 „No longer fits” (oferta losowana przy wejściu do Threshold); #103 Horde dokładała Emberów; #105 opis Deadline czytany jako limit na komnatę; #106 Odłamki z biomu 4 zawsze przepadały.
 - 0.97.39: część #90: Riposte parował wybuchy wokół ciała bossów i Brute’a (tupnięcie, skok, wydech, pierścień, obrót, uderzenie); teraz są nieparowalne.
 - 0.97.35: Lords III (0.97.32): King wchodził w gardę / ripostę w trakcie echa korzeni; linie korzeni chowały się za kolumnami dworu.

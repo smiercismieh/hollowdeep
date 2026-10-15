@@ -82,6 +82,15 @@ const Pact = {
 const pactLevelOf = ranks => PACT.reduce((s, m) => s + (ranks[m.id] || 0) * m.cost, 0);
 const PACT_MAX = PACT.reduce((s, m) => s + m.max * m.cost, 0);
 // The Pact opens after the first victory (any weapon); a record from an earlier save counts too.
+// 0.97.41 (Maciej: a Pact 8 win with Glyphs never showed): the weapon's best victory is the better of its base record and its
+// variant's (bestV), higher Pact level first, then the faster time; a variant record carries `variant` (its id) for the label.
+function weaponBest(w) {
+  if (!Pact.data) return null;
+  const b = Pact.data.best[w] || null, V = variantOf(w), bv = V && (Pact.data.bestV || {})[V.id];
+  if (!bv) return b;
+  if (!b || bv.lv > b.lv || (bv.lv === b.lv && bv.time < b.time)) return Object.assign({ variant: V.id }, bv);
+  return b;
+}
 function pactUnlocked() { return !!(Save.data && Save.data.stats.wins > 0) || !!(Pact.data && Object.keys(Pact.data.best).length); }
 function pactRank(id) { return (Pact.data && Pact.data.ranks[id]) || 0; }
 function pactLevel() { return Pact.data ? pactLevelOf(Pact.data.ranks) : 0; }

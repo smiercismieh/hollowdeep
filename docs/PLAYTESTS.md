@@ -5,6 +5,7 @@ Surowe eksporty logów (od 0.97.20): folder `playtests/` w folderze projektu. Cz
 
 | Wersja | Broń / meta | Wynik | Czas | Bossowie | Uwagi |
 |---|---|---|---|---|---|
+| 0.97.39 (Michał) | **Staff · Glyphs**, **Pakt 8** (Hard Hits 2, Relentless 2, Horde 3, Drought 1); hub prawie cały | **wygrana 24/24** (1. podejście), rekord | 17:38 | Warden 1:23, Kiln 0:44, Thornmother 0:46, King 0:58 | Obrażenia 274 (komnaty 117, Warden i Thornmother 0, King 105). Szybciej niż Pakt 2 (18:57) i Pakt 0 (21:47). Glify: 193 postawione, 173 wybuchy. Embery 1944 ×1.8 (+1555 z Paktu, ok. 3 500 do banku). Kuźnia: 2× augment, reroll, whetstone. Rekord zapisał się tylko w `bestV` (Glyphs), więc hub pokazywał „Pakt 2” (naprawione w 0.97.41). Plik `playtests/2026-10-15-michal-2.json`. |
 | 0.97.39 (Michał) | **Staff**, **Pakt 2 (Horde 2)**; Vigor 3, Might 3, Swiftness 1, Quick Dash 2, Fortune 2, Second Chance, Shard Purse 2, Arsenal, Sorcery | **wygrana 24/24**, rekord | 18:57 | Warden 0:51, Kiln 1:00, Thornmother 0:54, King 1:11 | Obrażenia 261 (komnaty 55, biomy 1–2: 0). 499 zabójstw (Pakt 0 kosturem: 422). Embery 2267 (+453 z Paktu). Kuźnia: 2× augment, boon, reroll; zostało 112 Odłamków (cały przychód biomu 4). Glyphs odblokowane. |
 | 0.97.39 (Michał) | **Staff**, Pakt 0; Vigor 3, Might 3, Swiftness 1, Quick Dash 1, Fortune 1, Sorcery | **wygrana 24/24** | 21:47 | Warden 1:06, Kiln 1:12, Thornmother 1:46, King 3:15 | Obrażenia 397 (komnaty 66). Embery 1652. Kuźnia: boon, temper, augment, reroll (390 Odłamków co do jednego). 11 augmentów, Epic 1. |
 | 0.97.39 (Michał) | **Blade**, Might 1 | śmierć, **King** (bossowi zostało 52%) | 25:06 | Warden 1:14, Kiln 1:33, Thornmother 2:05, King 1:46 (śmierć) | King: seria 206 z 235. Obrażenia 885. Embery 1348 (1239 zabezpieczone w kapliczkach): śmierć na Kingu dała 82% tego, co wygrana kosturem. Kuźnia: temper, augment, reroll, boon. |
@@ -60,6 +61,13 @@ Surowe eksporty logów (od 0.97.20): folder `playtests/` w folderze projektu. Cz
 | 0.61 | debug do Cinderworks | – | – | – | Fontanna nie wyglądała na fontannę; przeszkody słabo widoczne (oba poprawione). |
 | 0.5 | Bow z ulepszeniami | wygrana (stary run 8 komnat) | 4:30 | Warden 0:48 | Po kilku ulepszeniach biom 1 był za łatwy, stąd biom 2. |
 | 0.5 | Blade | wygrana (8 komnat) | 8–9 min | Warden ok. 1:00–1:37 | Najchętniej wybierane boony: obrażenia, obrażenia z dasha, podpalenie, HP za zabójstwo. |
+
+## Wnioski z logu 0.97.39 (Michał, Pakt 8 kosturem z Glyphs, 2026-10-15)
+
+- **Przewidywanie Michała się sprawdziło (n = 1):** Pakt 8 zestawem Hard Hits 2 / Relentless 2 / Horde 3 / Drought 1 wygrany w pierwszym podejściu, szybciej i z podobnymi obrażeniami jak Pakt 0 i 2. Modyfikatory komnat nic mu nie zrobiły (komnaty 117 obrażeń przy max HP 180–311), bossowie zadali 157. Bramka Wider Stock (Pakt 8) nie stawia oporu dobremu graczowi z kosturem (#104 potwierdzony dla kostura; dla miecza dalej brak danych).
+- **Mnożnik Paktu ×1.8 to dziś największe źródło Emberów:** z jednego runu ok. 3 500 do banku (1944 × 1.8). Po 0.97.40 (×0.6 z wrogów) mniej, ale mnożnik dalej rośnie liniowo z poziomem. Pakiet Tomasza (0.03 na punkt) wraca jako realna opcja.
+- **Glyphs:** 193 glify w runie (ok. 11 na minutę), Warden i Thornmother bez obrażeń. Za mało danych, żeby powiedzieć, czy to wariant za mocny, czy kostur.
+- Hub i ekran Paktu nie pokazywały wygranej na Pakcie 8, bo zapisała się jako rekord wariantu (błąd wyświetlania, 0.97.41). Porównanie rekordów już wcześniej szło najpierw po poziomie, potem po czasie.
 
 ## Wnioski z logu 0.97.39 (Michał: 6 runów na gałęzi nocnej, 2026-10-15)
 
