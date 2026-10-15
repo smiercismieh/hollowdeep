@@ -70,6 +70,9 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   or a file over 2 MB except `dist/` builds.
 - **Decisions stay his:** autonomy covers implementing what he decided or asked for and fixing clear bugs. Anything the docs mark
   DO DECYZJI MAĆKA, balance directions and new systems are proposed (decision file, question), not built on `main`.
+- **His local edits (Maciej, 2026-10-15):** no git access from a session to his PC for now; when he changes something in the folder
+  himself (with a session's help), the session gives him the exact Git Bash commands to commit and push it (`git add`, `git status --short`,
+  `git commit -m "..."`, `git push`), and the next session fetches before working. `aktualizuj.bat` refuses to run while such changes are uncommitted.
 - **Report:** every build report ends with the commit hash and "kliknij `aktualizuj.bat`", instead of git commands for him.
   If the push failed, say so and give him the commands instead.
 
