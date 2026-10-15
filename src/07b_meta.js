@@ -178,7 +178,7 @@ function bankAtShrine() {
   Save.data.embers += b; Save.data.stats.totalEmbers += b; Save.write();
   G.embersShrine += b; G.runEmbers = 0;
   RunLog.shrine(n);
-  toast(b > n ? `${n} Embers banked, ×${pactEmberMultOf(G.pactLevel).toFixed(1)} by the Pact: ${b}. Safe now.` : `${n} Embers banked. They are safe now.`); Sfx.play('buy');
+  toast(b > n ? `${n} Embers banked, ×${pactMultText(G.pactLevel)} by the Pact: ${b}. Safe now.` : `${n} Embers banked. They are safe now.`); Sfx.play('buy');
 }
 // After a boss falls: whatever you still carry grows.
 function applyBossEmberBonus() {

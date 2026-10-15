@@ -17,5 +17,5 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.41';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.42';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 

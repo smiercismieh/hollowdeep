@@ -377,7 +377,7 @@ const CONFIG = {
   // Unlocked by the first victory; ranks and per-weapon records live in their own storage key (07d_pact.js).
   pact: {
     key: 'hollowdeep.pact.v1',
-    emberPerPoint: 0.10,   // Embers banked x (1 + this x level), at the shrine and at the end of a run
+    emberPerPoint: 0.05,   // Embers banked x (1 + this x level), at the shrine and at the end of a run; 0.97.42 (Maciej): 0.10 -> 0.05 (Pact 8 gave ~3500 Embers in one run)
     hardHits: { dmg: [0.10, 0.20, 0.35] },   // foes and bosses deal this much more damage
     relentless: { rec: [0.8, 0.65, 0.5] },   // foes (not bosses): recovery after an attack and the pause before the next one x this; wind-ups unchanged
     horde: { budget: [0.20, 0.35, 0.50], overlapExtra: [0, 0, 2] },   // wave budget +x; rank 3: the next wave comes with 2 more foes still standing

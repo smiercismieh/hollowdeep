@@ -14,6 +14,9 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 - [ ] Pierwszy Threshold po aktualizacji: panel „The Forge” (raz). Czy tłumaczy wystarczająco?
 - [ ] Hub: linia „Next goal” pod Descend – czy pomaga, czy przeszkadza?
 
+### 0.97.42 – mnożnik Emberów Paktu 0.05
+- [ ] Hub i ekran Paktu: „Embers ×1.4” przy Pakcie 8, „×1.05” przy Pakcie 1. Czy z niższym mnożnikiem nadal chce się podnosić Pakt (czy rekord / cele wystarczą jako powód)?
+
 ### 0.97.41 – rekord broni z wariantem
 - [ ] Hub (ramka Paktu) i ekran Paktu: „Staff best: Pact 8 · 17:38 · Glyphs”, gdy wygrana wariantem jest wyższa niż bazą. Podsumowanie: „New record for the Staff · Glyphs!”.
 

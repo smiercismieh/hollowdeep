@@ -16,7 +16,7 @@ function drawPactBox(x, y, w, h) {
   text('THE PACT', x + 16, y + 18, 11, '#ff9a8a', 'left', '800');
   text(`Runs ${D.stats.runs} · Victories ${D.stats.wins}`, x + w - 16, y + 18, 11, COLORS.uiDim, 'right', '700');
   titleText(String(lv), x + 34, y + 54, 32, lv ? '#ffd6cc' : COLORS.ui, 'center');
-  text(lv ? `Embers ×${pactEmberMultOf(lv).toFixed(1)}` : 'the plain game', x + 70, y + 43, 13, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
+  text(lv ? `Embers ×${pactMultText(lv)}` : 'the plain game', x + 70, y + 43, 13, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
   fitText(`${WEAPON_NAMES[D.weapon] || 'Blade'} best: ${pactRecordText(D.weapon)}`, x + 70, y + 62, w - 86 - 70, 12, COLORS.ui, 'left', '600');
   text(over ? 'Set the Pact ›' : 'Set ›', x + w - 16, y + 62, 11, over ? '#ffd6cc' : COLORS.uiDim, 'right', '700');
 }
@@ -60,7 +60,7 @@ function drawPactScreen() {
   text('PACT LEVEL', sx, U.row0 + 6, 11, '#ff9a8a', 'left', '800');
   titleText(String(lv), sx, U.row0 + 52, 44, lv ? '#ffe0d8' : COLORS.ui, 'left');
   text(`of ${PACT_MAX}`, sx + measureW(String(lv), 44, '700') + 14, U.row0 + 50, 13, COLORS.uiDim, 'left', '600');
-  text(lv ? `Embers banked ×${pactEmberMultOf(lv).toFixed(1)}` : 'Level 0: the plain game', sx, U.row0 + 78, 14, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
+  text(lv ? `Embers banked ×${pactMultText(lv)}` : 'Level 0: the plain game', sx, U.row0 + 78, 14, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
   text('BEST VICTORY PER WEAPON', sx, U.row0 + 112, 11, '#ff9a8a', 'left', '800');
   { const gx = sx + sw - 92, gy = U.row0 + 100, gov = Input.mouseX >= gx && Input.mouseX <= gx + 92 && Input.mouseY >= gy && Input.mouseY <= gy + 24;   // 0.97.34: the goals grid (17h)
     roundRectPath(ctx, gx, gy, 92, 24, 7); ctx.fillStyle = gov ? 'rgba(255,224,138,0.22)' : 'rgba(255,224,138,0.10)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,224,138,0.75)'; ctx.stroke();

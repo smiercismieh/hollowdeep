@@ -2,6 +2,11 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.42 (Pact Ember multiplier 0.10 -> 0.05)
+- Pact (Maciej, between Tomasz's 0.03 and 0.10): `CONFIG.pact.emberPerPoint` 0.05, so Pact 8 banks ×1.4 (was ×1.8), Pact 30 ×2.5 (was ×4). Michał's Pact 8 run: about 3 500 -> 2 720 banked (before the 0.97.40 drop cut).
+- Display: `pactMultText` (two decimals, trailing zeros cut: ×1.05, ×1.4) in the hub Pact box, the Pact screen, the shrine toast and the summary; one decimal hid the 0.05 steps.
+- Weekly `ruleset` unchanged (the Weekly banks nothing). Regression: the Pact Embers check reads the multiplier from CONFIG.
+
 ## 0.97.41 (the weapon record includes its variant)
 - Pact (Maciej, Michał's Pact 8 win with Glyphs never showed): `weaponBest(w)` (07d) = the better of `best[w]` and its variant's `bestV` (level first, then time); the hub Pact box and the Pact screen use it and name the variant ("Pact 8 · 17:38 · Glyphs"). The summary says "New record for the Staff · Glyphs!" when the record was the variant's (`recVariant`). Storage unchanged; `Pact.offer` already kept the higher level over a faster lower one.
 - Regression: new check "pact records 0.97.41".

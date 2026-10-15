@@ -33,3 +33,7 @@ Skalowanie po dotychczasowych losowaniach (`emberDropValue`, ułamek w `G.emberF
 ## Jak cofnąć
 
 `killEmberMult` 1, `embersBonusBase` 20, `embersBonusPerChamber` 4; Horde: usunąć dzielnik w `emberDropValue`.
+
+## Aneks (0.97.42): mnożnik Emberów Paktu
+
+Po wygranej Michała na Pakcie 8 (×1.8, ok. 3 500 Emberów z jednego runu) Maciej wybrał wariant pośredni między 0.10 a propozycją Tomasza (0.03): **0.05 na punkt** (Pakt 8 ×1.4, Pakt 30 ×2.5). Boss ×1.35 tylko na Embery z biomu (druga część pakietu Tomasza) bez zmian.

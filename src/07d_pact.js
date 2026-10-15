@@ -102,6 +102,7 @@ function setPactRank(id, r) {
 }
 function clearPact() { if (Pact.data) { Pact.data.ranks = {}; Pact.write(); } }
 const pactEmberMultOf = lv => 1 + CONFIG.pact.emberPerPoint * lv;
+const pactMultText = lv => String(+pactEmberMultOf(lv).toFixed(2));   // 0.97.42: ×1.05, ×1.4 (one decimal hid the 0.05 steps)
 
 // --- in a run: newRun copies the chosen ranks into G.pact (locked Pact = all 0) -------------
 function pactBeginRun() {

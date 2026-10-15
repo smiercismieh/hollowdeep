@@ -1309,9 +1309,9 @@ const check = (name, ok, info) => {
     wd.hp = wd.maxHp * 0.74; onBossDamaged(wd); const ph2 = wd.phase === 2;
     HD.step(120); wd.state = 'recover'; wd.t = 0; wd.recoverT = 1.2; let rn = 0; while (wd.state === 'recover' && rn < 200) { HD.step(1); rn++; }
     r.lords = ph2 && rn < 60 && rn > 40;
-    // Embers: x(1 + 0.1 x level) at the shrine and at the end
+    // Embers: x(1 + emberPerPoint x level) at the shrine and at the end (0.97.42: 0.05)
     run({ hardHits: 3, relentless: 2 }); G.runEmbers = 100; G.combatCleared = 6; enterRoom({ kind: 'interlude' }); const bank0 = HD.Save.data.embers; bankAtShrine();
-    r.embers = HD.Save.data.embers - bank0 === Math.round(100 * 1.5) && G.embersPact === 50;
+    r.embers = HD.Save.data.embers - bank0 === Math.round(100 * pactEmberMultOf(G.pactLevel)) && G.embersPact === Math.round(100 * pactEmberMultOf(G.pactLevel)) - 100 && G.pactLevel === 5 && pactEmberMultOf(5) === 1 + 5 * HD.CONFIG.pact.emberPerPoint && pactMultText(5) === '1.25';   // 0.97.42: from CONFIG (0.05 per level)
     // records: a victory at a higher level (or faster at the same level) replaces the weapon's record; the bot never sets one
     run({ horde: 1 }, 43, 'bow'); G.runTime = 1000; bankRun(true); const r1 = HD.Pact.data.best.bow && HD.Pact.data.best.bow.lv === 1 && G.pactRecord;
     HD.Save.data.stats.wins = 1; HD.setPactRank('horde', 1); HD.setWeapon('bow'); HD.newRun(44); G.state = 'play'; G.runTime = 1200; bankRun(true); const slower = HD.Pact.data.best.bow.time === 1000 && !G.pactRecord;

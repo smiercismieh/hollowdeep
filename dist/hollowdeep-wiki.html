@@ -171,7 +171,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.41';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.42';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -552,7 +552,7 @@ const CONFIG = {
   // Unlocked by the first victory; ranks and per-weapon records live in their own storage key (07d_pact.js).
   pact: {
     key: 'hollowdeep.pact.v1',
-    emberPerPoint: 0.10,   // Embers banked x (1 + this x level), at the shrine and at the end of a run
+    emberPerPoint: 0.05,   // Embers banked x (1 + this x level), at the shrine and at the end of a run; 0.97.42 (Maciej): 0.10 -> 0.05 (Pact 8 gave ~3500 Embers in one run)
     hardHits: { dmg: [0.10, 0.20, 0.35] },   // foes and bosses deal this much more damage
     relentless: { rec: [0.8, 0.65, 0.5] },   // foes (not bosses): recovery after an attack and the pause before the next one x this; wind-ups unchanged
     horde: { budget: [0.20, 0.35, 0.50], overlapExtra: [0, 0, 2] },   // wave budget +x; rank 3: the next wave comes with 2 more foes still standing
@@ -1501,7 +1501,7 @@ function bankAtShrine() {
   Save.data.embers += b; Save.data.stats.totalEmbers += b; Save.write();
   G.embersShrine += b; G.runEmbers = 0;
   RunLog.shrine(n);
-  toast(b > n ? `${n} Embers banked, ×${pactEmberMultOf(G.pactLevel).toFixed(1)} by the Pact: ${b}. Safe now.` : `${n} Embers banked. They are safe now.`); Sfx.play('buy');
+  toast(b > n ? `${n} Embers banked, ×${pactMultText(G.pactLevel)} by the Pact: ${b}. Safe now.` : `${n} Embers banked. They are safe now.`); Sfx.play('buy');
 }
 // After a boss falls: whatever you still carry grows.
 function applyBossEmberBonus() {
@@ -1877,6 +1877,7 @@ function setPactRank(id, r) {
 }
 function clearPact() { if (Pact.data) { Pact.data.ranks = {}; Pact.write(); } }
 const pactEmberMultOf = lv => 1 + CONFIG.pact.emberPerPoint * lv;
+const pactMultText = lv => String(+pactEmberMultOf(lv).toFixed(2));   // 0.97.42: ×1.05, ×1.4 (one decimal hid the 0.05 steps)
 
 // --- in a run: newRun copies the chosen ranks into G.pact (locked Pact = all 0) -------------
 function pactBeginRun() {
@@ -14492,8 +14493,8 @@ function drawSummary() {
   text(sm.victory || !sm.lost ? `${shrineTxt}${sm.kept} carried Embers banked  ·  ${sm.bank} in the bank`
     : `${shrineTxt}${sm.kept} of ${sm.kept + sm.lost} carried Embers kept, ${sm.lost} lost  ·  ${sm.bank} in the bank`, 640, 322, 12, '#ffc56b', 'center', '600');
   let pd = sm.pactLevel ? 12 : 0;   // 0.97.23: one more line for the Pact
-  if (sm.pactLevel) fitText(sm.pactRecord ? `Pact ${sm.pactLevel}  ·  Embers ×${pactEmberMultOf(sm.pactLevel).toFixed(1)} (+${sm.pactEmbers})  ·  New record for the ${WEAPON_NAMES[sm.weapon]}${sm.recVariant ? ' · ' + VARIANT_BY_ID[sm.recVariant].name : ''}!`
-    : `Pact ${sm.pactLevel}  ·  Embers ×${pactEmberMultOf(sm.pactLevel).toFixed(1)} (+${sm.pactEmbers})`, 640, 340, 1000, 12, sm.pactRecord ? '#ffe08a' : '#ffb8ad', 'center', '700');
+  if (sm.pactLevel) fitText(sm.pactRecord ? `Pact ${sm.pactLevel}  ·  Embers ×${pactMultText(sm.pactLevel)} (+${sm.pactEmbers})  ·  New record for the ${WEAPON_NAMES[sm.weapon]}${sm.recVariant ? ' · ' + VARIANT_BY_ID[sm.recVariant].name : ''}!`
+    : `Pact ${sm.pactLevel}  ·  Embers ×${pactMultText(sm.pactLevel)} (+${sm.pactEmbers})`, 640, 340, 1000, 12, sm.pactRecord ? '#ffe08a' : '#ffb8ad', 'center', '700');
   else if (sm.victory && Save.data.stats.wins === 1) text('The Pact is open: set it in the hub before the next descent.', 640, 340, 12, '#ffe08a', 'center', '700');
   if (sm.variantNew || sm.variantFirst) text(sm.variantNew ? `${VARIANT_BY_ID[sm.variantNew].name} unlocked: pick it on the ${WEAPON_NAMES[sm.weapon]} card in the hub.` : `First victory with ${VARIANT_BY_ID[sm.variant].name}: its crest is on the ${WEAPON_NAMES[sm.weapon]} card.`, 640, 340 + pd, 12, '#ffe08a', 'center', '700');   // 0.97.31
   if (sm.variantNew || sm.variantFirst) pd += 14;
@@ -14572,7 +14573,7 @@ function drawPactBox(x, y, w, h) {
   text('THE PACT', x + 16, y + 18, 11, '#ff9a8a', 'left', '800');
   text(`Runs ${D.stats.runs} · Victories ${D.stats.wins}`, x + w - 16, y + 18, 11, COLORS.uiDim, 'right', '700');
   titleText(String(lv), x + 34, y + 54, 32, lv ? '#ffd6cc' : COLORS.ui, 'center');
-  text(lv ? `Embers ×${pactEmberMultOf(lv).toFixed(1)}` : 'the plain game', x + 70, y + 43, 13, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
+  text(lv ? `Embers ×${pactMultText(lv)}` : 'the plain game', x + 70, y + 43, 13, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
   fitText(`${WEAPON_NAMES[D.weapon] || 'Blade'} best: ${pactRecordText(D.weapon)}`, x + 70, y + 62, w - 86 - 70, 12, COLORS.ui, 'left', '600');
   text(over ? 'Set the Pact ›' : 'Set ›', x + w - 16, y + 62, 11, over ? '#ffd6cc' : COLORS.uiDim, 'right', '700');
 }
@@ -14616,7 +14617,7 @@ function drawPactScreen() {
   text('PACT LEVEL', sx, U.row0 + 6, 11, '#ff9a8a', 'left', '800');
   titleText(String(lv), sx, U.row0 + 52, 44, lv ? '#ffe0d8' : COLORS.ui, 'left');
   text(`of ${PACT_MAX}`, sx + measureW(String(lv), 44, '700') + 14, U.row0 + 50, 13, COLORS.uiDim, 'left', '600');
-  text(lv ? `Embers banked ×${pactEmberMultOf(lv).toFixed(1)}` : 'Level 0: the plain game', sx, U.row0 + 78, 14, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
+  text(lv ? `Embers banked ×${pactMultText(lv)}` : 'Level 0: the plain game', sx, U.row0 + 78, 14, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
   text('BEST VICTORY PER WEAPON', sx, U.row0 + 112, 11, '#ff9a8a', 'left', '800');
   { const gx = sx + sw - 92, gy = U.row0 + 100, gov = Input.mouseX >= gx && Input.mouseX <= gx + 92 && Input.mouseY >= gy && Input.mouseY <= gy + 24;   // 0.97.34: the goals grid (17h)
     roundRectPath(ctx, gx, gy, 92, 24, 7); ctx.fillStyle = gov ? 'rgba(255,224,138,0.22)' : 'rgba(255,224,138,0.10)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,224,138,0.75)'; ctx.stroke();
