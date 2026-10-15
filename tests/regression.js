@@ -1457,6 +1457,27 @@ const check = (name, ok, info) => {
   });
   check('menus: buttons on the floor or the bottom wall strip (title, hub, Pact, pause, boon pick, death)', Object.values(menus).every(v => v.startsWith('0/') && !v.endsWith('/0')), menus);
 
+  // --- 0.97.47 (Maciej): the run summary: one column, no overlapping lines, a gap above New Run, Copy result on the wall strip ---
+  const sumL = await page.evaluate(() => {
+    const G = HD.G, F = HD.CONFIG.arena.floor, out = {}; HD.newRun(5); G.state = 'play';
+    const ids = HD.BOONS.map(b => b.id);
+    for (const [name, nb, extra] of [['win', 14, true], ['long', 26, true], ['death', 3, false]]) {
+      G.boons = ids.slice(0, nb).map(id => ({ id, rarity: 0, mult: 1 }));
+      G.bossTimes = extra ? [55, 100, 87, 139] : [];
+      const sm = makeSummary(extra); Object.assign(sm, extra ? { pactLevel: 8, pactEmbers: 137, pactRecord: true, variantNew: 'riposte', shrine: 400 } : {});
+      G.summary = sm; G.state = extra ? 'complete' : 'dead'; G.deathT = 3; HD.renderOnce();
+      const L = summaryLayout(sm), lastBoon = L.boons[L.boons.length - 1] + L.size / 2;
+      const ys = [L.sub, L.bosses, L.stats, L.stats + 70, ...L.info.map(l => l.y), L.boonLabel].filter(v => v !== null);
+      const btn = HD.UI.buttons.map(b => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
+      out[name] = { gapAbove: L.again - lastBoon, rowsOk: ys.every((v, i) => i === 0 || v - ys[i - 1] >= 18), hint: L.hint <= F.y1 - 8, title: L.title >= F.y0 + 30,
+        buttons: btn.length === 3 && btn.every(b => (b.x >= F.x0 && b.x + b.w <= F.x1 && b.y >= F.y0 && b.y + b.h <= F.y1) || (b.y >= F.y1 + 5 && b.y + b.h <= 715)) };
+    }
+    G.summary = null; HD.quitToTitle();
+    return out;
+  });
+  check('summary 0.97.47: lines never overlap, ≥ 24 px between the boons and New Run, buttons on the floor / Copy result on the wall strip',
+    Object.values(sumL).every(o => o.gapAbove >= 24 && o.rowsOk && o.hint && o.title && o.buttons), sumL);
+
   // --- HUD (0.88): one row in the bottom wall, boons from the centre, outside click closes the box ----
   await page.evaluate(() => { const G = HD.G; HD.Save.reset(); HD.newRun(7); G.state = 'play'; HD.setGod(true); HD.setBot(false);
     G.boons = HD.BOONS.filter(b => !b.combo).slice(0, 15).map((b, i) => ({ id: b.id, rarity: i % 3, mult: 1 })); recalcStats();

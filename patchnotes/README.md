@@ -6,6 +6,7 @@ Techniczny opis zmian (po angielsku): `docs/CHANGELOG.md`. Lista do sprawdzenia 
 
 | Wersja | Temat |
 |---|---|
+| [0.97.47](v0.97.47.md) | Ekran po runie: linie się nie nakładają, odstęp nad New Run, Copy result na dolnym pasku |
 | [0.97.46](v0.97.46.md) | Zapis runu przy wejściu do pokoju: Continue / Abandon po zamknięciu karty |
 | [0.97.45](v0.97.45.md) | Numeracja wersji z dwucyfrową poprawką (0.97.00–0.97.09 przemianowane) |
 | [0.97.44](v0.97.44.md) | Esc z pełnego ekranu pauzuje; porządki przed merge'em nocy |

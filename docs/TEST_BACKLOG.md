@@ -4,6 +4,11 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
+### 0.97.47 – ekran po runie
+- [ ] Wygrana na Pakcie z rekordem (i odblokowaniem wariantu, jeśli się trafi): czy nic na siebie nie wchodzi, czy czasy bossów czytelne w osobnej linii?
+- [ ] Śmierć: czy układ wygląda dobrze także z mniejszą liczbą linii?
+- [ ] Copy result na dolnym pasku (i klawisz C): czy w ogóle go potrzebujesz (do Weekly ze znajomymi), czy wyrzucamy?
+
 ### 0.97.46 – zapis runu (Continue po zamknięciu karty)
 - [ ] W środku walki zamknij kartę: przeglądarka pyta „Opuścić stronę?”. Potwierdź, otwórz grę: panel „A run in progress” z biomem, komnatą, HP, Emberami. Continue (albo Enter): ten sam pokój od wejścia, ten sam układ i drzwi, HP z wejścia.
 - [ ] To samo w sali bossa i w Threshold (po banku w kapliczce Embery nie wracają drugi raz).

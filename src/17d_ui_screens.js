@@ -175,20 +175,57 @@ function drawPause() {
   drawControlsVisual(640, 492, 0.8, 0.9, false);
 }
 
+// 0.97.47 (Maciej): one column top-down, each line its own row (the Pact and unlock lines overlapped), the boss times on
+// their own row (the subtitle ran off the screen), the buttons a fixed gap under the boons, Copy result on the bottom wall strip.
+function summaryLayout(sm, top = 134) {
+  const L = {}, F = CONFIG.arena.floor;
+  let y = top;
+  L.title = y; y += 50;
+  L.sub = y; y += 24;
+  L.bosses = sm.bossTimes.some(t => t !== null && t !== undefined) ? y : null; if (L.bosses !== null) y += 26;
+  L.stats = y + 4; y = L.stats + 70 + 24;   // stat boxes: 70 high
+  L.info = [];
+  const line = (t, col) => { L.info.push({ t, col, y }); y += 21; };
+  const shrineTxt = sm.shrine ? `${sm.shrine} banked at the shrine  ·  ` : '';
+  line(sm.victory || !sm.lost ? `${shrineTxt}${sm.kept} carried Embers banked  ·  ${sm.bank} in the bank`
+    : `${shrineTxt}${sm.kept} of ${sm.kept + sm.lost} carried Embers kept, ${sm.lost} lost  ·  ${sm.bank} in the bank`, '#ffc56b');
+  if (sm.pactLevel) line(`Pact ${sm.pactLevel}  ·  Embers ×${pactMultText(sm.pactLevel)} (+${sm.pactEmbers})`
+    + (sm.pactRecord ? `  ·  New record for the ${WEAPON_NAMES[sm.weapon]}${sm.recVariant ? ' · ' + VARIANT_BY_ID[sm.recVariant].name : ''}!` : ''), sm.pactRecord ? '#ffe08a' : '#ffb8ad');
+  else if (sm.victory && Save.data.stats.wins === 1) line('The Pact is open: set it in the hub before the next descent.', '#ffe08a');
+  if (sm.variantNew || sm.variantFirst) line(sm.variantNew ? `${VARIANT_BY_ID[sm.variantNew].name} unlocked: pick it on the ${WEAPON_NAMES[sm.weapon]} card in the hub.`
+    : `First victory with ${VARIANT_BY_ID[sm.variant].name}: its crest is on the ${WEAPON_NAMES[sm.weapon]} card.`, '#ffe08a');
+  y += 12;
+  L.boonLabel = y; y += 22;
+  const n = sm.boons.length, size = 40, gap = 10, per = Math.max(1, Math.floor((F.x1 - F.x0 - 80) / (size + gap))), rows = Math.max(1, Math.ceil(n / per));
+  L.boons = []; for (let r = 0; r < rows; r++) L.boons.push(y + size / 2 + r * (size + gap));
+  L.per = per; L.size = size; L.gap = gap;
+  y += n ? rows * size + (rows - 1) * gap : 0;
+  L.again = y + CONFIG.ui.summaryGap;
+  const maxAgain = F.y1 - 52 - 12 - 44 - 34;   // New Run 52, Hub 44, the key hint under them
+  if (L.again > maxAgain && top === 134) return summaryLayout(sm, Math.max(100, top - (L.again - maxAgain)));   // a long build (two rows of boons): move it all up
+  L.again = Math.min(L.again, maxAgain);
+  L.hub = L.again + 52 + 12;
+  L.hint = L.hub + 44 + 22;
+  return L;
+}
 function drawSummary() {
   const sm = G.summary; if (!sm) return;
   const a = clamp(G.deathT / (sm.victory ? 0.5 : 0.9), 0, 1);
   ctx.fillStyle = sm.victory ? `rgba(6,8,18,${0.8 * a})` : `rgba(14,2,8,${0.78 * a})`; ctx.fillRect(0, 0, 1280, 720);
   if (a < 0.25) return;
+  const L = summaryLayout(sm), F = CONFIG.arena.floor, W = F.x1 - F.x0 - 80;
   ctx.save(); ctx.globalAlpha = a;
   ctx.save();
   ctx.shadowColor = sm.victory ? 'rgba(95,243,255,0.6)' : 'rgba(255,60,90,0.6)'; ctx.shadowBlur = 24;
-  text(sm.victory ? 'OUT OF THE DEEP' : 'YOU FELL', 640, 150, sm.victory ? 58 : 68, sm.victory ? '#dffcff' : '#ff5a6e', 'center', '700', FONT_TITLE);
+  text(sm.victory ? 'OUT OF THE DEEP' : 'YOU FELL', 640, L.title, sm.victory ? 58 : 68, sm.victory ? '#dffcff' : '#ff5a6e', 'center', '700', FONT_TITLE);
   ctx.restore();
-  const bossLine = sm.bossTimes.map((t, i) => t === null ? '' : `${CONFIG.biomes[i].bossName} slain in ${fmtTime(t)}`).filter(Boolean).join('  ·  ');
-  titleText(sm.victory ? `You climb out of ${CONFIG.biomes[CONFIG.biomes.length - 1].name.replace(/^The /, 'the ')} into the light.${bossLine ? '  (' + bossLine + ')' : ''}`
+  titleText(sm.victory ? `You climb out of ${CONFIG.biomes[CONFIG.biomes.length - 1].name.replace(/^The /, 'the ')} into the light.`   // short now: the boss times have their own row
     : sm.bossReached ? `${sm.bossName} stands, ${Math.round(sm.bossHp * 100)}% of its strength left. For now.` : `${sm.biomeName} keeps you. For now.`,
-    640, 200, 16, COLORS.uiDim, 'center', 'italic 500');
+    640, L.sub, 17, COLORS.uiDim, 'center', 'italic 500');
+  if (L.bosses !== null) {
+    const bossLine = sm.bossTimes.map((t, i) => t === null || t === undefined ? '' : `${CONFIG.biomes[i].bossName} ${fmtTime(t)}`).filter(Boolean).join('   ·   ');
+    fitText(bossLine, 640, L.bosses, W, 13, '#c9c0e8', 'center', '600');
+  }
   const stats = [
     ['Chambers cleared', `${sm.chambers} / ${TOTAL_CHAMBERS}`],
     ['Foes slain', String(sm.kills)],
@@ -197,35 +234,30 @@ function drawSummary() {
   ];
   stats.forEach(([k, v], i) => {
     const x = 640 + (i - 1.5) * 190;
-    roundRectPath(ctx, x - 82, 232, 164, 70, 10); ctx.fillStyle = 'rgba(20,14,38,0.85)'; ctx.fill();
+    roundRectPath(ctx, x - 82, L.stats, 164, 70, 10); ctx.fillStyle = 'rgba(20,14,38,0.85)'; ctx.fill();
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(130,110,210,0.35)'; ctx.stroke();
-    text(v, x, 258, 24, i === 3 ? '#ffc56b' : '#ffffff', 'center', '800');
-    text(k, x, 287, 12, COLORS.uiDim, 'center', '600');
+    text(v, x, L.stats + 26, 24, i === 3 ? '#ffc56b' : '#ffffff', 'center', '800');
+    text(k, x, L.stats + 55, 12, COLORS.uiDim, 'center', '600');
   });
-  const shrineTxt = sm.shrine ? `${sm.shrine} banked at the shrine  ·  ` : '';
-  text(sm.victory || !sm.lost ? `${shrineTxt}${sm.kept} carried Embers banked  ·  ${sm.bank} in the bank`
-    : `${shrineTxt}${sm.kept} of ${sm.kept + sm.lost} carried Embers kept, ${sm.lost} lost  ·  ${sm.bank} in the bank`, 640, 322, 12, '#ffc56b', 'center', '600');
-  let pd = sm.pactLevel ? 12 : 0;   // 0.97.23: one more line for the Pact
-  if (sm.pactLevel) fitText(sm.pactRecord ? `Pact ${sm.pactLevel}  ·  Embers ×${pactMultText(sm.pactLevel)} (+${sm.pactEmbers})  ·  New record for the ${WEAPON_NAMES[sm.weapon]}${sm.recVariant ? ' · ' + VARIANT_BY_ID[sm.recVariant].name : ''}!`
-    : `Pact ${sm.pactLevel}  ·  Embers ×${pactMultText(sm.pactLevel)} (+${sm.pactEmbers})`, 640, 340, 1000, 12, sm.pactRecord ? '#ffe08a' : '#ffb8ad', 'center', '700');
-  else if (sm.victory && Save.data.stats.wins === 1) text('The Pact is open: set it in the hub before the next descent.', 640, 340, 12, '#ffe08a', 'center', '700');
-  if (sm.variantNew || sm.variantFirst) text(sm.variantNew ? `${VARIANT_BY_ID[sm.variantNew].name} unlocked: pick it on the ${WEAPON_NAMES[sm.weapon]} card in the hub.` : `First victory with ${VARIANT_BY_ID[sm.variant].name}: its crest is on the ${WEAPON_NAMES[sm.weapon]} card.`, 640, 340 + pd, 12, '#ffe08a', 'center', '700');   // 0.97.31
-  if (sm.variantNew || sm.variantFirst) pd += 14;
-  text(sm.boons.length ? 'Boons taken' : 'No boons taken', 640, 352 + pd, 13, COLORS.uiDim, 'center', '700');
+  for (const l of L.info) fitText(l.t, 640, l.y, W, 13, l.col, 'center', '700');
+  text(sm.boons.length ? 'Boons taken' : 'No boons taken', 640, L.boonLabel, 13, COLORS.uiDim, 'center', '700');
   let hover = null;
-  const n = sm.boons.length, size = 40, gap = 10;
+  const n = sm.boons.length, size = L.size, gap = L.gap;
   sm.boons.forEach((b, i) => {
-    const x = 640 + (i - (n - 1) / 2) * (size + gap), y = 392 + pd;
+    const r = Math.floor(i / L.per), inRow = Math.min(L.per, n - r * L.per), c = i - r * L.per;
+    const x = 640 + (c - (inRow - 1) / 2) * (size + gap), y = L.boons[r];
     drawBoonIcon(b.id, b.rarity, x, y, size); drawAugPips(b, x, y, size);
     if (dist(Input.mouseX, Input.mouseY, x, y) < size / 2 + 2) hover = { b, x, y };
   });
   ctx.restore();
   if (G.deathT > (sm.victory ? 0.6 : 0.9)) {
-    UI.button('again', 540, 444, 200, 52, sm.victory ? 'New Run' : 'Rise Again', startGame, true);
-    UI.button('hub', 540, 506, 200, 44, 'Hub', goHub);
-    UI.button('copyResult', 760, 506, 180, 44, 'Copy result', copyResult);   // 0.97.33: the result card (17g)
-    if (G.resultMsg && G.clock - G.resultMsg.t < 4) fitText(G.resultMsg.m, 850, 562, 300, 11, '#9fd4ff', 'center', '700');
-    text('Enter to go again  ·  Esc for the hub  ·  C to copy the result', 640, 590, 12, COLORS.uiDim, 'center', '500');
+    UI.button('again', 540, L.again, 200, 52, sm.victory ? 'New Run' : 'Rise Again', startGame, true);
+    UI.button('hub', 540, L.hub, 200, 44, 'Hub', goHub);
+    text('Enter to go again  ·  Esc for the hub', 640, L.hint, 12, COLORS.uiDim, 'center', '500');
+    // utility on the bottom wall strip (0.97.47): the result card for friends / the Weekly (17g), also the C key
+    UI.button('copyResult', 60, 671, 170, 34, 'Copy result', copyResult);
+    if (G.resultMsg && G.clock - G.resultMsg.t < 4) fitText(G.resultMsg.m, 244, 688, 560, 12, '#9fd4ff', 'left', '700');
+    else text('C copies the result as text', 244, 688, 12, COLORS.uiDim, 'left', '500');
   }
   if (hover) boonTooltip(hover.b.id, hover.b.rarity, hover.b.mult, hover.x, hover.y - 22, hover.b.augs);
 }

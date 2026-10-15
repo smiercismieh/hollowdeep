@@ -5,6 +5,12 @@ Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. Fr
 ## Workflow 2026-10-15 (no build): GitHub `main` is the source of truth
 - Maciej: sessions push builds to `main` themselves (night / unattended sessions on a `night/YYYY-MM-DD` branch); his folder is a working copy updated by `aktualizuj.bat` (repo root: stops on local changes, `git pull --ff-only`, tags every `vX.YY.ZZ:` commit and pushes the tags, which the session proxy cannot). Rules in CLAUDE.md, "Working on your own". `.gitattributes`: `*.bat text eol=crlf`.
 
+## 0.97.47 (run summary layout)
+- Maciej (screenshot of a Pact 2 win with Riposte unlocked): the subtitle with the boss times ran off the screen, the Pact and unlock lines overlapped, the boons sat 6 px above New Run, Copy result hung off-centre.
+- `summaryLayout(sm)` (17d) lays the screen out top-down: title, short subtitle (`titleText`), boss times on their own row (`fitText`), stat boxes, one 21 px row per info line (Embers, Pact / record, unlock), boons (wrap after a full floor row), New Run `CONFIG.ui.summaryGap` (34) under the last boon row, Hub, key hint. A long build moves the whole block up instead of squeezing the gap.
+- Copy result moved to the bottom wall strip as a utility button (C still copies; the result message shows next to it). Kept for the Weekly / friends (decision 004); removal is Maciej's call.
+- Regression: "summary 0.97.47" (win with Pact record + unlock + shrine, 26 boons, death): rows ≥ 18 px apart, ≥ 24 px above New Run, buttons on the floor / the strip.
+
 ## 0.97.46 (the run survives a closed tab: snapshot at every room, Continue / Abandon on the title)
 - Maciej: closing the tab or Back mid-run lost the run (and 100% of the carried Embers: only death / win / Abandon bank). Decision 006.
 - `07f_suspend.js`: `Suspend.save(door)` in `enterRoom`, after `RunLog.leaveRoom` and before the room draws any `G.rng` number: `SUSPEND_KEYS` (run fields of G incl. wave state and `lastShotSlot`), the player's plain fields + `staff`, `G.rng.s`, a copy of `RunLog.cur`, the door. Key `hollowdeep.run.v1`, ~15–60 kB.
