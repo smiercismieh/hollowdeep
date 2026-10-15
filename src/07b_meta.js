@@ -136,8 +136,8 @@ function applyMeta() {
   G.revivesLeft = t('secondchance');
   G.metaAug = t('augury') * M.auguryAug;   // 0.97.29
   G.banishes = G.banishMax = t('exile') * M.exileBanish; G.banished = [];   // 0.97.29: Exile
-  G.weapon = G.lab && G.lab.opts.weapon ? G.lab.opts.weapon : weaponUnlocked(Save.data.weapon) ? Save.data.weapon : 'blade';   // 0.97.26: a Lab run names its weapon
-  G.variant = G.lab ? (G.lab.opts.variant && VARIANT_BY_ID[G.lab.opts.variant] && VARIANT_BY_ID[G.lab.opts.variant].weapon === G.weapon ? G.lab.opts.variant : null) : chosenVariant(G.weapon);   // 0.97.31: weapon variant (10b); 0.97.35: in the Lab only when a stage asks for it
+  G.weapon = G.week ? G.week.weapon : G.lab && G.lab.opts.weapon ? G.lab.opts.weapon : weaponUnlocked(Save.data.weapon) ? Save.data.weapon : 'blade';   // 0.97.26: a Lab run names its weapon
+  G.variant = G.week ? null : G.lab ? (G.lab.opts.variant && VARIANT_BY_ID[G.lab.opts.variant] && VARIANT_BY_ID[G.lab.opts.variant].weapon === G.weapon ? G.lab.opts.variant : null) : chosenVariant(G.weapon);   // 0.97.31: weapon variant (10b); 0.97.35: in the Lab only when a stage asks for it
 }
 // Moves the run's Embers into the bank exactly once per run (death, victory or abandon).
 function bankRun(victory) {
@@ -147,7 +147,8 @@ function bankRun(victory) {
   // a win banks everything carried; falling or abandoning keeps only a share
   const carried = G.runEmbers, kept = victory ? carried : Math.floor(carried * CONFIG.run.deathKeep);
   G.embersKept = kept; G.embersLost = carried - kept;
-  if (G.lab) { RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon')); return; }   // 0.97.26: a Lab run banks nothing, sets no record, counts in no stat (18b)
+  if (G.lab) { RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon')); return; }
+  if (G.week) { weekRecordRun(victory); RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon')); return; }   // 0.97.36: the Weekly Descent banks nothing and sets no Pact record (07e)   // 0.97.26: a Lab run banks nothing, sets no record, counts in no stat (18b)
   const banked = pactEmbers(kept); G.embersPact = (G.embersPact || 0) + banked - kept;   // 0.97.23: the Pact multiplies banked Embers
   if (G.shards > 0) RunLog.ev('shardsLeft', G.shards);   // 0.97.30: unspent Shards are lost
   pactRecordRun(victory);   // 0.97.23: the record for this weapon (before the log closes, so the log can note it)
@@ -168,6 +169,7 @@ function bankAtShrine() {
   collectLooseEmbers();
   const n = G.runEmbers; if (n <= 0) return;
   if (G.lab) { G.runEmbers = 0; toast('Lab run: nothing is banked'); return; }   // 0.97.26
+  if (G.week) { G.runEmbers = 0; toast('Weekly run: nothing is banked'); return; }   // 0.97.36
   const b = pactEmbers(n); G.embersPact = (G.embersPact || 0) + b - n;   // 0.97.23: the Pact multiplies banked Embers
   Save.data.embers += b; Save.data.stats.totalEmbers += b; Save.write();
   G.embersShrine += b; G.runEmbers = 0;
@@ -183,6 +185,7 @@ function applyBossEmberBonus() {
   if (n > 0) { G.runEmbers += n; toast(`Carried Embers ×${CONFIG.run.bossEmberMult}: +${n}`); }
 }
 function goHub() {
+  G.week = null; G.ws = null;   // 0.97.36: leaving the Weekly Descent
   labLeave();   // 0.97.26: back from a Lab run: the Lab screen again (18b)
   G.state = 'hub'; G.player = null; G.toasts.length = 0; G.boonsExpanded = false;
   if (G.biome) { G.biome = 0; View.staticDirty = true; initAmbient(); }

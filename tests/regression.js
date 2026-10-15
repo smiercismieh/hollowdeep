@@ -215,6 +215,32 @@ const check = (name, ok, info) => {
     return r;
   });
   check('lab 0.97.35: a stage starts with the chosen variant (only for its own weapon), the bench has a Volley scene', Object.values(lab35).every(v => v === true), lab35);
+  // --- 0.97.36 (decision 004): the Weekly Descent ---
+  const week = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); localStorage.removeItem(HD.CONFIG.week.key); HD.Week.load();
+    HD.Save.data.stats.wins = 1; HD.Save.data.upgrades.might = 3; HD.Save.data.embers = 100;
+    const a = HD.weekInfo(new Date(Date.UTC(2026, 9, 15, 3))), b = HD.weekInfo(new Date(Date.UTC(2026, 9, 18, 22))), c = HD.weekInfo(new Date(Date.UTC(2026, 9, 19, 1)));
+    r.info = a.id === '2026-W42' && b.seed === a.seed && c.id === '2026-W43' && c.seed !== a.seed && a.code.length === 6;
+    r.pacts = HD.CONFIG.week.pacts.every(p => { const lv = HD.PACT.reduce((s, m) => s + (p[m.id] || 0) * m.cost, 0); return lv >= 6 && lv <= 10 && HD.PACT.every(m => !p[m.id] || p[m.id] <= m.max); });
+    // two tries: the second burns extra combat RNG; room 2 and the offers still match
+    const trace = burn => {
+      HD.startWeekly(); HD.setGod(true); HD.setBot(true); const t = [];
+      r.rules = G.week && G.metaDmg === 1 && G.weapon === G.week.weapon && G.variant === null && G.pactLevel === G.week.lv;
+      for (let i = 0; i < 80 && G.combatCleared < 2; i++) { if (burn) for (let k = 0; k < 7; k++) G.rng.next(); HD.step(120); if (G.state === 'boon') { t.push(G.boonOffer.cards.map(x => x.id).join('+')); HD.pickBoon(0); } }
+      t.push(G.arena.template, G.doors.map(d => d.kind + ':' + d.reward).join(','));
+      return t.join('|');
+    };
+    const t1 = trace(false), t2 = trace(true);
+    r.same = t1 === t2 && t1.length > 20;
+    HD.setGod(false); HD.setBot(false); const p = G.player; p.hp = 1; p.hurtT = 0; p.invulnT = 0; hurtPlayer(50, p.x + 10, p.y); HD.step(60);
+    const rec = HD.Week.of(G.week ? G.week.id : HD.weekInfo().id);
+    r.record = !!rec && rec.tries === 1 && !!rec.first && !!rec.best && HD.Save.data.embers === 100 && !Object.keys(HD.Pact.data.best).length;
+    r.card = /^WEEKLY \d{4}-W\d\d · code /.test(HD.resultCard());
+    HD.goHub(); r.left = G.week === null;
+    localStorage.removeItem(HD.CONFIG.week.key); HD.Week.load(); HD.Save.reset(); HD.Pact.reset();
+    return r;
+  });
+  check('weekly 0.97.36: UTC weeks, hand-checked Pacts 6-10, no upgrades / variants, room and offer streams survive extra combat RNG, its own record (no Embers, no Pact record), card line', Object.values(week).every(v => v === true), week);
   check('hub 0.97.29: Pact gates (Augury Pact 2, Exile Pact 4), Augury raises the augment chance, Exile banishes a boon for the run (gone from rerolls), Keen Eye gone', Object.values(hub2).every(v => v === true), hub2);
 
   // --- bow ---------------------------------------------------------------------------------

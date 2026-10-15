@@ -32,3 +32,14 @@ Brief: `docs/decisions/briefs/004-faza-d.md`. Rada: 5 person.
 ## Jak cofnąć
 
 Karta to tylko odczyt (`17g_result.js` + przycisk na podsumowaniu): `git revert`.
+
+## Aneks (tura 2, 0.97.36): seed tygodnia jednak zrobiony
+
+Starczyło czasu, więc seed tygodnia wszedł jako **osobny, odwracalny tryb** (nie rusza żadnej wcześniejszej decyzji Maćka ani gry bazowej):
+- tydzień ISO w UTC, `seed = fnv1a("hollowdeep|<rok>-W<tydz>|<ruleset>")` (`CONFIG.week.ruleset` podbijany przy zmianach balansu);
+- broń z seeda (baza, także gdy w hubie zablokowana), Pakt z 7 ręcznie dobranych zestawów 6–10 pkt (bez Lords III, Horde III bez Lords), bez ulepszeń huba, bez Emberów, bez rekordów Paktu;
+- osobne strumienie: sala i drzwi (`G.ws.map`), fale (`G.ws.waves`) przesiewane przy wejściu do każdej sali, oferty boonów per numer oferty; walka na `G.rng`. Test: dodatkowe losowania walki nie zmieniają ofert ani kolejnej sali;
+- rekord w osobnym kluczu `hollowdeep.week.v1`: pierwsze podejście (Ola, Marta) i najlepsze, liczba prób; karta wyniku ma linię `WEEKLY <tydzień> · code · try N`;
+- w hubie przycisk „Weekly” obok Descend (po pierwszej wygranej), panel z bronią, Paktem, zasadami i wynikami.
+Ograniczenia: skład fali zależy od żywych wrogów (limity strzelców), więc fale mogą się minimalnie różnić; wybory ataków bossów i krytyki są losowe dla każdego; oszustwa nie da się zablokować (offline).
+Jak cofnąć: przycisk „Weekly” zniknie, gdy usuniesz go z `17b_ui_hub.js`; tryb nie zapisuje nic poza własnym kluczem.

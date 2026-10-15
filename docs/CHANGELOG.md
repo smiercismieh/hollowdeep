@@ -2,6 +2,12 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.36 (night 2: the Weekly Descent)
+- The Weekly Descent (`07e_week.js`, `CONFIG.week`, decision 004 addendum): `weekInfo()` (ISO week in UTC, `fnv1a("hollowdeep|<id>|<ruleset>")`, weapon and one of 7 hand-checked Pact sets from the seed, days left), `startWeekly()` (seed of the week, no hub upgrades: `Save.data.upgrades` swapped out while `newRun` reads it), `applyMeta` (weapon of the week, no variant), `pactBeginRun` (the week's ranks), `bankRun` / `bankAtShrine` (nothing banked, no Pact record; `weekRecordRun`: tries, first and best in `hollowdeep.week.v1`), `goHub` clears it, Restart / Rise Again = another try.
+- Streams (only with `G.week`): `weekRoom()` in `enterRoom` reseeds `G.ws.map` (arena, doors) and `G.ws.waves` (`spawnWave`) per room; `withOffer` reseeds offers per offer number (`openBoonPick`, `rerollBoons`); combat stays on `G.rng`. Outside a weekly run all three are pass-throughs (Pact 0 replay passes).
+- Hub: Descend narrows to make room for a "Weekly" button after the first victory; the weekly panel shows the week, code, weapon, Pact, rules, first try and best (Enter starts, Esc closes). Result card: a first line `WEEKLY <id> · code <code> · try N`.
+- Regression: new check "weekly 0.97.36" (two tries, the second burns extra combat RNG: same offers, same third room and doors).
+
 ## 0.97.35 (night 2: Lab variants, Volley bench, King echo fixes)
 - Lab: a Variant row (Base / the weapon's variant) for stage starts (`Lab.ui.variant`, `labStart` opts `variant`, `applyMeta` takes it in the Lab only for its own weapon); new bench scene `volley` ("Vault, Volley": bow, fire build, Horde III, the Volley variant; bench scenes can name a `variant`). The stage panel moved its Weapon / Pact lines and the Start button down a little to fit the row.
 - Wrathful Lords III (KNOWN_ISSUES from 0.97.32): the King's `tryGuard` returns false while `G.echoLines` has live lines (no guard / riposte on top of his echo); `columnAlpha` also turns a court column see-through when an echo root line runs behind it (sampled every 40 px).

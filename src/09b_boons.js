@@ -238,7 +238,7 @@ function openBoonPick(onDone) {
   const cd = G.boonCd || {};
   for (const k in cd) if (cd[k] > 0) cd[k]--;   // 0.97.16: one offer less to sit out
   const scd = G.slotCd || {}; for (const k in scd) if (scd[k] > 0) scd[k]--;   // 0.97.24: slots resting from swaps
-  const cards = rollOffers();
+  const cards = withOffer(rollOffers);   // 0.97.36: the week's offer stream (07e)
   if (!cards.length) { // every boon taken: compensate with embers
     G.runEmbers += CONFIG.boons.skipEmbers; toast(`All boons claimed: +${CONFIG.boons.skipEmbers} Embers`); if (onDone) onDone(); return;
   }
@@ -252,7 +252,7 @@ function rerollBoons() {
   if (!G.boonOffer || G.rerolls <= 0) return;
   G.rerolls--;
   RunLog.rerolled();
-  G.boonOffer.cards = rollOffers(G.boonOffer.cards.flatMap(c => c.aug ? [c.id, c.aug] : [c.id]));
+  G.boonOffer.cards = withOffer(() => rollOffers(G.boonOffer.cards.flatMap(c => c.aug ? [c.id, c.aug] : [c.id])));   // 0.97.36
   G.boonOffer.t = 0;
   Sfx.play('ui');
 }

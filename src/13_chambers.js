@@ -17,13 +17,14 @@ function enterRoom(door) {
   G.exit = null; G.fade = 1;
   G.room = { kind: door.kind, reward: door.reward || null, phase: 'intro', t: 0 };
   G.tip = null;   // 0.97.19: a panel tip lasts until the room is left
+  weekRoom();   // 0.97.36: the Weekly Descent reseeds its room streams (07e; nothing outside a weekly run)
   if (door.kind === 'fountain') G.arena = { template: 'Rest Fountain', obstacles: [], rects: WALL_RECTS.slice() };
   else if (door.kind === 'interlude') G.arena = { template: 'The Threshold', obstacles: [], rects: WALL_RECTS.slice() };
   else if (door.kind === 'boss') {
     const A = ENEMY_DEFS[biomeDef().boss].arena();
     const obstacles = A.rects.map((r, i) => ({ ...r, glyph: i % 4 }));
     G.arena = { template: A.name, obstacles, rects: WALL_RECTS.concat(obstacles), boss: true };
-  } else G.arena = buildArena(G.rng);
+  } else G.arena = buildArena(G.week ? G.ws.map : G.rng);   // 0.97.36: the week's room stream (07e)
   View.staticDirty = true;
   // entry point: bottom centre
   p.x = p.px = 640; p.y = p.py = FLOOR.y1 - 46;
@@ -54,7 +55,7 @@ function enterRoom(door) {
   }
   // boss room: the way on is there from the start, sealed by its portcullis until the boss falls (0.90)
   initShafts();   // 0.97: the court's sunshafts (none elsewhere)
-  G.doors = door.kind === 'boss' ? [{ x: CONFIG.arena.bossDoorX, kind: G.biome >= CONFIG.biomes.length - 1 ? 'exit' : 'interlude', reward: null, sealed: true }] : makeDoors();
+  G.doors = door.kind === 'boss' ? [{ x: CONFIG.arena.bossDoorX, kind: G.biome >= CONFIG.biomes.length - 1 ? 'exit' : 'interlude', reward: null, sealed: true }] : withWs('map', makeDoors);   // 0.97.36: the week's room stream (07e)
   RunLog.enterRoom();
   if (G.room.kind === 'interlude' && G.shrine) showTip('shrine');   // 0.97.19: the first Threshold explains carried Embers
 }
@@ -352,7 +353,7 @@ function updateWaves(dt) {
     if (ready) {
       G.waveDelay -= dt;
       if (G.waveDelay <= 0) {
-        spawnWave(G.waveBudgets[G.wave], G.wave === G.eliteWave);
+        withWs('waves', () => spawnWave(G.waveBudgets[G.wave], G.wave === G.eliteWave));   // 0.97.36: the week's wave stream (07e)
         G.wave++; G.waveDelay = W.waveGap; G.waveTimer = 0;
       }
     }

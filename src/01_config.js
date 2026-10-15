@@ -142,6 +142,18 @@ const CONFIG = {
     mendPct: 0.30, whetHp: 15,
     wares: { boon: { price: 120, w: 1 }, temper: { price: 90, w: 1 }, augment: { price: 140, w: 1 }, mend: { price: 70, w: 0.8 }, whet: { price: 80, w: 0.8 }, reroll: { price: 40, w: 0.6 } },   // prices guessed (decision 001)
   },
+  // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
+  // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
+  week: { key: 'hollowdeep.week.v1', ruleset: 1,
+    pacts: [
+      { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
+      { horde: 2, scarce: 1, deadline: 1, lords: 1 },
+      { relentless: 2, horde: 2, anointed: 1, scarce: 1 },
+      { hardHits: 1, drought: 2, lords: 2, deadline: 1 },
+      { horde: 3, relentless: 1, scarce: 2, anointed: 1 },
+      { hardHits: 2, relentless: 2, anointed: 2, deadline: 1 },
+      { drought: 2, scarce: 2, lords: 2, horde: 1, hardHits: 1 },
+    ] },
   goals: { steps: [0, 4, 8, 12, 16, 20, 25, 30] },   // 0.97.34 (decision 004): Pact thresholds of the goals grid (Tomasz; matches the hub gates 2 / 4 / 8)
 
   // 0.97.31 (night decision 002, build F): one weapon variant each, rules not numbers (10b_variants.js). Base weapons untouched.

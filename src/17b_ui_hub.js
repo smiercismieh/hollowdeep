@@ -202,7 +202,9 @@ function drawHub() {
   });
   }
   // --- descend ---
-  UI.button('descend', wx, 556, ww, 60, pactUnlocked() && pactLevel() ? `Descend  ·  Pact ${pactLevel()}` : 'Descend', startGame, true);
+  const wk = pactUnlocked();   // 0.97.36: the Weekly Descent (07e), after the first victory
+  UI.button('descend', wx, 556, wk ? ww - 120 : ww, 60, pactUnlocked() && pactLevel() ? `Descend  ·  Pact ${pactLevel()}` : 'Descend', startGame, true);
+  if (wk) UI.button('weekly', wx + ww - 110, 556, 110, 60, 'Weekly', () => { G.weekOpen = true; G.pactOpen = false; Sfx.play('ui'); });
   text('Enter to descend', wx + ww / 2, 634, 11, COLORS.uiDim, 'center', '600');
   // --- footer: reset + title ---
   // utilities on the bottom wall strip (656-720), the floor is kept for upgrades and weapons
@@ -214,7 +216,8 @@ function drawHub() {
   if (LAB_ON) UI.button('lab', 668, 671, 100, 34, 'Lab', () => { G.labOpen = true; G.pactOpen = false; });   // 0.97.26: only with ?lab=1 (18b)
   text('v' + VERSION, 1236, 688, 12, COLORS.uiDim, 'right', '700');
   if (!Save.persistent) fitText('Your browser blocks storage here, so progress lasts only until this tab closes.', 672, 688, 500, 12, '#ffb3be', 'left', '600');
-  if (G.pactOpen && G.goalsOpen && !G.hubConfirm) drawGoalsScreen();   // 0.97.34 (17h)
+  if (G.weekOpen && !G.hubConfirm) drawWeekScreen();   // 0.97.36 (07e)
+  else if (G.pactOpen && G.goalsOpen && !G.hubConfirm) drawGoalsScreen();   // 0.97.34 (17h)
   else if (G.pactOpen && !G.hubConfirm) drawPactScreen();   // 0.97.23 (17e)
   else if (G.labOpen && LAB_ON && !G.hubConfirm) drawLabScreen();   // 0.97.26 (18b)
   // --- reset confirmation ---

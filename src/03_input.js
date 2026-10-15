@@ -25,6 +25,8 @@ window.addEventListener('keydown', e => {
   Input.keys.add(c);
   if (c === 'Space' || c === 'ShiftLeft' || c === 'ShiftRight') Input.dashAt = G.clock;
   if (c === 'Escape' && G.settingsOpen) { G.settingsOpen = false; return; }
+  if (c === 'Escape' && G.state === 'hub' && G.weekOpen) { G.weekOpen = false; Sfx.play('ui'); return; }   // 0.97.36
+  if (c === 'Enter' && G.state === 'hub' && G.weekOpen) { startWeekly(); return; }
   if ((c === 'Escape' || c === 'Enter') && G.state === 'hub' && G.pactOpen && G.goalsOpen && !G.hubConfirm) { G.goalsOpen = false; Sfx.play('ui'); return; }   // 0.97.34: back to the Pact screen
   if ((c === 'Escape' || c === 'Enter') && G.state === 'hub' && G.pactOpen && !G.hubConfirm) { G.pactOpen = false; Sfx.play('ui'); return; }   // 0.97.23: the Pact screen
   if ((c === 'Escape' || c === 'Enter') && G.state === 'hub' && G.labOpen && !G.hubConfirm) { if (c === 'Escape') { G.labOpen = false; Sfx.play('ui'); } return; }   // 0.97.26: the Lab screen (Enter does not descend under it)

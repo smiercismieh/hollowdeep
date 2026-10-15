@@ -4,6 +4,11 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
+### 0.97.36 – tura 2: Weekly Descent
+- [ ] Hub > Weekly: panel czytelny (broń, Pakt, zasady, pierwsze / najlepsze podejście)? Zagraj 2 podejścia: czy pierwsze komnaty, drzwi i oferty boonów są takie same?
+- [ ] Kolega na tym samym buildzie: czy ma ten sam tydzień (kod), te same sale i oferty? Porównajcie karty wyników (Copy result).
+- [ ] Czy Pakt tygodnia (6–10 pkt) jest dobrym poziomem do porównań, czy za trudny dla kolegi?
+
 ### 0.97.35 – tura 2: Lab z wariantami, bench Volley
 - [ ] Lab > Start od etapu > Variant: Riposte / Volley / Glyphs bez odblokowywania (szybki test wariantów na Kingu i w dworze).
 - [ ] Lab > Full bench: nowa scena „Vault, Volley” (6 wbitych strzał i przywołania w tłumie) – wydajność na Twoim GPU.

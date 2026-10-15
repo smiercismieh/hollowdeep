@@ -97,7 +97,8 @@ const pactEmberMultOf = lv => 1 + CONFIG.pact.emberPerPoint * lv;
 // --- in a run: newRun copies the chosen ranks into G.pact (locked Pact = all 0) -------------
 function pactBeginRun() {
   G.pact = {};
-  if (G.lab && G.lab.opts.pact) Object.assign(G.pact, G.lab.opts.pact);   // 0.97.26: a bench scene sets its own ranks
+  if (G.week) Object.assign(G.pact, G.week.pact);   // 0.97.36: the week's hand-checked Pact (07e)
+  else if (G.lab && G.lab.opts.pact) Object.assign(G.pact, G.lab.opts.pact);   // 0.97.26: a bench scene sets its own ranks
   else if (!WIKI_MODE && (pactUnlocked() || G.lab)) for (const m of PACT) { const r = pactRank(m.id); if (r) G.pact[m.id] = r; }   // a Lab stage takes the Pact screen's ranks, locked or not
   G.pactLevel = pactLevelOf(G.pact);
   G.deadline = null;

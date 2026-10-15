@@ -4,7 +4,8 @@
 let lastT = 0, acc = 0, fpsAcc = 0, fpsFrames = 0, manualMode = false;
 
 function startGame() {
-  if (G.lab && G.state !== 'hub' && G.state !== 'title') { labRestart(); return; }   // 0.97.26: Restart / Run again repeats the Lab stage or bench scene
+  if (G.lab && G.state !== 'hub' && G.state !== 'title') { labRestart(); return; }
+  if (G.week && G.state !== 'hub' && G.state !== 'title') { startWeekly(); return; }   // 0.97.36: another try at the week   // 0.97.26: Restart / Run again repeats the Lab stage or bench scene
   Sfx.init();
   G.hubConfirm = false;
   newRun();
@@ -146,6 +147,7 @@ window.HD = {
   step(n = 1) { for (let i = 0; i < n; i++) update(DT); },
   spawn(type) { if (type === 'swarmer') queuePack(0); else queueSpawn(type, 0); },
   pickBoon, rerollBoons, skipBoons, openBoonPick, BOONS,
+  weekInfo, startWeekly, Week, weekRecordRun, isoWeekUTC,   // 0.97.36
   resultCard, resultHash, goalRows, goalBest, nextGoal,   // 0.97.33-34
   openForge, closeForge, buyWare, rollForgeStock, shardsForClear, enterRoom,   // 0.97.30
   Save, buyUpgrade, setWeapon, goHub, abandonRun, applyMeta, UPGRADES, Bot, UI, banishCard, upgradeOpen, pactBestWon,   // 0.97.29

@@ -8,6 +8,7 @@ function resultCard(sm) {
   const W = (WEAPON_NAMES[sm.weapon] || sm.weapon) + (sm.variant && VARIANT_BY_ID[sm.variant] ? ` · ${VARIANT_BY_ID[sm.variant].name}` : '');
   const ranks = PACT.filter(m => (G.pact || {})[m.id]).map(m => `${m.name} ${ROMAN[G.pact[m.id]]}`).join(', ');
   const L = [];
+  if (G.week) L.push(`WEEKLY ${G.week.id} · code ${G.week.code} · try ${G.weekTry || 1}`);   // 0.97.36
   L.push(`Hollowdeep v${VERSION} · ${W} · Pact ${sm.pactLevel || 0}${ranks ? ` (${ranks})` : ''}`);
   const where = sm.victory ? 'VICTORY' : sm.bossReached ? `fell to ${sm.bossName}` : `fell in ${sm.biomeName}`;
   L.push(`${where} · ${fmtTime(sm.time)} · ${sm.chambers} / ${TOTAL_CHAMBERS} chambers · ${sm.kills} foes · seed ${sm.seed}`);
