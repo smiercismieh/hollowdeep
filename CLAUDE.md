@@ -8,6 +8,9 @@ Hades, Dark Souls or other games.
 ## Talking to Maciej
 
 - Talk in **Polish**. Everything inside the game, plus code identifiers and comments, is in **English**.
+- **Maciej's decision 2026-10-15: everything in the repo is in English** (docs, decisions, briefs, night reports and patchnotes too;
+  the Polish patchnotes rule from 0.83 is revoked). Conversation with Maciej stays in Polish. Kept in Polish as an archive:
+  patchnotes up to v0.97.47, decisions and briefs 001–006, `docs/night/REPORT.md`, and the Codex texts in `src/wiki/wiki_text.js` until translated.
 - Be critical and honest. Point out flawed assumptions, including his. Say what was and
   was not tested (headless Chromium only, no audio, no real GPU).
 - Don't draw conclusions about his play style from one data point. Bot results are
@@ -27,7 +30,7 @@ Hades, Dark Souls or other games.
 src/            game source, concatenated in the order of src/ORDER.txt
   _head.html, _tail.html     HTML shell around the <script>
   NN_name.js                 one module per area (see docs/ARCHITECTURE.md)
-  wiki/                      the Codex (dev wiki): page shell, Polish texts, wiki code
+  wiki/                      the Codex (dev wiki): page shell, texts (`wiki_text.js`), wiki code
 tools/build.py  builds dist/hollowdeep.html (+ --check); --release also writes dist/versions/hollowdeep-v<VERSION>.html
 tools/logsum.py summary of exported playtest logs (python tools/logsum.py export.json)
 tools/logsum.py also reads Lab exports (hollowdeep-lab-*.json): bench sessions as a table
@@ -36,8 +39,10 @@ tests/regression.js   headless regression suite (--balance adds bot balance tabl
 dist/           build output, never edit by hand: hollowdeep.html = latest build (what Maciej
                 plays), hollowdeep-wiki.html = the Codex for that build (not archived),
                 versions/ = one archived copy per VERSION (old builds stay playable)
-docs/           ARCHITECTURE.md, STATUS.md, CHANGELOG.md, PLAYTESTS.md, TEST_BACKLOG.md, KNOWN_ISSUES.md
-patchnotes/     one Polish file per delivered version (v<VERSION>.md) + README.md index, for Maciej
+docs/           ARCHITECTURE.md, STATUS.md, CHANGELOG.md, PLAYTESTS.md, TEST_BACKLOG.md, KNOWN_ISSUES.md, LOOP_PLAN.md
+  decisions/    NNN-topic.md design decisions (English from 007) + briefs/; council/ = advisory personas (README has the procedure)
+  night/        one report per unattended night session (YYYY-MM-DD.md; REPORT.md = the first night, Polish)
+patchnotes/     one file per delivered version (v<VERSION>.md, English from v0.97.48; older ones Polish) + README.md index
 playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named <date>-<who>.json; never upload them to the Project
 ```
 
@@ -69,7 +74,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   refuses them; the bat makes them), change repo settings, replace another version's archive, push anything from `node_modules/`
   or a file over 2 MB except `dist/` builds.
 - **Decisions stay his:** autonomy covers implementing what he decided or asked for and fixing clear bugs. Anything the docs mark
-  DO DECYZJI MAĆKA, balance directions and new systems are proposed (decision file, question), not built on `main`.
+  FOR MACIEJ TO DECIDE (older docs: DO DECYZJI MAĆKA), balance directions and new systems are proposed (decision file, question), not built on `main`.
 - **His local edits (Maciej, 2026-10-15):** no git access from a session to his PC for now; when he changes something in the folder
   himself (with a session's help), the session gives him the exact Git Bash commands to commit and push it (`git add`, `git status --short`,
   `git commit -m "..."`, `git push`), and the next session fetches before working. `aktualizuj.bat` refuses to run while such changes are uncommitted.
@@ -90,11 +95,11 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 7. Bump `VERSION` in `src/00_header.js`. Always `0.XX.YY` with a two-digit patch (Maciej, 2026-10-15: `0.97.05`, `0.98.00`; files and tags then sort in order; `build.py` refuses anything else; archives and patchnotes 0.97.0–0.97.9 were renamed to `0.97.00`–`0.97.09`). Three-part from 0.97 (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build; the loop builds (`docs/LOOP_PLAN.md`, C onwards) stay on 0.97.x (Maciej, 2026-10-11). Add a short
    entry to `docs/CHANGELOG.md`, update `docs/STATUS.md`, and add the build's "what to test" to
    `docs/TEST_BACKLOG.md` (Maciej's test backlog). When he reports a run, update `docs/PLAYTESTS.md`
-   and move checked items in TEST_BACKLOG to "Sprawdzone" with a one-line conclusion.
-   Write `patchnotes/v<VERSION>.md` in Polish (Maciej asked for this in 0.83): Zmiany, Do przetestowania,
-   Znane problemy, Następny krok; the same content as the build report. Add a row to `patchnotes/README.md`.
-   Every known issue also goes into `docs/KNOWN_ISSUES.md` (one numbered list, priority W/Ś/N; Maciej asked in 0.90,
-   so the bugs can be fixed together later); move fixed ones to its "Naprawione" section with the version.
+   and move checked items in TEST_BACKLOG to "Checked" with a one-line conclusion.
+   Write `patchnotes/v<VERSION>.md` in English (Maciej, 2026-10-15; Polish from 0.83 to 0.97.47): Changes, What to test,
+   Known issues, Next step; the same content as the build report. Add a row to `patchnotes/README.md`.
+   Every known issue also goes into `docs/KNOWN_ISSUES.md` (one numbered list, priority H/M/L, high / medium / low; Maciej asked in 0.90,
+   so the bugs can be fixed together later); move fixed ones to its "Fixed" section with the version.
 8. `python tools/build.py --release` writes the archive copy (it refuses to replace an archive with other
    content: bump VERSION first). Push it (step 10) and send `dist/hollowdeep.html` and `dist/hollowdeep-wiki.html` in the chat
    (`SendUserFile`) for a quick look; his folder gets them through `aktualizuj.bat`. Never overwrite another version's archive copy.

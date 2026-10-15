@@ -1,15 +1,17 @@
-# Rada doradców (noc 2026-10-15)
+# Advisory council
 
-Pięć person, które oceniają decyzje projektowe Hollowdeep. Każdą uruchamia się jako subagenta z jej plikiem i briefem tematu.
-Procedura (każdy temat): brief → wszystkie persony równolegle (≤ 350 słów: ocena, 2–3 propozycje, czerwone flagi) → synteza z nazwanymi konfliktami → decyzja w `docs/decisions/NNN-temat.md`.
+Seven personas (five from 2026-10-15, combat and progression added 2026-10-16) that evaluate Hollowdeep's design decisions. Each one runs as a subagent with its file and the topic brief.
+Procedure (every topic): brief → round 1: all personas in parallel (≤ 350 words: assessment, 2–3 proposals, red flags) → (from 2026-10-16) round 2: each persona gets a summary of the others and answers (≤ 200 words: agrees with, holds to, compromise) → synthesis with named conflicts → decision in `docs/decisions/NNN-topic.md` (English from 007; 001–006 are Polish).
 
-| Plik | Persona | Patrzy na |
+| File | Persona | Looks at |
 |---|---|---|
-| `casual.md` | Niedzielny gracz | zrozumiałość, chęć powrotu jutro, 30–45 min wieczorem |
-| `roguelite_fan.md` | Fan roguelite'ów | buildy, synergie, meta-progresja, „jeszcze jeden run” |
-| `soulslike.md` | Weteran soulslike | bossowie, telegrafy, uczciwość, kara / nagroda |
-| `systems.md` | Projektant systemów i ekonomii | tempo nagród, inflacja, czas do celu, dominujące strategie (liczy) |
-| `producer.md` | Producent | zakres, koszt w jednym pliku HTML, wydajność, onboarding, dług projektowy |
+| `casual.md` | Sunday player | clarity, wanting to come back tomorrow, 30–45 min in the evening |
+| `roguelite_fan.md` | Roguelite fan | builds, synergies, meta-progression, "one more run" |
+| `soulslike.md` | Soulslike veteran | bosses, telegraphs, fairness, risk / reward |
+| `systems.md` | Systems and economy designer | reward pacing, inflation, time to goal, dominant strategies (does the math) |
+| `producer.md` | Producer | scope, cost in a single HTML file, performance, onboarding, design debt |
+| `combat.md` | Combat designer ("Rafał") | timing windows, frame data, weapon risk / reward, readability |
+| `progression.md` | Meta-progression designer ("Iga") | long tail, unlock pacing, retention without grind |
 
-Ograniczenia, których żadna persona nie może złamać (ustalenia Maćka): bez łatwych trybów i prowadzenia za rękę; ataki czytelne i uczciwe;
-tylko widok z boku; oryginalne IP (inspiracja mechaniką tak, kopiowanie nazw / designów nie); Pakt 0 = „zwykła gra”; jeden plik HTML, vanilla JS.
+Constraints no persona may break (Maciej's decisions): no easy modes and no hand-holding; attacks readable and fair;
+side view only; original IP (inspiration by mechanics yes, copying names / designs no); Pact 0 = "the plain game"; one HTML file, vanilla JS.

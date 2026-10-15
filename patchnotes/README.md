@@ -1,81 +1,82 @@
 # Patchnotes
 
-Jeden plik na wersję (`v<wersja>.md`), po polsku, dla gracza: co się zmieniło, co przetestować, znane problemy, następny krok.
-Wersje 0.65–0.81 spisane wstecz z CHANGELOG (krócej, bez list testów). Starsze (0.1–0.64): sekcja „Earlier” w `docs/CHANGELOG.md`.
-Techniczny opis zmian (po angielsku): `docs/CHANGELOG.md`. Lista do sprawdzenia w playtestach: `docs/TEST_BACKLOG.md`. Otwarte znane problemy (wszystkie wersje): `docs/KNOWN_ISSUES.md`.
+One file per version (`v<version>.md`). Files up to v0.97.47 are in Polish (archive, kept as they are); from v0.97.48 on they are in English (Maciej's decision, 2026-10-15).
+Each one is for the player: what changed, what to test, known issues, next step.
+Versions 0.65–0.81 written retroactively from the CHANGELOG (shorter, without test lists). Older ones (0.1–0.64): the "Earlier" section in `docs/CHANGELOG.md`.
+Technical description of the changes (in English): `docs/CHANGELOG.md`. List to check in playtests: `docs/TEST_BACKLOG.md`. Open known issues (all versions): `docs/KNOWN_ISSUES.md`.
 
-| Wersja | Temat |
+| Version | Topic |
 |---|---|
-| [0.97.47](v0.97.47.md) | Ekran po runie: linie się nie nakładają, odstęp nad New Run, Copy result na dolnym pasku |
-| [0.97.46](v0.97.46.md) | Zapis runu przy wejściu do pokoju: Continue / Abandon po zamknięciu karty |
-| [0.97.45](v0.97.45.md) | Numeracja wersji z dwucyfrową poprawką (0.97.00–0.97.09 przemianowane) |
-| [0.97.44](v0.97.44.md) | Esc z pełnego ekranu pauzuje; porządki przed merge'em nocy |
-| [0.97.43](v0.97.43.md) | Pełny ekran z gry (F, Ustawienia); bench MacBooka |
-| [0.97.42](v0.97.42.md) | Mnożnik Emberów Paktu 0.05 na punkt (Pakt 8 ×1.4) |
-| [0.97.41](v0.97.41.md) | Rekord broni w hubie i na ekranie Paktu uwzględnia wygraną wariantem |
-| [0.97.40](v0.97.40.md) | Embery z wrogów ×0.6, drzwi z Emberami 40 + 8, Horde bez Emberów, poprawki Kuźni, opis Deadline |
-| [0.97.39](v0.97.39.md) | Tura 2: Riposte nie paruje wybuchów wokół ciała bossów |
-| [0.97.38](v0.97.38.md) | Tura 2: bot kupuje w Kuźni i przywołuje strzały Volley (tylko pomiary) |
-| [0.97.37](v0.97.37.md) | Tura 2: podpowiedź o Kuźni, „Next goal” pod Descend, Codex |
-| [0.97.36](v0.97.36.md) | Tura 2: Weekly Descent – wspólny run tygodnia do porównań ze znajomymi |
-| [0.97.35](v0.97.35.md) | Tura 2: Lab – wariant broni dla startu od etapu, bench Volley; poprawki echa Kinga |
-| [0.97.34](v0.97.34.md) | Tura 2: siatka celów (Goals na ekranie Paktu) |
-| [0.97.33](v0.97.33.md) | Tura 2: karta wyniku (Copy result po runie) |
-| [0.97.32](v0.97.32.md) | Noc D.2: Wrathful Lords III – każdy boss pożycza atak innego bossa (echo) |
-| [0.97.31](v0.97.31.md) | Noc F: warianty broni Riposte (miecz), Volley (łuk), Glyphs (kostur); odblokowanie za Pakt 2 |
-| [0.97.30](v0.97.30.md) | Noc E2: Odłamki (waluta runu) i Kuźnia w każdym Threshold; Shard Purse, Wider Stock |
-| [0.97.29](v0.97.29.md) | Noc E1: hub 12 miejsc, mniej płaskich bonusów, nowe Augury i Exile (za Pakt 2 / 4), reset save'a 5 |
-| [0.97.28](v0.97.28.md) | Tryby zabarwienia (dokładne / 60 Hz / pół rozdzielczości / oba) i bench Tint A/B w Labie |
-| [0.97.27](v0.97.27.md) | Zabarwienie zamrożonych / podpalonych wrogów jak w 0.97.24 (cofnięte 0.97.25); bench: kolumna tint, scena Frost crowd |
-| [0.97.26](v0.97.26.md) | Lab (`?lab=1`): bench wydajności na stałych scenach, start od biomu / bossa z buildem wygenerowanym albo z logu |
-| [0.97.25](v0.97.25.md) | Zabarwienie zamrożonych / podpalonych wrogów z obrysu ciała (wydajność przy frost novie); log liczy zabarwionych wrogów |
-| [0.97.24](v0.97.24.md) | Wymiana w każdej ofercie z odpoczynkiem gniazda; Rare → Epic 15%; log klatek > 20 ms; limit klatek w ustawieniach |
-| [0.97.23](v0.97.23.md) | Pakt: 8 modyfikatorów z rangami, rekord na broń, Embery ×(1 + 0.1 × poziom); Pakt 0 = 0.97.22 |
-| [0.97.22](v0.97.22.md) | Rzadkość znowu coś znaczy: ulepszenie tylko Common → Rare, Epic tylko z losowania; karta wymiany z szansą 50% |
-| [0.97.21](v0.97.21.md) | Log zapisuje każdą długą klatkę ze stanem bossa (diagnoza przycięć na Kingu) |
-| [0.97.20](v0.97.20.md) | Panel podpowiedzi: tylko nagrody z obecnych drzwi, każda w linii; otwiera się z dala od gracza; tabliczki bliżej drzwi |
-| [0.97.19](v0.97.19.md) | Podpowiedzi dla nowych graczy (drzwi, kapliczka, pierwsza wymiana, „?” na kartach); napisy pod drzwiami zawsze, bez strzałek |
-| [0.97.18](v0.97.18.md) | Reset save’a (wersja 4) przed playtestem nowych mocy; ustawienia i log zostają |
-| [0.97.17](v0.97.17.md) | Log mierzy płynność (FPS, przycięcia, GPU) w każdej komnacie; rozgrywka bez zmian |
-| [0.97.16](v0.97.16.md) | Build C: pasywki ok. −25%, wymiana przenosi augmenty, odrzucone boony robią przerwę, cienka pula = ulepszenia / augmenty |
-| [0.97.15](v0.97.15.md) | Nazwa jakości na karcie boona wraca (pod tytułem, w kolorze ramki) |
-| [0.97.14](v0.97.14.md) | Opisy boonów: bez „hit”, jedno słowo na pojęcie, krótsze |
-| [0.97.13](v0.97.13.md) | Najwyżej 1 karta REPLACES; spokojniejsze karty (jakość na ramce, ikona rodziny, pogrubienia) |
-| [0.97.12](v0.97.12.md) | Ikony na kartach (mysz / spacja, ulepszenie, combo), poprawki karty REPLACES i HUD |
-| [0.97.11](v0.97.11.md) | Karta REPLACES jako stos (karta starego boona za nią) |
-| [0.97.10](v0.97.10.md) | Wybór boona: Skip i nigdy trzy karty REPLACES naraz |
-| [0.97.09](v0.97.09.md) | Codex: filtry boonów działają, czytelniejsze kafelki |
-| [0.97.08](v0.97.08.md) | Gniazda boonów (1 na atak / specjal / dash), 4 nowe boony, 8 augmentów |
-| [0.97.07](v0.97.07.md) | Tylko widok z boku (widok z góry usunięty) |
-| [0.97.06](v0.97.06.md) | Log runów w wersji 2: obrażenia zadane, leczenie, przebieg walk z bossami, tools/logsum.py |
-| [0.97.05](v0.97.05.md) | Górny korzeń Thornmother odsunięty w bok (był zasłaniany przez jej głowę) |
-| [0.97.04](v0.97.04.md) | Thornmother przebudowana: korzenie-kotwice, Matka ze strąkami, Kwiat Serca |
-| [0.97.03](v0.97.03.md) | Kiln po playteście: Palacze naprawieni, czytelne plecy, lawa proporcjonalnie |
-| [0.97.02](v0.97.02.md) | The Kiln Colossus przebudowany: Ciśnienie, Przeciążenie, 3 różne fazy, Palacze |
-| [0.97.01](v0.97.01.md) | The Eclipsed King: finałowy boss (3 fazy, garda, Rozdarcie) |
-| [0.97.00](v0.97.00.md) | Biom 4 The Gloaming Court (bez bossa), widok z boku domyślny, nowa numeracja |
-| [0.96](v0.96.md) | Staff (kostur maga, odblokowanie Sorcery), nowe ilustracje broni w hubie |
-| [0.95](v0.95.md) | Augmenty dla wszystkich rodzin, osobne tiki podpalenia |
-| [0.94](v0.94.md) | Stosy podpalenia, augmenty boonów (Ember) |
-| [0.93](v0.93.md) | Hexer: miękki kaptur, wcześniejsza szata |
-| [0.92](v0.92.md) | Hexer z boku odbudowany z widoku z góry |
-| [0.91](v0.91.md) | Łuk Bonecallera do celu, drzwi, kaptur Hexera, lista znanych problemów |
-| [0.90](v0.90.md) | Poprawki po testach, komplet modeli z boku |
-| [0.89](v0.89.md) | Miecz z boku, pociski z broni, nowy spawn, głębia przedmiotów |
-| [0.88](v0.88.md) | Głębia efektów z boku, cieńsze mury, HUD w jednym rzędzie |
-| [0.87](v0.87.md) | Bonecaller, Hexer, Swarmer z boku bliżej widoku z góry |
-| [0.86](v0.86.md) | Cały biom 1 (krypta) z boku |
-| [0.85](v0.85.md) | Widok z boku: Brute, Elite, Flarecaster i bossowie |
-| [0.84](v0.84.md) | Hollowdeep Codex (wiki z podglądem na żywo) |
-| [0.83](v0.83.md) | Prototyp widoku z boku (gracz, Husk, Stalker) |
-| [0.82](v0.82.md) | Ekonomia na 3 biomy, ulepszanie boonów, warianty wrogów |
-| [0.81](v0.81.md) | Boss The Thornmother, poprawki po playteście |
-| [0.80](v0.80.md) | Biom 3: Rootbound Vault i jego wrogowie |
-| [0.72](v0.72.md) | Ekonomia Emberów (kapliczka, połowa przy śmierci), wersjonowanie save'a |
-| [0.71](v0.71.md) | Pochodnie we wnękach, oznaczenie boonów łączonych |
-| [0.70](v0.70.md) | Boony łączone, nowe pochodnie, poprawki menu |
-| [0.69](v0.69.md) | Układ ekranu tytułowego |
-| [0.68](v0.68.md) | Porządki w menu |
-| [0.67](v0.67.md) | Log runów, sterowanie na obrazku |
-| [0.66](v0.66.md) | Balans biomu 2 (koszty, Kiln) |
-| [0.65](v0.65.md) | Nowa struktura projektu |
+| [0.97.47](v0.97.47.md) | Post-run screen: lines no longer overlap, gap above New Run, Copy result on the bottom strip |
+| [0.97.46](v0.97.46.md) | Run snapshot on entering a room: Continue / Abandon after closing the tab |
+| [0.97.45](v0.97.45.md) | Version numbering with a two-digit patch (0.97.00–0.97.09 renamed) |
+| [0.97.44](v0.97.44.md) | Esc from full screen pauses; cleanup before merging the night |
+| [0.97.43](v0.97.43.md) | Full screen from the game (F, Settings); MacBook bench |
+| [0.97.42](v0.97.42.md) | Pact Ember multiplier 0.05 per point (Pact 8 ×1.4) |
+| [0.97.41](v0.97.41.md) | Weapon record in the hub and on the Pact screen counts a win with a variant |
+| [0.97.40](v0.97.40.md) | Embers from foes ×0.6, Ember doors 40 + 8, Horde without Embers, Forge fixes, Deadline description |
+| [0.97.39](v0.97.39.md) | Round 2: Riposte does not parry blasts around the body of bosses |
+| [0.97.38](v0.97.38.md) | Round 2: the bot buys in the Forge and recalls Volley arrows (measurements only) |
+| [0.97.37](v0.97.37.md) | Round 2: Forge tip, "Next goal" under Descend, Codex |
+| [0.97.36](v0.97.36.md) | Round 2: Weekly Descent – a shared weekly run to compare with friends |
+| [0.97.35](v0.97.35.md) | Round 2: Lab – weapon variant for starting from a stage, Volley bench; King echo fixes |
+| [0.97.34](v0.97.34.md) | Round 2: goal grid (Goals on the Pact screen) |
+| [0.97.33](v0.97.33.md) | Round 2: result card (Copy result after a run) |
+| [0.97.32](v0.97.32.md) | Night D.2: Wrathful Lords III – each boss borrows another boss's attack (echo) |
+| [0.97.31](v0.97.31.md) | Night F: weapon variants Riposte (sword), Volley (bow), Glyphs (staff); unlocked by Pact 2 |
+| [0.97.30](v0.97.30.md) | Night E2: Shards (run currency) and the Forge in every Threshold; Shard Purse, Wider Stock |
+| [0.97.29](v0.97.29.md) | Night E1: hub with 12 places, fewer flat bonuses, new Augury and Exile (for Pact 2 / 4), save reset 5 |
+| [0.97.28](v0.97.28.md) | Tint modes (exact / 60 Hz / half resolution / both) and the Tint A/B bench in the Lab |
+| [0.97.27](v0.97.27.md) | Tint of frozen / burning foes as in 0.97.24 (0.97.25 reverted); bench: tint column, Frost crowd scene |
+| [0.97.26](v0.97.26.md) | Lab (`?lab=1`): performance bench on fixed scenes, start from a biome / boss with a generated build or one from the log |
+| [0.97.25](v0.97.25.md) | Tint of frozen / burning foes from the body outline (performance with frost nova); the log counts tinted foes |
+| [0.97.24](v0.97.24.md) | Swap in every offer with a slot rest; Rare → Epic 15%; log of frames > 20 ms; frame cap in settings |
+| [0.97.23](v0.97.23.md) | Pact: 8 modifiers with ranks, record per weapon, Embers ×(1 + 0.1 × level); Pact 0 = 0.97.22 |
+| [0.97.22](v0.97.22.md) | Rarity means something again: upgrade only Common → Rare, Epic only from the roll; swap card with a 50% chance |
+| [0.97.21](v0.97.21.md) | The log records every long frame with the boss state (diagnosing stutters at the King) |
+| [0.97.20](v0.97.20.md) | Tip panel: only rewards from the doors present, one per line; opens away from the player; signs closer to the doors |
+| [0.97.19](v0.97.19.md) | Tips for new players (doors, shrine, first swap, "?" on cards); labels under the doors always, no arrows |
+| [0.97.18](v0.97.18.md) | Save reset (version 4) before the playtest of the new powers; settings and log stay |
+| [0.97.17](v0.97.17.md) | The log measures smoothness (FPS, stutters, GPU) in every room; gameplay unchanged |
+| [0.97.16](v0.97.16.md) | Build C: passives ~−25%, a swap carries augments, rejected boons take a break, thin pool = upgrades / augments |
+| [0.97.15](v0.97.15.md) | The quality name on the boon card is back (under the title, in the frame colour) |
+| [0.97.14](v0.97.14.md) | Boon descriptions: no "hit", one word per concept, shorter |
+| [0.97.13](v0.97.13.md) | At most 1 REPLACES card; calmer cards (quality on the frame, family icon, bold terms) |
+| [0.97.12](v0.97.12.md) | Icons on cards (mouse / space, upgrade, combo), REPLACES card and HUD fixes |
+| [0.97.11](v0.97.11.md) | REPLACES card as a stack (the old boon's card behind it) |
+| [0.97.10](v0.97.10.md) | Boon pick: Skip and never three REPLACES cards at once |
+| [0.97.09](v0.97.09.md) | Codex: boon filters work, more readable tiles |
+| [0.97.08](v0.97.08.md) | Boon slots (1 each for attack / special / dash), 4 new boons, 8 augments |
+| [0.97.07](v0.97.07.md) | Side view only (top view removed) |
+| [0.97.06](v0.97.06.md) | Run log version 2: damage dealt, healing, course of boss fights, tools/logsum.py |
+| [0.97.05](v0.97.05.md) | The Thornmother's top root moved to the side (it was covered by her head) |
+| [0.97.04](v0.97.04.md) | Thornmother rebuilt: Anchor Roots, Mother with pods, Heart Bloom |
+| [0.97.03](v0.97.03.md) | Kiln after the playtest: Stokers fixed, readable back, proportional lava |
+| [0.97.02](v0.97.02.md) | The Kiln Colossus rebuilt: Pressure, Overheat, 3 different phases, Stokers |
+| [0.97.01](v0.97.01.md) | The Eclipsed King: final boss (3 phases, guard, Rend) |
+| [0.97.00](v0.97.00.md) | Biome 4 The Gloaming Court (without a boss), side view by default, new numbering |
+| [0.96](v0.96.md) | Staff (mage's staff, Sorcery unlock), new weapon illustrations in the hub |
+| [0.95](v0.95.md) | Augments for all families, separate burn ticks |
+| [0.94](v0.94.md) | Burn stacks, boon augments (Ember) |
+| [0.93](v0.93.md) | Hexer: soft hood, earlier robe |
+| [0.92](v0.92.md) | Hexer from the side rebuilt from the top view |
+| [0.91](v0.91.md) | Bonecaller's bow towards the target, doors, Hexer's hood, known issues list |
+| [0.90](v0.90.md) | Fixes after tests, complete set of side-view models |
+| [0.89](v0.89.md) | Sword from the side, projectiles from weapons, new spawn, item depth |
+| [0.88](v0.88.md) | Effect depth from the side, thinner walls, HUD in one row |
+| [0.87](v0.87.md) | Bonecaller, Hexer, Swarmer from the side closer to the top view |
+| [0.86](v0.86.md) | The whole biome 1 (crypt) from the side |
+| [0.85](v0.85.md) | Side view: Brute, Elite, Flarecaster and the bosses |
+| [0.84](v0.84.md) | Hollowdeep Codex (wiki with a live preview) |
+| [0.83](v0.83.md) | Side view prototype (player, Husk, Stalker) |
+| [0.82](v0.82.md) | Economy for 3 biomes, boon upgrades, foe variants |
+| [0.81](v0.81.md) | Boss The Thornmother, fixes after the playtest |
+| [0.80](v0.80.md) | Biome 3: Rootbound Vault and its foes |
+| [0.72](v0.72.md) | Ember economy (shrine, half on death), save versioning |
+| [0.71](v0.71.md) | Torches in alcoves, combined boon marker |
+| [0.70](v0.70.md) | Combined boons, new torches, menu fixes |
+| [0.69](v0.69.md) | Title screen layout |
+| [0.68](v0.68.md) | Menu cleanup |
+| [0.67](v0.67.md) | Run log, controls picture |
+| [0.66](v0.66.md) | Biome 2 balance (costs, Kiln) |
+| [0.65](v0.65.md) | New project structure |

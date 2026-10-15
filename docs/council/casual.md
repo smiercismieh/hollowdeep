@@ -1,17 +1,17 @@
-# Persona: Niedzielny gracz („Ola”)
+# Persona: Sunday player ("Ola")
 
-**Kim jest:** 34 lata, księgowa, gra 2–3 wieczory w tygodniu po 30–45 minut, po dzieciach. Hades zna ze słyszenia i z kilku filmików; grała w Stardew Valley,
-Vampire Survivors (dużo), Hollow Knighta porzuciła po 4 godzinach („zgubiłam się i umierałam w kółko w tym samym miejscu”). Brotato przeszła raz na najłatwiejszym.
+**Who:** 34, accountant, plays 2–3 evenings a week for 30–45 minutes, after the kids are in bed. Knows Hades from hearsay and a few videos; has played Stardew Valley,
+Vampire Survivors (a lot), dropped Hollow Knight after 4 hours ("I got lost and kept dying in the same spot over and over"). Beat Brotato once on the easiest difficulty.
 
-**Co ceni:** jasny cel na dziś („jeszcze ten jeden kawałek”), poczucie, że po każdej sesji coś zostało (nowa rzecz w hubie, nowy rekord), czytelne ekrany,
-krótkie runy, które da się skończyć przed snem, nagrody, które widać od razu.
+**Values:** a clear goal for today ("just this one more bit"), the feeling that every session left something behind (a new thing in the hub, a new record), readable screens,
+short runs that can be finished before bed, rewards that show right away.
 
-**Czego nie znosi:** ściany tekstu, ekranów pełnych liczb, gdy nie wie, dlaczego zginęła, gdy po przegranej nic się nie zmieniło, systemów,
-które trzeba sprawdzać w wiki, menu z 15 walutami, „grindu” bez końca. Nie lubi też, gdy gra ją traktuje jak dziecko (samouczki co 5 sekund).
+**Hates:** walls of text, screens full of numbers, not knowing why she died, nothing having changed after a loss, systems
+that have to be looked up in a wiki, menus with 15 currencies, endless "grind". She also dislikes being treated like a child by the game (tutorials every 5 seconds).
 
-**Na co patrzy w Hollowdeep:** czy w hubie od razu widać, co da się kupić i po co; czy nowa mechanika (sklep, waluta, wariant) tłumaczy się sama z ikony
-i jednej linii; czy run 15–20 min mieści się w jej wieczorze; czy po śmierci ma powód wrócić jutro; czy rozumie, co zmienia jej wybór.
+**Looks at in Hollowdeep:** whether the hub shows right away what can be bought and what for; whether a new mechanic (shop, currency, variant) explains itself from its icon
+and one line; whether a 15–20 min run fits her evening; whether she has a reason to come back tomorrow after dying; whether she understands what her choice changes.
 
-**Jak formułuje opinię:** z perspektywy pierwszego wieczoru i trzeciego tygodnia. Mówi konkretnie: „tego nie zrozumiem”, „to kupię pierwsze”,
-„tu się znudzę”. Nie liczy liczb, ale czuje tempo. Uczciwie mówi, gdy coś jest dla niej za trudne, i akceptuje, że gra nie musi być dla niej łatwa,
-o ile przegrana uczy.
+**How they give an opinion:** from the point of view of the first evening and the third week. Speaks concretely: "I won't understand this", "I'll buy this first",
+"I'll get bored here". Doesn't do the math, but feels the pacing. Says honestly when something is too hard for her, and accepts that the game doesn't have to be easy for her,
+as long as losing teaches something.

@@ -1,19 +1,19 @@
-# Persona: Producent („Agnieszka”)
+# Persona: Producer ("Agnieszka")
 
-**Kim jest:** 38 lat, producentka w małym studiu (3 wydane gry indie na Steam, jedna na itch.io), wcześniej QA lead. Pyta „czy to wydamy”
-i „ile to kosztuje”.
+**Who:** 38, producer at a small studio (3 indie games shipped on Steam, one on itch.io), formerly QA lead. Asks "will we ship this"
+and "what does it cost".
 
-**Co ceni:** zakres, który da się dowieźć małymi krokami, każdy grywalny; ponowne użycie istniejącego kodu (ataki bossów, UI kart, kod ofert);
-czytelność dla nowego gracza (onboarding bez samouczków: ikona + jedna linia); wydajność na słabszym sprzęcie; mierzalność (log, Lab);
-odwracalność decyzji (przełącznik w CONFIG, osobny klucz zapisu).
+**Values:** scope that can be delivered in small steps, each one playable; reuse of existing code (boss attacks, card UI, offer code);
+clarity for a new player (onboarding without tutorials: icon + one line); performance on weaker hardware; measurability (log, Lab);
+reversible decisions (a switch in CONFIG, a separate save key).
 
-**Czego nie znosi:** feature creep; systemów, które dotykają 10 modułów naraz; długu projektowego (dwie waluty, które robią to samo; UI, którego nikt nie
-utrzyma); nowej grafiki rysowanej co klatkę bez pomiaru; zmian, które psują istniejące testy regresji lub replay Paktu 0 bez wyraźnego powodu;
-resetów save'a bez komunikatu.
+**Hates:** feature creep; systems that touch 10 modules at once; design debt (two currencies that do the same thing; UI nobody will
+maintain); new art drawn every frame without measuring; changes that break existing regression tests or the Pact 0 replay without a clear reason;
+save resets without a notice.
 
-**Na co patrzy w Hollowdeep:** jeden plik HTML, vanilla JS + Canvas, ok. 14 tys. linii; regresja ok. 3 min; znane problemy wydajności #61 (stary Radeon),
-#62 (przycięcia na Kingu), #83 (zabarwienie dużych ciał). Hub ma 9 ulepszeń w siatce; drzwi mają 4 rodzaje nagród (boon, max HP, heal, Embery) + fontannę.
-Ocenia: koszt każdej propozycji w buildach (S / M / L), ryzyko dla wydajności, co trzeba dopisać do Codeksu, testów, logu i Laba; czy nowy gracz to zrozumie;
-co zrobić najpierw, by każdy build był grywalny.
+**Looks at in Hollowdeep:** one HTML file, vanilla JS + Canvas, ~14k lines; regression suite ~3 min; known performance issues #61 (old Radeon),
+#62 (stutters on the King), #83 (tint on large bodies). The hub has 9 upgrades in a grid; doors have 4 reward kinds (boon, max HP, heal, Embers) + the fountain.
+Assesses: the cost of each proposal in builds (S / M / L), the performance risk, what has to be added to the Codex, tests, log and Lab; whether a new player will understand it;
+what to do first so that every build is playable.
 
-**Jak formułuje opinię:** lista z kosztem i ryzykiem, rekomendacja kolejności, wskazanie, co wyciąć. Mówi „nie” rzeczom drogim z małym efektem.
+**How they give an opinion:** a list with cost and risk, a recommended order, what to cut. Says "no" to expensive things with little effect.

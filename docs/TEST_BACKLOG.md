@@ -1,323 +1,316 @@
-# Backlog testów
+# Test backlog
 
-Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje punkty na górze sekcji „Otwarte” (z wersją). Po playteście: odhaczony punkt przenosimy do „Sprawdzone” z jednym zdaniem wniosku, a szczegóły runu trafiają do `PLAYTESTS.md`.
+Things for Maciej to check in a playtest. Each build adds its items at the top of the "Open" section (with the version). After a playtest: a checked item moves to "Checked" with a one-sentence conclusion, and the run details go to `PLAYTESTS.md`.
 
-## Otwarte
+## Open
 
-### 0.97.47 – ekran po runie
-- [ ] Wygrana na Pakcie z rekordem (i odblokowaniem wariantu, jeśli się trafi): czy nic na siebie nie wchodzi, czy czasy bossów czytelne w osobnej linii?
-- [ ] Śmierć: czy układ wygląda dobrze także z mniejszą liczbą linii?
-- [ ] Copy result na dolnym pasku (i klawisz C): czy w ogóle go potrzebujesz (do Weekly ze znajomymi), czy wyrzucamy?
+### 0.97.47 – post-run screen
+- [ ] Win on the Pact with a record (and a variant unlock, if it happens): does nothing overlap, are the boss times readable on their own line?
+- [ ] Death: does the layout also look good with fewer lines?
+- [ ] Copy result on the bottom strip (and the C key): do you need it at all (for the Weekly with friends), or do we drop it?
 
-### 0.97.46 – zapis runu (Continue po zamknięciu karty)
-- [ ] W środku walki zamknij kartę: przeglądarka pyta „Opuścić stronę?”. Potwierdź, otwórz grę: panel „A run in progress” z biomem, komnatą, HP, Emberami. Continue (albo Enter): ten sam pokój od wejścia, ten sam układ i drzwi, HP z wejścia.
-- [ ] To samo w sali bossa i w Threshold (po banku w kapliczce Embery nie wracają drugi raz).
-- [ ] Wstecz w przeglądarce w runie: pytanie jak przy zamykaniu. F5 / Ctrl+R: bez pytania, gra wraca od razu do panelu.
-- [ ] Abandon na panelu: pierwsze kliknięcie pyta „Really? Keep N”, drugie banuje tyle Emberów; run w logu jako `abandon`.
-- [ ] Po wznowieniu run kończy się normalnie (śmierć / wygrana), na karcie wyniku „resumed ×1”, w eksporcie logu `resumes: 1`.
-- [ ] Czy przez ~1 s po wejściu do pokoju nie ma przycięcia (zapis to kilkadziesiąt kB do localStorage, w headless < 1 ms; logi pokażą to w `perf`).
+### 0.97.39 – round 2: Riposte without parrying blasts
+- [ ] Riposte: is the rule "you parry weapon blows and projectiles, not blasts around the body or marks on the ground" readable in combat (Warden, Kiln, King)?
 
-### 0.97.39 – tura 2: Riposte bez parowania wybuchów
-- [ ] Riposte: czy reguła „parujesz ciosy bronią i pociski, nie wybuchy wokół ciała ani znaki na ziemi” jest czytelna w walce (Warden, Kiln, King)?
+### 0.97.38 – round 2: bot in the Forge (tool)
+- [ ] Nothing to play: the change only affects the bot in measurements. If your logs show that the Forge or Volley / Glyphs are much stronger or weaker than for the bot, we will compare with the table in the annex of decision 004.
 
-### 0.97.38 – tura 2: bot w Kuźni (narzędzie)
-- [ ] Nic do grania: zmiana dotyczy tylko bota w pomiarach. Jeśli Twoje logi pokażą, że Kuźnia albo Volley / Glyphs są dużo silniejsze lub słabsze niż u bota, porównamy z tabelą w aneksie decyzji 004.
+### 0.97.37 – round 2: Forge tip, next goal in the hub
+- [ ] First Threshold after the update: "The Forge" panel (once). Does it explain enough?
+- [ ] Hub: the "Next goal" line under Descend – does it help or get in the way?
 
-### 0.97.37 – tura 2: podpowiedź Kuźni, następny cel w hubie
-- [ ] Pierwszy Threshold po aktualizacji: panel „The Forge” (raz). Czy tłumaczy wystarczająco?
-- [ ] Hub: linia „Next goal” pod Descend – czy pomaga, czy przeszkadza?
+### 0.97.44 – Esc from fullscreen pauses
+- [ ] MacBook: in a run, Esc in fullscreen – the game leaves fullscreen and pauses. F in a run leaves without pausing.
 
-### 0.97.44 – Esc z pełnego ekranu pauzuje
-- [ ] MacBook: w runie Esc w pełnym ekranie – gra wychodzi z pełnego ekranu i staje na pauzie. F w runie wychodzi bez pauzy.
+### 0.97.43 – fullscreen
+- [ ] Safari (if you can): F and the toggle in Settings.
 
-### 0.97.43 – pełny ekran
-- [ ] Safari (jeśli możesz): F i przełącznik w Ustawieniach.
+### 0.97.42 – Pact Ember multiplier 0.05
+- [ ] Hub and Pact screen: "Embers ×1.4" at Pact 8, "×1.05" at Pact 1. With the lower multiplier, do you still want to raise the Pact (are the record / goals enough of a reason)?
 
-### 0.97.42 – mnożnik Emberów Paktu 0.05
-- [ ] Hub i ekran Paktu: „Embers ×1.4” przy Pakcie 8, „×1.05” przy Pakcie 1. Czy z niższym mnożnikiem nadal chce się podnosić Pakt (czy rekord / cele wystarczą jako powód)?
+### 0.97.41 – weapon record with a variant
+- [ ] Hub (Pact frame) and Pact screen: "Staff best: Pact 8 · 17:38 · Glyphs" when a variant win is higher than a base one. Summary: "New record for the Staff · Glyphs!".
 
-### 0.97.41 – rekord broni z wariantem
-- [ ] Hub (ramka Paktu) i ekran Paktu: „Staff best: Pact 8 · 17:38 · Glyphs”, gdy wygrana wariantem jest wyższa niż bazą. Podsumowanie: „New record for the Staff · Glyphs!”.
+### 0.97.40 – Embers, Horde, Forge fixes, Deadline description
+- [ ] Embers: how many you get per run (win / late death) and whether Ember doors (40 + 8 per room, e.g. 120 in room 10) started beating a boon or max HP. How many runs to buy out the hub?
+- [ ] Horde: at Horde II–III, are the Embers from rooms roughly the same as without it (and not higher).
+- [ ] Forge: the Augment card shows what it does (description + quote), Temper the numbers after and "Now:"; does the "No longer fits" item still appear (it should not).
+- [ ] In biome 4 the Shard counter stops (the text in the Forge says so). Is that clear?
+- [ ] Deadline: the description on the Pact screen and "3:20 left in biome" on the HUD – is it now clear that it is a limit for the whole biome?
 
-### 0.97.40 – Embery, Horde, poprawki Kuźni, opis Deadline
-- [ ] Embery: ile dostajesz za run (wygrana / śmierć późno) i czy drzwi z Emberami (40 + 8 na komnatę, np. 120 w 10. komnacie) zaczęły wygrywać z boonem albo max HP. Ile runów do wykupienia huba?
-- [ ] Horde: czy na Horde II–III Embery z komnat są mniej więcej takie same jak bez niej (a nie większe).
-- [ ] Kuźnia: karta Augment pokazuje, co robi (opis + cytat), Temper liczby po i „Now:”; czy towar „No longer fits” jeszcze się pojawia (nie powinien).
-- [ ] W biomie 4 licznik Odłamków stoi (napis w Kuźni to mówi). Czy to jasne?
-- [ ] Deadline: opis na ekranie Paktu i „3:20 left in biome” na HUD – czy teraz jasne, że to limit na cały biom?
+### After Michał's log (0.97.39, 2026-10-15)
+- [ ] Michał: why did he abandon the Weekly after 20 s?
+- [ ] Michał: Chrome switched to the RTX 3070 (Windows Settings → System → Display → Graphics → Chrome → High performance, full Chrome restart, `chrome://gpu` shows NVIDIA), on mains power. Then Full bench in fullscreen 2560×1440, like the previous one. Optionally on the integrated GPU: bench with Frame cap 72, to see whether frames are more even.
+- [ ] Michał (or you): Pact 8 with the Blade or with Deadline 2+, to see where the Pact starts to hurt.
+- [ ] You: how many runs to buy out the hub without gates (Michał: 5, 3 of them past the Warden).
 
-### Po logu Michała (0.97.39, 2026-10-15)
-- [ ] Michał: dlaczego porzucił Weekly po 20 s?
-- [ ] Michał: Chrome przełączony na RTX 3070 (Ustawienia Windows → System → Ekran → Grafika → Chrome → Wysoka wydajność, pełny restart Chrome, `chrome://gpu` pokazuje NVIDIA), na zasilaczu. Potem Full bench na pełnym ekranie 2560×1440, jak poprzedni. Opcjonalnie na integrze: bench z Frame cap 72, czy równiejsze klatki.
-- [ ] Michał (albo Ty): Pakt 8 mieczem albo z Deadline 2+, żeby zobaczyć, gdzie Pakt zaczyna boleć.
-- [ ] Ty: ile runów do wykupienia huba bez bramek (u Michała 5, z czego 3 dalej niż Warden).
+### 0.97.36 – round 2: Weekly Descent
+- [ ] Hub > Weekly: is the panel readable (weapon, Pact, rules, first / best attempt)? Play 2 attempts: are the first rooms, doors and boon offers the same?
+- [ ] A friend on the same build: does he have the same week (code), the same rooms and offers? Compare result cards (Copy result).
+- [ ] Is the week's Pact (6–10 pts) a good level for comparisons, or too hard for the friend?
 
-### 0.97.36 – tura 2: Weekly Descent
-- [ ] Hub > Weekly: panel czytelny (broń, Pakt, zasady, pierwsze / najlepsze podejście)? Zagraj 2 podejścia: czy pierwsze komnaty, drzwi i oferty boonów są takie same?
-- [ ] Kolega na tym samym buildzie: czy ma ten sam tydzień (kod), te same sale i oferty? Porównajcie karty wyników (Copy result).
-- [ ] Czy Pakt tygodnia (6–10 pkt) jest dobrym poziomem do porównań, czy za trudny dla kolegi?
+### 0.97.35 – round 2: Lab with variants, Volley bench
+- [ ] Lab > Start from stage > Variant: Riposte / Volley / Glyphs without unlocking (quick test of variants on the King and in the court).
+- [ ] Lab > Full bench: new scene "Vault, Volley" (6 stuck arrows and recalls in a crowd) – performance on your GPU.
+- [ ] Lords III on the King: does the roots echo no longer overlap the guard / riposte; do the columns not hide the lines.
 
-### 0.97.35 – tura 2: Lab z wariantami, bench Volley
-- [ ] Lab > Start od etapu > Variant: Riposte / Volley / Glyphs bez odblokowywania (szybki test wariantów na Kingu i w dworze).
-- [ ] Lab > Full bench: nowa scena „Vault, Volley” (6 wbitych strzał i przywołania w tłumie) – wydajność na Twoim GPU.
-- [ ] Lords III na Kingu: czy echo korzeni nie nakłada się już na gardę / ripostę; czy kolumny nie zasłaniają linii.
+### 0.97.34 – round 2: goal grid
+- [ ] Hub > Pact frame > "Goals ›": does the table give you a reason for the next run (e.g. "Bow · Volley at Pact 4")? Do the thresholds 0 / 4 / 8 / … / 30 make sense at your levels?
+- [ ] Should "Next goal" also be in the hub (one line in the Pact frame)? The council was split.
 
-### 0.97.34 – tura 2: siatka celów
-- [ ] Hub > ramka Paktu > „Goals ›”: czy tabela daje Ci powód do następnego runu (np. „Bow · Volley na Pakcie 4”)? Czy progi 0 / 4 / 8 / … / 30 mają sens przy Twoich poziomach?
-- [ ] Czy „Next goal” powinien być też w hubie (jedna linia w ramce Paktu)? Rada była podzielona.
+### 0.97.33 – round 2: result card
+- [ ] After a run "Copy result" (or C) and paste to friends: does the text fit and is anything missing (your boons, augments, damage on bosses)? Does the clipboard work from a file on disk (if not, a field with the selected text appears)?
+- [ ] Do friends actually compare cards? That is the condition for building the weekly seed (design in decision 004).
 
-### 0.97.33 – tura 2: karta wyniku
-- [ ] Po runie „Copy result” (albo C) i wklej znajomym: czy tekst się mieści i czy czegoś brakuje (Twoje boony, augmenty, obrażenia na bossach)? Czy schowek działa z pliku z dysku (jeśli nie, pojawia się pole z zaznaczonym tekstem)?
-- [ ] Czy znajomi faktycznie porównują karty? To warunek budowy seeda tygodnia (projekt w decyzji 004).
+### 0.97.32 – night session: Wrathful Lords III (D.2)
+- [ ] Pact: Wrathful Lords III (6 pts). Is the echo readable: a ring in the donor's colour under the boss, the text "Echo of …" under the HP bar, a telegraph like the donor's (+0.15 s)?
+- [ ] Does the echo ever overlap the host's telegraph (e.g. King: guard during the roots)? Report every situation with no way out.
+- [ ] Is III harder than II, or easier (during an echo the boss only walks = a damage window)? Log: `echo:*`, fight times.
+- [ ] King F2: root lines behind the court columns – is the telegraph visible?
+- [ ] Lab: bench `lords3w` / `lords3k` before and after (performance, #62).
 
-### 0.97.32 – noc: Wrathful Lords III (D.2)
-- [ ] Pakt: Wrathful Lords III (6 pkt). Czy echo jest czytelne: pierścień w kolorze dawcy pod bossem, napis „Echo of …” pod paskiem HP, telegraf jak u dawcy (+0.15 s)?
-- [ ] Czy echo kiedykolwiek nakłada się na telegraf gospodarza (np. King: garda w trakcie korzeni)? Zgłoś każdą sytuację bez wyjścia.
-- [ ] Czy III jest trudniejsza od II, czy łatwiejsza (boss w trakcie echa tylko chodzi = okno na obrażenia)? Log: `echo:*`, czasy walk.
-- [ ] King F2: linie korzeni za kolumnami dworu – czy widać telegraf?
-- [ ] Lab: bench `lords3w` / `lords3k` przed i po (wydajność, #62).
+### 0.97.31 – night session: weapon variants (F)
+- [ ] Unlock: win with a weapon at Pact ≥ 2 → the summary says "Riposte unlocked", the weapon card has a Base / variant toggle.
+- [ ] Riposte: is the 0.22 s window fair (court, King: combo, Oathknight's riposte; Bonecaller's arrows)? Is it clear what can be parried (blows, projectiles) and what cannot (rings, zones, lines on the ground)? Is the miss penalty (0.4 s) too harsh / too light? Log: `parry` / `parryMiss`.
+- [ ] Volley: do stuck arrows stand out from enemy projectiles? Is the recall through a crowd not too strong (12 × 6 arrows)? Does the lack of a charged shot hurt on bosses?
+- [ ] Glyphs: do traps change how you play the Staff (placing a field before a wave, on the boss's path)? On the Kiln (it stands still), is it not camping?
+- [ ] Special boons: with Riposte they fire on a successful parry and on the counter blow; with Volley on the recall; with Glyphs on placing and on the blast. Is that readable?
 
-### 0.97.31 – noc: warianty broni (F)
-- [ ] Odblokowanie: wygraj bronią na Pakcie ≥ 2 → podsumowanie mówi „Riposte unlocked”, na karcie broni przełącznik Base / wariant.
-- [ ] Riposte: czy okno 0.22 s jest uczciwe (dwór, King: seria, riposta Oathknighta; strzały Bonecallera)? Czy jasne, co da się parować (ciosy, pociski), a czego nie (kręgi, strefy, linie na ziemi)? Czy kara za pudło (0.4 s) jest za ostra / za lekka? Log: `parry` / `parryMiss`.
-- [ ] Volley: czy wbite strzały odróżniają się od pocisków wrogów? Czy przywołanie przez tłum nie jest za mocne (12 × 6 strzał)? Czy brak ładowanego strzału boli na bossach?
-- [ ] Glyphs: czy pułapki zmieniają sposób grania kosturem (ustawianie pola przed falą, na trasie bossa)? Czy na Kilnie (stoi) to nie jest kampa?
-- [ ] Boony Special: przy Riposte odpalają się przy udanym parowaniu i na ciosie kontry; przy Volley na przywołaniu; przy Glyphs przy postawieniu i na wybuchu. Czy to czytelne?
+### 0.97.30 – night session: Shards and the Forge (E2)
+- [ ] The Forge in every Threshold: is it clear without reading that it is a shop (anvil, text, Shard counter in the HUD next to the Embers)? Is opening it by standing on the anvil comfortable rather than accidental?
+- [ ] Is any item always the best (e.g. Boon, Mend at low HP)? Then the price or weight needs changing.
 
-### 0.97.30 – noc: Odłamki i Kuźnia (E2)
-- [ ] Kuźnia w każdym Threshold: czy wiadomo bez czytania, że to sklep (kowadło, napis, licznik Odłamków w HUD obok Emberów)? Czy otwieranie przez stanięcie na kowadle jest wygodne, a nie przypadkowe?
-- [ ] Czy któryś towar jest zawsze najlepszy (np. Boon, Mend przy niskim HP)? Wtedy do zmiany cena albo waga.
+### 0.97.29 – night session: run-changing hub (E1), save reset
+- [ ] Save reset (version 5): the message on the title is readable, 3 lines fit in the frame; Pact records (frame in the hub) remained.
+- [ ] Hub 3 × 4: are the tiles readable (smaller than before), does "Win at Pact N to unlock" clearly say what to do?
+- [ ] Exile (after a win at Pact 4): Banish button / B key on the boon pick, click on a new boon's card. Does banishing change your builds (e.g. removing a passive you never take)?
+- [ ] Augury: can you feel the more frequent augments (30–35%) in a run?
 
-### 0.97.29 – noc: hub zmieniający run (E1), reset save'a
-- [ ] Reset save'a (wersja 5): komunikat na tytule czytelny, 3 linie mieszczą się w ramce; rekordy Paktu (ramka w hubie) zostały.
-- [ ] Hub 3 × 4: czy kafelki są czytelne (mniejsze niż dotąd), czy „Win at Pact N to unlock” jasno mówi, co zrobić?
-- [ ] Exile (po wygranej na Pakcie 4): przycisk Banish / klawisz B na wyborze boona, klik w kartę nowego boona. Czy banicja zmienia Twoje buildy (np. wyrzucenie pasywki, której nigdy nie bierzesz)?
-- [ ] Augury: czy częstsze augmenty (30–35%) czuć w runie?
+### 0.97.28 – tint modes (Tint A/B)
+- [ ] Lab > **Tint A/B** (about 7 min, Frame cap Off, hands off), then export. Table: Kiln and court in 4 modes; the most important columns are JS95, p99 and FPS.
+- [ ] Look: Lab > Boss Kiln (or Start of Court), in the Tint row choose "60 Hz", then "Half res", then "60 Hz + half"; freeze the Kiln with a frost nova (Staff / Glacial Step or any frost). Does any mode look worse than "exact"? 60 Hz: the colour may lag slightly behind movement; half res: a softer edge.
+- [ ] Bench at friend 2's, when there is a chance (full and Tint A/B).
 
-### 0.97.28 – tryby zabarwienia (Tint A/B)
-- [ ] Lab > **Tint A/B** (ok. 7 min, Frame cap Off, ręce z dala), potem eksport. Tabela: Kiln i dwór w 4 trybach; najważniejsze kolumny JS95, p99 i FPS.
-- [ ] Wygląd: Lab > Boss Kiln (albo Start of Court), w wierszu Tint wybierz „60 Hz”, potem „Half res”, potem „60 Hz + half”; zamroź Kilna frost novą (Staff / Glacial Step albo dowolny mróz). Czy któryś tryb wygląda gorzej niż „exact”? 60 Hz: kolor może minimalnie nie nadążać za ruchem; half res: miększa krawędź.
-- [ ] Bench u kolegi 2, gdy będzie okazja (pełny i Tint A/B).
+### 0.97.26 – Lab (open `hollowdeep.html?lab=1`)
+- [ ] Start from stage: boss King with the "Generated" build and with the "From a logged run" build. Does the build look plausible (similar to what you tend to have at that point)? Restart from pause / Enter after death repeats the stage.
+- [ ] Isolation: after a few runs in the Lab, the Embers in the hub, stats, Pact records and "Export log" (playtest) unchanged.
+- [ ] The LAB pill at the top of the screen and the bench line at the bottom: readable, do not cover anything important?
+- [ ] Bench at friend 2's (weaker card, stutters on the King #62): full and Tint A/B, when there is a chance.
 
-### 0.97.26 – Lab (otwórz `hollowdeep.html?lab=1`)
-- [ ] Start od etapu: boss King z buildem „Generated” i z buildem „From a logged run”. Czy build wygląda wiarygodnie (podobny do tego, co miewasz w tym miejscu)? Restart z pauzy / Enter po śmierci powtarza etap.
-- [ ] Izolacja: po kilku runach w Labie Embery w hubie, statystyki, rekordy Paktu i „Export log” (playtestowy) bez zmian.
-- [ ] Pigułka LAB na górze ekranu i linia benchu na dole: czytelne, nie zasłaniają niczego ważnego?
-- [ ] Bench u kolegi 2 (słabsza karta, przycięcia na Kingu #62): pełny i Tint A/B, gdy będzie okazja.
+### 0.97.24 – swaps with rest, Rare → Epic 15%, frame log, frame cap
+- [ ] Swaps: is the swap card there when you need it (a bad boon in the slot), and gone when you are happy with the slot (2 rejections = 4 offers of rest)? Do you still hold off on the first pick for a slot?
+- [ ] Epic: the Rare → Epic upgrade appears rarely (15% of offers, when there is no Common → Rare). Does Epic feel good again, and does the run feel like it grows? Simulation: about 3.7 Epic per run (0.97.23: 2.2, 0.97.21: 6.2).
+- [ ] King: one fight without a frame cap and a log export; the log will show every frame > 20 ms with the boss attack and the tick share.
+- [ ] Frame cap 120 on your 240 Hz: do the drops on the King and Kiln stop being visible? Does an even 120 look worse than 240 with stutters?
 
-### 0.97.24 – wymiany z odpoczynkiem, Rare → Epic 15%, log klatek, limit klatek
-- [ ] Wymiany: czy karta wymiany jest wtedy, kiedy jej potrzebujesz (zły boon w gnieździe), i znika, kiedy jesteś zadowolony z gniazda (2 odrzucenia = 4 oferty spokoju)? Czy dalej czekasz z pierwszym wyborem do gniazda?
-- [ ] Epic: ulepszenie Rare → Epic pojawia się rzadko (15% ofert, gdy nie ma Common → Rare). Czy Epic znowu cieszy, a run ma poczucie rośnięcia? Symulacja: ok. 3.7 Epic na run (0.97.23: 2.2, 0.97.21: 6.2).
-- [ ] King: jedna walka bez limitu klatek i eksport logu; log pokaże każdą klatkę > 20 ms z atakiem bossa i udziałem ticka.
-- [ ] Limit klatek 120 na Twoim 240 Hz: czy spadki na Kingu i Kilnie przestają być widoczne? Czy 120 równo wygląda gorzej niż 240 z przycięciami?
+### 0.97.23 – the Pact (build D)
+- [ ] Pact 0 = 0.97.22: keep playing as before (Pact 0) to measure rarity; in the log `pact` has `lv: 0`. If anything at Pact 0 looks different than in 0.97.22, report it.
+- [ ] Hub: Pact frame instead of Runs / Victories / Best (after the first win), Pact screen: a click on a diamond sets the rank, a click on the current one steps back; hover shows all ranks. Is it clear what each rank does?
+- [ ] Records: after wins from before 0.97.23, does the hub show Pact 0 records for the weapons (from the run log)? After a win at Pact > 0, a "New record" line in the summary.
+- [ ] To start, Pact 3–6, e.g. Relentless I + Horde I + Anointed I + Deadline I. Which modifiers change the game (decisions, movement), and which are just "more numbers"?
+- [ ] Anointed: are the affixes readable in a crowd (ring at the feet, icon above the HP bar)? Mortar: is the flash before the shot visible and is the shot fair? Volatile: is the circle after death readable?
+- [ ] Deadline: limits from your times in 0.97.20 (I 4:00 touches none of the 12 biomes, II 3:20 one, III 2:45 about half). Is the torch in the corner visible and is the 2 HP/s penalty noticeable but not absurd?
+- [ ] Horde: at Horde III the bot takes 2× more damage per room. Is that not too cheap for 1 point (#67)?
+- [ ] Wrathful Lords: phase thresholds 75% / 45%, II: bosses recover faster after an attack. The Blade already finishes bosses with a few HP left: is Lords II with the Blade a wall?
+- [ ] Ember multiplier: the shrine and the end of the run show the bonus. In D, Embers matter little anyway (the real economy comes in E).
+- [ ] After runs, log export (logsum will show the `pact` line).
 
-### 0.97.23 – Pakt (build D)
-- [ ] Pakt 0 = 0.97.22: grasz dalej jak dotąd (Pakt 0), żeby mierzyć rzadkość; w logu `pact` ma `lv: 0`. Jeśli cokolwiek przy Pakcie 0 wygląda inaczej niż w 0.97.22, zgłoś.
-- [ ] Hub: ramka Paktu zamiast Runs / Victories / Best (po pierwszej wygranej), ekran Paktu: klik w romb ustawia rangę, klik w obecny cofa; najechanie pokazuje wszystkie rangi. Czy jasne, co robi każda ranga?
-- [ ] Rekordy: czy po wygranych sprzed 0.97.23 w hubie stoją rekordy Paktu 0 dla broni (z logu runów)? Po wygranej na Pakcie > 0 linia „New record” w podsumowaniu.
-- [ ] Na start Pakt 3–6, np. Relentless I + Horde I + Anointed I + Deadline I. Które modyfikatory zmieniają grę (decyzje, ruch), a które są tylko „więcej liczb”?
-- [ ] Anointed: czy afiksy czytelne w tłumie (pierścień u stóp, ikona nad paskiem HP)? Mortar: czy widać błysk przed strzałem i czy strzał jest uczciwy? Volatile: czy okrąg po śmierci jest czytelny?
-- [ ] Deadline: limity z Twoich czasów w 0.97.20 (I 4:00 nie dotyka żadnego z 12 biomów, II 3:20 jednego, III 2:45 ok. połowy). Czy pochodnia w rogu jest widoczna i czy kara 2 HP/s jest odczuwalna, ale nie absurdalna?
-- [ ] Horde: bot przy Horde III dostaje 2× więcej obrażeń na komnatę. Czy za 1 punkt to nie za tanio (#67)?
-- [ ] Wrathful Lords: progi faz 75% / 45%, II: bossowie szybciej wracają po ataku. Miecz już dziś kończy bossów z kilkoma HP: czy Lords II mieczem to ściana?
-- [ ] Mnożnik Emberów: kapliczka i koniec runu pokazują premię. W D Embery i tak mało znaczą (prawdziwa ekonomia w E).
-- [ ] Po runach eksport logu (logsum pokaże linię `pact`).
+### 0.97.22 – rarity (option E) and rarer swap cards
+- [ ] End of the run: instead of "X: Rare → Epic" more augments (simulation: about 6 per run instead of 3). Are these more interesting decisions, or "take the augment because there is nothing else"?
+- [ ] Augments: at about 6 per run, is any combination clearly too strong (#19)? Write down the names.
 
-### 0.97.22 – rzadkość (opcja E) i rzadsze karty wymiany
-- [ ] Końcówka runu: zamiast „X: Rare → Epic” więcej augmentów (symulacja: ok. 6 na run zamiast 3). Czy to ciekawsze decyzje, czy „bierz augment, bo nic innego nie ma”?
-- [ ] Augmenty: przy ok. 6 na run czy któreś połączenie jest wyraźnie za mocne (#19)? Zapisz nazwy.
+### 0.97.21 – stutters on the King (#62)
+- [ ] Friend 2 (same computer, Chrome): one fight with the King to the end, then a log export. The log will show at which attack and phase the long frames happen and whether on the first use of an attack.
+- [ ] You: if you (RTX 4080) also feel something in biome 4, export; for you in 0.97.20 there were practically no stutters.
 
-### 0.97.21 – przycięcia na Kingu (#62)
-- [ ] Kolega 2 (ten sam komputer, Chrome): jedna walka z Kingiem do końca, potem eksport logu. Log pokaże, przy którym ataku i fazie są długie klatki i czy przy pierwszym użyciu ataku.
-- [ ] Ty: jeśli u ciebie (RTX 4080) też coś czujesz w biomie 4, eksport; u ciebie w 0.97.20 przycięć praktycznie nie było.
+### 0.97.20 – tip panel after fixes
+- [ ] The panel at the first doors: describes only the rewards of those doors, each on its own line; if you finish a room at the top of the arena, it opens at the bottom and is not greyed out right away.
+- [ ] Signs closer to the doors: readable, do not blend into the doors? A message (e.g. the name of a taken boon) at the middle door moves below the sign.
 
-### 0.97.20 – panel podpowiedzi po poprawkach
-- [ ] Panel przy pierwszych drzwiach: opisuje tylko nagrody z tych drzwi, każdą w osobnej linii; jeśli skończysz komnatę u góry sali, otwiera się na dole i nie jest od razu wyszarzony.
-- [ ] Tabliczki bliżej drzwi: czytelne, nie zlewają się z drzwiami? Komunikat (np. nazwa wziętego boona) przy środkowych drzwiach schodzi pod tabliczkę.
+### 0.97.19 – tips for new players
+- [ ] You (you will see them once): do they not get in the way; the panel above the doors fades when you walk under it. Do the labels under the doors (now always) not clutter the top of the arena, especially with 3 doors.
+- [ ] First boon swap: a confirmation panel, readable? Is the "?" on the cards noticeable and is the text clear on hover.
+- [ ] Most important, but not by you: a new person on a clean browser (the friend from 0.97.20 does not count: he had played before). After the tips, do they understand the doors, the shrine, the swap and augments.
 
-### 0.97.19 – podpowiedzi dla nowych graczy
-- [ ] Ty (zobaczysz je raz): czy nie przeszkadzają; panel nad drzwiami blednie, gdy pod nim przechodzisz. Czy napisy pod drzwiami (teraz zawsze) nie zaśmiecają góry sali, zwłaszcza przy 3 drzwiach.
-- [ ] Pierwsza wymiana boona: panel z potwierdzeniem, czytelny? Czy „?” na kartach jest zauważalne i czy po najechaniu tekst jest jasny.
-- [ ] Najważniejsze, ale nie przez ciebie: nowa osoba na czystej przeglądarce (kolega z 0.97.20 się nie liczy: grał już wcześniej). Czy po podpowiedziach rozumie drzwi, kapliczkę, wymianę i augmenty.
+### 0.97.17 – frame measurement in the log
+- [ ] Friend (Radeon R9 200, Firefox, 3440×1440): did he feel stutters at the Kiln and Thornmother (log: 106 frames > 50 ms)? Maciej will ask at the next game.
+- [ ] For comparison with the numbers: did you *feel* a stutter anywhere (which room / boss / moment)? Did you play fullscreen or in a window? What monitor do you have (Hz)?
 
-### 0.97.17 – pomiar klatek w logu
-- [ ] Kolega (Radeon R9 200, Firefox, 3440×1440): czy czuł przycięcia przy Kilnie i Thornmother (log: 106 klatek > 50 ms)? Maciej zapyta przy następnej grze.
-- [ ] Do porównania z liczbami: czy gdzieś *czułeś* przycięcie (która komnata / boss / moment)? Grałeś w pełnym ekranie czy w oknie? Jaki masz monitor (Hz)?
+### 0.97.16 – build C: passives, swap with augments, thin pool
+- [ ] Is the line "Keeps 2 augments: …" on the swap card readable (in the log 1 swap with an augment).
+- [ ] Feel: do passives after the cut still give a sense of building power? (log: 9 of 11 boons at Epic, so numerically they barely weakened)
+- [ ] Did you notice that a rejected boon disappears for a few offers, and did you ever miss it at a bad moment.
 
-### 0.97.16 – build C: pasywki, wymiana z augmentami, cienka pula
-- [ ] Czy linia „Keeps 2 augments: …” na karcie wymiany jest czytelna (w logu 1 wymiana z augmentem).
-- [ ] Odczucie: czy pasywki po cięciu nadal dają poczucie budowania mocy? (log: 9 z 11 boonów na Epic, więc liczbowo prawie nie osłabły)
-- [ ] Czy zauważyłeś, że odrzucony boon znika na kilka ofert, i czy kiedyś zabrakło ci go w złym momencie.
+### 0.97.15 – quality name on the card
+- [ ] Quality name under the title (e.g. "Rare · Rime · Passive", colour like the frame): readable? Common hardly differs from the grey caption (same colour as the white frame): does it bother you?
 
-### 0.97.15 – nazwa jakości na karcie
-- [ ] Nazwa jakości pod tytułem (np. „Rare · Rime · Passive”, kolor jak ramka): czytelna? Common prawie nie odróżnia się od szarego podpisu (taki sam kolor jak biała ramka): przeszkadza?
+### 0.97.14 – boon descriptions
+- [ ] Are the descriptions clear without the word "hit" (e.g. Hoarfrost "Special slows foes by 40% for 4 s", Surge, Thermal Shock, Frozen Heart)? Does any still confuse?
+- [ ] Featherlight in seconds (+0.1 s untouchable) instead of percentages: understandable?
 
-### 0.97.14 – opisy boonów
-- [ ] Czy opisy są jasne bez słowa „hit” (np. Hoarfrost „Special slows foes by 40% for 4 s”, Surge, Thermal Shock, Frozen Heart)? Któryś nadal myli?
-- [ ] Featherlight w sekundach (+0.1 s untouchable) zamiast procentów: zrozumiałe?
+### 0.97.13 – cards after the cleanup
+- [ ] Quality only on the frame (thick, with glow and shadow): readable at first glance? Icon in the family colour: helps or confuses?
+- [ ] Bold numbers and keywords in descriptions: easier to read?
+- [ ] At most one REPLACES card per offer: are offers more interesting now.
 
-### 0.97.13 – karty po uporządkowaniu
-- [ ] Jakość tylko na ramce (gruba, z poświatą i cieniem): czytelna na pierwszy rzut oka? Ikona w kolorze rodziny: pomaga czy myli?
-- [ ] Pogrubione liczby i słowa kluczowe w opisach: łatwiej się czyta?
-- [ ] Najwyżej jedna karta REPLACES w ofercie: czy oferty są teraz ciekawsze.
+### 0.97.12 – icons on cards
+- [ ] Mouse with a highlighted button (attack / special) and space (dash) in the top-left corner: readable? Double arrow (upgrade) and link (combo pair) on the right: noticeable?
+- [ ] New combo icon (chain links) instead of two circles.
+- [ ] The HUD box with Bloodrush no longer jumps.
 
-### 0.97.12 – ikony na kartach
-- [ ] Mysz z podświetlonym przyciskiem (atak / specjal) i spacja (dash) w lewym górnym rogu: czytelne? Podwójna strzałka (ulepszenie) i ogniwo (para do combo) w prawym: zauważalne?
-- [ ] Nowa ikona combo (ogniwa łańcucha) zamiast dwóch kółek.
-- [ ] Box HUD przy Bloodrush już nie skacze.
+### 0.97.11 – swap card
+- [ ] Does the REPLACES card (a stack with the old boon's card behind it) differ right away from an augment and an upgrade; can it still be picked "on autopilot".
 
-### 0.97.11 – karta wymiany
-- [ ] Czy karta REPLACES (stos z kartą starego boona za nią) od razu różni się od augmentu i ulepszenia; czy nadal da się ją wybrać „z rozpędu”.
+### 0.97.08 – boon slots
+- [ ] REPLACES card: is it immediately visible what goes out and at what rarity; is the swap a real choice rather than a no-brainer.
+- [ ] After 2–3 biomes, do you have a sense of "my build" (3 slots + passives), or rather a handful of random passives.
+- [ ] New boons: Hoarfrost (special slows), Updraft (special returns a dash + speed), Reaping (finishing with the special heals), Soul Drain (dash drains). Which is dead, which too strong?
+- [ ] Difficulty: the bot plays 25–35% longer; has the game become clearly harder for you (bosses 3–4, King), or still too easy.
+- [ ] Fire: still in every run, or do you now have to give up slots for it.
 
-### 0.97.08 – gniazda boonów
-- [ ] Karta REPLACES: czy od razu widać, co wylatuje i z jaką rzadkością; czy wymiana jest prawdziwym wyborem, a nie oczywistością.
-- [ ] Czy po 2–3 biomach masz poczucie „mojego buildu” (3 gniazda + pasywki), czy raczej garść przypadkowych pasywek.
-- [ ] Nowe boony: Hoarfrost (specjal spowalnia), Updraft (specjal oddaje dasha + szybkość), Reaping (dobicie specjalem leczy), Soul Drain (dash wysysa). Który jest martwy, który za mocny?
-- [ ] Trudność: bot gra o 25–35% dłużej; czy dla ciebie gra zrobiła się wyraźnie trudniejsza (bossowie 3–4, King), czy nadal za łatwo.
-- [ ] Ogień: czy nadal w każdym runie, czy teraz trzeba za niego oddać gniazda.
+### 0.97.05 – top root moved away
+- [ ] Top root in both layouts (top-left, top-right) visible next to the Thornmother's head, regardless of which way she leans.
 
-### 0.97.05 – górny korzeń odsunięty
-- [ ] Górny korzeń w obu układach (lewo-góra, prawo-góra) widoczny obok głowy Thornmother, niezależnie od tego, w którą stronę się pochyla.
+### 0.97.04 – Thornmother rebuilt
+- [ ] Cut root response (a fan of lines to the wall): fair for the Blade and for the Bow/Staff? (in 2 runs of 0.97.04 it did not hit even once)
+- [ ] Uprooted (6 s ×2): is that a good window; do you finish F1 in the first window (I expect so), or do you see the second root layout.
+- [ ] F2: Pods – is the growth shield readable, is the choice "pods or boss" real, has anyone thought of using her roots to break pods. Lash: is the wedge enough of a warning.
+- [ ] F3: are 4 petals in 8 s a good DPS test (the bot usually breaks them); pollen wave: is dashing into the wave readable and fair (window about 0.10–0.15 s), or is a single wave too small a penalty.
+- [ ] Side look: walking on roots, the lash (arm up by the head), the toppled Thornmother, the golden heart while charging, the anchor root, the pod, the petals.
 
-### 0.97.04 – Thornmother przebudowana
-- [ ] Odpowiedź ciętego korzenia (wachlarz linii do ściany): fair dla miecza i dla łuku/kosturu? (w 2 runach 0.97.04 nie trafiła ani razu)
-- [ ] Wyrwana (6 s ×2): czy to dobre okno; czy kończysz F1 w pierwszym oknie (spodziewam się, że tak), czy widzisz drugi układ korzeni.
-- [ ] F2: Strąki – czy tarcza wzrostu jest czytelna, czy wybór „strąki czy boss” jest prawdziwy, czy ktoś wpadł na to, żeby jej korzeniami kruszyć strąki. Bicz: czy klin wystarcza jako ostrzeżenie.
-- [ ] F3: czy 4 płatki w 8 s to dobry test DPS (bot zbija je zwykle); fala pyłku: czy dash w falę jest czytelny i fair (okno ok. 0.10–0.15 s), czy pojedyncza fala to za mała kara.
-- [ ] Wygląd z boku: chód na korzeniach, bicz (ramię w górze przy głowie), przewrócona Thornmother, złote serce przy ładowaniu, korzeń-kotwica, strąk, płatki.
+### 0.97.03 – Kiln after the playtest
+- [ ] Back: is it now visible where to hit (blue sector on the floor, blue hit numbers, PRESSURE bar + VALVES: ITS BACK) and is circling around deliberate.
+- [ ] Stokers (fixed): are they visible, are they a priority, is F2 not too long.
+- [ ] Lava in F3 proportional to the room.
 
-### 0.97.03 – Kiln po playteście
-- [ ] Plecy: czy teraz widać, gdzie bić (niebieski wycinek na podłodze, niebieskie liczby trafień, pasek PRESSURE + VALVES: ITS BACK) i czy obchodzenie jest celowe.
-- [ ] Palacze (naprawieni): czy ich widać, czy są priorytetem, czy F2 nie jest za długa.
-- [ ] Lawa w F3 proporcjonalnie do sali.
+### 0.97.02 – still open
+- [ ] Exhaust (penalty for standing behind its back after 1.4 s): readable? not too frequent? (with the Bow it hit once for 24)
+- [ ] Furnace breath: is the wedge with the sweep direction enough.
+- [ ] F3: are ranged weapons not punished too hard (after the change in lava proportions).
+- [ ] Look: the wheel with a pressure gauge on the shoulder, the Stoker.
 
-### 0.97.02 – nadal otwarte
-- [ ] Wydech (kara za stanie za plecami po 1.4 s): czytelny? nie za częsty? (łukiem trafił raz za 24)
-- [ ] Dech pieca: czy klin z kierunkiem omiatania wystarcza.
-- [ ] F3: czy dystansowe bronie nie są za mocno karane (po zmianie proporcji lawy).
-- [ ] Wygląd: koło z manometrem na barku, Palacz.
+### 0.97.01 – still open
+- [ ] Readability in F2–F3: is there not too much red at once (no remarks in 0.97.01, to be confirmed in later runs).
+- [ ] The King's side look (knight skeleton): no remarks, not rated directly.
 
-### 0.97.01 – nadal otwarte
-- [ ] Czytelność w F2–F3: czy nie jest za dużo czerwieni naraz (bez uwag w 0.97.01, do potwierdzenia przy kolejnych runach).
-- [ ] Wygląd Kinga z boku (szkielet rycerza): brak uwag, nie oceniany wprost.
+### 0.96 – Staff (mage's staff), weapon illustrations in the hub
+- [ ] Charge (12 hits to full) and the rune: does the 0.75 s delay let you hit moving targets, or do enemies get out too easily; is a full rune (68, radius 102, interrupts swings) worth waiting for, or is it better to cast right away.
+- [ ] Readability: the purple rune is not confused with the enemies' red / orange circles; the rune placement preview at the cursor (dashed circle): helps or gets in the way.
+- [ ] Bulwark: the rune passes through the shield from every side, a full one breaks the cover. Too easy?
+- [ ] Boons with the Staff: Searing Edge / Static Strike / Frostbite work on every projectile (3 per burst), Cinder Burst / Surge / Overcharge on the rune. Shockwave is not offered (the Staff has no heavy attack).
+- [ ] Staff side look (at rest, while shooting, while casting a rune).
+- [ ] New Blade / Bow / Staff illustrations on the cards in the hub.
 
-### 0.96 – Staff (kostur maga), ilustracje broni w hubie
-- [ ] Ładunek (Charge, 12 trafień do pełna) i runa: czy opóźnienie 0.75 s daje trafiać ruchome cele, czy wrogowie za łatwo wychodzą; czy pełna runa (68, promień 102, przerywa zamachy) jest warta czekania, czy lepiej rzucać od razu.
-- [ ] Czytelność: fioletowa runa nie myli się z czerwonymi / pomarańczowymi okręgami wrogów; podgląd miejsca runy przy kursorze (przerywany okrąg): pomaga czy przeszkadza.
-- [ ] Bulwark: runa przechodzi przez tarczę z każdej strony, pełna przełamuje osłonę. Za łatwo?
-- [ ] Boony z kosturem: Searing Edge / Static Strike / Frostbite działają na każdy pocisk (3 na serię), Cinder Burst / Surge / Overcharge na runę. Shockwave nie jest oferowany (kostur nie ma ciężkiego ataku).
-- [ ] Wygląd kostura z boku (w spoczynku, przy strzelaniu, przy rzucaniu runy).
-- [ ] Nowe ilustracje Blade / Bow / Staff na kartach w hubie.
+### 0.95 – augments for all families, separate burn ticks
+Tested in parallel with the work on the mage's staff (Maciej's decision); conclusions from log exports.
+- [ ] Separate burn stack numbers (source colour, spread to the sides): readable in a crowd, or too many digits.
+- [ ] Which augments you take, and which never (41; log: `boon/augment:A`). Suspected of being "too strong": Glacier Skin, Chill Aura, Phase Step, Sunder (on the Kiln), Spark Gap + Static Strike.
+- [ ] Effects without their own graphics: is it clear when Windrunner (green sparks when ready), Lightfoot, Rhythm, Tailwind, Adrenaline, Mend are active.
+- [ ] Is 25% for an augment a good frequency.
 
-### 0.95 – augmenty wszystkich rodzin, osobne tiki podpalenia
-Testowane równolegle z pracą nad kosturem maga (decyzja Maćka); wnioski z eksportów logu.
-- [ ] Osobne liczby stosów podpalenia (kolor źródła, rozsunięte na boki): czy czytelne w tłumie, czy za dużo cyferek.
-- [ ] Które augmenty bierzesz, a których nigdy (41; log: `boon/augment:A`). Podejrzani o „za mocne”: Glacier Skin, Chill Aura, Phase Step, Sunder (na Kilnie), Spark Gap + Static Strike.
-- [ ] Efekty bez osobnej grafiki: czy wiadomo, kiedy działają Windrunner (zielone iskry przy gotowości), Lightfoot, Rhythm, Tailwind, Adrenaline, Mend.
-- [ ] Czy 25% na augment to dobra częstotliwość.
+### 0.94 – still open
+- [ ] Augments: are they a real choice instead of a new boon (tentatively yes, the logs will decide).
+- [ ] Which Ember augments you take, and which never (the logs will decide).
 
-### 0.94 – nadal otwarte
-- [ ] Augmenty: czy to prawdziwy wybór zamiast nowego boona (wstępnie tak, rozstrzygną logi).
-- [ ] Które augmenty Ember bierzesz, a których nigdy (rozstrzygną logi).
+### 0.90 – still open
+- [ ] New side models (Thrall, Bulwark, Sporecap, Vinelasher): Maciej postponed the assessment (fixes e.g. with biome 4).
 
-### 0.90 – nadal otwarte
-- [ ] Nowe modele z boku (Thrall, Bulwark, Sporecap, Vinelasher): Maciej odłożył ocenę (poprawki np. przy biomie 4).
+### 0.87 – still open
+- [ ] 2 profiles or more directions.
 
-### 0.87 – nadal otwarte
-- [ ] 2 profile czy więcej kierunków.
+### 0.83 – side view (prototype)
+- [ ] Readability in combat: can you see which way you aim and when the Husk/Stalker attacks (heads stick out above the hitbox, hitboxes unchanged).
+- [ ] Does anything flip strangely (left/right) when aiming straight up/down.
 
-### 0.83 – widok z boku (prototyp)
-- [ ] Czytelność w walce: czy widać, w którą stronę celujesz i kiedy Husk/Stalker atakuje (głowy wystają ponad hitbox, hitboxy bez zmian).
-- [ ] Czy coś się dziwnie odwraca (lewo/prawo) przy celowaniu pionowo w górę/dół.
+### 0.82 – economy, boon upgrades, enemy variants
+- [ ] The save resets (version 3). Purchase pace: upgrades total 3710, boss ×1.35 on carried ones.
+- [ ] Boon upgrades (UPGRADE card, 30% per pick): are they an interesting choice, or do they push out new boons.
+- [ ] New combo boon tip ("Pairs with your … · … can appear in later offers"): is it clear.
+- [ ] Combo boons rarer (25%): do they still appear (goal: about 2–3 per run).
+- [ ] Buffed: Searing Edge (9/s), Kindled Spirit (+25%), Last Stand (<35% HP, +40%), Vitality (+40): do you start taking them.
+- [ ] Crypt enemy variants in Cinderworks/Rootbound: are the colours and details enough, or are different behaviours needed.
 
-### 0.82 – ekonomia, ulepszanie boonów, warianty wrogów
-- [ ] Save resetuje się (wersja 3). Tempo zakupów: ulepszenia razem 3710, boss ×1.35 na niesionych.
-- [ ] Ulepszenia boonów (karta UPGRADE, 30% na wybór): czy są ciekawym wyborem, czy wypierają nowe boony.
-- [ ] Nowa podpowiedź boonów łączonych („Pairs with your … · … can appear in later offers”): czy jest jasna.
-- [ ] Boony łączone rzadsze (25%): czy nadal się pojawiają (cel: ok. 2–3 na run).
-- [ ] Wzmocnione: Searing Edge (9/s), Kindled Spirit (+25%), Last Stand (<35% HP, +40%), Vitality (+40): czy zaczynasz je brać.
-- [ ] Warianty wrogów z krypty w Cinderworks/Rootbound: czy kolory i detale wystarczą, czy potrzeba innych zachowań.
+### 0.81 – The Thornmother + fixes
+- [ ] Vinelasher after the nerf (range 270, pull about 135 px).
+- [ ] Is biome 3 still "everything jumps at once" (lower budget, max 2 Stalkers attack at once, max 2 shooters in rooms 1–2), especially on a slower build.
+- [ ] Obstacles in Rootbound: are they well visible now.
 
-### 0.81 – The Thornmother + poprawki
-- [ ] Vinelasher po nerfie (zasięg 270, przyciąganie ok. 135 px).
-- [ ] Czy biom 3 nadal „wszystko skacze naraz” (budżet niższy, max 2 Stalkery atakują naraz, max 2 strzelających w komnatach 1–2), zwłaszcza na wolniejszym buildzie.
-- [ ] Przeszkody w Rootbound: czy teraz dobrze widoczne.
+### 0.80 – Rootbound Vault (biome 3, no boss)
+- [ ] Biome 3 difficulty (HP ×1.6, damage ×1.35) on a build without speed/dash.
 
-### 0.80 – Rootbound Vault (biom 3, bez bossa)
-- [ ] Trudność biomu 3 (HP ×1.6, obrażenia ×1.35) na buildzie bez szybkości/dasha.
+### 0.72 – economy
+- [ ] Are the shrine in the Threshold and its rules readable without explanation?
+- [ ] The save reset message on first launch.
 
-### 0.72 – ekonomia
-- [ ] Czy kapliczka w Threshold i jej zasady są czytelne bez tłumaczenia?
-- [ ] Komunikat o resecie save'a przy pierwszym uruchomieniu.
-
-### 0.70–0.71 – boony łączone, UI
-- [ ] Czy któryś jest za mocny (podejrzani: Funeral Pyre, Thermal Shock z łukiem).
-- [ ] Czy podpowiedź „Unlocks combo” i złota wstęga są czytelne.
-- [ ] Pochodnie we wnękach (krypta): czy teraz wyglądają na część muru.
+### 0.70–0.71 – combo boons, UI
+- [ ] Is any of them too strong (suspects: Funeral Pyre, Thermal Shock with the Bow).
+- [ ] Are the "Unlocks combo" tip and the golden ribbon readable.
+- [ ] Torches in the alcoves (crypt): do they now look like part of the wall.
 
 ### 0.66 – Kiln
-- [ ] Czy nadal trudno przejść go bez obrażeń, i od czego obrywasz (log).
-- [ ] Czy pancerz ×0.5 (szare liczby) nie jest „gąbczasty”, czy okno rdzenia (3 s, ×2) jest czytelne.
+- [ ] Is it still hard to beat without taking damage, and what hits you (log).
+- [ ] Is the ×0.5 armour (grey numbers) not "spongy", is the core window (3 s, ×2) readable.
 
-### Ogólne
-- [ ] Opinia „boony za mocne w kryptach” (na świeżym save krypta nie wyglądała na łatwą; potrzeba więcej logów).
-- [ ] Warden: skok (34 obrażeń) to największe trafienie w krypcie; czy fair.
+### General
+- [ ] The opinion "boons too strong in the crypts" (on a fresh save the crypt did not look easy; more logs needed).
+- [ ] Warden: the leap (34 damage) is the biggest hit in the crypt; is it fair.
 
-## Sprawdzone
+## Checked
 
-- Bench Michała na pełnym ekranie 2560×1440, zintegrowany Radeon: JS p95 32.5–44 ms w każdej scenie, przy 1920×911 9–15.5 ms. Przyczyna #61 u niego: integra przy 1440p (Chrome nie używa RTX 3070).
-- `chrome://gpu` u Michała: Canvas „Hardware accelerated” (także Rasterization, Compositing, WebGL). Hipoteza „canvas rysowany programowo” odpada (#61).
-- Bench z komputera Michała (0.97.39, okno 1920×911, 145 Hz): 130–143 FPS, JS p95 w salach bossów 9–11 ms, a w jego runach przy 2560×1271 było 32–41 ms. Bench był puszczony w tle, więc to nie są jego warunki gry. Podejrzana rozdzielczość, czeka na powtórkę w oknie do gry (#61).
-- 0.97.43 pełny ekran na MacBooku (Chrome): F i przełącznik działają; Esc tylko wychodził z pełnego ekranu bez pauzy (Maciej chciał pauzy: 0.97.44).
-- Pakt 8 (log Michała, Staff · Glyphs): wygrany w 1. podejściu, 17:38, 274 obrażeń; modyfikatory komnat nie bolą, bramka Paktu 8 nie stawia oporu (#104).
-- 0.97.30 ceny Kuźni (log Michała, 3 pełne runy): wydaje do ostatniego Odłamka (390 na run: 4 zakupy, ok. 1.3 na Threshold), najczęściej augment i boon, reroll jako reszta, nigdy Mend / Whetstone. Zostaje zawsze 112 = przychód biomu 4 (#106). Oszczędzania na Kinga nie było.
-- 0.97.29 tempo huba (log Michała): wszystko bez bramek + Augury po 5 runach (3 dalej niż Warden). Za szybko względem celu 5–8 runów na cały hub, jeśli bramki Paktu nic nie bronią (#104, #107).
-- 0.97.27 wygląd zabarwienia: Maciej „jest elegancko” (dokładne zabarwienie jak w 0.97.24).
-- 0.97.27 bench pełny (RTX 4080, 1440p, 238 Hz) vs 0.97.26: dokładne zabarwienie kosztuje na dużych ciałach: Kiln JS p95 1.5 → 11 ms, średnio 210 → 185 FPS, najgorsza sekunda 166 → 128; dwór JS p95 6 → 10, najgorsza sekunda 169 → 138; Frost crowd (9 zamrożonych małych) JS p95 2; King, Warden, Vault bez zmian. Nadal 0 klatek > 25 ms. Plik `playtests/2026-10-14-maciej-lab2.json`.
-- 0.97.26 bench pełny (RTX 4080, 2560×1440, 238 Hz, bez limitu, wersja z zabarwieniem z obrysu): wszystkie 6 scen 210–237 FPS, p95 4.5–8.5 ms, p99 8.5–13 ms, max 16.7–20.9 ms, 0 klatek > 25 ms, JS p95 ≤ 6 ms. Na tej karcie w benchu nie ma przycięć; skoki JS 33–41 ms z Kinga w 0.97.23 (gra człowieka) się nie powtórzyły.
-- 0.97.25 zabarwienie z obrysu: Maciej: „wygląda bardzo źle, widoczne piksele na krawędziach modeli”. Cofnięte w 0.97.27.
-- 0.97.22 karta REPLACES 50% (playtest 2026-10-14 na 0.97.23, Pakt 0, każda broń): Maciej: wymian za mało, kiedy gniazdo ma nie ten boon; wstrzymywał wybór boona do gniazda, czekając na właściwy (log: miecz Dash pusty do 11. komnaty, kostur Special do 16.). Karty wstrzymane 35 razy, pokazane 25, wzięte 3. Wcześniejszy wniosek „wymiany są martwe” dotyczył gniazd z boonem, wokół którego budował.
-- 0.97.22 ulepszenia tylko do Rare: Maciej „nie jest fanem”; woli mniejszą szansę na Rare → Epic niż jej brak. Na koniec Epic 1 / 2 / 3, Rare 9 / 8 / 7.
-- 0.97.22 trudność: „znacznie trudniej, ale da się przejść bez ulepszeń, zgodnie z oczekiwaniami”. Log: miecz wyraźnie trudniej (21:35, 642 obrażeń, Vault do 50 HP), łuk i kostur szybciej i z podobnymi lub mniejszymi obrażeniami niż w 0.97.20 (n = 1 na broń).
-- 0.97.22 eksport: linia „REPLACES held back” działa (14 / 12 / 9 na run).
-- 0.97.16 wymiana z augmentami (logi 0.97.20, 3 runy Maćka + kolega): 3 z 46 kart REPLACES wzięte (6.5%, wcześniej 4%), raz z augmentem; kolega 0 z 12. Przeniesienie augmentów nie zmieniło zachowania: patrz PLAYTESTS.
-- 0.97.16 koniec runu (te same logi): uzupełnienia wzięte 17 z 38 (45%), więc to wybór, a nie „bierz, bo jest”. Ale głównie ulepszenia: 7 na run, 9 z 11 boonów na Epic (miecz, łuk).
-- 0.97.16 max HP / Bloodletting: max HP na Kingu 125–173 (wcześniej 175–289); leczenie w runie 179–415 HP (kolega 974 w 49 min).
-- 0.97.16 cooldown: działa (Last Stand / Vitality siedziały po 2–3 razy), ale nadal są najczęściej pokazywane.
-- 0.97.18 reset: pierwszy run Maćka na 0.97.20 bez ulepszeń, łuk dopiero po zakupie Arsenal: save wyzerowany, log zachował stare runy.
-- 0.97.17 pomiar klatek: działa w Chrome i Firefoksie (otwarte: czy kolega czuł przycięcia, Maciej zapyta). Maciej (RTX 4080) ok. 233 FPS bez przycięć; kolega (Radeon R9 200, Firefox, 3440×1440) 106 klatek > 50 ms, głównie Kiln i Thornmother (KNOWN_ISSUES #61).
-- 0.97.04 fala pyłku (łuk 0.97.10, 3 z 4 fal trafiły, 105): Maciej: łukiem trudno wytimować dash, na początku wyglądała na nieuniknioną; zostaje bez zmian.
-- 0.97.10 Skip (logi łuk / kostur 0.97.10, miecz 0.97.13): użyty 3 razy, tylko w ofertach z 2–3 wymianami; po limicie 1 wymiany (0.97.13) ani razu. Nie kusi, działa jako wyjście awaryjne.
-- 0.97.13 limit wymian (log miecza): najwyżej 1 karta REPLACES na ofertę, śr. 0.59. Mechanicznie działa; martwe karty przeszły jednak na powtarzające się pasywki (Vitality 10 / 22 ofert): patrz PLAYTESTS.
-- 0.97.09 Codex (filtry, jedno zdanie z liczbami rzadkości): Maciej „eleganckie”.
-- 0.97.07 (run kosturem, wygrana): wszystko wyglądało i działało jak wcześniej, bez problemów. 0.97.06 log 2: eksport z nowymi polami działa (sprawdzone na tym runie, `tools/logsum.py`).
-- 0.83 / 0.87 widok z boku czy z góry, przełącznik na stałe: rozstrzygnięte. Z boku domyślnie od 0.97, widok z góry usunięty w 0.97.07 (Maciej, 0.97.04 i 2026-10-10).
-- 0.97.04 (2 wygrane, miecz i łuk): w F1 od razu wiadomo, że chodzi o korzenie; górny środkowy korzeń zasłaniała jej głowa (odsunięty w 0.97.05). Design faz „bardzo fajny”. Czas 41 / 39 s, poniżej celu 51–62 s; obrażenia 0 / 66 (tylko wachlarz korzeni). Krzywa trudności w czasie się nie zgadza (Kiln 30–31 s najkrótszy): balans 0.98.
-- 0.81 Thornmother (zakopanie, BLOOM OPEN): nieaktualne – boss przebudowany w 0.97.04 (Maciej po 0.97.01: „wieżyczka”, 0–56 obrażeń, 51–62 s). Linie korzeni zostały (bez skarg na czytelność).
-- 0.97.02 (3 runy do Kilna, każda broń): redesign „wyszedł na dobre”, fazy bardziej zróżnicowane. Plecy nieczytelne (bonus tylko przypadkiem), Palaczy nie było widać (błąd: licznik w bezczynności), lawa ma zalewać proporcjonalnie: wszystko poprawione w 0.97.03. Czas 41–58 s, czyli jak stary Kiln (średnio 50 s); obrażenia 0 / 53 / 0. HP zatrzymywane na progu fazy odrzucone przed playtestem (Maciej).
-- 0.97.01 (3 runy, świeży save): King „mega fun to play”, design „10/10”. Miecz zginął na nim (55% HP bossa), łuk 1:25 i kostur 0:57 wygrały; riposta to główne źródło obrażeń, czyli garda działa. Długość walki poniżej celu 2 min: do balansu 0.98, ostrożnie. Bossowie biomów 2–3 do przerobienia później (Maciej).
-- 0.97.00 (3 wygrane, każda broń, świeży save): biom „totalnie odrębny”, klimat do potwierdzenia, na razie bez zastrzeżeń; za łatwo i za mało wrogów (przy obecnym skalowaniu skraca run, balans 0.98.x); garda / lancer / adept nie do ocenienia, bo giną za szybko; promienie słońca pomijalne, ale „git” jako kolejna mechanika do unikania; Champion pewnie za łatwy (10.9–26 s); kolumny z boku OK.
-- 0.96 (1 run, wygrana): kostur „mega fun to play”. Siła: „totalnie OP” (bossowie ok. 2× szybciej niż w poprzednich wygranych, ale z Might 5); balansu nie ruszamy do biomu 4 (Maciej: wszystkie 3 bronie z boonami są OP). Pozostałe punkty 0.96 nadal otwarte.
-- 0.94: stosy podpalenia czuć („jest git”). Wybuch Flare Step nie myli się z atakiem wroga (sprawdzone tylko na 1. bossie w god mode). 30% na augment to za dużo: od 0.95 25%. Liczby stosów mają tikać osobno, nie jedną sumą (0.95).
-- 0.93: Hexer (miękki, falujący kaptur + szata z płyt) „elegancko”. Widok z boku Bonecallera, Hexera i Swarmera zaakceptowany.
-- 0.92: Hexer „znacznie lepszy”, ale kaptur sztywny, a szata z gwiaździstych warstw zrobiła szeroki stożek; szata ma być z wcześniejszej wersji (0.93).
-- 0.91: Bonecaller (łuk do celu, prosta linia) „elegancki”; drzwi OK; kaptur Hexera wyglądał jeszcze gorzej, ma wrócić charakter z góry (0.92).
-- 0.90: miecz bez problemu; boony przy prawej krawędzi OK; podpalenie/zamrożenie „znacznie lepiej”; drzwi bossa mają być na środku (0.91); kaptur Hexera wyglądał jak kask (0.91); linia celowania Bonecallera była krzywa (0.91: łuk obraca się do celu); drzwi węższe OK, ale były niższe i próg jak parapet (0.91).
-- 0.89: cięcia OK, ale miecz czasem wychodził zza postaci / dziwny chwyt (poprawione w 0.90). Bełt OK. Linia celowania z boku: dwie linie były mylące (jedna od 0.90). Nowy spawn OK. Skala gracza i reszta zmian OK; boony mają być przy prawej krawędzi (0.90).
-- 0.88: okręgi czytelne; Bonecaller „znacznie lepiej”; Hexer do wyprostowania (nowy model w 0.90); drzwi wystawały poza mur jak okno (węższe w 0.90); HP kątem oka OK, na dash nie patrzy (krótki cooldown); klik poza ramką boonów może atakować (zostaje).
-- 0.87: Swarmer „elegancki” (zostaje). Bonecaller: twarz wyglądała na doklejoną, miał być wyprostowany jak łucznik. Hexer: charakter OK, ale ma stać pod ok. 45° i pochylać się tylko w locie (oba poprawione w 0.88).
-- 0.86 (pełny biom 1 z boku): całość „bardzo się podoba”. Bonecaller i Hexer stracili groźny charakter, Swarmer za wysoki i z innymi nogami niż z góry (poprawione w 0.87). Paski HP / statusy / warianty bez uwag.
-- 0.85: kierunek widoku z boku wstępnie OK; boss z boku „wygląda znacznie lepiej”. Następny krok (Maciej): cały biom 1 z boku, żeby ocenić całość w grze (0.86).
-- 0.84 (Codex): otwiera się, niczego nie brakuje; podgląd na żywo i zapis PNG działają. Opisów Maciej nie weryfikował (na razie przyjęte). Najbardziej „kwadratowe”: Brute, Elite Brute, Flarecaster i wszyscy bossowie (z góry to w praktyce okręgi z doczepionymi elementami); animacje w walce zbyt proste (np. zamach Wardena: poza stoi przez większość zamachu, cios w 1–2 klatkach).
+- 0.97.46 run snapshot (Maciej, 2026-10-15: "works"): 1 resume in the Blade Pact 2 win, logged as `resumes: 1`; no stutter after entering rooms on his PC.
+- Michał's bench in fullscreen 2560×1440, integrated Radeon: JS p95 32.5–44 ms in every scene, at 1920×911 9–15.5 ms. Cause of #61 for him: the integrated GPU at 1440p (Chrome does not use the RTX 3070).
+- `chrome://gpu` on Michał's PC: Canvas "Hardware accelerated" (also Rasterization, Compositing, WebGL). The "canvas drawn in software" hypothesis is out (#61).
+- Bench from Michał's computer (0.97.39, window 1920×911, 145 Hz): 130–143 FPS, JS p95 in boss rooms 9–11 ms, while in his runs at 2560×1271 it was 32–41 ms. The bench ran in the background, so these are not his play conditions. Resolution suspected, waiting for a repeat in the game window (#61).
+- 0.97.43 fullscreen on the MacBook (Chrome): F and the toggle work; Esc only left fullscreen without pausing (Maciej wanted a pause: 0.97.44).
+- Pact 8 (Michał's log, Staff · Glyphs): won on the 1st attempt, 17:38, 274 damage; room modifiers do not hurt, the Pact 8 gate puts up no resistance (#104).
+- 0.97.30 Forge prices (Michał's log, 3 full runs): spends down to the last Shard (390 per run: 4 purchases, about 1.3 per Threshold), most often augment and boon, reroll for the remainder, never Mend / Whetstone. Always 112 left = biome 4 income (#106). There was no saving up for the King.
+- 0.97.29 hub pace (Michał's log): everything without gates + Augury after 5 runs (3 past the Warden). Too fast relative to the goal of 5–8 runs for the whole hub, if the Pact gates guard nothing (#104, #107).
+- 0.97.27 tint look: Maciej "it's elegant" (exact tint as in 0.97.24).
+- 0.97.27 full bench (RTX 4080, 1440p, 238 Hz) vs 0.97.26: exact tint costs on large bodies: Kiln JS p95 1.5 → 11 ms, average 210 → 185 FPS, worst second 166 → 128; court JS p95 6 → 10, worst second 169 → 138; Frost crowd (9 frozen small ones) JS p95 2; King, Warden, Vault unchanged. Still 0 frames > 25 ms. File `playtests/2026-10-14-maciej-lab2.json`.
+- 0.97.26 full bench (RTX 4080, 2560×1440, 238 Hz, no cap, the version with outline tint): all 6 scenes 210–237 FPS, p95 4.5–8.5 ms, p99 8.5–13 ms, max 16.7–20.9 ms, 0 frames > 25 ms, JS p95 ≤ 6 ms. On this card there are no stutters in the bench; the JS spikes of 33–41 ms from the King in 0.97.23 (human play) did not repeat.
+- 0.97.25 outline tint: Maciej: "looks very bad, visible pixels on the model edges". Reverted in 0.97.27.
+- 0.97.22 REPLACES card 50% (playtest 2026-10-14 on 0.97.23, Pact 0, every weapon): Maciej: too few swaps when a slot has the wrong boon; he held off picking a boon for a slot, waiting for the right one (log: Blade Dash empty until room 11, Staff Special until room 16). Cards held back 35 times, shown 25, taken 3. The earlier conclusion "swaps are dead" applied to slots with a boon he was building around.
+- 0.97.22 upgrades only up to Rare: Maciej "is not a fan"; he prefers a smaller chance of Rare → Epic to none. At the end Epic 1 / 2 / 3, Rare 9 / 8 / 7.
+- 0.97.22 difficulty: "much harder, but beatable without upgrades, as expected". Log: Blade clearly harder (21:35, 642 damage, Vault down to 50 HP), Bow and Staff faster and with similar or less damage than in 0.97.20 (n = 1 per weapon).
+- 0.97.22 export: the "REPLACES held back" line works (14 / 12 / 9 per run).
+- 0.97.16 swap with augments (0.97.20 logs, 3 runs by Maciej + a friend): 3 of 46 REPLACES cards taken (6.5%, previously 4%), once with an augment; the friend 0 of 12. Carrying augments did not change behaviour: see PLAYTESTS.
+- 0.97.16 end of the run (the same logs): fills taken 17 of 38 (45%), so it is a choice, not "take it because it is there". But mainly upgrades: 7 per run, 9 of 11 boons at Epic (Blade, Bow).
+- 0.97.16 max HP / Bloodletting: max HP at the King 125–173 (previously 175–289); healing in a run 179–415 HP (the friend 974 in 49 min).
+- 0.97.16 cooldown: works (Last Stand / Vitality sat out 2–3 times each), but they are still the most often shown.
+- 0.97.18 reset: Maciej's first run on 0.97.20 without upgrades, Bow only after buying Arsenal: save wiped, the log kept the old runs.
+- 0.97.17 frame measurement: works in Chrome and Firefox (open: did the friend feel stutters, Maciej will ask). Maciej (RTX 4080) about 233 FPS without stutters; the friend (Radeon R9 200, Firefox, 3440×1440) 106 frames > 50 ms, mainly Kiln and Thornmother (KNOWN_ISSUES #61).
+- 0.97.04 pollen wave (Bow 0.97.10, 3 of 4 waves hit, 105): Maciej: with the Bow it is hard to time the dash, at first it looked unavoidable; stays unchanged.
+- 0.97.10 Skip (Bow / Staff logs 0.97.10, Blade 0.97.13): used 3 times, only in offers with 2–3 swaps; after the limit of 1 swap (0.97.13) not once. Not tempting, works as an emergency exit.
+- 0.97.13 swap limit (Blade log): at most 1 REPLACES card per offer, avg 0.59. Mechanically it works; the dead cards however shifted to repeating passives (Vitality 10 / 22 offers): see PLAYTESTS.
+- 0.97.09 Codex (filters, one sentence with rarity numbers): Maciej "elegant".
+- 0.97.07 (Staff run, win): everything looked and worked as before, no problems. 0.97.06 log 2: export with the new fields works (checked on this run, `tools/logsum.py`).
+- 0.83 / 0.87 side or top view, permanent toggle: settled. Side by default since 0.97, top view removed in 0.97.07 (Maciej, 0.97.04 and 2026-10-10).
+- 0.97.04 (2 wins, Blade and Bow): in F1 it is immediately clear that it is about the roots; the top middle root was hidden by her head (moved in 0.97.05). Phase design "very cool". Time 41 / 39 s, below the target 51–62 s; damage 0 / 66 (only the root fan). The difficulty curve over time does not add up (Kiln 30–31 s the shortest): balance 0.98.
+- 0.81 Thornmother (burrowing, BLOOM OPEN): outdated – boss rebuilt in 0.97.04 (Maciej after 0.97.01: "turret", 0–56 damage, 51–62 s). The root lines stayed (no complaints about readability).
+- 0.97.02 (3 runs to the Kiln, every weapon): the redesign "turned out well", phases more varied. Back unreadable (bonus only by accident), Stokers not visible (bug: counter while idle), lava should flood proportionally: all fixed in 0.97.03. Time 41–58 s, i.e. like the old Kiln (average 50 s); damage 0 / 53 / 0. HP held at the phase threshold rejected before the playtest (Maciej).
+- 0.97.01 (3 runs, fresh save): King "mega fun to play", design "10/10". The Blade died on him (55% boss HP), Bow 1:25 and Staff 0:57 won; the riposte is the main source of damage, so the guard works. Fight length below the 2 min target: for balance 0.98, carefully. Bosses of biomes 2–3 to be reworked later (Maciej).
+- 0.97.00 (3 wins, every weapon, fresh save): biome "totally distinct", atmosphere to be confirmed, no reservations so far; too easy and too few enemies (with the current scaling it shortens the run, balance 0.98.x); guard / lancer / adept impossible to assess because they die too fast; sunshafts negligible, but "fine" as another mechanic to avoid; Champion probably too easy (10.9–26 s); columns from the side OK.
+- 0.96 (1 run, win): Staff "mega fun to play". Strength: "totally OP" (bosses about 2× faster than in previous wins, but with Might 5); we do not touch balance until biome 4 (Maciej: all 3 weapons with boons are OP). The remaining 0.96 items still open.
+- 0.94: burn stacks can be felt ("it's good"). The Flare Step blast is not confused with an enemy attack (checked only on the 1st boss in god mode). 30% for an augment is too much: 25% since 0.95. Stack numbers should tick separately, not as one sum (0.95).
+- 0.93: Hexer (soft, flowing hood + robe of plates) "elegant". Side view of Bonecaller, Hexer and Swarmer accepted.
+- 0.92: Hexer "much better", but the hood stiff, and the robe of star-shaped layers made a wide cone; the robe should be from the earlier version (0.93).
+- 0.91: Bonecaller (bow to the target, straight line) "elegant"; doors OK; the Hexer's hood looked even worse, the character from the top view should come back (0.92).
+- 0.90: Blade no problem; boons at the right edge OK; burn/frost "much better"; the boss door should be in the middle (0.91); the Hexer's hood looked like a helmet (0.91); the Bonecaller's aim line was crooked (0.91: the bow turns to the target); narrower doors OK, but they were lower and the threshold like a windowsill (0.91).
+- 0.89: slashes OK, but the Blade sometimes came out from behind the character / odd grip (fixed in 0.90). Bolt OK. Side aim line: two lines were confusing (one since 0.90). New spawn OK. Player scale and the other changes OK; boons should be at the right edge (0.90).
+- 0.88: circles readable; Bonecaller "much better"; Hexer to be straightened (new model in 0.90); doors stuck out past the wall like a window (narrower in 0.90); HP at a glance OK, he does not look at the dash (short cooldown); a click outside the boon frame can attack (stays).
+- 0.87: Swarmer "elegant" (stays). Bonecaller: the face looked stuck on, he should stand upright like an archer. Hexer: character OK, but should stand at about 45° and lean only in flight (both fixed in 0.88).
+- 0.86 (full biome 1 from the side): the whole thing "really appeals". Bonecaller and Hexer lost their menacing character, Swarmer too tall and with different legs than from the top (fixed in 0.87). HP bars / statuses / variants no remarks.
+- 0.85: side view direction tentatively OK; the boss from the side "looks much better". Next step (Maciej): all of biome 1 from the side, to judge the whole in the game (0.86).
+- 0.84 (Codex): opens, nothing missing; live preview and PNG save work. Maciej did not verify the descriptions (accepted for now). Most "boxy": Brute, Elite Brute, Flarecaster and all bosses (from the top they are in practice circles with attached parts); combat animations too simple (e.g. the Warden's swing: the pose stands still for most of the swing, the blow in 1–2 frames).
 
-- 0.81 (log): ekonomia 2460 za tania – wygrana daje 730–760 Emberów (ok. 3 wygrane do maksa). Zmienione w 0.82.
-- 0.81 (log): „bankować czy ryzykować” to prawdziwa decyzja – mieczem bankował oba razy, łukiem ani razu.
-- 0.81 (log): Kiln łukiem 0:46, mieczem 1:14; Thornmother 0:57 / 1:24. Łuk szybszy, bez zmian na razie.
+- 0.81 (log): economy 2460 too cheap – a win gives 730–760 Embers (about 3 wins to max). Changed in 0.82.
+- 0.81 (log): "bank or risk" is a real decision – with the Blade he banked both times, with the Bow not once.
+- 0.81 (log): Kiln with the Bow 0:46, with the Blade 1:14; Thornmother 0:57 / 1:24. Bow faster, no changes for now.
 
-- 0.81 (log, wygrana na świeżym save): pełny run 18/18 w 13:57 (biomy 4:12 / 4:25 / 5:20).
-- 0.81: czasy bossów Warden 1:21, Kiln 1:14, Thornmother 1:24 – wszystkie w celu ok. 1:20. Kiln zadał 19 (vent) + 13 (flare Thralla).
-- 0.81: boony łączone zaproponowane 4×, wzięte 4× (Funeral Pyre już w krypcie). Pojawiają się, ale nie są wyborem – zawsze brane.
+- 0.81 (log, win on a fresh save): full run 18/18 in 13:57 (biomes 4:12 / 4:25 / 5:20).
+- 0.81: boss times Warden 1:21, Kiln 1:14, Thornmother 1:24 – all on the target of about 1:20. Kiln dealt 19 (vent) + 13 (Thrall's flare).
+- 0.81: combo boons offered 4×, taken 4× (Funeral Pyre already in the crypt). They appear, but are not a choice – always taken.
 
-- 0.80: biom 3 wygląda inaczej i ma własny klimat. Sporecap i Stalker OK. Vinelasher: przyciąganie za mocne (znerfione w 0.81). Wrażenie „wszystko naraz” na buildzie pod szybkość/dash (złagodzone w 0.81). Przeszkody słabo widoczne (rozjaśnione w 0.81).
+- 0.80: biome 3 looks different and has its own atmosphere. Sporecap and Stalker OK. Vinelasher: pull too strong (nerfed in 0.81). Impression of "everything at once" on a speed/dash build (eased in 0.81). Obstacles poorly visible (brightened in 0.81).
 
-- 0.69: ekran tytułowy wypełnia pokój, utility na dolnym murze (Maciej: „zauważalnie lepiej”).
+- 0.69: title screen fills the room, utility on the bottom wall (Maciej: "noticeably better").

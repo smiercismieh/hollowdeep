@@ -1,178 +1,178 @@
-# Pętla rozgrywki: plan (decyzje Maćka, 2026-10-10)
+# Gameplay loop: plan (Maciej's decisions, 2026-10-10)
 
-Osobny wątek od balansu bossów. Problem (Maciej): każdy, nawet mniej doświadczony gracz, przechodzi grę wszystkimi 3 broniami; brak powodu do grania dalej.
-Diagnoza z logów (`PLAYTESTS.md`): ulepszenia z huba nie decydują (wygrane na 0 ulepszeń); przyczyny to (1) śnieżna kula boonów: 17–22 na run,
-rzadkość rosnąca z głębokością, wszystko się sumuje, więc „build” = „bierz wszystko”; (2) brak celu po wygranej: hub wykupiony po ok. 2.5 wygranej,
-Embery potem bezwartościowe, kapliczka martwa.
+A thread separate from boss balance. The problem (Maciej): every player, even a less experienced one, beats the game with all 3 weapons; there is no reason to keep playing.
+Diagnosis from the logs (`PLAYTESTS.md`): hub upgrades don't decide anything (wins with 0 upgrades); the causes are (1) the boon snowball: 17–22 per run,
+rarity rising with depth, everything stacks, so "build" = "take everything"; (2) no goal after a win: the hub is bought out after about 2.5 wins,
+Embers are worthless after that, the shrine is dead.
 
-## Decyzje
+## Decisions
 
-1. **Gniazda boonów** (głęboka przebudowa zamiast samego cięcia liczb): Maciej, tak.
-2. **Pakt zamiast New Game+**: modułowe modyfikatory trudności z rangami, rekord osobno na broń. Maciej, tak.
-3. **Klasy: odłożone.** Pomysł Maćka: klasa niezależna od broni, nie każda klasa z każdą bronią; własny moveset, skille, bazowe statystyki
-   (atak, HP, prędkość). Odłożone, bo mnoży balans i grafikę przy 3 niezbalansowanych broniach; zamiast tego później **warianty broni** (aspekty).
-4. **Numeracja:** czat od balansu Thornmother zajmuje kolejny numer; ten wątek bierze następny wolny w chwili buildu.
-5. **Widok z góry usuwamy całkowicie** (gra i Codex) przy okazji tych zmian: przełącznik, rysunki z góry, zastępcze kształty, gałęzie `profileOn()`.
-   Powód (Maciej): zmiany mechaniki i tak ruszą statystyki wszystkich wrogów; tańsze przyszłe animacje i warianty wrogów.
+1. **Boon slots** (a deep rework instead of just cutting numbers): Maciej, yes.
+2. **The Pact instead of New Game+**: modular difficulty modifiers with ranks, a separate record per weapon. Maciej, yes.
+3. **Classes: postponed.** Maciej's idea: a class independent of the weapon, not every class with every weapon; its own moveset, skills, base stats
+   (attack, HP, speed). Postponed because it multiplies balance and art work with 3 unbalanced weapons; instead, later, **weapon variants** (aspects).
+4. **Numbering:** the Thornmother balance chat takes the next number; this thread takes the next free one at build time.
+5. **We remove the top view completely** (game and Codex) along with these changes: the toggle, the top-view art, the placeholder shapes, the `profileOn()` branches.
+   Reason (Maciej): the mechanics changes will touch the stats of all enemies anyway; cheaper future animations and enemy variants.
 
-## Kolejność buildów (Maciej: A i B zaakceptowane i zrobione: 0.97.07, 0.97.08)
+## Build order (Maciej: A and B accepted and done: 0.97.07, 0.97.08)
 
-| # | Build | Zakres | Ruszy save? |
+| # | Build | Scope | Touches the save? |
 |---|---|---|---|
-| A | Tylko widok z boku (**zrobione, 0.97.07**) | usunięcie widoku z góry z gry, Codeksu, testów i bota; zero zmian rozgrywki | nie |
-| B | Gniazda (**zrobione, 0.97.08**, wariant a) | wymuszone gniazda Attack / Special / Dash, 4 nowe boony + augmenty, reguła wymiany, UI karty i HUD, bot, Codex | nie |
-| C | Pasywki i oferty (**zrobione, 0.97.16**) | pasywki ok. −25%, wymiana przenosi augmenty, cooldown odrzuconych + uzupełnianie cienkiej puli | nie |
-| C2 | Rzadkość i wymiany (**zrobione, 0.97.22**) | ulepszenia tylko Common → Rare (Epic tylko z losowania), karta REPLACES z szansą 50% | nie |
-| D | Pakt (**zrobione, 0.97.23**) | 8 modyfikatorów z rangami, rekord na broń, mnożnik Emberów | nie: własny klucz `hollowdeep.pact.v1` |
-| D.2 | Wrathful Lords III | dodatkowy atak każdego z 4 bossów | – |
-| E | Hub i ekonomia | ulepszenia zmieniające run zamiast +5%, odblokowania za poziomy Paktu | tak, nowy `saveVersion` (reset) |
-| F | Warianty broni | 1 na broń na start | – |
+| A | Side view only (**done, 0.97.07**) | removal of the top view from the game, the Codex, the tests and the bot; zero gameplay changes | no |
+| B | Slots (**done, 0.97.08**, variant a) | enforced Attack / Special / Dash slots, 4 new boons + augments, swap rule, card UI and HUD, bot, Codex | no |
+| C | Passives and offers (**done, 0.97.16**) | passives about −25%, a swap carries augments, cooldown for rejected cards + fill for a thin pool | no |
+| C2 | Rarity and swaps (**done, 0.97.22**) | upgrades only Common → Rare (Epic only from the roll), REPLACES card with a 50% chance | no |
+| D | The Pact (**done, 0.97.23**) | 8 modifiers with ranks, record per weapon, Ember multiplier | no: its own key `hollowdeep.pact.v1` |
+| D.2 | Wrathful Lords III | an extra attack for each of the 4 bosses | – |
+| E | Hub and economy | upgrades that change the run instead of +5%, unlocks for Pact levels | yes, new `saveVersion` (reset) |
+| F | Weapon variants | 1 per weapon to start | – |
 
-A osobno od B (Maciej, zgoda): jeśli coś się zepsuje, wiadomo, czy to grafika, czy mechanika. A nie wymaga długiego playtestu (zrzuty ekranu + jeden run).
+A separate from B (Maciej, agreed): if something breaks, we know whether it is the art or the mechanics. A does not need a long playtest (screenshots + one run).
 
-## Gniazda: stan obecny w kodzie
+## Slots: current state in the code
 
-Boony mają już pole `slot`, ale nic go nie wymusza (tylko etykieta na karcie, sortowanie, filtr w Codeksie):
-- **Attack (5):** Searing Edge (Ember), Frostbite (Rime), Static Strike (Volt), Gale Force (Zephyr), Heavy Hand (Wraith): komplet.
-- **Dash (5):** Blazing Wake, Glacial Step, Dash Strike, Second Wind, Featherlight: Zephyr ma 2, Wraith 0.
-- **Special (2):** Cinder Burst, Overcharge: brak Rime, Zephyr, Wraith.
+Boons already have a `slot` field, but nothing enforces it (only a label on the card, sorting, a filter in the Codex):
+- **Attack (5):** Searing Edge (Ember), Frostbite (Rime), Static Strike (Volt), Gale Force (Zephyr), Heavy Hand (Wraith): complete.
+- **Dash (5):** Blazing Wake, Glacial Step, Dash Strike, Second Wind, Featherlight: Zephyr has 2, Wraith 0.
+- **Special (2):** Cinder Burst, Overcharge: Rime, Zephyr, Wraith missing.
 - **Passive (8):** Kindled Spirit, Brittle, Ice Ward, Live Wire, Fleet Foot, Vitality, Bloodletting, Last Stand.
 
-## Gniazda: projekt (do akceptacji)
+## Slots: design (for approval)
 
-Zestawienie dla Maćka (2026-10-10): Attack 5, Dash 5, Special 2, Passive 8 (+7 combo, 41 augmentów). Uwaga: pasywki to największa grupa
-i 3 z nich to mnożniki obrażeń (Kindled Spirit, Brittle, Live Wire), więc same gniazda nie zatrzymają śnieżnej kuli. Warianty:
-(a) 1 na gniazdo, pasywki bez limitu (rekomendacja; limit dopiero, jeśli logi po buildzie C nadal pokażą śnieżną kulę);
-(b) to samo + limit pasywek (np. 4).
+Summary for Maciej (2026-10-10): Attack 5, Dash 5, Special 2, Passive 8 (+7 combo, 41 augments). Note: passives are the largest group
+and 3 of them are damage multipliers (Kindled Spirit, Brittle, Live Wire), so slots alone won't stop the snowball. Variants:
+(a) 1 per slot, passives unlimited (recommendation; a limit only if the logs after build C still show the snowball);
+(b) the same + a passive limit (e.g. 4).
 
-- **Attack, Special, Dash: po jednym boonie.** Passive bez limitu.
-- Każda rodzina dostaje po jednym boonie na każde gniazdo (5 × 3). Brakuje 4, Second Wind (+1 ładunek dasha, czysta statystyka) przechodzi do Passive:
-  - **Rime / Special – Hoarfrost:** trafienia specjala spowalniają mocno i długo (np. 50% na 3 s × rzadkość).
-  - **Zephyr / Special – Updraft:** użycie specjala oddaje ładunek dasha i daje krótki zryw prędkości.
-  - **Wraith / Special – Reaping:** specjal +obrażenia; zabójstwa specjalem leczą.
-  - **Wraith / Dash – Soul Drain:** przejście dashem przez wroga wysysa (małe obrażenia + 1 HP na wroga, limit na dash). Dash Strike = obrażenia, Soul Drain = przetrwanie.
-  - Każdy nowy boon musi działać z wypadem miecza, wachlarzem łuku i runą kostura. Po 2 augmenty na nowy boon (8 nowych), żeby wybór nowego boona nie zmniejszał szansy na augment.
-- **Wymiana:** karta boona do zajętego gniazda pokazuje „Replaces: X”. Nowy dostaje wyższą z dwóch rzadkości (wymiana nie karze),
-  augmenty starego przepadają. Boon łączony raz wzięty zostaje, nawet gdy składnik zniknie.
-- **Skutek:** ogień ze wszystkich źródeł naraz wymaga oddania wszystkich trzech gniazd Emberowi; to decyzja, a nie domyślny wybór. Heavy Hand / Gale Force konkurują z żywiołem na ataku.
-- Do zrobienia przy B: karta (gniazdo, „Replaces”), HUD (boony grupowane po gniazdach), bot (preferuje puste gniazda), Codex, testy.
+- **Attack, Special, Dash: one boon each.** Passive unlimited.
+- Each family gets one boon for each slot (5 × 3). 4 are missing; Second Wind (+1 dash charge, a pure stat) moves to Passive:
+  - **Rime / Special – Hoarfrost:** special hits slow strongly and for long (e.g. 50% for 3 s × rarity).
+  - **Zephyr / Special – Updraft:** using the special returns a dash charge and gives a short burst of speed.
+  - **Wraith / Special – Reaping:** special +damage; special kills heal.
+  - **Wraith / Dash – Soul Drain:** dashing through an enemy drains it (small damage + 1 HP per enemy, a cap per dash). Dash Strike = damage, Soul Drain = survival.
+  - Every new boon must work with the sword's lunge, the bow's fan and the staff's rune. 2 augments per new boon (8 new), so picking a new boon doesn't lower the augment chance.
+- **Swap:** a boon card for an occupied slot shows "Replaces: X". The new one gets the higher of the two rarities (a swap doesn't punish),
+  the old one's augments are lost. A combo boon, once taken, stays even when a component is gone.
+- **Effect:** fire from all sources at once requires giving all three slots to Ember; that's a decision, not the default pick. Heavy Hand / Gale Force compete with the element on attack.
+- To do in B: card (slot, "Replaces"), HUD (boons grouped by slot), bot (prefers empty slots), Codex, tests.
 
-## Build C po playteście gniazd (Maciej, 2026-10-11)
+## Build C after the slots playtest (Maciej, 2026-10-11)
 
-Dane: `PLAYTESTS.md`, wnioski z 0.97.10–0.97.13 (3 wygrane, każda broń raz) i 0.97.08 (śmierć mieczem).
+Data: `PLAYTESTS.md`, conclusions from 0.97.10–0.97.13 (3 wins, each weapon once) and 0.97.08 (death with the sword).
 
-**Decyzje Maćka:**
-- **Bez limitu pasywek.** Zamiast tego niższe mnożniki i wartości pasywek (Vitality, Ice Ward, Last Stand, Fleet Foot, Live Wire, Brittle, Kindled Spirit, Bloodletting, Second Wind). Powód: limit wymagałby wyboru, co wyrzucić, czyli kolejnej karty wymiany.
-- **Bez zmniejszania liczby pokoi z boonem i bez podziału drzwi** na „nowy boon” / „ulepszenie”: obecnie niepotrzebne, oferty i tak mają limit wymian.
-- Build C w osobnym czacie (ten wątek jest już długi).
+**Maciej's decisions:**
+- **No passive limit.** Instead, lower multipliers and passive values (Vitality, Ice Ward, Last Stand, Fleet Foot, Live Wire, Brittle, Kindled Spirit, Bloodletting, Second Wind). Reason: a limit would require choosing what to throw out, i.e. another swap card.
+- **No cut to the number of boon rooms and no door split** into "new boon" / "upgrade": not needed now, offers already have a swap limit.
+- Build C in a separate chat (this thread is already long).
 
-**Problemy z logów do rozstrzygnięcia w buildzie C** (samo osłabienie pasywek ich nie usuwa):
-1. **Martwe karty wymiany:** 69 pokazanych, 3 wzięte (4%). Pierwszy boon w gnieździe zostaje do końca runu. Prawdopodobnie dlatego, że pasywka (nawet słabsza) zawsze dokłada siły, a wymiana to zamiana bez zysku, która traci augmenty. Kandydaci: wymiana przenosi augmenty na nowy boon albo daje darmowe ulepszenie; rzadziej pokazywać wymianę, gdy gniazdo ma augmenty.
-2. **Wyczerpywanie puli:** po zapełnieniu gniazd i zebraniu większości pasywek oferty powtarzają te same odrzucane karty (miecz 0.97.13: Vitality 10 z 22 ofert, 0 wzięta). Limit wymian (0.97.13) zamienia nadmiarowe wymiany na pasywki, więc wzmacnia to zjawisko. Kandydaci: boon odrzucony 2 razy traci wagę na kilka pokoi; przy cienkiej puli większa szansa na ulepszenie / augment.
-3. **Max HP:** kostur 289, łuk 238 na Kingu (start 100); osłabienie Vitality to obejmie.
+**Problems from the logs to resolve in build C** (weakening passives alone doesn't remove them):
+1. **Dead swap cards:** 69 shown, 3 taken (4%). The first boon in a slot stays until the end of the run. Probably because a passive (even a weaker one) always adds power, while a swap is an exchange with no gain that loses augments. Candidates: a swap carries the augments to the new boon or gives a free upgrade; show a swap less often when the slot has augments.
+2. **Pool exhaustion:** after the slots are filled and most passives collected, offers repeat the same rejected cards (sword 0.97.13: Vitality 10 of 22 offers, 0 taken). The swap limit (0.97.13) turns surplus swaps into passives, so it reinforces this. Candidates: a boon rejected 2 times loses weight for a few rooms; with a thin pool, a higher chance of an upgrade / augment.
+3. **Max HP:** staff 289, bow 238 at the King (start 100); weakening Vitality will cover it.
 
-**Thornmother, fala pyłku (Maciej, 2026-10-11):** łukiem trudno wytimować dash i na początku wyglądała na nieuniknioną, ale zostaje bez zmian.
+**Thornmother, pollen wave (Maciej, 2026-10-11):** with the bow the dash is hard to time and at first it looked unavoidable, but it stays unchanged.
 
-## Pakt: szkic (build D)
+## The Pact: sketch (build D)
 
-Modyfikatory z rangami 1–3, każdy zmienia zachowanie, a nie tylko HP: mniej drzwi z boonem / niższa rzadkość; mniej leczenia; elity z afiksem;
-gęstość wrogów; krótsza regeneracja wrogów po ataku (nigdy krótszy zamach: czytelność); bez rerolli; obrażenia wrogów +X%; na koniec bossowie
-(szybsze fazy / dodatkowy atak; najdroższe). Poziom 0 = gra bazowa, dostępna dla nowych graczy, ale nie trywialna. Rekord na broń (później na wariant).
+Modifiers with ranks 1–3, each changes behaviour, not just HP: fewer boon doors / lower rarity; less healing; elites with an affix;
+enemy density; shorter enemy recovery after an attack (never a shorter windup: readability); no rerolls; enemy damage +X%; finally the bosses
+(faster phases / an extra attack; the most expensive). Level 0 = the base game, accessible to new players but not trivial. Record per weapon (later per variant).
 
-## Ekonomia: szkic (build E)
+## Economy: sketch (build E)
 
-Jedna waluta (Embery). Kupują szerokość, nie siłę: ulepszenia zmieniające run (start z wybranym boonem, wskrzeszenie, szansa na augment),
-warianty broni (część odblokowana wygraną na danym poziomie Paktu), rozszerzenia puli. Mnożnik Emberów rośnie z Paktem: kapliczka znów ma sens.
-Procentowe +5% wyciąć albo zostawić jako mały koszyk startowy.
+One currency (Embers). They buy breadth, not power: upgrades that change the run (start with a chosen boon, a revive, augment chance),
+weapon variants (some unlocked by a win at a given Pact level), pool extensions. The Ember multiplier grows with the Pact: the shrine makes sense again.
+Cut the percentage +5% or keep it as a small starter set.
 
-## Na później
+## Later
 
-- Czwarta broń: tylko z nowym „czasownikiem”; kandydat: broń z parowaniem (puklerz + krótkie ostrze), pasuje do gardy dworu.
-- Klasy (pomysł Maćka, pkt 3 decyzji).
+- A fourth weapon: only with a new "verb"; candidate: a parry weapon (buckler + short blade), fits the Court's guard.
+- Classes (Maciej's idea, decision 3).
 
-## Build B: wynik (0.97.08)
+## Build B: result (0.97.08)
 
-- Maciej (2026-10-10): wariant (a), czyli 1 boon na gniazdo i pasywki bez limitu; „lećmy z propozycją i zobaczymy”. Podpalenie jest prawie w każdym runie, ale buildy robią się różne z czasem; za mało logów na decyzje o konkretnych boonach.
-- Zrobione zgodnie z projektem (4 boony, 8 augmentów, wymiana, combo zostaje). Liczby w `CONFIG.boons` (hoarfrost, updraft, reaping, soulDrain, aug).
-- Bot, te same seedy (21–24), tryb boga, przed → po: miecz 798 → 1075 s, łuk 985 → 1234 s, kostur 767 → 958 s; boonów na run 18–21 → 12–16; bossowie 3–4 ok. 1.5–2× dłużej. Bot bierze pierwszą kartę bez wymiany, więc jego buildy są przypadkowe; człowiek złoży mocniejszy.
-- Wniosek dla C: gniazda same zabrały dużo mocy. Build C (mniej boonów) dopiero po playteście 0.97.08, inaczej dwie zmiany naraz i nie wiadomo, która co zrobiła.
+- Maciej (2026-10-10): variant (a), i.e. 1 boon per slot and unlimited passives; "let's go with the proposal and see". Burn is in almost every run, but builds become different over time; too few logs for decisions on specific boons.
+- Done as designed (4 boons, 8 augments, swap, combo stays). Numbers in `CONFIG.boons` (hoarfrost, updraft, reaping, soulDrain, aug).
+- Bot, same seeds (21–24), god mode, before → after: sword 798 → 1075 s, bow 985 → 1234 s, staff 767 → 958 s; boons per run 18–21 → 12–16; bosses 3–4 about 1.5–2× longer. The bot takes the first card without a swap, so its builds are random; a human will put together a stronger one.
+- Conclusion for C: the slots alone took away a lot of power. Build C (fewer boons) only after the 0.97.08 playtest, otherwise two changes at once and we don't know which did what.
 
-## Build C: wynik (0.97.16)
+## Build C: result (0.97.16)
 
-- Maciej (2026-10-11, osobny czat): z trzech propozycji cięć pasywek wybrał **lżejszą** (ok. −25%, nie −40%); **wymiana przenosi augmenty** (nowy boon dostaje tyle własnych, losowych augmentów, ile miał stary; karta je wymienia); **cooldown + uzupełnianie** (odrzucony 2 razy = 4 oferty przerwy; brakujące karty to ulepszenia / augmenty). Numer: zostajemy na 0.97.x.
-- Liczby pasywek (Common): Kindled 19%, Brittle 15%, Live Wire 7.5%, Ice Ward 7.5%, Fleet Foot 9%, Second Wind recharge 7.5% na krok, Vitality 30 HP, Last Stand 30%, Bloodletting 1 / 2 / 3 HP.
-- Moja uwaga, której Maciej nie musiał rozstrzygać: 4% wziętych wymian samo w sobie nie jest błędem (wymiana ma być rzadka); błędem była martwa karta w ofercie.
-- Symulacja ofert (150 runów × 24 oferty, gracz jak w logach, druga połowa runu): martwe karty 2.13 → 1.08 na ofertę, oferty z ≥ 2 martwymi 80% → 31%, powtórki 0.49 → 0.18. Koszt: ok. 4 augmenty więcej na run (2.5 → 6.4), 1.7 boona mniej. Ryzyko: koniec runu = „bierz augment” (KNOWN_ISSUES #55).
-- Dalej: playtest 0.97.16, potem D (Pakt).
+- Maciej (2026-10-11, separate chat): of the three passive-cut proposals he chose the **lighter** one (about −25%, not −40%); **a swap carries augments** (the new boon gets as many of its own random augments as the old one had; the card lists them); **cooldown + fill** (rejected 2 times = a 4-offer break; missing cards are upgrades / augments). Number: we stay on 0.97.x.
+- Passive numbers (Common): Kindled 19%, Brittle 15%, Live Wire 7.5%, Ice Ward 7.5%, Fleet Foot 9%, Second Wind recharge 7.5% per step, Vitality 30 HP, Last Stand 30%, Bloodletting 1 / 2 / 3 HP.
+- My note, which Maciej didn't have to decide: 4% of swaps taken is not a bug in itself (a swap should be rare); the bug was the dead card in the offer.
+- Offer simulation (150 runs × 24 offers, player as in the logs, second half of the run): dead cards 2.13 → 1.08 per offer, offers with ≥ 2 dead 80% → 31%, repeats 0.49 → 0.18. Cost: about 4 more augments per run (2.5 → 6.4), 1.7 fewer boons. Risk: end of run = "take an augment" (KNOWN_ISSUES #55).
+- Next: playtest 0.97.16, then D (the Pact).
 
 ## Build C: playtest (0.97.20, 2026-10-11)
 
-- Maciej każdą bronią (3 wygrane, świeży save) + kolega (grał już wcześniej: śmierć na Wardenie, potem wygrana, ok. 32 min gry + 17 min AFK). Szczegóły: `PLAYTESTS.md`.
-- Martwe pasywki: lepiej (cooldown działa, uzupełnienia brane w 45%). Wymiany: bez zmian (3 z 46), przeniesienie augmentów nie pomogło.
-- **Cięcie pasywek zjedzone przez rzadkość:** uzupełnienia dały głównie ulepszenia (7 na run), 9 z 11 boonów kończy na Epic. Runy krótsze i lżejsze niż 0.97.10–0.97.13 (n = 1 na broń).
-- Kolega (mniej doświadczony, pierwszy roguelike) przechodzi grę za drugim podejściem na świeżym save. To pasuje do poziomu 0 Paktu (dostępny, nie trywialny); problem „nic nie jest stawką” dotyczy Maćka i rozwiązuje go D.
-- Do decyzji Maćka przed D: jak ograniczyć rzadkość (uzupełnienia bez ulepszeń / niższe mnożniki rzadkości / wolniejszy wzrost z głębokością) i co z kartami REPLACES (rzadziej pokazywać czy zostawić).
+- Maciej with each weapon (3 wins, fresh save) + a friend (had played before: death at the Warden, then a win, about 32 min of play + 17 min AFK). Details: `PLAYTESTS.md`.
+- Dead passives: better (the cooldown works, fills taken in 45%). Swaps: no change (3 of 46), carrying augments didn't help.
+- **The passive cut eaten by rarity:** fills gave mostly upgrades (7 per run), 9 of 11 boons end at Epic. Runs shorter and lighter than 0.97.10–0.97.13 (n = 1 per weapon).
+- The friend (less experienced, first roguelike) beats the game on the second attempt on a fresh save. That fits Pact level 0 (accessible, not trivial); the "nothing is at stake" problem is Maciej's and D solves it.
+- For Maciej to decide before D: how to limit rarity (fills without upgrades / lower rarity multipliers / slower growth with depth) and what to do with REPLACES cards (show less often or leave as is).
 
-## Przed D: rzadkość i karty wymiany (decyzja Maćka 2026-10-14, build 0.97.22)
+## Before D: rarity and swap cards (Maciej's decision 2026-10-14, build 0.97.22)
 
-- Przeliczenie logów 0.97.20: cięcie pasywek w większości zostało (−21% przy celu −25%); prawdziwy problem to 9 z 11 boonów na Epic (rzadkość nic nie znaczy) i karta REPLACES martwa w co drugiej ofercie.
-- Symulacja ofert (`tools/offersim.js`: prawdziwy kod ofert z gry + model wyborów dopasowany do ofert Maćka z 0.97.20), średnio na run, na koniec runu Common / Rare / Epic:
-  - teraz: 7.0 ulepszeń, 3.8 augmentu, 1.1 / 3.3 / 6.7, suma rzadkości 21.2;
-  - A (uzupełnienia tylko augmentami): 4.2 / 6.2, 1.9 / 4.6 / 4.8, −7%;
-  - B (mnożniki 1.0 / 1.4 / 1.8): liczby kart bez zmian, −16% mocy z rzadkości, dalej prawie wszystko Epic;
-  - C (wzrost rzadkości z głębokością o połowę): Epic 6.7 → 5.7, −6%;
-  - E (ulepszenie tylko do Rare): 3.6 / 6.3, 0.1 / 8.9 / 2.4, −7%;
-  - karta REPLACES z szansą 50% bez A / E: więcej uzupełnień, więc więcej ulepszeń i Epic (6.7 → 6.9).
-- **Decyzja: E + REPLACES 50%** (moja rekomendacja). B i C zostają na 0.98 i jako rangi Paktu. Wynik 0.97.22 w symulacji: Epic 6.1 → 2.3, Rare 3.6 → 8.7, ulepszenia 6.1 → 3.5, augmenty 3.3 → 6.0, wymiany 0.95 → 0.53 na run.
-- Ryzyko: więcej augmentów = więcej nietestowanych połączeń (KNOWN_ISSUES #19, #63). Wymiana zyskuje jeden powód (Epic w gnieździe tylko przez wymianę albo pierwszy drop), ale nadal jest ruchem w bok (#64).
-- Dalej: playtest 0.97.22, potem D (Pakt).
+- Recount of the 0.97.20 logs: the passive cut mostly held (−21% against a −25% target); the real problem is 9 of 11 boons at Epic (rarity means nothing) and the REPLACES card dead in every other offer.
+- Offer simulation (`tools/offersim.js`: the real offer code from the game + a pick model fitted to Maciej's offers from 0.97.20), average per run, at the end of the run Common / Rare / Epic:
+  - now: 7.0 upgrades, 3.8 augments, 1.1 / 3.3 / 6.7, rarity sum 21.2;
+  - A (fills only with augments): 4.2 / 6.2, 1.9 / 4.6 / 4.8, −7%;
+  - B (multipliers 1.0 / 1.4 / 1.8): card counts unchanged, −16% power from rarity, still almost everything Epic;
+  - C (rarity growth with depth halved): Epic 6.7 → 5.7, −6%;
+  - E (upgrade only to Rare): 3.6 / 6.3, 0.1 / 8.9 / 2.4, −7%;
+  - REPLACES card with a 50% chance without A / E: more fills, so more upgrades and Epic (6.7 → 6.9).
+- **Decision: E + REPLACES 50%** (my recommendation). B and C stay for 0.98 and as Pact ranks. Result of 0.97.22 in the simulation: Epic 6.1 → 2.3, Rare 3.6 → 8.7, upgrades 6.1 → 3.5, augments 3.3 → 6.0, swaps 0.95 → 0.53 per run.
+- Risk: more augments = more untested combinations (KNOWN_ISSUES #19, #63). A swap gains one reason (Epic in a slot only through a swap or the first drop), but it is still a sideways move (#64).
+- Next: playtest 0.97.22, then D (the Pact).
 
-## Pakt: projekt i decyzje (build D, 0.97.23, Maciej 2026-10-14)
+## The Pact: design and decisions (build D, 0.97.23, Maciej 2026-10-14)
 
-Dane przed projektem (logi 0.97.10–0.97.20, `tools/offersim.js`):
-- Zapas HP zależy od broni: miecz kończy bossów z kilkoma HP (0.97.20: King 8, Warden 18; 0.97.13: Warden 9, King 16), łuk i kostur w 0.97.20 nie schodzą poniżej 73. W komnatach najniższe HP 50–100. Naiwny replay logów (te same trafienia × m, leczenie × h, bez adaptacji gracza): miecz 0.97.20 ginie przy +10% obrażeń i przy leczeniu ×0.5; łuk przeżywa +35% (22 HP), kostur +35% (45 HP). Każdy modyfikator obrażeń / leczenia uderza głównie w miecz, więc rekord na broń jest konieczny.
-- Rzadkość po 0.97.22 to słaba dźwignia: brak wzrostu z głębokością = Epic 2.3 → 1.0, ale suma rzadkości tylko −11% (więcej Common = więcej ulepszeń do Rare). Mniej ofert działa mocniej (augmenty, combo). Dlatego Scarce Gifts łączy jedno i drugie.
+Data before the design (logs 0.97.10–0.97.20, `tools/offersim.js`):
+- The HP margin depends on the weapon: the sword finishes bosses with a few HP (0.97.20: King 8, Warden 18; 0.97.13: Warden 9, King 16), the bow and staff in 0.97.20 don't drop below 73. In rooms the lowest HP is 50–100. A naive log replay (the same hits × m, healing × h, no player adaptation): sword 0.97.20 dies at +10% damage and at healing ×0.5; the bow survives +35% (22 HP), the staff +35% (45 HP). Every damage / healing modifier hits mainly the sword, so a record per weapon is necessary.
+- Rarity after 0.97.22 is a weak lever: no growth with depth = Epic 2.3 → 1.0, but the rarity sum only −11% (more Common = more upgrades to Rare). Fewer offers works more strongly (augments, combo). That's why Scarce Gifts combines both.
 
-Decyzje Maćka: wszystkie 8 modyfikatorów; Wrathful Lords III w D.2; odblokowanie pierwszą wygraną, wszystkie rangi od razu; rekordy i rangi w osobnym kluczu, przeżywają reset w E (rekomendacja: z wersją buildu przy rekordzie); koszt 1 pkt / ranga, Anointed i Lords 2; Embery +10% za punkt; Deadline −2 HP/s; jeden build.
+Maciej's decisions: all 8 modifiers; Wrathful Lords III in D.2; unlocked by the first win, all ranks at once; records and ranks in a separate key, they survive the reset in E (recommendation: with the build version next to the record); cost 1 pt / rank, Anointed and Lords 2; Embers +10% per point; Deadline −2 HP/s; one build.
 
-| Modyfikator | Koszt | I | II | III | Źródło liczb |
+| Modifier | Cost | I | II | III | Source of numbers |
 |---|---|---|---|---|---|
-| Hard Hits | 1 | +10% obrażeń | +20% | +35% | kierunek z replayu logów, liczby zgadywane |
-| Relentless | 1 | odpoczynek wrogów ×0.8 | ×0.65 | ×0.5 | zgadywane (zamachy bez zmian) |
-| Horde | 1 | fale +20% | +35% | +50%, kolejna fala przy 4 wrogach | zgadywane |
-| Anointed | 2 | elity 1 afiks | + 1 wróg ostatniej fali | elity 2, 2 wrogów, Champion 1 | zgadywane |
-| Drought | 1 | leczenie ×0.75 | ×0.5 | ×0.25 | kierunek z replayu logów |
-| Scarce Gifts | 1 | bez rerolli, płaska rzadkość | + drzwi z boonem 0.25 | + bez boona w Threshold | offersim: suma rzadkości −11 / −18 / −25%, augmenty 6.0 → 5.0 / 3.4 / 2.4 |
-| Deadline | 1 | 4:00 na biom | 3:20 | 2:45 | Twoje biomy w 0.97.20: 127–222 s |
-| Wrathful Lords | 2 | fazy przy 75% / 45% | + odpoczynek bossów ×0.75 | (D.2) | zgadywane |
+| Hard Hits | 1 | +10% damage | +20% | +35% | direction from the log replay, numbers guessed |
+| Relentless | 1 | enemy rest ×0.8 | ×0.65 | ×0.5 | guessed (windups unchanged) |
+| Horde | 1 | waves +20% | +35% | +50%, next wave at 4 enemies | guessed |
+| Anointed | 2 | elites 1 affix | + 1 enemy of the last wave | elites 2, 2 enemies, Champion 1 | guessed |
+| Drought | 1 | healing ×0.75 | ×0.5 | ×0.25 | direction from the log replay |
+| Scarce Gifts | 1 | no rerolls, flat rarity | + boon doors 0.25 | + no boon in the Threshold | offersim: rarity sum −11 / −18 / −25%, augments 6.0 → 5.0 / 3.4 / 2.4 |
+| Deadline | 1 | 4:00 per biome | 3:20 | 2:45 | your biomes in 0.97.20: 127–222 s |
+| Wrathful Lords | 2 | phases at 75% / 45% | + boss rest ×0.75 | (D.2) | guessed |
 
-Wynik (0.97.23): Pakt 0 odtwarza 0.97.22 co do bitu (5 seedów, do 1100 s gry, także śmierć i wygrana). Bot śmiertelny, 3 bronie × 4 seedy: Pakt 0 wygrywa 6/12 albo 3/12 (szum tej samej tabeli), Hard Hits III 0/12, Horde III ok. 2× obrażeń na komnatę, Lords II obrażenia od bossów +46%, Pakt 10 3/12, Pakt 18 i 28 0/12. Relentless i Scarce Gifts bot prawie nie odczuwa (idealne uniki, bierze pierwszą kartę).
-
-
-## Co ma trzymać w pętli (rozmowa 2026-10-14, po buildzie D)
-
-- Maciej: sam Pakt to pokrętło trudności + rekord; pytanie, jak pętla ma angażować. Moja odpowiedź: D jest połową pętli; brakuje nagrody za poziomy Paktu (E), różnorodności runów (F) i „następnego kroku” widocznego w hubie.
-- Maciej nie grał długo w rogueliki; najdłużej w Brotato. Trzymało go: **porównywanie się ze znajomymi** i **nieoczywiste buildy**.
-- Wniosek do decyzji po danych z D (nie zdecydowane): (1) porównywanie = rekordy na broń / wariant × poziom Paktu, które łatwo pokazać znajomym (karta wyniku z buildem do wklejenia, ewentualnie wspólny seed tygodnia z ustalonym Paktem); (2) nieoczywiste buildy = warianty broni zmieniające zasady (jak postacie w Brotato) i boony / augmenty warunkowe zamiast „+%”; dziś logi pokazują zbieżne buildy (ogień, „bierz wszystko”). Możliwa zmiana kolejności: F (warianty) przed E albo E w lżejszej wersji (nagrody za siatkę broń × Pakt).
-- Najpierw dane z playtestu D: czy modyfikatory zmieniają sposób grania, czy tylko dokładają liczby.
-
-## Po playteście 0.97.23 (Pakt 0, 2026-10-14): wymiany i Epic
-
-- Karta REPLACES 50% (0.97.22) zabierała wymianę, gdy gniazdo miało nie ten boon; Maciej czekał z wyborem do gniazda (miecz: Dash pusty do 11. komnaty, kostur: Special do 16.). Wniosek „wymiany są martwe” dotyczył gniazd, w których miał boon pod build.
-- Decyzje Maćka (0.97.24): wymiana znowu w każdej ofercie + odpoczynek gniazda (2 odrzucone wymiany do gniazda = 4 oferty bez wymian do niego); Rare → Epic 15% na ofertę, gdy ulepszenie Common → Rare nie wypadnie (nigdy z uzupełnienia). Odrzucone: wymiana zależna od augmentów w gnieździe (w symulacji prawie to samo co powrót do 100%, bo gniazda rzadko mają augmenty). Na później: przekucie w Threshold (oferta tylko na gniazda).
-- Symulacja 0.97.23 → 0.97.24: Epic na koniec 2.2 → 3.7, Rare 8.7 → 7.0, augmenty 6.2 → 4.8, wymiany 0.54 → 0.88.
-
-## Kierunek: gra z prawem do wydania (Maciej, 2026-10-14)
-
-- Gra dalej dla Maćka i znajomych, ale pomysły oceniamy tak, jakby miała trafić do szerszej publiczności. Decyzje uzasadnione wcześniej tylko „gramy w 4 osoby” (np. reset save’a bez migracji, brak opcji dostępności, sterowanie tylko klawiatura + mysz) wymagają ponownej oceny przed jakimkolwiek wydaniem, ale nie blokują pracy teraz.
-- Najmocniejsze dane do tej pory: kolega (pierwszy roguelike) przechodzi grę za drugim podejściem; Maciej wygrywa każdą bronią bez ulepszeń. Dla gatunku to bardzo krótka droga do pierwszej wygranej, więc meta-progresja (E) i różnorodność runów (F, rodzaje komnat) mają mało „pasa startowego”.
+Result (0.97.23): Pact 0 reproduces 0.97.22 to the bit (5 seeds, up to 1100 s of play, including death and a win). Mortal bot, 3 weapons × 4 seeds: Pact 0 wins 6/12 or 3/12 (noise of the same table), Hard Hits III 0/12, Horde III about 2× damage per room, Lords II damage from bosses +46%, Pact 10 3/12, Pact 18 and 28 0/12. The bot barely feels Relentless and Scarce Gifts (perfect dodges, takes the first card).
 
 
-## Noc 2026-10-15 (autonomicznie, rada 5 person): E, F, D.2
+## What should keep players in the loop (conversation 2026-10-14, after build D)
 
-Gałąź `night/2026-10-15` (zmergowana do `main` 2026-10-15), raport `docs/night/REPORT.md`, decyzje `docs/decisions/001–005`.
-- **E (0.97.29–0.97.30):** hub 12 miejsc (Might / Vigor 3, Swiftness / Quick Dash 2, bez Keen Eye; nowe Augury, Exile, Shard Purse, Wider Stock; bramki za wygraną na Pakcie 2 / 4 / 8), razem ok. 7 080 Emberów; saveVersion 5. Odłamki (tylko run) i Kuźnia w Threshold (Boon / Temper / Augment / Mend / Whetstone / Reroll, 3 na wizytę). **E3 (krzywa Paktu 0) wstrzymane:** replay logów pokazał, że każda globalna zmiana zabija miecz, a łuku / kostura nie rusza (DO DECYZJI: balans broni w 0.98).
-- **F (0.97.31):** warianty Riposte (miecz: parowanie, kontra = krytyk Special), Volley (łuk: wbite strzały, przywołanie), Glyphs (kostur: 3 pułapki); odblokowanie wygraną bronią na Pakcie ≥ 2; rekord wariantu (`bestV`) i znak ✦.
-- **D.2 (0.97.32):** Wrathful Lords III = echo: Warden ← deszcz Kilna, Kiln ← marsz Wardena (F2), Thornmother ← kule Wardena, King ← korzenie (F2); echo zastępuje atak gospodarza, co 14 s.
-- Nie zrobione: faza D (karta wyniku, seed tygodnia, siatka celów, przekucie gniazda) – zrobione w turze 2 nocy (decyzja 004, 0.97.33–0.97.36); przekucie gniazda odrzucone.
-- **Tura 2 (rano 2026-10-15, decyzja 004): faza D zrobiona.** 0.97.33 karta wyniku (Copy result), 0.97.34 siatka celów (ekran Paktu → Goals, progi 0/4/8/12/16/20/25/30), 0.97.36 **Weekly Descent** (wspólny run tygodnia: tydzień ISO w UTC, broń i Pakt z ręcznie dobranej listy, bez ulepszeń / wariantów / Emberów, własne strumienie RNG sal i ofert, rekord pierwszego i najlepszego podejścia). Przekucie gniazda odrzucone (rada 4 z 5). 0.97.35 / 0.97.37: Lab z wariantami, bench Volley, poprawki echa Kinga, podpowiedź o Kuźni, „Next goal” pod Descend, `logsum.py` linia `night:`.
+- Maciej: the Pact alone is a difficulty knob + a record; the question is how the loop should engage. My answer: D is half the loop; missing are a reward for Pact levels (E), run variety (F) and a "next step" visible in the hub.
+- Maciej hasn't played roguelikes for long; the longest was Brotato. What kept him: **comparing himself with friends** and **non-obvious builds**.
+- Conclusion for decisions after the D data (not decided): (1) comparing = records per weapon / variant × Pact level that are easy to show to friends (a result card with the build to paste, possibly a shared weekly seed with a fixed Pact); (2) non-obvious builds = weapon variants that change the rules (like the characters in Brotato) and conditional boons / augments instead of "+%"; today the logs show converging builds (fire, "take everything"). Possible change of order: F (variants) before E, or E in a lighter version (rewards for the weapon × Pact grid).
+- First the data from the D playtest: whether the modifiers change the way of playing or only add numbers.
+
+## After the 0.97.23 playtest (Pact 0, 2026-10-14): swaps and Epic
+
+- The REPLACES card at 50% (0.97.22) took the swap away when the slot had the wrong boon; Maciej waited with his pick for a slot (sword: Dash empty until the 11th room, staff: Special until the 16th). The conclusion "swaps are dead" applied to slots in which he had a boon that fit his build.
+- Maciej's decisions (0.97.24): a swap in every offer again + slot rest (2 rejected swaps for a slot = 4 offers without swaps for it); Rare → Epic 15% per offer when the Common → Rare upgrade doesn't come up (never from a fill). Rejected: a swap depending on augments in the slot (in the simulation almost the same as going back to 100%, because slots rarely have augments). Later: reforging in the Threshold (an offer for slots only).
+- Simulation 0.97.23 → 0.97.24: Epic at the end 2.2 → 3.7, Rare 8.7 → 7.0, augments 6.2 → 4.8, swaps 0.54 → 0.88.
+
+## Direction: a game fit for release (Maciej, 2026-10-14)
+
+- The game is still for Maciej and friends, but we judge ideas as if it were going to reach a wider audience. Decisions justified earlier only by "4 of us play it" (e.g. a save reset without migration, no accessibility options, keyboard + mouse controls only) need a fresh assessment before any release, but don't block work now.
+- The strongest data so far: a friend (first roguelike) beats the game on the second attempt; Maciej wins with every weapon without upgrades. For the genre that's a very short road to the first win, so meta-progression (E) and run variety (F, room types) have little "runway".
+
+
+## Night 2026-10-15 (autonomous, council of 5 personas): E, F, D.2
+
+Branch `night/2026-10-15` (merged into `main` 2026-10-15), report `docs/night/REPORT.md`, decisions `docs/decisions/001–005`.
+- **E (0.97.29–0.97.30):** hub with 12 entries (Might / Vigor 3, Swiftness / Quick Dash 2, no Keen Eye; new Augury, Exile, Shard Purse, Wider Stock; gates for a win at Pact 2 / 4 / 8), about 7 080 Embers in total; saveVersion 5. Shards (run only) and the Forge in the Threshold (Boon / Temper / Augment / Mend / Whetstone / Reroll, 3 per visit). **E3 (the Pact 0 curve) on hold:** the log replay showed that every global change kills the sword and doesn't move the bow / staff (TO DECIDE: weapon balance in 0.98).
+- **F (0.97.31):** variants Riposte (sword: parry, counter = Special crit), Volley (bow: stuck arrows, recall), Glyphs (staff: 3 traps); unlocked by a win with the weapon at Pact ≥ 2; variant record (`bestV`) and the ✦ mark.
+- **D.2 (0.97.32):** Wrathful Lords III = echo: Warden ← the Kiln's rain, Kiln ← the Warden's march (phase 2), Thornmother ← the Warden's orbs, King ← roots (phase 2); the echo replaces an attack of the host, every 14 s.
+- Not done: phase D (result card, weekly seed, goal grid, slot reforge) – done in round 2 of the night (decision 004, 0.97.33–0.97.36); slot reforge rejected.
+- **Round 2 (morning 2026-10-15, decision 004): phase D done.** 0.97.33 result card (Copy result), 0.97.34 goal grid (Pact screen → Goals, thresholds 0/4/8/12/16/20/25/30), 0.97.36 **Weekly Descent** (a shared run of the week: ISO week in UTC, weapon and Pact from a hand-picked list, no upgrades / variants / Embers, its own RNG streams for rooms and offers, record of the first and the best attempt). Slot reforge rejected (council 4 of 5). 0.97.35 / 0.97.37: Lab with variants, Volley bench, King echo fixes, a tip about the Forge, "Next goal" under Descend, `logsum.py` line `night:`.

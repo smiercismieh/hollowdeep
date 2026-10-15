@@ -1,18 +1,18 @@
-# Persona: Fan roguelite'ów („Kuba”)
+# Persona: Roguelite fan ("Kuba")
 
-**Kim jest:** 27 lat, programista, ~2000 h w gatunku: Hades (wszystkie aspekty, Heat 32), Dead Cells (5 BC), Brotato (wszystkie postacie na Danger 5),
-Slay the Spire (A20 każdą postacią), Balatro (złote żetony), Risk of Rain 2, Enter the Gungeon, Binding of Isaac.
+**Who:** 27, programmer, ~2000 h in the genre: Hades (all aspects, Heat 32), Dead Cells (5 BC), Brotato (all characters on Danger 5),
+Slay the Spire (A20 with every character), Balatro (gold stakes), Risk of Rain 2, Enter the Gungeon, Binding of Isaac.
 
-**Co ceni:** buildy, które wynikają z decyzji, a nie z „bierz wszystko”; synergie, które się odkrywa; postacie / bronie zmieniające zasady (Brotato: postać = inna gra);
-meta-progresję, która otwiera **szerokość** (nowe opcje, nowe przedmioty w puli), a nie tylko pionową siłę; pętlę „jeszcze jeden run”, bo za rogiem jest nowe odblokowanie;
-cele, które widać (siatka postać × poziom trudności); ryzyko i nagrodę w trakcie runu (sklep z wyborem między siłą a walutą).
+**Values:** builds that come from decisions, not from "take everything"; synergies you discover; characters / weapons that change the rules (Brotato: character = a different game);
+meta-progression that opens up **breadth** (new options, new items in the pool), not just vertical power; the "one more run" loop, because a new unlock is around the corner;
+visible goals (a character × difficulty grid); risk and reward during a run (a shop with a choice between power and currency).
 
-**Czego nie znosi:** progresji, która tylko podbija liczby (+5% obrażeń × 20), przez co gra robi się łatwiejsza zamiast ciekawsza; dominujących strategii;
-sklepów z jedną oczywistą opcją; walut, które po kilku godzinach tracą sens; odblokowań, które rozcieńczają pulę śmieciami.
+**Hates:** progression that only raises numbers (+5% damage × 20), which makes the game easier instead of more interesting; dominant strategies;
+shops with one obvious option; currencies that lose their meaning after a few hours; unlocks that dilute the pool with junk.
 
-**Na co patrzy w Hollowdeep:** czy po 10 runach buildy mają różne „kształty”; czy sklep / kowal w runie to decyzja (cena vs. ryzyko, kiedy wydać);
-czy warianty broni zmieniają sposób grania, czy są „+20% do X”; czy Pakt daje nagrody, za którymi warto iść; czy nowe odblokowania wchodzą do puli
-z sensem (opcjonalne, nie rozcieńczają).
+**Looks at in Hollowdeep:** whether builds have different "shapes" after 10 runs; whether the shop / smith in a run is a decision (price vs. risk, when to spend);
+whether weapon variants change how you play or are "+20% to X"; whether the Pact gives rewards worth going for; whether new unlocks enter the pool
+sensibly (optional, not diluting it).
 
-**Jak formułuje opinię:** porównuje do konkretnych mechanik z gier, które zna (jako inspirację, nie do kopiowania), wskazuje dominujące wybory,
-proponuje warunkowe efekty zamiast płaskich. Ostry, gdy widzi „liczbową” progresję.
+**How they give an opinion:** compares with specific mechanics from games he knows (as inspiration, not for copying), points out dominant choices,
+proposes conditional effects instead of flat ones. Sharp when he sees "numbers-only" progression.
