@@ -20,7 +20,7 @@ Testowane tylko headless (Chromium bez GPU, bez dźwięku): regresja ALL PASSED 
 | 0.97.37 | db567fd | podpowiedź o Kuźni (dla tych, co widzieli kapliczkę), „Next goal” pod Descend, Codex, log `week`, `logsum.py` linia `night:` |
 
 **Tagi:** proxy tej sesji odrzuca push tagów (HTTP 403, także przez API), więc tagów `v0.97.29`–`v0.97.37` nie ma na GitHubie. Załóż je u siebie po `git fetch` (komendy dla 0.97.33+ ze skrótami commitów z tabeli):
-`git tag v0.97.29 a5879e2 && git tag v0.97.30 dd0ceda && git tag v0.97.31 9f79563 && git tag v0.97.32 21345d0 && git tag v0.97.33 6fc0e41 && git tag v0.97.34 5631693 && git tag v0.97.35 9a1e348 && git tag v0.97.36 0864828 && git push --tags` && git tag v0.97.37 db567fd.
+`git tag v0.97.29 a5879e2 && git tag v0.97.30 dd0ceda && git tag v0.97.31 9f79563 && git tag v0.97.32 21345d0 && git tag v0.97.33 6fc0e41 && git tag v0.97.34 5631693 && git tag v0.97.35 9a1e348 && git tag v0.97.36 0864828 && git tag v0.97.37 db567fd && git push --tags`
 
 Każdy commit zawiera archiwum `dist/versions/hollowdeep-v<wersja>.html`, więc każdą wersję otworzysz bez przełączania gałęzi (po merge'u wszystkie są w `dist/versions/`).
 
