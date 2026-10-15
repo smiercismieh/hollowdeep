@@ -50,7 +50,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   `device_commit_files`, passing `expectedMtimeMs` so you never overwrite his own edits.
   Stage `src/`, `tools/`, `tests/` and `docs/` once per session (about 450 KB). Never stage
   `dist/`; rebuild it instead.
-- **GitHub (since 2026-10-14):** private repo `smiercismieh/hollowdeep`, branch `main`, remote `origin`. It is a copy with history;
+- **GitHub (since 2026-10-14):** private repo `smiercismieh/hollowdeep`, branch `main`, remote `origin` (the night branch `night/2026-10-15` was merged into `main` on 2026-10-15 and deleted; work on `main`). It is a copy with history;
   the folder on his PC stays the source of truth, so edit only in the folder (never on github.com). Maciej runs git himself in Git Bash
   (`cd /c/Users/Runpecik/Hollowdeep`); a session has no shell on his PC unless `device_bash` is present, so don't claim to have committed
   or pushed. `safe.directory` is already set for the folder (it belongs to another Windows account than the one Git Bash runs as).

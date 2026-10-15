@@ -170,9 +170,9 @@ Wynik (0.97.23): Pakt 0 odtwarza 0.97.22 co do bitu (5 seedów, do 1100 s gry, t
 
 ## Noc 2026-10-15 (autonomicznie, rada 5 person): E, F, D.2
 
-Gałąź `night/2026-10-15`, raport `docs/night/REPORT.md`, decyzje `docs/decisions/001–003`.
+Gałąź `night/2026-10-15` (zmergowana do `main` 2026-10-15), raport `docs/night/REPORT.md`, decyzje `docs/decisions/001–005`.
 - **E (0.97.29–0.97.30):** hub 12 miejsc (Might / Vigor 3, Swiftness / Quick Dash 2, bez Keen Eye; nowe Augury, Exile, Shard Purse, Wider Stock; bramki za wygraną na Pakcie 2 / 4 / 8), razem ok. 7 080 Emberów; saveVersion 5. Odłamki (tylko run) i Kuźnia w Threshold (Boon / Temper / Augment / Mend / Whetstone / Reroll, 3 na wizytę). **E3 (krzywa Paktu 0) wstrzymane:** replay logów pokazał, że każda globalna zmiana zabija miecz, a łuku / kostura nie rusza (DO DECYZJI: balans broni w 0.98).
 - **F (0.97.31):** warianty Riposte (miecz: parowanie, kontra = krytyk Special), Volley (łuk: wbite strzały, przywołanie), Glyphs (kostur: 3 pułapki); odblokowanie wygraną bronią na Pakcie ≥ 2; rekord wariantu (`bestV`) i znak ✦.
 - **D.2 (0.97.32):** Wrathful Lords III = echo: Warden ← deszcz Kilna, Kiln ← marsz Wardena (F2), Thornmother ← kule Wardena, King ← korzenie (F2); echo zastępuje atak gospodarza, co 14 s.
-- Nie zrobione: faza D (karta wyniku, seed tygodnia, siatka celów, przekucie gniazda) – kandydaci w `docs/night/NEXT_PROMPT.md`.
+- Nie zrobione: faza D (karta wyniku, seed tygodnia, siatka celów, przekucie gniazda) – zrobione w turze 2 nocy (decyzja 004, 0.97.33–0.97.36); przekucie gniazda odrzucone.
 - **Tura 2 (rano 2026-10-15, decyzja 004): faza D zrobiona.** 0.97.33 karta wyniku (Copy result), 0.97.34 siatka celów (ekran Paktu → Goals, progi 0/4/8/12/16/20/25/30), 0.97.36 **Weekly Descent** (wspólny run tygodnia: tydzień ISO w UTC, broń i Pakt z ręcznie dobranej listy, bez ulepszeń / wariantów / Emberów, własne strumienie RNG sal i ofert, rekord pierwszego i najlepszego podejścia). Przekucie gniazda odrzucone (rada 4 z 5). 0.97.35 / 0.97.37: Lab z wariantami, bench Volley, poprawki echa Kinga, podpowiedź o Kuźni, „Next goal” pod Descend, `logsum.py` linia `night:`.

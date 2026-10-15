@@ -96,12 +96,12 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 104 | Pakt | (log Michała) Modyfikatory tylko komnat (Horde, Relentless) kosztują tyle samo punktów co Hard Hits, a nie dotykają bossów; dla łuku / kostura (komnaty bez obrażeń) prawie nic nie kosztują. Potwierdzone: Michał wygrał Pakt 8 (HH2, Rel2, Horde3, Drought1) kosturem z Glyphs w 1. podejściu, szybciej niż Pakt 0. Bramki 4 / 8 nie bronią. Mnożnik ×1.8 dał ok. 3 500 Emberów z jednego runu: od 0.97.42 0.05 na punkt (×1.4 na Pakcie 8). Ceny punktów i bramki dalej DO DECYZJI. | 0.97.29 | Ś |
 | 109 | Pakt | Siatka celów (Goals) dalej pokazuje bazę i wariant osobno (świadomie); rekord broni w hubie to lepszy z nich. | 0.97.41 | N |
 | 110 | Wydajność | Pierwsze wejście bossa (i pierwsze użycie części efektów) daje jedną przycinkę 125–270 ms: MacBook M1 Pro (bench 0.97.41: Warden 267 ms, Kiln 258, Thornmother 225, King 192) i Michał (Warden 125–139 ms). Później znika (rozgrzewka). Pomysł: narysować bossa i jego efekty raz poza ekranem w Threshold. | 0.97.41 | Ś |
-| 111 | Ustawienia | Esc wychodzi z pełnego ekranu (reguła przeglądarki), więc w pełnym ekranie pierwsze Esc może zamknąć pełny ekran zamiast (albo razem z) pauzą; wrócić F. Safari: niesprawdzone. | 0.97.43 | N |
 | 107 | Ekonomia | (log Michała) Hub bez bramek (3930) + Augury wykupiony po 5 runach (3 doszły dalej niż Warden); śmierć na Kingu daje 82% Emberów wygranej (kapliczki). 0.97.40 zmienia przychód (×0.6 z wrogów, drzwi 40 + 8), ale liczby zgadnięte; bot: średnio ok. −9%, zależnie od liczby drzwi z Emberami. Po wykupieniu huba Embery dalej nie mają zlewu. | 0.97.29 | Ś |
 | 108 | Kuźnia | Augment „Mend” (Vitality) ma tę samą nazwę co towar Mend w Kuźni. | 0.97.30 | N |
 
 ## Naprawione
 
+- 0.97.44: #111 Esc w pełnym ekranie (Mac) tylko wychodził z pełnego ekranu i przycinał grę bez pauzy; teraz run staje na pauzie.
 - 0.97.41: hub i ekran Paktu pokazywały tylko rekord bazowej broni; wygrana wariantem (Michał: Pakt 8 z Glyphs) się nie wyświetlała. Teraz lepszy z obu (poziom, potem czas), z nazwą wariantu.
 - 0.97.40: #101 karty augmentu i tempera w Kuźni bez opisu działania; #102 „No longer fits” (oferta losowana przy wejściu do Threshold); #103 Horde dokładała Emberów; #105 opis Deadline czytany jako limit na komnatę; #106 Odłamki z biomu 4 zawsze przepadały.
 - 0.97.39: część #90: Riposte parował wybuchy wokół ciała bossów i Brute’a (tupnięcie, skok, wydech, pierścień, obrót, uderzenie); teraz są nieparowalne.

@@ -6,6 +6,7 @@ Techniczny opis zmian (po angielsku): `docs/CHANGELOG.md`. Lista do sprawdzenia 
 
 | Wersja | Temat |
 |---|---|
+| [0.97.44](v0.97.44.md) | Esc z pełnego ekranu pauzuje; porządki przed merge'em nocy |
 | [0.97.43](v0.97.43.md) | Pełny ekran z gry (F, Ustawienia); bench MacBooka |
 | [0.97.42](v0.97.42.md) | Mnożnik Emberów Paktu 0.05 na punkt (Pakt 8 ×1.4) |
 | [0.97.41](v0.97.41.md) | Rekord broni w hubie i na ekranie Paktu uwzględnia wygraną wariantem |

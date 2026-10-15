@@ -14,8 +14,11 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 - [ ] Pierwszy Threshold po aktualizacji: panel „The Forge” (raz). Czy tłumaczy wystarczająco?
 - [ ] Hub: linia „Next goal” pod Descend – czy pomaga, czy przeszkadza?
 
+### 0.97.44 – Esc z pełnego ekranu pauzuje
+- [ ] MacBook: w runie Esc w pełnym ekranie – gra wychodzi z pełnego ekranu i staje na pauzie. F w runie wychodzi bez pauzy.
+
 ### 0.97.43 – pełny ekran
-- [ ] MacBook (Chrome, a jeśli możesz Safari): F i przełącznik w Ustawieniach włączają / wyłączają pełny ekran; czy Esc w pełnym ekranie zamyka tylko pełny ekran, czy też pauzuje (oba są do przyjęcia, ale powiedz, co wolisz).
+- [ ] Safari (jeśli możesz): F i przełącznik w Ustawieniach.
 - [ ] Michał: `chrome://gpu`, wiersz „Canvas” (Hardware accelerated / Software only) – rozstrzyga, skąd JS 30+ ms w salach bossów.
 
 ### 0.97.42 – mnożnik Emberów Paktu 0.05
@@ -249,6 +252,7 @@ Testowane równolegle z pracą nad kosturem maga (decyzja Maćka); wnioski z eks
 
 ## Sprawdzone
 
+- 0.97.43 pełny ekran na MacBooku (Chrome): F i przełącznik działają; Esc tylko wychodził z pełnego ekranu bez pauzy (Maciej chciał pauzy: 0.97.44).
 - Pakt 8 (log Michała, Staff · Glyphs): wygrany w 1. podejściu, 17:38, 274 obrażeń; modyfikatory komnat nie bolą, bramka Paktu 8 nie stawia oporu (#104).
 - 0.97.30 ceny Kuźni (log Michała, 3 pełne runy): wydaje do ostatniego Odłamka (390 na run: 4 zakupy, ok. 1.3 na Threshold), najczęściej augment i boon, reroll jako reszta, nigdy Mend / Whetstone. Zostaje zawsze 112 = przychód biomu 4 (#106). Oszczędzania na Kinga nie było.
 - 0.97.29 tempo huba (log Michała): wszystko bez bramek + Augury po 5 runach (3 dalej niż Warden). Za szybko względem celu 5–8 runów na cały hub, jeśli bramki Paktu nic nie bronią (#104, #107).

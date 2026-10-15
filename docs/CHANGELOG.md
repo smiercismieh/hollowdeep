@@ -2,6 +2,11 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.44 (Esc out of fullscreen pauses; night branch cleaned up for the merge)
+- Input (Maciej, Mac: the browser takes Esc to leave fullscreen and never passes it to the page): a `fullscreenchange` / `webkitfullscreenchange` listener pauses a run when fullscreen ends any other way than F / the Settings toggle (`fsExitByUs`), so the resize hitch lands on the pause screen.
+- Regression: new check "fullscreen 0.97.44".
+- Cleanup before merging `night/2026-10-15` into `main`: `docs/night/STATE.md` and `NEXT_PROMPT.md` removed (in git history), REPORT marked as merged, LOOP_PLAN and CLAUDE.md point to `main`.
+
 ## 0.97.43 (fullscreen from the game)
 - Input (Maciej: no F11 on a Mac): `toggleFullscreen` / `isFullscreen` (03, standard + webkit prefixed API, a toast when the browser refuses); key F (not with Cmd / Ctrl) and a "Fullscreen (F)" toggle in Settings (panel 100-620 -> 76-648 for the extra row). Called only from key / click handlers (user gesture). Esc leaves fullscreen (browser rule).
 - Regression: new check "fullscreen 0.97.43" (a real F press enters and leaves fullscreen; Settings buttons on the floor).

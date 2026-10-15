@@ -1,5 +1,7 @@
 # Noc 2026-10-15: raport
 
+> **Zmergowane do `main` 2026-10-15** (razem z poprawkami dnia 0.97.40–0.97.44). Pliki robocze nocy (`STATE.md`, `NEXT_PROMPT.md`) usunięte przy sprzątaniu; są w historii git. Bieżący stan: `docs/STATUS.md`.
+
 Pracowałem sam (23:35–05:30, potem tura 2 05:42–07:45) na gałęzi `night/2026-10-15` w repo `smiercismieh/hollowdeep`, z „radą doradców” (5 person w `docs/council/`).
 Wszystko jest na GitHubie na tej gałęzi; `main` i folder na Twoim PC są nietknięte.
 Testowane tylko headless (Chromium bez GPU, bez dźwięku): regresja ALL PASSED po każdym buildzie, zrzuty ekranu huba, Kuźni, Volley i korzeni Kinga. Nikt tego nie zagrał.

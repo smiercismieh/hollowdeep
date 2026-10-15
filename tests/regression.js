@@ -155,6 +155,17 @@ const check = (name, ok, info) => {
     HD.G.settingsOpen = false; return ok;
   });
   check('fullscreen 0.97.43: F enters and leaves fullscreen, Settings has the toggle, every Settings button on the floor', fs1 && !fs2 && fsUi, { fs1, fs2, fsUi });
+  // 0.97.44: leaving fullscreen the browser's way (Esc) pauses a run; leaving with F does not
+  await page.evaluate(() => { const G = HD.G; HD.Save.reset(); HD.newRun(91); G.state = 'play'; HD.setGod(true); });
+  await page.keyboard.press('KeyF'); await page.waitForTimeout(300);
+  const fsIn = await page.evaluate(() => !!document.fullscreenElement && HD.G.state === 'play');
+  await page.evaluate(() => document.exitFullscreen()); await page.waitForTimeout(300);
+  const fsEsc = await page.evaluate(() => HD.G.state === 'pause');
+  await page.evaluate(() => { HD.G.state = 'play'; });
+  await page.keyboard.press('KeyF'); await page.waitForTimeout(300); await page.keyboard.press('KeyF'); await page.waitForTimeout(300);
+  const fsF = await page.evaluate(() => !document.fullscreenElement && HD.G.state === 'play');
+  await page.evaluate(() => { HD.setGod(false); HD.goHub(); });
+  check('fullscreen 0.97.44: leaving fullscreen with Esc (the browser) pauses the run, leaving with F does not', fsIn && fsEsc && fsF, { fsIn, fsEsc, fsF });
   // --- 0.97.41: a weapon's best victory includes its variant (level first, then time) ---
   const rec41 = await page.evaluate(() => {
     const r = {}; HD.Pact.reset(); const P = HD.Pact.data;

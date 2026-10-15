@@ -20,16 +20,26 @@ function toLogical(clientX, clientY) {
 // 0.97.43 (Maciej: no F11 on a Mac): fullscreen from the game, Settings toggle or F. Only called from a key or click
 // handler (browsers allow it only during a user gesture); Esc leaves fullscreen (a browser rule).
 const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+let fsExitByUs = false;   // 0.97.44: leaving through F / Settings does not pause
 function toggleFullscreen() {
   const d = document, el = d.documentElement;
   try {
-    if (isFullscreen()) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+    if (isFullscreen()) { fsExitByUs = true; (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
     const req = el.requestFullscreen || el.webkitRequestFullscreen;
     if (!req) { toast('Fullscreen is not available in this browser'); return; }
     const p = req.call(el, { navigationUI: 'hide' });
     if (p && p.catch) p.catch(() => toast('The browser blocked fullscreen'));
   } catch (err) { toast('The browser blocked fullscreen'); }
 }
+// 0.97.44 (Maciej, Mac): the browser takes Esc to leave fullscreen and never passes it to the page, so leaving fullscreen
+// any other way than F / Settings pauses a run (the resize hitch then lands on the pause screen).
+function onFullscreenChange() {
+  if (WIKI_MODE || isFullscreen()) return;
+  if (fsExitByUs) { fsExitByUs = false; return; }
+  if (G.state === 'play') pauseGame();
+}
+document.addEventListener('fullscreenchange', onFullscreenChange);
+document.addEventListener('webkitfullscreenchange', onFullscreenChange);
 window.addEventListener('keydown', e => {
   if (WIKI_MODE) return;   // the wiki page has its own controls
   const c = e.code;
