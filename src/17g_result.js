@@ -11,7 +11,7 @@ function resultCard(sm) {
   if (G.week) L.push(`WEEKLY ${G.week.id} · code ${G.week.code} · try ${G.weekTry || 1}`);   // 0.97.36
   L.push(`Hollowdeep v${VERSION} · ${W} · Pact ${sm.pactLevel || 0}${ranks ? ` (${ranks})` : ''}`);
   const where = sm.victory ? 'VICTORY' : sm.bossReached ? `fell to ${sm.bossName}` : `fell in ${sm.biomeName}`;
-  L.push(`${where} · ${fmtTime(sm.time)} · ${sm.chambers} / ${TOTAL_CHAMBERS} chambers · ${sm.kills} foes · seed ${sm.seed}`);
+  L.push(`${where} · ${fmtTime(sm.time)} · ${sm.chambers} / ${TOTAL_CHAMBERS} chambers · ${sm.kills} foes · seed ${sm.seed}${G.resumes ? ` · resumed ×${G.resumes}` : ''}`);   // 0.97.46
   // boss fights from the run log: time and damage taken
   let log = null; try { const runs = RunLog.load(); log = runs.length ? runs[runs.length - 1] : null; } catch (e) { log = null; }
   if (log && log.seed === sm.seed && log.rooms) {

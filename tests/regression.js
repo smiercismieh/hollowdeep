@@ -1524,6 +1524,153 @@ const check = (name, ok, info) => {
   });
   check('regression: revive inside projectile loop does not crash', !revive.ex && revive.revived, revive);
 
+  // --- 0.97.46: the run snapshot (07f): every room of a run rebuilt in a fresh page equals the live room; Continue / Abandon; leave prompt ---
+  {
+    // the live run: a hook after every enterRoom records the snapshot and a dump of G (everything JSON-able) and the player
+    const FP = () => {
+      const G = HD.G, skip = new Set(['clock', 'toasts', 'resumes', 'particles', 'texts', 'ambient', 'fade', 'hsWindow', 'hsSpent', 'boonUi', 'hubFlash', 'state',
+        'suspendAsk', 'suspendConfirm', 'player', 'stats', 'rng', 'ws', 'hover', 'sliderDrag', 'settingsOpen', 'resultMsg', 'shardFlash', 'bot', 'god', 'timeScale', 'labOpen',
+        'boonsExpanded', 'goalsOpen', 'noParry', 'hurtSrc', 'variantFirst', 'variantNew', 'hitstop', 'trauma', 'lastKillX', 'lastKillY', 'hubConfirm', 'weekOpen', 'pactOpen', 'pactRecord', 'pactHover', 'weekBest', 'weekTry']);   // UI, feel, end-of-run and one-call flags
+      const g = {};
+      for (const k of Object.keys(G)) { if (skip.has(k)) continue; try { const s = JSON.stringify(G[k]); if (s !== undefined && s.length < 200000) g[k] = s; } catch (e) { /* not JSON-able */ } }
+      const p = {}; for (const k in G.player) { const v = G.player[k]; if (k === 'hpLag' || k === 'hpLagDelay') continue; try { p[k] = JSON.stringify(v); } catch (e) { /* skip */ } }
+      return { g, p, stats: JSON.stringify(G.stats), rng: G.rng.s, ws: G.ws ? [G.ws.map.s, G.ws.waves.s] : null, logRooms: RunLog.cur ? RunLog.cur.rooms.length : -1, logPicks: RunLog.cur ? RunLog.cur.picks.length : -1 };
+    };
+    // two runs: Blade with hub upgrades; Staff with the Glyphs variant and Pact ranks (Deadline, Horde, Anointed, Lords)
+    for (const cfg of [{ seed: 31 }, { seed: 32, staff: true }]) {
+    const live = await page.evaluate(([src, cfg]) => {
+      const G = HD.G, FP = eval(src); HD.Save.reset(); HD.Pact.reset(); localStorage.removeItem(HD.Suspend.key); HD.Suspend.cached = undefined;
+      HD.Save.data.embers = 2000; HD.buyUpgrade('might'); HD.buyUpgrade('vigor'); HD.buyUpgrade('purse');
+      if (cfg.staff) { HD.Save.data.embers = 5000; HD.buyUpgrade('sorcery'); HD.setWeapon('staff'); HD.Save.data.variants = { staff: 'glyphs' }; HD.Pact.data.best.staff = { lv: 2, t: 900 };
+        HD.Save.data.stats.wins = 1; for (const [id, r] of [['deadline', 2], ['horde', 1], ['anointed', 1], ['lords', 1], ['drought', 1]]) HD.setPactRank(id, r); }
+      const orig = window.enterRoom, out = [];
+      window.enterRoom = function (d, r) { orig(d, r); if (!r && G.state !== 'complete') out.push({ kind: G.room.kind, b: G.biome, snap: localStorage.getItem(HD.Suspend.key), fp: FP() }); };
+      try {
+        HD.newRun(cfg.seed); G.state = 'play'; HD.setGod(true); HD.setBot(true, 0.25);
+        for (let i = 0; i < 60 * 1500 && G.state !== 'complete'; i++) HD.step(1);
+      } finally { window.enterRoom = orig; }
+      const r = { out, end: G.state, left: localStorage.getItem(HD.Suspend.key), weapon: G.weapon, variant: G.variant, pact: G.pactLevel };
+      HD.Pact.reset(); return r;
+    }, ['(' + FP.toString() + ')', cfg]);
+    check(`resume (seed ${cfg.seed}): a snapshot at every room entry, none after the win`, live.end === 'complete' && live.out.length > 25 && live.out.every(o => o.snap) && live.left === null && (!cfg.staff || (live.weapon === 'staff' && live.variant === 'glyphs' && live.pact > 0)),
+      { end: live.end, rooms: live.out.length, left: !!live.left, weapon: live.weapon, variant: live.variant, pact: live.pact });
+    // rebuild each room in a fresh page from its snapshot
+    const pg = await ctx.newPage(); const pgErr = []; pg.on('pageerror', e => pgErr.push(e.message));
+    const diffs = []; let rebuilt = 0, fin = null; const mid = Math.floor(live.out.length / 2);
+    for (let i = 0; i < live.out.length; i++) {
+      const o = live.out[i];
+      await pg.goto(FILE + '?seed=5'); await pg.evaluate(s => localStorage.setItem('hollowdeep.run.v1', s), o.snap); await pg.reload(); await pg.waitForTimeout(60);
+      const r = await pg.evaluate(([src, finish]) => {
+        const FP = eval(src); HD.setManual(true); const ask = HD.G.suspendAsk;
+        HD.setGod(true); HD.setBot(true, 0.25); const ok = HD.Suspend.resume();
+        const r = { ask, ok, fp: FP(), state: HD.G.state, resumes: HD.G.resumes, logRes: RunLog.cur && RunLog.cur.resumes };
+        if (finish) {   // one resumed run is played to the end: it wins, the log files it once, with resumes 1
+          const n0 = RunLog.load().length;
+          for (let i = 0; i < 60 * 1500 && HD.G.state !== 'complete'; i++) HD.step(1);
+          const runs = RunLog.load(), last = runs[runs.length - 1];
+          r.finish = { end: HD.G.state, n: runs.length - n0, result: last && last.result, resumes: last && last.resumes, rooms: last && last.rooms.length };
+        }
+        return r;
+      }, ['(' + FP.toString() + ')', i === mid]);
+      if (!r.ok || !r.ask) { diffs.push({ i, kind: o.kind, ok: r.ok, ask: r.ask }); continue; }
+      const d = [];
+      for (const k of new Set([...Object.keys(o.fp.g), ...Object.keys(r.fp.g)])) if (o.fp.g[k] !== r.fp.g[k]) d.push('G.' + k + (process.env.RESUME_DEBUG ? '=' + String(o.fp.g[k]).slice(0, 80) + ' / ' + String(r.fp.g[k]).slice(0, 80) : ''));
+      for (const k of new Set([...Object.keys(o.fp.p), ...Object.keys(r.fp.p)])) if (o.fp.p[k] !== r.fp.p[k]) d.push('p.' + k);
+      for (const k of ['stats', 'rng', 'logRooms', 'logPicks']) if (JSON.stringify(o.fp[k]) !== JSON.stringify(r.fp[k])) d.push(k);
+      if (JSON.stringify(o.fp.ws) !== JSON.stringify(r.fp.ws)) d.push('ws');
+      if (r.resumes !== 1 || r.logRes !== 1) d.push('resumes');
+      if (r.finish) fin = r.finish;
+      if (d.length) diffs.push({ i, kind: o.kind, b: o.b, d: d.slice(0, 16) }); else rebuilt++;
+    }
+    await pg.close();
+    check(`resume (seed ${cfg.seed}): every room rebuilt from its snapshot equals the live room (G, player, stats, RNG, log)`, rebuilt === live.out.length && !pgErr.length, { rebuilt, of: live.out.length, diffs: diffs.slice(0, 4), errors: pgErr.slice(0, 2) });
+    check(`resume (seed ${cfg.seed}): a run resumed mid-way plays to the win, logged once with resumes 1`, fin && fin.end === 'complete' && fin.n === 1 && fin.result === 'win' && fin.resumes === 1 && fin.rooms >= 25, fin);   // the bot's route may differ after the resume (its own RNG)
+    }
+
+    // Weekly run: the week's room streams come back, the record notes the resume
+    const wk = await page.evaluate(() => {
+      const G = HD.G; HD.Save.reset(); HD.Pact.reset(); localStorage.removeItem(HD.CONFIG.week.key); HD.Week.load(); HD.Save.data.stats.wins = 1;
+      HD.startWeekly(); if (!G.week) return { week: false };
+      HD.setGod(true); HD.setBot(true, 0.25);
+      for (let i = 0; i < 60 * 120 && G.combatCleared < 2; i++) HD.step(1);
+      const snap = HD.Suspend.read(), room = G.room.kind, doors = JSON.stringify(G.doors), arena = JSON.stringify(G.arena.obstacles), wsMap = G.ws.map.s;
+      // as if the page went away: resume into a messed-up G
+      HD.Suspend.cached = undefined; G.week = null; G.pact = {}; G.boons = []; G.offerN = 99;
+      HD.Suspend.resume();
+      const same = JSON.stringify(G.doors) === doors && JSON.stringify(G.arena.obstacles) === arena && G.room.kind === room && G.week && G.week.id === snap.g.week.id;
+      G.player.hp = 0; G.player.dead = true; HD.setGod(false); HD.setBot(false); bankRun(false);
+      const rec = HD.Week.of(G.week.id); HD.goHub();
+      return { week: true, same, rec: rec && rec.best, left: HD.Suspend.read() };
+    });
+    check('resume: a Weekly run rebuilds its room, the record notes the resume', wk.week && wk.same && wk.rec && wk.rec.resumes === 1 && wk.left === null, wk);
+  }
+  {
+    // the shrine banks at once: the snapshot taken at the Threshold door must not hand the Embers back
+    const sh = await page.evaluate(() => {
+      const G = HD.G; HD.Save.reset(); HD.newRun(41); G.state = 'play'; HD.setGod(true); HD.setBot(true, 0.25);
+      for (let i = 0; i < 60 * 900 && G.room.kind !== 'interlude'; i++) HD.step(1);
+      if (G.room.kind !== 'interlude') return { reached: false };
+      G.runEmbers = 300; const bank0 = HD.Save.data.embers; bankAtShrine(); const bank1 = HD.Save.data.embers;
+      HD.Suspend.cached = undefined; HD.Suspend.resume(); bankAtShrine();
+      return { reached: true, banked: bank1 - bank0, again: HD.Save.data.embers - bank1, carried: G.runEmbers, shrines: RunLog.cur.shrines && RunLog.cur.shrines.length };
+    });
+    check('resume: Embers banked at the shrine are not banked again after a resume', sh.reached && sh.banked === 300 && sh.again === 0 && sh.carried === 0 && sh.shrines === 1, sh);
+    // death and the Lab: no snapshot to resume
+    const dl = await page.evaluate(() => {
+      const G = HD.G; HD.Save.reset(); HD.newRun(42); G.state = 'play'; HD.step(30);
+      const had = !!HD.Suspend.read(); G.player.hp = 1; G.revivesLeft = 0; G.god = false; G.bot = false; hurtPlayer(50, G.player.x, G.player.y - 40);
+      return { had, dead: G.player.dead, left: HD.Suspend.read() };
+    });
+    check('resume: a death removes the snapshot', dl.had && dl.dead && dl.left === null, dl);
+  }
+  {
+    // the title: Continue (Enter), Abandon (two clicks, half the Embers, log 'abandon'), another build's snapshot (give up only)
+    const pg = await ctx.newPage(); const pgErr = []; pg.on('pageerror', e => pgErr.push(e.message));
+    await pg.goto(FILE + '?seed=5');
+    const mk = async (v) => {
+      await pg.evaluate(v => { HD.Save.reset(); localStorage.removeItem(RunLog.key); RunLog.n = -1; const G = HD.G; HD.newRun(43); G.state = 'play'; HD.step(20); G.runEmbers = 101;
+        HD.Suspend.save(G.room.kind === 'combat' ? { kind: 'combat', reward: G.room.reward } : { kind: G.room.kind });
+        if (v) { const s = HD.Suspend.read(); s.v = v; HD.Suspend.write(s); } RunLog.checkpoint(); HD.noLeaveGuard(true); }, v || null);
+      await pg.reload(); await pg.waitForTimeout(150);
+    };
+    await mk();
+    const t1 = await pg.evaluate(() => ({ state: HD.G.state, ask: HD.G.suspendAsk, btn: UI.buttons.length, quitLog: RunLog.load().length }));
+    await pg.keyboard.press('Enter'); await pg.waitForTimeout(100);
+    const t2 = await pg.evaluate(() => ({ state: HD.G.state, resumes: HD.G.resumes, inRun: HD.runInProgress() }));
+    check('resume: the title offers the run, Enter continues it', t1.state === 'title' && t1.ask && t1.btn === 2 && t1.quitLog === 0 && t2.state === 'play' && t2.resumes === 1 && t2.inRun, { t1, t2 });
+    await mk();
+    const btn = id => pg.evaluate(() => UI.buttons.map(b => [b.x, b.y, b.w, b.h]));
+    const b1 = await btn(); const q = b1[1];
+    await pg.mouse.click(q[0] + q[2] / 2, q[1] + q[3] / 2); await pg.waitForTimeout(80);
+    const mid = await pg.evaluate(() => ({ state: HD.G.state, has: HD.Suspend.has() }));
+    await pg.mouse.click(q[0] + q[2] / 2, q[1] + q[3] / 2); await pg.waitForTimeout(80);
+    const ab = await pg.evaluate(() => { const r = RunLog.load(); return { state: HD.G.state, has: HD.Suspend.has(), embers: HD.Save.data.embers, runs: HD.Save.data.stats.runs, log: r.length && r[r.length - 1].result, player: !!HD.G.player }; });
+    const inFloor = b1.every(([x, y, w, h]) => x >= 40 && x + w <= 1240 && y >= 64 && y + h <= 656);
+    check('resume: Abandon on the title asks twice, keeps half the carried Embers, logs abandon', mid.has && ab.state === 'title' && !ab.has && ab.embers === 50 && ab.runs === 1 && ab.log === 'abandon' && !ab.player && inFloor, { mid, ab, inFloor });
+    await mk('0.0.1');
+    const ov = await pg.evaluate(() => ({ fits: HD.Suspend.fits(), btn: UI.buttons.length }));
+    await pg.keyboard.press('Enter'); await pg.waitForTimeout(60);
+    const ov2 = await pg.evaluate(() => ({ state: HD.G.state, has: HD.Suspend.has() }));
+    const b2 = await btn(); const q2 = b2[0];
+    await pg.mouse.click(q2[0] + q2[2] / 2, q2[1] + q2[3] / 2); await pg.mouse.click(q2[0] + q2[2] / 2, q2[1] + q2[3] / 2); await pg.waitForTimeout(80);
+    const ov3 = await pg.evaluate(() => { const r = RunLog.load(); return { state: HD.G.state, has: HD.Suspend.has(), embers: HD.Save.data.embers, log: r.length && r[r.length - 1].result }; });
+    check('resume: a snapshot from another build is never loaded, giving it up keeps half', !ov.fits && ov.btn === 1 && ov2.state === 'title' && ov2.has && !ov3.has && ov3.embers === 50 && ov3.log === 'quit', { ov, ov2, ov3 });
+    // the leave prompt: mid-run Back / closing asks; right after F5 / Ctrl+R it does not; the hub never asks
+    let dialogs = 0; pg.on('dialog', d => { if (d.type() === 'beforeunload') dialogs++; d.accept().catch(() => {}); });
+    await mk(); await pg.mouse.click(640, 300); await pg.keyboard.press('Enter'); await pg.waitForTimeout(100);
+    await pg.goto(FILE + '?seed=6'); await pg.waitForTimeout(150);
+    const d1 = dialogs;
+    await pg.mouse.click(640, 300); await pg.keyboard.press('Enter'); await pg.waitForTimeout(100);   // Continue again (the snapshot survived)
+    const again = await pg.evaluate(() => HD.G.state);
+    await pg.keyboard.press('F5'); await pg.reload(); await pg.waitForTimeout(150);
+    const d2 = dialogs;
+    await pg.evaluate(() => { HD.Suspend.clear(); HD.goHub(); }); await pg.mouse.click(640, 300);
+    await pg.goto(FILE + '?seed=7'); await pg.waitForTimeout(100);
+    check('resume: leaving mid-run asks, F5 does not, the hub does not', d1 === 1 && again === 'play' && d2 === 1 && dialogs === 1 && !pgErr.length, { d1, again, d2, d3: dialogs, errors: pgErr.slice(0, 2) });
+    await pg.close();
+    await page.evaluate(() => { HD.Suspend.clear(); HD.Save.reset(); });
+  }
+
   // --- full run: every biome and boss (god mode) ---------------------------------------------
   const HD_TOTAL_CHAMBERS = await page.evaluate(() => TOTAL_CHAMBERS), HD_BOSSES = await page.evaluate(() => HD.CONFIG.biomes.filter(b => b.boss).length);
   const full = await page.evaluate(() => {
@@ -1578,6 +1725,7 @@ const check = (name, ok, info) => {
       HD.Save.reset(); HD.Save.data.embers = 777; HD.Save.data.stats.wins = 1; HD.Save.write();
       HD.setPactRank('horde', 2); HD.setWeapon('blade');
       const strip = d => { const c = JSON.parse(JSON.stringify(d)); delete c.settings; return JSON.stringify(c); };
+      HD.Suspend.clear();   // 0.97.46: a Lab run never leaves a run snapshot (07f)
       const save0 = strip(HD.Save.data), log0 = localStorage.getItem('hollowdeep.log.v1'), pact0 = localStorage.getItem('hollowdeep.pact.v1');
       const lab0 = HD.RunLog.countLab();
       // every stage lands in its room with a build of the right size, the Pact screen's ranks, and the first chamber dropped from the log
@@ -1617,7 +1765,7 @@ const check = (name, ok, info) => {
       const lb = HD.Lab.lastBench;
       o.bench = !!lb && lb.done && lb.results.length === HD.CONFIG.lab.bench.length && seen.length === HD.CONFIG.lab.bench.length && G.state === 'hub' && !G.bot && !G.god && G.lab === null;
       o.labLog = HD.RunLog.countLab() - lab0;
-      o.untouched = strip(HD.Save.data) === save0 && localStorage.getItem('hollowdeep.log.v1') === log0 && localStorage.getItem('hollowdeep.pact.v1') === pact0;
+      o.untouched = strip(HD.Save.data) === save0 && localStorage.getItem('hollowdeep.log.v1') === log0 && localStorage.getItem('hollowdeep.pact.v1') === pact0 && localStorage.getItem('hollowdeep.run.v1') === null;
       // the Lab screen: every button on the floor or the bottom wall strip; the hub's Lab button only with ?lab=1
       G.labOpen = true; HD.renderOnce();
       o.buttons = HD.UI.buttons.every(b => b.x >= 40 && b.x + b.w <= 1240 && b.y >= 64 && b.y + b.h <= 656);

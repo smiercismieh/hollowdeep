@@ -4,6 +4,14 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ## Otwarte
 
+### 0.97.46 – zapis runu (Continue po zamknięciu karty)
+- [ ] W środku walki zamknij kartę: przeglądarka pyta „Opuścić stronę?”. Potwierdź, otwórz grę: panel „A run in progress” z biomem, komnatą, HP, Emberami. Continue (albo Enter): ten sam pokój od wejścia, ten sam układ i drzwi, HP z wejścia.
+- [ ] To samo w sali bossa i w Threshold (po banku w kapliczce Embery nie wracają drugi raz).
+- [ ] Wstecz w przeglądarce w runie: pytanie jak przy zamykaniu. F5 / Ctrl+R: bez pytania, gra wraca od razu do panelu.
+- [ ] Abandon na panelu: pierwsze kliknięcie pyta „Really? Keep N”, drugie banuje tyle Emberów; run w logu jako `abandon`.
+- [ ] Po wznowieniu run kończy się normalnie (śmierć / wygrana), na karcie wyniku „resumed ×1”, w eksporcie logu `resumes: 1`.
+- [ ] Czy przez ~1 s po wejściu do pokoju nie ma przycięcia (zapis to kilkadziesiąt kB do localStorage, w headless < 1 ms; logi pokażą to w `perf`).
+
 ### 0.97.39 – tura 2: Riposte bez parowania wybuchów
 - [ ] Riposte: czy reguła „parujesz ciosy bronią i pociski, nie wybuchy wokół ciała ani znaki na ziemi” jest czytelna w walce (Warden, Kiln, King)?
 

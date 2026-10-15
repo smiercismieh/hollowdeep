@@ -132,7 +132,8 @@ function frame(now) {
 if (!WIKI_MODE) {
   Save.load();
   Pact.load();   // 0.97.23: own storage key (07d)
-  RunLog.recover();   // a run left unfinished last time (tab closed) is filed as 'quit'
+  if (Suspend.has()) { RunLog.recoverKey(CONFIG.lab.logKey); G.suspendAsk = true; }   // 0.97.46: a run to resume: its log stays open (07f), the title asks
+  else RunLog.recover();   // a run left unfinished last time (tab closed) is filed as 'quit'
   G.arena = buildArena(new RNG(7));
   initAmbient();
   requestAnimationFrame(t => { lastT = t; frame(t); });
@@ -148,6 +149,7 @@ window.HD = {
   spawn(type) { if (type === 'swarmer') queuePack(0); else queueSpawn(type, 0); },
   pickBoon, rerollBoons, skipBoons, openBoonPick, BOONS,
   weekInfo, startWeekly, Week, weekRecordRun, isoWeekUTC,   // 0.97.36
+  Suspend, SUSPEND_KEYS, noLeaveGuard(b) { HD_NO_LEAVE_GUARD.on = !!b; }, runInProgress,   // 0.97.46 (07f)
   resultCard, resultHash, goalRows, goalBest, nextGoal,   // 0.97.33-34
   openForge, closeForge, buyWare, rollForgeStock, shardsForClear, enterRoom,   // 0.97.30
   forgeWareText, forgeWareValid, emberDropValue, AUG_BY_ID, BOON_BY_ID,   // 0.97.40

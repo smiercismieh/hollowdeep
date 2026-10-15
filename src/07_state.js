@@ -39,7 +39,7 @@ function newRun(seed) {
   G.biome = 0; G.biomeCleared = 0; G.bossesSlain = 0; G.bossTimes = [];
   G.embersShrine = 0; G.embersKept = 0; G.embersLost = 0; G.embersPact = 0;
   G.boons = []; G.boonRej = {}; G.boonCd = {}; G.slotRej = {}; G.slotCd = {}; G.fortifyHp = 0; G.rerolls = CONFIG.run.startRerolls; G.boonOffer = null; G.summary = null; G.bonusMaxHp = 0;
-  G.lastShotSlot = -1e9; G.hitstop = 0; G.trauma = 0; G.hurtFlash = 0; G.deathT = 0; G.exit = null; G.banked = false;
+  G.resumes = 0; G.lastShotSlot = -1e9; G.hitstop = 0; G.trauma = 0; G.hurtFlash = 0; G.deathT = 0; G.exit = null; G.banked = false;
   applyMeta();
   G.shards = upgradeTier('purse') * CONFIG.meta.purseShards; G.shardFlash = 0;   // 0.97.30: the Forge's currency (this run only)
   pactBeginRun();   // 0.97.23: the Pact's ranks for this run (all 0 = the plain game)

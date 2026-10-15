@@ -62,7 +62,7 @@ window.addEventListener('keydown', e => {
   if (c === 'KeyM') { Sfx.setMuted(!opt('muted')); toast(opt('muted') ? 'Sound muted' : 'Sound on'); }
   if (c === 'KeyF' && !e.metaKey && !e.ctrlKey) toggleFullscreen();   // 0.97.43
   if (G.settingsOpen) return;   // the settings panel is modal
-  if (c === 'Enter' && G.state === 'title') { Sfx.init(); goHub(); }
+  if (c === 'Enter' && G.state === 'title') { Sfx.init(); if (!Suspend.has()) goHub(); else if (!Save.wasReset && Suspend.fits()) Suspend.resume(); }   // 0.97.46: a run to resume (07f)
   else if (c === 'Enter' && G.state === 'hub' && !G.hubConfirm) startGame();
   if (c === 'Escape' && G.state === 'hub' && G.hubConfirm) G.hubConfirm = false;
   if (c === 'KeyC' && (G.state === 'dead' || G.state === 'complete') && G.summary && G.deathT > 0.6) copyResult();   // 0.97.33: result card

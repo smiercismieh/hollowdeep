@@ -147,6 +147,7 @@ function applyMeta() {
 function bankRun(victory) {
   if (G.banked) return;
   G.banked = true;
+  if (!G.lab) Suspend.clear();   // 0.97.46: an ended run can't be resumed (07f)
   collectLooseEmbers();
   // a win banks everything carried; falling or abandoning keeps only a share
   const carried = G.runEmbers, kept = victory ? carried : Math.floor(carried * CONFIG.run.deathKeep);
@@ -178,6 +179,7 @@ function bankAtShrine() {
   Save.data.embers += b; Save.data.stats.totalEmbers += b; Save.write();
   G.embersShrine += b; G.runEmbers = 0;
   RunLog.shrine(n);
+  Suspend.afterShrine(n);   // 0.97.46: the snapshot must not bank them again (07f)
   toast(b > n ? `${n} Embers banked, ×${pactMultText(G.pactLevel)} by the Pact: ${b}. Safe now.` : `${n} Embers banked. They are safe now.`); Sfx.play('buy');
 }
 // After a boss falls: whatever you still carry grows.

@@ -11,6 +11,7 @@ _head.html
 07c_runlog.js
 07d_pact.js
 07e_week.js
+07f_suspend.js
 08_fx.js
 09_combat.js
 09b_boons.js

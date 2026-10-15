@@ -8,10 +8,11 @@ function rangedCap(ch) {
 
 // --- rooms -------------------------------------------------------------------------
 // door: { kind: 'combat'|'fountain'|'boss'|'interlude'|'exit', reward: 'boon'|'maxhp'|'heal'|'embers'|null }
-function enterRoom(door) {
+function enterRoom(door, resumed) {
   const p = G.player;
-  RunLog.leaveRoom(door);
+  if (!resumed) RunLog.leaveRoom(door);   // 0.97.46: a resumed room was left in the log before the snapshot (07f)
   if (door.kind === 'exit') { G.exit = null; G.fade = 0; runComplete(); return; }   // last biome without a boss: the way out
+  if (!resumed) Suspend.save(door);   // 0.97.46: the run snapshot, before the room draws anything (07f)
   clearRoomEntities(); G.duel = false;
   if (door.kind === 'interlude') { G.biome++; G.biomeCleared = 0; G.fountainsUsed = 0; initAmbient(); }
   G.exit = null; G.fade = 1;

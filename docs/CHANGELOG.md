@@ -5,6 +5,16 @@ Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. Fr
 ## Workflow 2026-10-15 (no build): GitHub `main` is the source of truth
 - Maciej: sessions push builds to `main` themselves (night / unattended sessions on a `night/YYYY-MM-DD` branch); his folder is a working copy updated by `aktualizuj.bat` (repo root: stops on local changes, `git pull --ff-only`, tags every `vX.YY.ZZ:` commit and pushes the tags, which the session proxy cannot). Rules in CLAUDE.md, "Working on your own". `.gitattributes`: `*.bat text eol=crlf`.
 
+## 0.97.46 (the run survives a closed tab: snapshot at every room, Continue / Abandon on the title)
+- Maciej: closing the tab or Back mid-run lost the run (and 100% of the carried Embers: only death / win / Abandon bank). Decision 006.
+- `07f_suspend.js`: `Suspend.save(door)` in `enterRoom`, after `RunLog.leaveRoom` and before the room draws any `G.rng` number: `SUSPEND_KEYS` (run fields of G incl. wave state and `lastShotSlot`), the player's plain fields + `staff`, `G.rng.s`, a copy of `RunLog.cur`, the door. Key `hollowdeep.run.v1`, ~15–60 kB.
+- Resume = restore + `enterRoom(door, true)` (skips `leaveRoom` and the save): the room is rebuilt exactly (layout, doors, waves, Weekly streams); the fight diverges (foe AI draws `G.rng`). The interrupted room restarts with its entry HP. Counted as `G.resumes` / log `resumes` / `ev.resume`, `resumed ×n` on the result card and `resumes` in a Weekly record (allowed, Maciej).
+- `bankRun` clears the snapshot (death, win, Abandon). `bankAtShrine` patches it (`Suspend.afterShrine`), so shrine Embers are never banked twice. Lab and Codex never save one.
+- Title: a panel when a snapshot exists (Continue = Enter; Abandon asks twice, banks half like Abandon Run). A snapshot from another `VERSION` / `saveVersion` is never loaded: only "Give up" (half of its carried Embers × its Pact multiplier, from the numbers alone; log filed as `quit`). At boot with a snapshot the log's `.cur` stays open (no `quit` entry).
+- `RNG` steps mulberry32 inline with its state in `this.s` (same numbers to the bit; the Pact 0 replay passes).
+- `beforeunload` asks while a run is in progress (not hub / title / Lab / after death); F5 / Ctrl+R within `CONFIG.run.reloadGraceMs` (1.5 s) skip it (Maciej: no prompt on refresh). The browser's reload button can't be told apart from closing, so it asks.
+- Tests: 2 full runs (Blade with upgrades; Staff · Glyphs, Pact 8 with Deadline) rebuild every room in a fresh page and compare all JSON-able G fields, player, stats, RNG and log (61 rooms equal); a resumed run wins and is logged once; Weekly; shrine; death; title Continue / Abandon / other build; the leave prompt (Playwright dialogs); the Lab writes no snapshot.
+
 ## 0.97.45 (version numbers with a two-digit patch)
 - Versioning (Maciej): always `0.XX.YY`. `dist/versions/hollowdeep-v0.97.0..9.html` and `patchnotes/v0.97.0..9.md` renamed to `0.97.00`–`0.97.09` (`git mv`, archive bytes unchanged, so the builds inside still show their old `0.97.1`-style VERSION); every `0.97.N` reference in docs, patchnotes, comments and Codex texts padded. Two-part versions 0.65–0.96 already sort correctly and stay as they were (they existed under those names).
 - `tools/build.py` refuses a VERSION that is not `\d+.\d{2}.\d{2}` (next minor: `0.98.00`).

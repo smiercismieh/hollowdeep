@@ -253,6 +253,7 @@ const CONFIG = {
     shrineHold: 1.0,       // seconds standing on the shrine to bank
     pickupRadius: 30, pickupMagnetDelay: 1.2, emberMagnetDelay: 0.35, emberMagnetRadius: 110,
     startRerolls: 1,
+    reloadGraceMs: 1500,   // 0.97.46: F5 / Ctrl+R this recently = a reload, the leave prompt stays quiet (07f)
   },
 
   boons: {

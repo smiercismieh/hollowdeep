@@ -189,6 +189,10 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Boss hooks (0.97.02): `def.hitMult(e, o, kind)` scales one hit (the Kiln's valves: hit direction `o.kx/ky` along its facing),
   `def.onDamage` runs after it. Boss attacks list their `phases` in CONFIG. No HP floor on phase thresholds (tried in 0.97.02, Maciej: overflow
   past a threshold was only a few % and never mattered).
+- Run snapshot (0.97.46, `07f_suspend.js`, decision 006): `enterRoom` saves the run (`Suspend.save`) before the room draws anything; Continue rebuilds
+  the room with `enterRoom(door, true)`. Run state in G that outlasts a room goes in `SUSPEND_KEYS` (player: plain fields + `PLAYER_OBJ_KEYS`); the "resume"
+  regression check compares every JSON-able G field after a rebuild, so a new field shows up there (add it to the keys, or to the test's skip list if it is
+  UI / feel / end-of-run). Anything that writes the save mid-room (like `bankAtShrine`) must patch the snapshot, or a resume hands it back. A different `VERSION` is never loaded.
 - Night 2026-10-15 systems (decisions in `docs/decisions/`): Shards / the Forge (`13b_forge.js`, `17f_ui_forge.js`): income fixed, stock from its own seed, never `G.rng`; the bot never opens it.
   Weapon variants (`10b_variants.js`): `G.variant` null = base and every hook returns early (keeps the Pact 0 replay); a ground mark that must not be parried calls `hurtGround()`.
   Wrathful Lords III echoes (`11g_echo.js`): run only at rank 3; an echo replaces one attack pick of an idle boss. Hub upgrades can carry a Pact gate (`CONFIG.meta.pactGate`).

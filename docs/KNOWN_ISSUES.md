@@ -99,6 +99,10 @@ Priorytet: **W** – wpływa na czytelność albo rozgrywkę, **Ś** – widać 
 | 107 | Ekonomia | (log Michała) Hub bez bramek (3930) + Augury wykupiony po 5 runach (3 doszły dalej niż Warden); śmierć na Kingu daje 82% Emberów wygranej (kapliczki). 0.97.40 zmienia przychód (×0.6 z wrogów, drzwi 40 + 8), ale liczby zgadnięte; bot: średnio ok. −9%, zależnie od liczby drzwi z Emberami. Po wykupieniu huba Embery dalej nie mają zlewu. | 0.97.29 | Ś |
 | 108 | Kuźnia | Augment „Mend” (Vitality) ma tę samą nazwę co towar Mend w Kuźni. | 0.97.30 | N |
 | 111 | Lab | Etap z buildem z runu zaczyna się od bazowej broni, nawet gdy run był wariantem (Michał: run Glyphs → King w Labie zwykłym kosturem). Przełącznik Base / wariant domyślnie na Base. Pomysł: domyślnie wariant runu-źródła. | 0.97.35 | N |
+| 112 | Zapis runu | Wznowienie powtarza cały pokój od wejścia (z HP z wejścia), także gdy był już wyczyszczony, a nagroda wybrana. Pozwala też zamknąć kartę tuż przed śmiercią i powtórzyć pokój (decyzja 006: dozwolone, liczone w logu). | 0.97.46 | N |
+| 113 | Zapis runu | Run przerwany przed aktualizacją gry (`aktualizuj.bat`) nie da się wznowić w nowej wersji, tylko porzucić (połowa Emberów). Migracji świadomie nie ma. | 0.97.46 | N |
+| 114 | Zapis runu | Przycisk „odśwież” na pasku przeglądarki pyta jak przy zamykaniu karty (przeglądarka nie odróżnia go od zamknięcia; F5 / Ctrl+R nie pytają). Crash przeglądarki albo zabity proces nie pytają w ogóle, ale zapis i tak jest. | 0.97.46 | N |
+| 115 | Zapis runu | Log nie zapisuje przerwanej próby pokoju (obrażenia, zabójstwa przed zamknięciem karty): pokój w logu to tylko próba po wznowieniu, plus `ev.resume`. | 0.97.46 | N |
 
 ## Naprawione
 

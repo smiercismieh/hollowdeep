@@ -33,6 +33,7 @@ function weekRecordRun(victory) {
   if (!Week.data) Week.load();
   const id = G.week.id, rec = Week.data[id] || (Week.data[id] = { tries: 0, v: VERSION, ruleset: G.week.ruleset });
   const r = { win: !!victory, depth: victory ? TOTAL_DEPTH : G.combatCleared + G.bossesSlain, time: +G.runTime.toFixed(1), try: rec.tries + 1, date: new Date().toISOString() };
+  if (G.resumes) r.resumes = G.resumes;   // 0.97.46: the run was resumed after a closed tab (07f)
   rec.tries++;
   if (!rec.first) rec.first = r;
   G.weekBest = !rec.best || weekScore(r) > weekScore(rec.best);

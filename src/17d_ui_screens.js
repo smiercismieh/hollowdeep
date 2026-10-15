@@ -56,7 +56,30 @@ function drawTitle() {
     CONFIG.meta.resetNote
       .forEach((l, i) => text(l, 640, 302 + i * 22, 14, COLORS.ui, 'center', '500'));
     UI.button('saveok', 540, 378, 200, 48, 'Understood', () => { Save.wasReset = false; }, true);
-  }
+  } else if (Suspend.has()) drawSuspendPanel();   // 0.97.46: a run left by a closed tab (07f)
+}
+// 0.97.46: Continue / Abandon a run that was left mid-way (closed tab, Back, crash). The hub waits until it is settled.
+function drawSuspendPanel() {
+  const s = Suspend.read(), ok = Suspend.fits(s), d = Suspend.describe(s), g = s.g;
+  const keep = g.week ? 0 : Math.round(Math.floor(Math.max(0, g.runEmbers || 0) * CONFIG.run.deathKeep) * pactEmberMultOf(g.pactLevel || 0));   // what goes to the bank (the Pact multiplies it)
+  UI.buttons.length = 0;
+  ctx.fillStyle = 'rgba(4,2,10,0.78)'; ctx.fillRect(0, 0, 1280, 720);
+  const x0 = 330, y0 = 200, w = 620, h = 300;
+  roundRectPath(ctx, x0, y0, w, h, 16); ctx.fillStyle = 'rgba(16,12,34,0.98)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = ok ? 'rgba(95,243,255,0.55)' : 'rgba(255,197,107,0.6)'; ctx.stroke();
+  titleText(ok ? 'A run in progress' : `A run from v${s.v}`, 640, y0 + 46, 28, ok ? '#e6f9ff' : '#ffe2b0', 'center');
+  fitText(d.where, 640, y0 + 92, w - 60, 18, '#ffffff', 'center', '700');
+  fitText(d.info, 640, y0 + 122, w - 60, 13, COLORS.uiDim, 'center', '600');
+  const note = ok ? ['Continue: the room you were in starts over, with the HP you entered it with.']
+    : ['This build can\u2019t continue it: the game changed since.', 'Giving it up keeps half of the carried Embers, like Abandon.'];
+  note.forEach((l, i) => fitText(l, 640, y0 + 156 + i * 20 - (note.length - 1) * 8, w - 60, 13, ok ? COLORS.ui : '#ffd9a0', 'center', '500'));
+  const by = y0 + h - 92;
+  const abandonLabel = G.suspendConfirm ? (g.week ? 'Really abandon?' : `Really? Keep ${keep}`) : (ok ? 'Abandon' : g.week ? 'Give up' : `Give up (keep ${keep})`);
+  const onAbandon = () => { if (!G.suspendConfirm) { G.suspendConfirm = true; Sfx.play('ui'); return; } G.suspendConfirm = false; Sfx.init(); Suspend.abandon(); };
+  if (ok) {
+    UI.button('suspendGo', x0 + 50, by, 290, 56, 'Continue', () => { G.suspendConfirm = false; Suspend.resume(); }, true);
+    UI.button('suspendQuit', x0 + 360, by, 210, 56, abandonLabel, onAbandon);
+    text('Enter to continue  ·  abandoning keeps half of the carried Embers', 640, y0 + h - 18, 11, COLORS.uiDim, 'center', '600');
+  } else UI.button('suspendQuit', 640 - 140, by, 280, 56, abandonLabel, onAbandon, true);
 }
 
 // --- settings panel (modal over title, hub or pause) -------------------------------------
