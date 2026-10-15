@@ -36,7 +36,7 @@ Rzeczy do sprawdzenia przez Maćka w playteście. Każdy build dopisuje swoje pu
 
 ### Po logu Michała (0.97.39, 2026-10-15)
 - [ ] Michał: dlaczego porzucił Weekly po 20 s?
-- [ ] Michał: co się zmieniło między sesjami: inny monitor, mniejsze okno czy włączona akceleracja sprzętowa? Potem Full bench (0.97.39 albo nowszy) w **starym** oknie 2560×1271: czy JS p95 w salach bossów wraca do 30+ ms (bench z 1920×911: 8–11 ms).
+- [ ] Michał: Full bench jeszcze raz (obiecał), tym razem w oknie, w którym gra (2560×1271, zmaksymalizowane), na pierwszym planie, bez przełączania się w trakcie (poprzedni puścił w tle przy 1920×911). Czy JS p95 w salach bossów wraca do 30+ ms (przy 1920×911 było 8–11 ms)?
 - [ ] Michał (albo Ty): Pakt 8 mieczem albo z Deadline 2+, żeby zobaczyć, gdzie Pakt zaczyna boleć.
 - [ ] Ty: ile runów do wykupienia huba bez bramek (u Michała 5, z czego 3 dalej niż Warden).
 
@@ -253,7 +253,7 @@ Testowane równolegle z pracą nad kosturem maga (decyzja Maćka); wnioski z eks
 
 ## Sprawdzone
 
-- Bench z komputera Michała (0.97.39, okno 1920×911, 145 Hz): 130–143 FPS, JS p95 w salach bossów 9–11 ms, a w jego runach przy 2560×1271 było 32–41 ms. Podejrzana rozdzielczość, czeka na bench w starym oknie (#61).
+- Bench z komputera Michała (0.97.39, okno 1920×911, 145 Hz): 130–143 FPS, JS p95 w salach bossów 9–11 ms, a w jego runach przy 2560×1271 było 32–41 ms. Bench był puszczony w tle, więc to nie są jego warunki gry. Podejrzana rozdzielczość, czeka na powtórkę w oknie do gry (#61).
 - 0.97.43 pełny ekran na MacBooku (Chrome): F i przełącznik działają; Esc tylko wychodził z pełnego ekranu bez pauzy (Maciej chciał pauzy: 0.97.44).
 - Pakt 8 (log Michała, Staff · Glyphs): wygrany w 1. podejściu, 17:38, 274 obrażeń; modyfikatory komnat nie bolą, bramka Paktu 8 nie stawia oporu (#104).
 - 0.97.30 ceny Kuźni (log Michała, 3 pełne runy): wydaje do ostatniego Odłamka (390 na run: 4 zakupy, ok. 1.3 na Threshold), najczęściej augment i boon, reroll jako reszta, nigdy Mend / Whetstone. Zostaje zawsze 112 = przychód biomu 4 (#106). Oszczędzania na Kinga nie było.
