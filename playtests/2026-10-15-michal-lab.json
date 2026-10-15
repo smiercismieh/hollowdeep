@@ -1,0 +1,3352 @@
+{
+ "game": "Hollowdeep",
+ "exported": "2026-10-15T10:50:56.806Z",
+ "version": "0.97.39",
+ "lab": true,
+ "runs": [
+  {
+   "v": "0.97.39",
+   "date": "2026-10-15T10:06:00.008Z",
+   "weapon": "staff",
+   "seed": 1671033775,
+   "upgrades": {
+    "vigor": 3,
+    "might": 3,
+    "swiftness": 2,
+    "quickdash": 2,
+    "fortune": 2,
+    "sorcery": 1,
+    "arsenal": 1,
+    "secondchance": 1,
+    "purse": 3,
+    "augury": 2
+   },
+   "bot": false,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 3,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 296,
+     "maxHp": 296,
+     "dmg": 251,
+     "hits": {
+      "The Eclipsed King: lunge": [
+       2,
+       84
+      ],
+      "The Eclipsed King: combo": [
+       2,
+       70
+      ],
+      "The Eclipsed King: riposte": [
+       1,
+       45
+      ],
+      "The Eclipsed King: rend": [
+       1,
+       52
+      ]
+     },
+     "fight": {
+      "who": "king",
+      "st": {
+       "lunge_w": 6,
+       "lunge": 6,
+       "recover": 29,
+       "backstep": 3,
+       "combo_w": 32,
+       "combo": 31,
+       "guard": 8,
+       "riposte_w": 8,
+       "riposte": 8,
+       "transition": 2,
+       "spin_w": 4,
+       "pillars_w": 3,
+       "sunwave_w": 2,
+       "vanish": 6,
+       "rend_w": 6,
+       "rend": 6
+      },
+      "dmg": {
+       "armored": 0,
+       "normal": 10381,
+       "exposed": 447
+      },
+      "phases": [
+       32.1,
+       27.3,
+       30.6
+      ]
+     },
+     "hpMin": 45,
+     "dealt": {
+      "attack": 5290,
+      "burn:arc": 1012,
+      "special": 2163,
+      "burn:cinder": 281,
+      "combo": 2083
+     },
+     "ev": {
+      "special": 13,
+      "dash": 58,
+      "shardsLeft": 75
+     },
+     "killsBy": {
+      "king": 1
+     },
+     "heal": 2,
+     "dur": 95.4,
+     "kills": 1,
+     "hpOut": 47,
+     "perf": {
+      "n": 14309,
+      "fps": 143.1,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 48.4,
+      "slow": 3,
+      "stall": 0,
+      "cpu": 2.2,
+      "cpu95": 8,
+      "cpuMax": 25.6,
+      "ent": 1,
+      "fx": 508,
+      "shots": 16,
+      "tintMax": 1,
+      "tint": 0.8,
+      "sl": [
+       {
+        "t": 0.1,
+        "ms": 48.4,
+        "cpu": 5.7,
+        "fx": 0,
+        "sh": 0,
+        "n": 1,
+        "tk": 3.6,
+        "tint": 0,
+        "st": "1:intro",
+        "fresh": 1,
+        "newFoes": [
+         "king"
+        ]
+       },
+       {
+        "t": 24.6,
+        "ms": 20.8,
+        "cpu": 2.3,
+        "fx": 27,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "1:combo_w"
+       },
+       {
+        "t": 61.8,
+        "ms": 20.7,
+        "cpu": 1.5,
+        "fx": 177,
+        "sh": 0,
+        "n": 1,
+        "tk": 0,
+        "tint": 1,
+        "st": "3:transition"
+       },
+       {
+        "t": 62,
+        "ms": 20.7,
+        "cpu": 1.4,
+        "fx": 115,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "3:transition"
+       },
+       {
+        "t": 62.2,
+        "ms": 20.8,
+        "cpu": 2.1,
+        "fx": 68,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "3:transition"
+       },
+       {
+        "t": 63.5,
+        "ms": 20.8,
+        "cpu": 1.5,
+        "fx": 14,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "3:transition"
+       },
+       {
+        "t": 63.6,
+        "ms": 20.8,
+        "cpu": 1.3,
+        "fx": 9,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "3:transition"
+       },
+       {
+        "t": 81.5,
+        "ms": 27.7,
+        "cpu": 1.6,
+        "fx": 30,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.3,
+        "tint": 1,
+        "st": "3:idle"
+       },
+       {
+        "t": 81.6,
+        "ms": 20.9,
+        "cpu": 1.8,
+        "fx": 23,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.3,
+        "tint": 1,
+        "st": "3:idle"
+       },
+       {
+        "t": 84.8,
+        "ms": 20.5,
+        "cpu": 1.7,
+        "fx": 63,
+        "sh": 16,
+        "n": 1,
+        "tk": 0.3,
+        "tint": 1,
+        "st": "3:recover",
+        "hs": 1
+       },
+       {
+        "t": 85.2,
+        "ms": 20.7,
+        "cpu": 2.7,
+        "fx": 45,
+        "sh": 16,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "3:idle"
+       },
+       {
+        "t": 85.3,
+        "ms": 20.7,
+        "cpu": 1.7,
+        "fx": 51,
+        "sh": 16,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "3:idle"
+       },
+       {
+        "t": 85.4,
+        "ms": 20.8,
+        "cpu": 1.3,
+        "fx": 45,
+        "sh": 16,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "3:idle"
+       },
+       {
+        "t": 85.6,
+        "ms": 20.7,
+        "cpu": 1.5,
+        "fx": 379,
+        "sh": 16,
+        "n": 1,
+        "tk": 0.3,
+        "tint": 1,
+        "st": "3:idle"
+       },
+       {
+        "t": 85.8,
+        "ms": 27.8,
+        "cpu": 1.6,
+        "fx": 381,
+        "sh": 16,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "3:sunwave_w"
+       },
+       {
+        "t": 85.9,
+        "ms": 20.8,
+        "cpu": 1.6,
+        "fx": 307,
+        "sh": 8,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "3:sunwave_w"
+       },
+       {
+        "t": 86,
+        "ms": 20.6,
+        "cpu": 1.5,
+        "fx": 239,
+        "sh": 8,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "3:sunwave_w"
+       },
+       {
+        "t": 86.4,
+        "ms": 20.7,
+        "cpu": 1.4,
+        "fx": 397,
+        "sh": 5,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "3:recover"
+       },
+       {
+        "t": 88.3,
+        "ms": 20.7,
+        "cpu": 1.7,
+        "fx": 60,
+        "sh": 1,
+        "n": 1,
+        "tk": 0.3,
+        "tint": 1,
+        "st": "3:spin_w"
+       }
+      ],
+      "low": 126
+     },
+     "bossHpPct": 0
+    }
+   ],
+   "picks": [],
+   "revives": [],
+   "rerolls": 0,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 1920,
+    "ch": 911,
+    "hz": 145,
+    "cap": 0
+   },
+   "pact": {
+    "lv": 8,
+    "ranks": {
+     "hardHits": 2,
+     "relentless": 2,
+     "horde": 3,
+     "drought": 1
+    },
+    "embers": 0
+   },
+   "lab": {
+    "mode": "play",
+    "stage": "The Eclipsed King",
+    "hp": 1,
+    "src": "run 2026-10-15T09:37:06.629Z",
+    "picks": [],
+    "build": [
+     "bloodletting:E",
+     "glacial_step:R/shatterstep",
+     "brittle:E",
+     "heavy_hand:E",
+     "live_wire:E",
+     "vitality:E",
+     "superconductor:X",
+     "kindled_spirit:R/fan_flames",
+     "cinder_burst:R/firebrand",
+     "second_wind:R",
+     "fleet_foot:R",
+     "thermal_shock:X",
+     "arc_furnace:X",
+     "funeral_pyre:X",
+     "bloodrush:X"
+    ]
+   },
+   "result": "win",
+   "time": 95.4,
+   "chambers": 24,
+   "bossTimes": [
+    null,
+    null,
+    null,
+    92.4
+   ],
+   "kills": 1,
+   "embers": 108,
+   "carried": 108,
+   "kept": 108,
+   "lost": 0,
+   "boons": [
+    "bloodletting:E",
+    "glacial_step:R/shatterstep",
+    "brittle:E",
+    "heavy_hand:E",
+    "live_wire:E",
+    "vitality:E",
+    "superconductor:X",
+    "kindled_spirit:R/fan_flames",
+    "cinder_burst:R/firebrand",
+    "second_wind:R",
+    "fleet_foot:R",
+    "thermal_shock:X",
+    "arc_furnace:X",
+    "funeral_pyre:X",
+    "bloodrush:X"
+   ]
+  },
+  {
+   "v": "0.97.39",
+   "date": "2026-10-15T10:07:46.193Z",
+   "weapon": "staff",
+   "seed": 2601,
+   "upgrades": {},
+   "bot": true,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 0,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 148,
+     "maxHp": 148,
+     "dmg": 0,
+     "hits": {},
+     "fight": {
+      "who": "warden",
+      "st": {
+       "charge_w": 2,
+       "charge": 2,
+       "stun": 1,
+       "recover": 10,
+       "burst_w": 2,
+       "burst_f": 2,
+       "transition": 2,
+       "summon": 2,
+       "slams_w": 2,
+       "slams_a": 2,
+       "leap_c": 2,
+       "leap_air": 2,
+       "stomp_w": 1,
+       "sweep_w": 2,
+       "sweep_a": 1
+      },
+      "dmg": {
+       "armored": 0,
+       "normal": 3034,
+       "exposed": 0
+      },
+      "phases": [
+       8.9,
+       11.5,
+       13.9
+      ]
+     },
+     "dealt": {
+      "attack": 1463,
+      "special": 945,
+      "combo": 458,
+      "burn:cinder": 354
+     },
+     "ev": {
+      "special": 8,
+      "dash": 10
+     },
+     "killsBy": {
+      "swarmer": 12,
+      "warden": 1
+     },
+     "dur": 37.6,
+     "kills": 13,
+     "hpOut": 148,
+     "perf": {
+      "n": 5616,
+      "fps": 142.7,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.9,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 2.8,
+      "cpu95": 9.5,
+      "cpuMax": 22.9,
+      "ent": 7,
+      "fx": 343,
+      "shots": 14,
+      "tintMax": 5,
+      "tint": 1.1,
+      "sl": [
+       {
+        "t": 5.1,
+        "ms": 20.8,
+        "cpu": 1.5,
+        "fx": 44,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "1:stun"
+       },
+       {
+        "t": 28.8,
+        "ms": 20.8,
+        "cpu": 2.5,
+        "fx": 141,
+        "sh": 3,
+        "n": 7,
+        "tk": 0.3,
+        "tint": 2,
+        "st": "3:slams_a"
+       },
+       {
+        "t": 29.5,
+        "ms": 20.9,
+        "cpu": 2.3,
+        "fx": 172,
+        "sh": 0,
+        "n": 5,
+        "tk": 0.3,
+        "tint": 3,
+        "st": "3:recover"
+       },
+       {
+        "t": 29.6,
+        "ms": 20.9,
+        "cpu": 2.6,
+        "fx": 124,
+        "sh": 0,
+        "n": 5,
+        "tk": 0.3,
+        "tint": 1,
+        "st": "3:recover"
+       },
+       {
+        "t": 29.7,
+        "ms": 20.9,
+        "cpu": 3.4,
+        "fx": 121,
+        "sh": 0,
+        "n": 5,
+        "tk": 0.4,
+        "tint": 2,
+        "st": "3:recover"
+       },
+       {
+        "t": 29.8,
+        "ms": 20.8,
+        "cpu": 1.8,
+        "fx": 142,
+        "sh": 0,
+        "n": 4,
+        "tk": 0.2,
+        "tint": 2,
+        "st": "3:recover"
+       }
+      ],
+      "low": 129
+     },
+     "bossHpPct": 0
+    }
+   ],
+   "picks": [],
+   "revives": [],
+   "rerolls": 0,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 1920,
+    "ch": 911,
+    "hz": 145,
+    "cap": 0
+   },
+   "pact": {
+    "lv": 0,
+    "ranks": {}
+   },
+   "lab": {
+    "mode": "bench",
+    "stage": "The Warden",
+    "hp": 1,
+    "scene": "warden",
+    "bench": "2026-10-15T10:07:46.193Z",
+    "quick": 0,
+    "kind": "full",
+    "src": "fixed",
+    "picks": [],
+    "build": [
+     "frostbite:R/lingering_frost/rime_shards",
+     "glacial_step:E/cold_front/shatterstep",
+     "cinder_burst:R/smoulder",
+     "brittle:R/permafrost",
+     "kindled_spirit:C",
+     "vitality:R",
+     "thermal_shock:X"
+    ]
+   },
+   "result": "bench",
+   "time": 37.6,
+   "chambers": 6,
+   "bossTimes": [
+    36.1
+   ],
+   "kills": 13,
+   "embers": 43,
+   "carried": 43,
+   "kept": 0,
+   "lost": 0,
+   "boons": [
+    "frostbite:R/lingering_frost/rime_shards",
+    "glacial_step:E/cold_front/shatterstep",
+    "cinder_burst:R/smoulder",
+    "brittle:R/permafrost",
+    "kindled_spirit:C",
+    "vitality:R",
+    "thermal_shock:X"
+   ]
+  },
+  {
+   "v": "0.97.39",
+   "date": "2026-10-15T10:29:50.265Z",
+   "weapon": "staff",
+   "seed": 2602,
+   "upgrades": {},
+   "bot": true,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 1,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 148,
+     "maxHp": 148,
+     "dmg": 0,
+     "hits": {},
+     "fight": {
+      "who": "kiln",
+      "st": {
+       "rain_w": 6,
+       "beams_w": 1,
+       "beams_a": 1,
+       "recover": 8,
+       "exhaust_w": 4,
+       "overheat_w": 1,
+       "overheat": 1,
+       "transition": 2,
+       "summon": 4,
+       "flood_c": 3,
+       "slam_w": 3,
+       "slam_a": 3,
+       "vent_w": 2,
+       "breath_w": 3,
+       "breath": 3
+      },
+      "dmg": {
+       "armored": 1078,
+       "normal": 125,
+       "exposed": 3018
+      },
+      "phases": [
+       14.2,
+       40.1,
+       3.7
+      ]
+     },
+     "dealt": {
+      "attack": 2507,
+      "combo": 456,
+      "special": 1292,
+      "burn:cinder": 282
+     },
+     "ev": {
+      "dash": 24,
+      "special": 9,
+      "fed:stoker": 3
+     },
+     "killsBy": {
+      "stoker": 3
+     },
+     "dur": 60,
+     "kills": 3,
+     "hpOut": 148,
+     "perf": {
+      "n": 8551,
+      "fps": 139.9,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 28,
+      "slow": 7,
+      "stall": 0,
+      "cpu": 3.4,
+      "cpu95": 11,
+      "cpuMax": 27.1,
+      "ent": 3,
+      "fx": 339,
+      "shots": 7,
+      "tintMax": 2,
+      "tint": 1,
+      "sl": [
+       {
+        "t": 4.8,
+        "ms": 20.8,
+        "cpu": 1.8,
+        "fx": 269,
+        "sh": 4,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "1:idle"
+       },
+       {
+        "t": 14.5,
+        "ms": 20.8,
+        "cpu": 2.4,
+        "fx": 71,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "1:overheat"
+       },
+       {
+        "t": 14.8,
+        "ms": 20.8,
+        "cpu": 1.9,
+        "fx": 66,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.5,
+        "tint": 1,
+        "st": "1:overheat"
+       },
+       {
+        "t": 15,
+        "ms": 20.8,
+        "cpu": 2.2,
+        "fx": 55,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "1:overheat"
+       },
+       {
+        "t": 15.3,
+        "ms": 27.8,
+        "cpu": 1.7,
+        "fx": 55,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "1:overheat"
+       },
+       {
+        "t": 15.4,
+        "ms": 20.8,
+        "cpu": 2,
+        "fx": 45,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "1:overheat"
+       },
+       {
+        "t": 16.4,
+        "ms": 20.9,
+        "cpu": 2.5,
+        "fx": 130,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "2:transition",
+        "fresh": 1
+       },
+       {
+        "t": 16.5,
+        "ms": 27.8,
+        "cpu": 1.6,
+        "fx": 94,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "2:transition",
+        "fresh": 1
+       },
+       {
+        "t": 17.2,
+        "ms": 20.8,
+        "cpu": 2.6,
+        "fx": 39,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "2:transition"
+       },
+       {
+        "t": 17.4,
+        "ms": 20.9,
+        "cpu": 1.7,
+        "fx": 40,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "2:transition"
+       },
+       {
+        "t": 17.5,
+        "ms": 20.7,
+        "cpu": 1.4,
+        "fx": 40,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "2:transition"
+       },
+       {
+        "t": 17.7,
+        "ms": 20.7,
+        "cpu": 1.6,
+        "fx": 45,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "2:transition"
+       },
+       {
+        "t": 18,
+        "ms": 20.8,
+        "cpu": 2.2,
+        "fx": 103,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.4,
+        "tint": 1,
+        "st": "2:summon",
+        "fresh": 1
+       },
+       {
+        "t": 18.9,
+        "ms": 20.8,
+        "cpu": 1.6,
+        "fx": 47,
+        "sh": 0,
+        "n": 1,
+        "tk": 0,
+        "tint": 1,
+        "st": "2:idle"
+       },
+       {
+        "t": 19.1,
+        "ms": 20.7,
+        "cpu": 1.8,
+        "fx": 74,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "2:idle"
+       },
+       {
+        "t": 19.7,
+        "ms": 20.6,
+        "cpu": 2.3,
+        "fx": 74,
+        "sh": 1,
+        "n": 2,
+        "tk": 0.3,
+        "tint": 1,
+        "st": "2:flood_c",
+        "fresh": 1,
+        "newFoes": [
+         "stoker"
+        ]
+       },
+       {
+        "t": 19.9,
+        "ms": 20.7,
+        "cpu": 3.3,
+        "fx": 52,
+        "sh": 1,
+        "n": 3,
+        "tk": 0.4,
+        "tint": 1,
+        "st": "2:exhaust_w",
+        "newFoes": [
+         "stoker"
+        ]
+       },
+       {
+        "t": 20,
+        "ms": 20.8,
+        "cpu": 1.4,
+        "fx": 48,
+        "sh": 1,
+        "n": 3,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "2:exhaust_w",
+        "newFoes": [
+         "stoker"
+        ]
+       },
+       {
+        "t": 20.1,
+        "ms": 27.9,
+        "cpu": 2.6,
+        "fx": 46,
+        "sh": 1,
+        "n": 3,
+        "tk": 0.5,
+        "tint": 1,
+        "st": "2:exhaust_w",
+        "newFoes": [
+         "stoker"
+        ]
+       },
+       {
+        "t": 20.2,
+        "ms": 20.8,
+        "cpu": 2.3,
+        "fx": 40,
+        "sh": 1,
+        "n": 3,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "2:exhaust_w",
+        "newFoes": [
+         "stoker"
+        ]
+       }
+      ],
+      "low": 125
+     },
+     "bossHpPct": 31
+    }
+   ],
+   "picks": [],
+   "revives": [],
+   "rerolls": 0,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 1920,
+    "ch": 911,
+    "hz": 145,
+    "cap": 0
+   },
+   "pact": {
+    "lv": 0,
+    "ranks": {}
+   },
+   "lab": {
+    "mode": "bench",
+    "stage": "The Kiln Colossus",
+    "hp": 1,
+    "scene": "kiln",
+    "bench": "2026-10-15T10:07:46.193Z",
+    "quick": 0,
+    "kind": "full",
+    "src": "fixed",
+    "picks": [],
+    "build": [
+     "frostbite:R/lingering_frost/rime_shards",
+     "glacial_step:E/cold_front/shatterstep",
+     "cinder_burst:R/smoulder",
+     "brittle:R/permafrost",
+     "kindled_spirit:C",
+     "vitality:R",
+     "thermal_shock:X"
+    ]
+   },
+   "result": "bench",
+   "time": 60,
+   "chambers": 12,
+   "bossTimes": [
+    null
+   ],
+   "kills": 3,
+   "embers": 0,
+   "carried": 0,
+   "kept": 0,
+   "lost": 0,
+   "boons": [
+    "frostbite:R/lingering_frost/rime_shards",
+    "glacial_step:E/cold_front/shatterstep",
+    "cinder_burst:R/smoulder",
+    "brittle:R/permafrost",
+    "kindled_spirit:C",
+    "vitality:R",
+    "thermal_shock:X"
+   ]
+  },
+  {
+   "v": "0.97.39",
+   "date": "2026-10-15T10:30:51.399Z",
+   "weapon": "staff",
+   "seed": 2603,
+   "upgrades": {},
+   "bot": true,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 2,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 148,
+     "maxHp": 148,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 11,
+      "dash": 21,
+      "broke:thornroot": 6,
+      "broke:broodpod": 4
+     },
+     "fight": {
+      "who": "thorn",
+      "st": {
+       "seeds_w": 4,
+       "roots_w": 7,
+       "roots_a": 7,
+       "ring_w": 3,
+       "uproot": 2,
+       "uprooted": 2,
+       "reroot": 1,
+       "transition": 1,
+       "pods_w": 2,
+       "lash_w": 2,
+       "lash": 2,
+       "recover": 2
+      },
+      "dmg": {
+       "armored": 52,
+       "normal": 1326,
+       "exposed": 2070,
+       "parts": 2185
+      },
+      "phases": [
+       40,
+       18
+      ]
+     },
+     "dealt": {
+      "attack": 2946,
+      "combo": 676,
+      "special": 1725,
+      "burn:cinder": 286
+     },
+     "dur": 60,
+     "kills": 0,
+     "hpOut": 148,
+     "perf": {
+      "n": 8644,
+      "fps": 141.3,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 28.1,
+      "slow": 4,
+      "stall": 0,
+      "cpu": 2.9,
+      "cpu95": 9.5,
+      "cpuMax": 28.9,
+      "ent": 4,
+      "fx": 253,
+      "shots": 4,
+      "tintMax": 3,
+      "tint": 1.2,
+      "sl": [
+       {
+        "t": 13.4,
+        "ms": 20.6,
+        "cpu": 5.1,
+        "fx": 61,
+        "sh": 0,
+        "n": 2,
+        "tk": 0.2,
+        "tint": 2,
+        "st": "1:idle"
+       },
+       {
+        "t": 13.6,
+        "ms": 20.8,
+        "cpu": 5.8,
+        "fx": 66,
+        "sh": 0,
+        "n": 2,
+        "tk": 0.2,
+        "tint": 2,
+        "st": "1:idle"
+       },
+       {
+        "t": 14,
+        "ms": 20.8,
+        "cpu": 6.2,
+        "fx": 70,
+        "sh": 0,
+        "n": 2,
+        "tk": 0.4,
+        "tint": 2,
+        "st": "1:roots_w"
+       },
+       {
+        "t": 14.1,
+        "ms": 27.7,
+        "cpu": 5.1,
+        "fx": 54,
+        "sh": 0,
+        "n": 2,
+        "tk": 0.2,
+        "tint": 2,
+        "st": "1:roots_w"
+       },
+       {
+        "t": 14.7,
+        "ms": 20.8,
+        "cpu": 2.3,
+        "fx": 66,
+        "sh": 0,
+        "n": 2,
+        "tk": 0.2,
+        "tint": 2,
+        "st": "1:roots_w"
+       },
+       {
+        "t": 15,
+        "ms": 20.7,
+        "cpu": 2.1,
+        "fx": 50,
+        "sh": 0,
+        "n": 2,
+        "tk": 0.1,
+        "tint": 2,
+        "st": "1:roots_a"
+       },
+       {
+        "t": 15.2,
+        "ms": 20.8,
+        "cpu": 2.1,
+        "fx": 53,
+        "sh": 0,
+        "n": 2,
+        "tk": 0.2,
+        "tint": 2,
+        "st": "1:roots_a"
+       },
+       {
+        "t": 15.3,
+        "ms": 28.1,
+        "cpu": 7.5,
+        "fx": 54,
+        "sh": 0,
+        "n": 2,
+        "tk": 0.3,
+        "tint": 2,
+        "st": "1:idle"
+       },
+       {
+        "t": 15.4,
+        "ms": 27.7,
+        "cpu": 1.9,
+        "fx": 210,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 2,
+        "st": "1:uproot",
+        "fresh": 1,
+        "hs": 1
+       },
+       {
+        "t": 15.5,
+        "ms": 20.8,
+        "cpu": 2.1,
+        "fx": 197,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 2,
+        "st": "1:uproot",
+        "fresh": 1
+       },
+       {
+        "t": 15.6,
+        "ms": 20.9,
+        "cpu": 1.9,
+        "fx": 190,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.4,
+        "tint": 2,
+        "st": "1:uproot",
+        "fresh": 1
+       },
+       {
+        "t": 24.5,
+        "ms": 20.7,
+        "cpu": 2.2,
+        "fx": 238,
+        "sh": 3,
+        "n": 4,
+        "tk": 0.2,
+        "tint": 2,
+        "st": "1:seeds_w"
+       },
+       {
+        "t": 32.2,
+        "ms": 20.8,
+        "cpu": 2.6,
+        "fx": 118,
+        "sh": 4,
+        "n": 2,
+        "tk": 0.2,
+        "tint": 2,
+        "st": "1:idle"
+       },
+       {
+        "t": 32.3,
+        "ms": 27.8,
+        "cpu": 2.2,
+        "fx": 147,
+        "sh": 4,
+        "n": 2,
+        "tk": 0.4,
+        "tint": 2,
+        "st": "1:idle"
+       },
+       {
+        "t": 33,
+        "ms": 20.8,
+        "cpu": 1.8,
+        "fx": 142,
+        "sh": 1,
+        "n": 2,
+        "tk": 0.1,
+        "tint": 2,
+        "st": "1:idle"
+       },
+       {
+        "t": 43,
+        "ms": 20.7,
+        "cpu": 1.7,
+        "fx": 20,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "2:transition"
+       }
+      ],
+      "low": 122
+     },
+     "bossHpPct": 46
+    }
+   ],
+   "picks": [],
+   "revives": [],
+   "rerolls": 0,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 1920,
+    "ch": 911,
+    "hz": 145,
+    "cap": 0
+   },
+   "pact": {
+    "lv": 0,
+    "ranks": {}
+   },
+   "lab": {
+    "mode": "bench",
+    "stage": "The Thornmother",
+    "hp": 1,
+    "scene": "thorn",
+    "bench": "2026-10-15T10:07:46.193Z",
+    "quick": 0,
+    "kind": "full",
+    "src": "fixed",
+    "picks": [],
+    "build": [
+     "frostbite:R/lingering_frost/rime_shards",
+     "glacial_step:E/cold_front/shatterstep",
+     "cinder_burst:R/smoulder",
+     "brittle:R/permafrost",
+     "kindled_spirit:C",
+     "vitality:R",
+     "thermal_shock:X"
+    ]
+   },
+   "result": "bench",
+   "time": 60,
+   "chambers": 18,
+   "bossTimes": [
+    null,
+    null
+   ],
+   "kills": 0,
+   "embers": 0,
+   "carried": 0,
+   "kept": 0,
+   "lost": 0,
+   "boons": [
+    "frostbite:R/lingering_frost/rime_shards",
+    "glacial_step:E/cold_front/shatterstep",
+    "cinder_burst:R/smoulder",
+    "brittle:R/permafrost",
+    "kindled_spirit:C",
+    "vitality:R",
+    "thermal_shock:X"
+   ]
+  },
+  {
+   "v": "0.97.39",
+   "date": "2026-10-15T10:31:52.554Z",
+   "weapon": "staff",
+   "seed": 2604,
+   "upgrades": {},
+   "bot": true,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 3,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 148,
+     "maxHp": 148,
+     "dmg": 0,
+     "hits": {},
+     "fight": {
+      "who": "king",
+      "st": {
+       "lunge_w": 4,
+       "lunge": 3,
+       "recover": 27,
+       "guard": 11,
+       "riposte_w": 6,
+       "riposte": 6,
+       "combo_w": 39,
+       "combo": 38,
+       "transition": 2,
+       "pillars_w": 3,
+       "stagger": 1,
+       "sunwave_w": 3,
+       "spin_w": 2,
+       "crescent_w": 1,
+       "vanish": 2,
+       "rend_w": 2,
+       "rend": 2
+      },
+      "dmg": {
+       "armored": 0,
+       "normal": 8626,
+       "exposed": 0
+      },
+      "phases": [
+       33.4,
+       41.1,
+       13.1
+      ]
+     },
+     "dealt": {
+      "attack": 4378,
+      "special": 1966,
+      "combo": 1404,
+      "burn:cinder": 878
+     },
+     "ev": {
+      "dash": 33,
+      "special": 19
+     },
+     "dur": 90,
+     "kills": 0,
+     "hpOut": 148,
+     "perf": {
+      "n": 13223,
+      "fps": 143.3,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.9,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 2.5,
+      "cpu95": 9,
+      "cpuMax": 21.4,
+      "ent": 1,
+      "fx": 357,
+      "shots": 6,
+      "tintMax": 1,
+      "tint": 1,
+      "sl": [
+       {
+        "t": 12.3,
+        "ms": 20.8,
+        "cpu": 2.2,
+        "fx": 27,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "1:combo_w"
+       },
+       {
+        "t": 13.2,
+        "ms": 20.7,
+        "cpu": 1.5,
+        "fx": 60,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "1:combo"
+       },
+       {
+        "t": 15.1,
+        "ms": 20.9,
+        "cpu": 1.3,
+        "fx": 50,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "1:combo_w"
+       },
+       {
+        "t": 40,
+        "ms": 20.8,
+        "cpu": 1.6,
+        "fx": 72,
+        "sh": 6,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "2:idle"
+       },
+       {
+        "t": 71.5,
+        "ms": 20.8,
+        "cpu": 1.4,
+        "fx": 45,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "2:sunwave_w"
+       },
+       {
+        "t": 84.4,
+        "ms": 20.8,
+        "cpu": 1.8,
+        "fx": 91,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.5,
+        "tint": 1,
+        "st": "3:combo_w"
+       },
+       {
+        "t": 85.2,
+        "ms": 20.8,
+        "cpu": 1.6,
+        "fx": 57,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "3:recover"
+       }
+      ],
+      "low": 138
+     },
+     "bossHpPct": 20
+    }
+   ],
+   "picks": [],
+   "revives": [],
+   "rerolls": 0,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 1920,
+    "ch": 911,
+    "hz": 145,
+    "cap": 0
+   },
+   "pact": {
+    "lv": 0,
+    "ranks": {}
+   },
+   "lab": {
+    "mode": "bench",
+    "stage": "The Eclipsed King",
+    "hp": 1,
+    "scene": "king",
+    "bench": "2026-10-15T10:07:46.193Z",
+    "quick": 0,
+    "kind": "full",
+    "src": "fixed",
+    "picks": [],
+    "build": [
+     "frostbite:R/lingering_frost/rime_shards",
+     "glacial_step:E/cold_front/shatterstep",
+     "cinder_burst:R/smoulder",
+     "brittle:R/permafrost",
+     "kindled_spirit:C",
+     "vitality:R",
+     "thermal_shock:X"
+    ]
+   },
+   "result": "bench",
+   "time": 90,
+   "chambers": 24,
+   "bossTimes": [
+    null,
+    null,
+    null
+   ],
+   "kills": 0,
+   "embers": 0,
+   "carried": 0,
+   "kept": 0,
+   "lost": 0,
+   "boons": [
+    "frostbite:R/lingering_frost/rime_shards",
+    "glacial_step:E/cold_front/shatterstep",
+    "cinder_burst:R/smoulder",
+    "brittle:R/permafrost",
+    "kindled_spirit:C",
+    "vitality:R",
+    "thermal_shock:X"
+   ]
+  },
+  {
+   "v": "0.97.39",
+   "date": "2026-10-15T10:33:24.835Z",
+   "weapon": "staff",
+   "seed": 2611,
+   "upgrades": {},
+   "bot": true,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 0,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 148,
+     "maxHp": 148,
+     "dmg": 0,
+     "hits": {},
+     "fight": {
+      "who": "warden",
+      "st": {
+       "burst_w": 3,
+       "burst_f": 3,
+       "recover": 11,
+       "charge_w": 3,
+       "charge": 2,
+       "stun": 2,
+       "sweep_w": 1,
+       "sweep_a": 1,
+       "transition": 2,
+       "summon": 2,
+       "leap_c": 2,
+       "leap_air": 2,
+       "slams_w": 2,
+       "slams_a": 1
+      },
+      "dmg": {
+       "armored": 0,
+       "normal": 3001,
+       "exposed": 0
+      },
+      "phases": [
+       10.3,
+       11.3,
+       15.8
+      ]
+     },
+     "dealt": {
+      "attack": 1890,
+      "special": 524,
+      "combo": 549,
+      "burn:cinder": 207
+     },
+     "ev": {
+      "dash": 8,
+      "special": 7,
+      "echo:kiln": 2
+     },
+     "killsBy": {
+      "swarmer": 12,
+      "warden": 1
+     },
+     "dur": 40.7,
+     "kills": 13,
+     "hpOut": 148,
+     "perf": {
+      "n": 6058,
+      "fps": 143.1,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 20.9,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 2.9,
+      "cpu95": 9,
+      "cpuMax": 22.6,
+      "ent": 7,
+      "fx": 304,
+      "shots": 16,
+      "tintMax": 5,
+      "tint": 1,
+      "sl": [
+       {
+        "t": 11.1,
+        "ms": 20.6,
+        "cpu": 3.7,
+        "fx": 125,
+        "sh": 0,
+        "n": 1,
+        "tk": 1.2,
+        "tint": 1,
+        "st": "1:idle",
+        "hs": 1
+       },
+       {
+        "t": 12.5,
+        "ms": 20.9,
+        "cpu": 2.1,
+        "fx": 71,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "2:transition"
+       },
+       {
+        "t": 19.4,
+        "ms": 20.7,
+        "cpu": 2.4,
+        "fx": 205,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 4,
+        "st": "2:idle",
+        "hs": 1
+       }
+      ],
+      "low": 135
+     },
+     "bossHpPct": 0
+    }
+   ],
+   "picks": [],
+   "revives": [],
+   "rerolls": 0,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 1920,
+    "ch": 911,
+    "hz": 145,
+    "cap": 0
+   },
+   "pact": {
+    "lv": 6,
+    "ranks": {
+     "lords": 3
+    },
+    "embers": 0
+   },
+   "lab": {
+    "mode": "bench",
+    "stage": "The Warden",
+    "hp": 1,
+    "scene": "lords3w",
+    "bench": "2026-10-15T10:07:46.193Z",
+    "quick": 0,
+    "kind": "full",
+    "src": "fixed",
+    "picks": [],
+    "build": [
+     "frostbite:R/lingering_frost/rime_shards",
+     "glacial_step:E/cold_front/shatterstep",
+     "cinder_burst:R/smoulder",
+     "brittle:R/permafrost",
+     "kindled_spirit:C",
+     "vitality:R",
+     "thermal_shock:X"
+    ]
+   },
+   "result": "bench",
+   "time": 40.7,
+   "chambers": 6,
+   "bossTimes": [
+    39.2
+   ],
+   "kills": 13,
+   "embers": 45,
+   "carried": 45,
+   "kept": 0,
+   "lost": 0,
+   "boons": [
+    "frostbite:R/lingering_frost/rime_shards",
+    "glacial_step:E/cold_front/shatterstep",
+    "cinder_burst:R/smoulder",
+    "brittle:R/permafrost",
+    "kindled_spirit:C",
+    "vitality:R",
+    "thermal_shock:X"
+   ]
+  },
+  {
+   "v": "0.97.39",
+   "date": "2026-10-15T10:34:07.176Z",
+   "weapon": "bow",
+   "variant": "volley",
+   "seed": 2615,
+   "upgrades": {},
+   "bot": true,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 2,
+     "ch": 5,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 100,
+     "maxHp": 100,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 859,
+      "burn:searing": 912,
+      "special": 289,
+      "combo": 396,
+      "burn:cinder": 66,
+      "burn:pyre": 28,
+      "burn:wake": 14
+     },
+     "ev": {
+      "recall": 5,
+      "special": 5,
+      "dash": 6,
+      "shards": 14
+     },
+     "killsBy": {
+      "husk": 5,
+      "swarmer": 18,
+      "sporecap": 4,
+      "stalker": 4,
+      "hexer": 1,
+      "lasher": 2,
+      "brute": 1,
+      "bonecaller": 1
+     },
+     "clearT": 19.3,
+     "dur": 19.3,
+     "kills": 36,
+     "hpOut": 100,
+     "perf": {
+      "n": 2712,
+      "fps": 132.3,
+      "p50": 7.5,
+      "p95": 14,
+      "p99": 21,
+      "max": 34.8,
+      "slow": 6,
+      "stall": 0,
+      "cpu": 4.4,
+      "cpu95": 14.5,
+      "cpuMax": 36.2,
+      "ent": 17,
+      "fx": 437,
+      "shots": 1,
+      "tintMax": 10,
+      "tint": 2.9,
+      "sl": [
+       {
+        "t": 2.9,
+        "ms": 20.8,
+        "cpu": 11.8,
+        "fx": 29,
+        "sh": 0,
+        "n": 17,
+        "tk": 0.6,
+        "tint": 2,
+        "newFoes": [
+         "husk",
+         "hexer"
+        ]
+       },
+       {
+        "t": 3,
+        "ms": 34.6,
+        "cpu": 3.4,
+        "fx": 154,
+        "sh": 0,
+        "n": 16,
+        "tk": 0.1,
+        "tint": 6,
+        "newFoes": [
+         "hexer"
+        ],
+        "hs": 1
+       },
+       {
+        "t": 3,
+        "ms": 34.8,
+        "cpu": 25.5,
+        "fx": 149,
+        "sh": 0,
+        "n": 16,
+        "tk": 0.7,
+        "tint": 6,
+        "newFoes": [
+         "hexer"
+        ]
+       },
+       {
+        "t": 3.1,
+        "ms": 27.7,
+        "cpu": 19.2,
+        "fx": 437,
+        "sh": 0,
+        "n": 13,
+        "tk": 1.5,
+        "tint": 10,
+        "newFoes": [
+         "hexer"
+        ],
+        "hs": 1
+       },
+       {
+        "t": 3.1,
+        "ms": 20.8,
+        "cpu": 2.9,
+        "fx": 437,
+        "sh": 0,
+        "n": 13,
+        "tk": 0.1,
+        "tint": 10,
+        "newFoes": [
+         "hexer"
+        ],
+        "hs": 1
+       },
+       {
+        "t": 3.1,
+        "ms": 20.8,
+        "cpu": 7.4,
+        "fx": 436,
+        "sh": 0,
+        "n": 13,
+        "tk": 0.9,
+        "tint": 10,
+        "newFoes": [
+         "hexer"
+        ]
+       },
+       {
+        "t": 3.1,
+        "ms": 27.6,
+        "cpu": 15.4,
+        "fx": 432,
+        "sh": 0,
+        "n": 13,
+        "tk": 0.5,
+        "tint": 10
+       },
+       {
+        "t": 3.2,
+        "ms": 20.8,
+        "cpu": 3.8,
+        "fx": 413,
+        "sh": 0,
+        "n": 13,
+        "tk": 0.4,
+        "tint": 10
+       },
+       {
+        "t": 3.2,
+        "ms": 27.7,
+        "cpu": 13.8,
+        "fx": 402,
+        "sh": 0,
+        "n": 13,
+        "tk": 0.4,
+        "tint": 10
+       },
+       {
+        "t": 3.3,
+        "ms": 20.6,
+        "cpu": 4.3,
+        "fx": 312,
+        "sh": 0,
+        "n": 13,
+        "tk": 0.3,
+        "tint": 9
+       },
+       {
+        "t": 3.5,
+        "ms": 27.8,
+        "cpu": 14.9,
+        "fx": 195,
+        "sh": 0,
+        "n": 13,
+        "tk": 0.4,
+        "tint": 8
+       },
+       {
+        "t": 3.6,
+        "ms": 20.7,
+        "cpu": 2.8,
+        "fx": 294,
+        "sh": 0,
+        "n": 11,
+        "tk": 0,
+        "tint": 8,
+        "hs": 1
+       },
+       {
+        "t": 3.6,
+        "ms": 21,
+        "cpu": 3.5,
+        "fx": 265,
+        "sh": 0,
+        "n": 11,
+        "tk": 0.3,
+        "tint": 8
+       },
+       {
+        "t": 3.7,
+        "ms": 20.7,
+        "cpu": 11.5,
+        "fx": 226,
+        "sh": 0,
+        "n": 11,
+        "tk": 0.2,
+        "tint": 8
+       },
+       {
+        "t": 3.8,
+        "ms": 20.9,
+        "cpu": 3,
+        "fx": 213,
+        "sh": 0,
+        "n": 11,
+        "tk": 0.2,
+        "tint": 8
+       },
+       {
+        "t": 3.9,
+        "ms": 20.8,
+        "cpu": 2.7,
+        "fx": 164,
+        "sh": 0,
+        "n": 11,
+        "tk": 0.1,
+        "tint": 8
+       },
+       {
+        "t": 3.9,
+        "ms": 20.8,
+        "cpu": 3.2,
+        "fx": 237,
+        "sh": 1,
+        "n": 10,
+        "tk": 0.5,
+        "tint": 8
+       },
+       {
+        "t": 4,
+        "ms": 20.8,
+        "cpu": 3,
+        "fx": 205,
+        "sh": 1,
+        "n": 10,
+        "tk": 0.2,
+        "tint": 8
+       },
+       {
+        "t": 4.1,
+        "ms": 20.8,
+        "cpu": 2.7,
+        "fx": 316,
+        "sh": 1,
+        "n": 9,
+        "tk": 0,
+        "tint": 10
+       },
+       {
+        "t": 4.1,
+        "ms": 20.8,
+        "cpu": 3.4,
+        "fx": 299,
+        "sh": 1,
+        "n": 9,
+        "tk": 0.3,
+        "tint": 10
+       }
+      ],
+      "low": 92
+     }
+    }
+   ],
+   "picks": [],
+   "revives": [],
+   "rerolls": 0,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 1920,
+    "ch": 911,
+    "hz": 145,
+    "cap": 0
+   },
+   "pact": {
+    "lv": 3,
+    "ranks": {
+     "horde": 3
+    },
+    "embers": 0
+   },
+   "lab": {
+    "mode": "bench",
+    "stage": "Start of The Rootbound Vault",
+    "hp": 1,
+    "scene": "volley",
+    "bench": "2026-10-15T10:07:46.193Z",
+    "quick": 0,
+    "kind": "full",
+    "variant": "volley",
+    "src": "fixed",
+    "picks": [],
+    "build": [
+     "searing_edge:E/lingering_heat/wildfire",
+     "blazing_wake:R/long_embers/broad_trail",
+     "cinder_burst:R/firebrand",
+     "kindled_spirit:R/stoke/fan_flames",
+     "live_wire:C",
+     "funeral_pyre:X"
+    ]
+   },
+   "result": "bench",
+   "time": 19.3,
+   "chambers": 17,
+   "bossTimes": [
+    null,
+    null
+   ],
+   "kills": 36,
+   "embers": 12,
+   "carried": 12,
+   "kept": 0,
+   "lost": 0,
+   "boons": [
+    "searing_edge:E/lingering_heat/wildfire",
+    "blazing_wake:R/long_embers/broad_trail",
+    "cinder_burst:R/firebrand",
+    "kindled_spirit:R/stoke/fan_flames",
+    "live_wire:C",
+    "funeral_pyre:X"
+   ]
+  },
+  {
+   "v": "0.97.39",
+   "date": "2026-10-15T10:34:27.678Z",
+   "weapon": "staff",
+   "seed": 2614,
+   "upgrades": {},
+   "bot": true,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 3,
+     "ch": 0,
+     "kind": "boss",
+     "reward": null,
+     "hpIn": 148,
+     "maxHp": 148,
+     "dmg": 0,
+     "hits": {},
+     "fight": {
+      "who": "king",
+      "st": {
+       "lunge_w": 2,
+       "lunge": 2,
+       "recover": 27,
+       "combo_w": 46,
+       "combo": 45,
+       "guard": 6,
+       "transition": 2,
+       "backstep": 1,
+       "sunwave_w": 5,
+       "pillars_w": 3,
+       "riposte_w": 3,
+       "riposte": 3,
+       "spin_w": 1,
+       "vanish": 6,
+       "rend_w": 6,
+       "rend": 6,
+       "crescent_w": 1
+      },
+      "dmg": {
+       "armored": 0,
+       "normal": 9056,
+       "exposed": 482
+      },
+      "phases": [
+       22.8,
+       33.7,
+       31.1
+      ]
+     },
+     "dealt": {
+      "attack": 4346,
+      "special": 2503,
+      "combo": 1746,
+      "burn:cinder": 943
+     },
+     "ev": {
+      "dash": 38,
+      "special": 20,
+      "echo:thorn": 2
+     },
+     "dur": 90,
+     "kills": 0,
+     "hpOut": 148,
+     "perf": {
+      "n": 13173,
+      "fps": 142.7,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 7.5,
+      "max": 27.8,
+      "slow": 4,
+      "stall": 0,
+      "cpu": 2.7,
+      "cpu95": 9,
+      "cpuMax": 27,
+      "ent": 1,
+      "fx": 555,
+      "shots": 16,
+      "tintMax": 1,
+      "tint": 1,
+      "sl": [
+       {
+        "t": 37.4,
+        "ms": 20.8,
+        "cpu": 1.8,
+        "fx": 28,
+        "sh": 6,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "2:recover"
+       },
+       {
+        "t": 37.6,
+        "ms": 20.8,
+        "cpu": 1.5,
+        "fx": 93,
+        "sh": 6,
+        "n": 1,
+        "tk": 0,
+        "tint": 1,
+        "st": "2:recover"
+       },
+       {
+        "t": 37.9,
+        "ms": 20.8,
+        "cpu": 1.5,
+        "fx": 48,
+        "sh": 6,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "2:guard"
+       },
+       {
+        "t": 38.2,
+        "ms": 20.8,
+        "cpu": 1.7,
+        "fx": 378,
+        "sh": 6,
+        "n": 1,
+        "tk": 0.4,
+        "tint": 1,
+        "st": "2:riposte_w"
+       },
+       {
+        "t": 38.5,
+        "ms": 20.7,
+        "cpu": 2,
+        "fx": 309,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.3,
+        "tint": 1,
+        "st": "2:recover"
+       },
+       {
+        "t": 61.2,
+        "ms": 20.8,
+        "cpu": 1.7,
+        "fx": 62,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "3:combo_w"
+       },
+       {
+        "t": 61.3,
+        "ms": 20.9,
+        "cpu": 2.2,
+        "fx": 38,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.5,
+        "tint": 1,
+        "st": "3:combo_w"
+       },
+       {
+        "t": 61.4,
+        "ms": 20.6,
+        "cpu": 1.8,
+        "fx": 39,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.4,
+        "tint": 1,
+        "st": "3:combo_w"
+       },
+       {
+        "t": 66,
+        "ms": 20.8,
+        "cpu": 1.5,
+        "fx": 12,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "3:idle"
+       },
+       {
+        "t": 66.1,
+        "ms": 20.8,
+        "cpu": 1.9,
+        "fx": 72,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.3,
+        "tint": 1,
+        "st": "3:combo_w"
+       },
+       {
+        "t": 66.9,
+        "ms": 20.8,
+        "cpu": 1.3,
+        "fx": 48,
+        "sh": 0,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "3:combo_w"
+       },
+       {
+        "t": 72.8,
+        "ms": 20.9,
+        "cpu": 1.3,
+        "fx": 53,
+        "sh": 16,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "3:idle"
+       },
+       {
+        "t": 73,
+        "ms": 20.8,
+        "cpu": 1.6,
+        "fx": 24,
+        "sh": 16,
+        "n": 1,
+        "tk": 0.3,
+        "tint": 1,
+        "st": "3:vanish"
+       },
+       {
+        "t": 73.1,
+        "ms": 27.7,
+        "cpu": 1.6,
+        "fx": 43,
+        "sh": 16,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "3:vanish"
+       },
+       {
+        "t": 73.2,
+        "ms": 20.8,
+        "cpu": 1.5,
+        "fx": 403,
+        "sh": 16,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "3:vanish"
+       },
+       {
+        "t": 73.3,
+        "ms": 20.8,
+        "cpu": 1.6,
+        "fx": 456,
+        "sh": 16,
+        "n": 1,
+        "tk": 0.1,
+        "tint": 1,
+        "st": "3:rend_w"
+       },
+       {
+        "t": 73.4,
+        "ms": 20.7,
+        "cpu": 1.9,
+        "fx": 477,
+        "sh": 16,
+        "n": 1,
+        "tk": 0.4,
+        "tint": 1,
+        "st": "3:rend_w"
+       },
+       {
+        "t": 73.5,
+        "ms": 27.7,
+        "cpu": 1.7,
+        "fx": 363,
+        "sh": 8,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "3:rend_w"
+       },
+       {
+        "t": 73.7,
+        "ms": 20.7,
+        "cpu": 1.7,
+        "fx": 204,
+        "sh": 8,
+        "n": 1,
+        "tk": 0.2,
+        "tint": 1,
+        "st": "3:rend_w"
+       },
+       {
+        "t": 73.8,
+        "ms": 27.8,
+        "cpu": 1.8,
+        "fx": 488,
+        "sh": 8,
+        "n": 1,
+        "tk": 0.4,
+        "tint": 1,
+        "st": "3:rend_w"
+       }
+      ],
+      "low": 128
+     },
+     "bossHpPct": 12
+    }
+   ],
+   "picks": [],
+   "revives": [],
+   "rerolls": 0,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 1920,
+    "ch": 911,
+    "hz": 145,
+    "cap": 0
+   },
+   "pact": {
+    "lv": 6,
+    "ranks": {
+     "lords": 3
+    },
+    "embers": 0
+   },
+   "lab": {
+    "mode": "bench",
+    "stage": "The Eclipsed King",
+    "hp": 1,
+    "scene": "lords3k",
+    "bench": "2026-10-15T10:07:46.193Z",
+    "quick": 0,
+    "kind": "full",
+    "src": "fixed",
+    "picks": [],
+    "build": [
+     "frostbite:R/lingering_frost/rime_shards",
+     "glacial_step:E/cold_front/shatterstep",
+     "cinder_burst:R/smoulder",
+     "brittle:R/permafrost",
+     "kindled_spirit:C",
+     "vitality:R",
+     "thermal_shock:X"
+    ]
+   },
+   "result": "bench",
+   "time": 90,
+   "chambers": 24,
+   "bossTimes": [
+    null,
+    null,
+    null
+   ],
+   "kills": 0,
+   "embers": 0,
+   "carried": 0,
+   "kept": 0,
+   "lost": 0,
+   "boons": [
+    "frostbite:R/lingering_frost/rime_shards",
+    "glacial_step:E/cold_front/shatterstep",
+    "cinder_burst:R/smoulder",
+    "brittle:R/permafrost",
+    "kindled_spirit:C",
+    "vitality:R",
+    "thermal_shock:X"
+   ]
+  },
+  {
+   "v": "0.97.39",
+   "date": "2026-10-15T10:36:00.014Z",
+   "weapon": "staff",
+   "seed": 2605,
+   "upgrades": {},
+   "bot": true,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 3,
+     "ch": 5,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 148,
+     "maxHp": 148,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 895,
+      "special": 724,
+      "combo": 667,
+      "burn:cinder": 68
+     },
+     "ev": {
+      "dash": 10,
+      "special": 6,
+      "kill:swift": 1,
+      "shards": 16
+     },
+     "killsBy": {
+      "lancer": 1,
+      "swarmer": 4,
+      "adept": 2,
+      "brute": 1,
+      "oathknight": 4,
+      "hexer": 1
+     },
+     "clearT": 27.8,
+     "dur": 27.8,
+     "kills": 13,
+     "hpOut": 148,
+     "perf": {
+      "n": 3723,
+      "fps": 130.6,
+      "p50": 7.5,
+      "p95": 14,
+      "p99": 21,
+      "max": 29,
+      "slow": 7,
+      "stall": 0,
+      "cpu": 4.4,
+      "cpu95": 15.5,
+      "cpuMax": 27.3,
+      "ent": 8,
+      "fx": 528,
+      "shots": 3,
+      "tintMax": 6,
+      "tint": 2.2,
+      "sl": [
+       {
+        "t": 5.2,
+        "ms": 27.8,
+        "cpu": 5.9,
+        "fx": 74,
+        "sh": 2,
+        "n": 4,
+        "tk": 0.4,
+        "tint": 2
+       },
+       {
+        "t": 5.3,
+        "ms": 20.7,
+        "cpu": 2.2,
+        "fx": 56,
+        "sh": 3,
+        "n": 4,
+        "tk": 0.2,
+        "tint": 2
+       },
+       {
+        "t": 5.4,
+        "ms": 20.8,
+        "cpu": 2.4,
+        "fx": 58,
+        "sh": 3,
+        "n": 4,
+        "tk": 0.2,
+        "tint": 2
+       },
+       {
+        "t": 5.5,
+        "ms": 20.8,
+        "cpu": 2.3,
+        "fx": 63,
+        "sh": 3,
+        "n": 4,
+        "tk": 0.4,
+        "tint": 2,
+        "hs": 1
+       },
+       {
+        "t": 5.5,
+        "ms": 27.7,
+        "cpu": 6.2,
+        "fx": 79,
+        "sh": 2,
+        "n": 4,
+        "tk": 0.5,
+        "tint": 2
+       },
+       {
+        "t": 5.6,
+        "ms": 20.9,
+        "cpu": 1.7,
+        "fx": 69,
+        "sh": 2,
+        "n": 4,
+        "tk": 0.1,
+        "tint": 2
+       },
+       {
+        "t": 5.7,
+        "ms": 27.8,
+        "cpu": 3.4,
+        "fx": 205,
+        "sh": 2,
+        "n": 3,
+        "tk": 0.2,
+        "tint": 2
+       },
+       {
+        "t": 5.8,
+        "ms": 20.8,
+        "cpu": 2.1,
+        "fx": 179,
+        "sh": 2,
+        "n": 3,
+        "tk": 0.1,
+        "tint": 2
+       },
+       {
+        "t": 5.9,
+        "ms": 20.7,
+        "cpu": 2.4,
+        "fx": 138,
+        "sh": 2,
+        "n": 3,
+        "tk": 0.3,
+        "tint": 2
+       },
+       {
+        "t": 6.7,
+        "ms": 27.6,
+        "cpu": 12.9,
+        "fx": 193,
+        "sh": 1,
+        "n": 8,
+        "tk": 0.7,
+        "tint": 3,
+        "hs": 1
+       },
+       {
+        "t": 6.9,
+        "ms": 20.9,
+        "cpu": 3.5,
+        "fx": 95,
+        "sh": 0,
+        "n": 8,
+        "tk": 0.2,
+        "tint": 3
+       },
+       {
+        "t": 6.9,
+        "ms": 20.9,
+        "cpu": 2.4,
+        "fx": 69,
+        "sh": 0,
+        "n": 8,
+        "tk": 0.2,
+        "tint": 3
+       },
+       {
+        "t": 7.5,
+        "ms": 20.6,
+        "cpu": 3.3,
+        "fx": 16,
+        "sh": 0,
+        "n": 8,
+        "tk": 0.2,
+        "tint": 3
+       },
+       {
+        "t": 7.7,
+        "ms": 20.8,
+        "cpu": 2,
+        "fx": 40,
+        "sh": 0,
+        "n": 8,
+        "tk": 0.1,
+        "tint": 3
+       },
+       {
+        "t": 7.7,
+        "ms": 20.8,
+        "cpu": 5.1,
+        "fx": 54,
+        "sh": 0,
+        "n": 8,
+        "tk": 0.4,
+        "tint": 3
+       },
+       {
+        "t": 7.8,
+        "ms": 27.7,
+        "cpu": 2.6,
+        "fx": 50,
+        "sh": 0,
+        "n": 8,
+        "tk": 0.2,
+        "tint": 3
+       },
+       {
+        "t": 7.8,
+        "ms": 20.8,
+        "cpu": 3.4,
+        "fx": 39,
+        "sh": 0,
+        "n": 8,
+        "tk": 0.3,
+        "tint": 3
+       },
+       {
+        "t": 7.9,
+        "ms": 20.8,
+        "cpu": 2.2,
+        "fx": 30,
+        "sh": 0,
+        "n": 8,
+        "tk": 0.2,
+        "tint": 3
+       },
+       {
+        "t": 8.1,
+        "ms": 20.8,
+        "cpu": 2.9,
+        "fx": 39,
+        "sh": 0,
+        "n": 8,
+        "tk": 0.4,
+        "tint": 3
+       },
+       {
+        "t": 8.1,
+        "ms": 20.8,
+        "cpu": 3.8,
+        "fx": 37,
+        "sh": 0,
+        "n": 8,
+        "tk": 0.2,
+        "tint": 3
+       }
+      ],
+      "low": 109
+     }
+    }
+   ],
+   "picks": [],
+   "revives": [],
+   "rerolls": 0,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 1920,
+    "ch": 911,
+    "hz": 145,
+    "cap": 0
+   },
+   "pact": {
+    "lv": 7,
+    "ranks": {
+     "horde": 3,
+     "anointed": 2
+    },
+    "embers": 0
+   },
+   "lab": {
+    "mode": "bench",
+    "stage": "Start of The Gloaming Court",
+    "hp": 1,
+    "scene": "court",
+    "bench": "2026-10-15T10:07:46.193Z",
+    "quick": 0,
+    "kind": "full",
+    "src": "fixed",
+    "picks": [],
+    "build": [
+     "frostbite:R/lingering_frost/rime_shards",
+     "glacial_step:E/cold_front/shatterstep",
+     "cinder_burst:R/smoulder",
+     "brittle:R/permafrost",
+     "kindled_spirit:C",
+     "vitality:R",
+     "thermal_shock:X"
+    ]
+   },
+   "result": "bench",
+   "time": 27.8,
+   "chambers": 23,
+   "bossTimes": [
+    null,
+    null,
+    null
+   ],
+   "kills": 13,
+   "embers": 15,
+   "carried": 15,
+   "kept": 0,
+   "lost": 0,
+   "boons": [
+    "frostbite:R/lingering_frost/rime_shards",
+    "glacial_step:E/cold_front/shatterstep",
+    "cinder_burst:R/smoulder",
+    "brittle:R/permafrost",
+    "kindled_spirit:C",
+    "vitality:R",
+    "thermal_shock:X"
+   ]
+  },
+  {
+   "v": "0.97.39",
+   "date": "2026-10-15T10:36:28.522Z",
+   "weapon": "blade",
+   "seed": 2606,
+   "upgrades": {},
+   "bot": true,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 2,
+     "ch": 5,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 100,
+     "maxHp": 100,
+     "dmg": 0,
+     "hits": {},
+     "ev": {
+      "special": 6,
+      "dash": 14,
+      "shards": 14
+     },
+     "dealt": {
+      "attack": 1352,
+      "burn:searing": 681,
+      "combo": 777,
+      "special": 304,
+      "burn:cinder": 18,
+      "burn:wake": 78,
+      "burn:pyre": 37
+     },
+     "killsBy": {
+      "sporecap": 6,
+      "swarmer": 23,
+      "brute": 3,
+      "bonecaller": 1,
+      "husk": 1,
+      "stalker": 1,
+      "lasher": 3
+     },
+     "clearT": 32.3,
+     "dur": 32.3,
+     "kills": 38,
+     "hpOut": 100,
+     "perf": {
+      "n": 4811,
+      "fps": 140.9,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 21,
+      "slow": 0,
+      "stall": 0,
+      "cpu": 3.2,
+      "cpu95": 10,
+      "cpuMax": 22.6,
+      "ent": 19,
+      "fx": 693,
+      "shots": 1,
+      "tintMax": 9,
+      "tint": 1.4,
+      "sl": [
+       {
+        "t": 5.4,
+        "ms": 20.6,
+        "cpu": 3.3,
+        "fx": 218,
+        "sh": 0,
+        "n": 6,
+        "tk": 0.3,
+        "tint": 3
+       },
+       {
+        "t": 5.5,
+        "ms": 20.8,
+        "cpu": 2.2,
+        "fx": 200,
+        "sh": 0,
+        "n": 6,
+        "tk": 0.5,
+        "tint": 3
+       },
+       {
+        "t": 5.6,
+        "ms": 20.9,
+        "cpu": 2.4,
+        "fx": 161,
+        "sh": 0,
+        "n": 6,
+        "tk": 0.3,
+        "tint": 3
+       },
+       {
+        "t": 13.5,
+        "ms": 20.9,
+        "cpu": 2.8,
+        "fx": 67,
+        "sh": 1,
+        "n": 14,
+        "tk": 0.5,
+        "tint": 3
+       },
+       {
+        "t": 14,
+        "ms": 20.8,
+        "cpu": 2.5,
+        "fx": 668,
+        "sh": 1,
+        "n": 7,
+        "tk": 0.2,
+        "tint": 7
+       },
+       {
+        "t": 20.8,
+        "ms": 20.9,
+        "cpu": 6,
+        "fx": 192,
+        "sh": 0,
+        "n": 18,
+        "tk": 0.7,
+        "tint": 6
+       },
+       {
+        "t": 21.3,
+        "ms": 21,
+        "cpu": 11.9,
+        "fx": 609,
+        "sh": 0,
+        "n": 13,
+        "tk": 0.1,
+        "tint": 9,
+        "hs": 1
+       },
+       {
+        "t": 21.3,
+        "ms": 20.8,
+        "cpu": 11.5,
+        "fx": 584,
+        "sh": 0,
+        "n": 13,
+        "tk": 0.6,
+        "tint": 9
+       },
+       {
+        "t": 21.4,
+        "ms": 20.8,
+        "cpu": 20.2,
+        "fx": 552,
+        "sh": 0,
+        "n": 13,
+        "tk": 0.3,
+        "tint": 9
+       },
+       {
+        "t": 21.5,
+        "ms": 20.8,
+        "cpu": 11.9,
+        "fx": 529,
+        "sh": 0,
+        "n": 13,
+        "tk": 0.4,
+        "tint": 9
+       },
+       {
+        "t": 21.5,
+        "ms": 21,
+        "cpu": 15.4,
+        "fx": 537,
+        "sh": 0,
+        "n": 12,
+        "tk": 0,
+        "tint": 9,
+        "hs": 1
+       },
+       {
+        "t": 22.1,
+        "ms": 20.7,
+        "cpu": 2.5,
+        "fx": 91,
+        "sh": 0,
+        "n": 12,
+        "tk": 0.2,
+        "tint": 3
+       },
+       {
+        "t": 22.2,
+        "ms": 20.7,
+        "cpu": 3.8,
+        "fx": 152,
+        "sh": 0,
+        "n": 11,
+        "tk": 0.8,
+        "tint": 3,
+        "hs": 1
+       },
+       {
+        "t": 22.9,
+        "ms": 20.7,
+        "cpu": 2.4,
+        "fx": 280,
+        "sh": 0,
+        "n": 9,
+        "tk": 0,
+        "tint": 5,
+        "hs": 1
+       },
+       {
+        "t": 23,
+        "ms": 20.8,
+        "cpu": 2.3,
+        "fx": 269,
+        "sh": 0,
+        "n": 9,
+        "tk": 0.1,
+        "tint": 5
+       },
+       {
+        "t": 23.4,
+        "ms": 20.8,
+        "cpu": 3.1,
+        "fx": 274,
+        "sh": 0,
+        "n": 7,
+        "tk": 0.8,
+        "tint": 3,
+        "hs": 1
+       },
+       {
+        "t": 23.7,
+        "ms": 20.8,
+        "cpu": 2.2,
+        "fx": 262,
+        "sh": 0,
+        "n": 6,
+        "tk": 0.1,
+        "tint": 4,
+        "hs": 1
+       }
+      ],
+      "low": 116
+     }
+    }
+   ],
+   "picks": [],
+   "revives": [],
+   "rerolls": 0,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 1920,
+    "ch": 911,
+    "hz": 145,
+    "cap": 0
+   },
+   "pact": {
+    "lv": 3,
+    "ranks": {
+     "horde": 3
+    },
+    "embers": 0
+   },
+   "lab": {
+    "mode": "bench",
+    "stage": "Start of The Rootbound Vault",
+    "hp": 1,
+    "scene": "vault",
+    "bench": "2026-10-15T10:07:46.193Z",
+    "quick": 0,
+    "kind": "full",
+    "src": "fixed",
+    "picks": [],
+    "build": [
+     "searing_edge:E/lingering_heat/wildfire",
+     "blazing_wake:R/long_embers/broad_trail",
+     "cinder_burst:R/firebrand",
+     "kindled_spirit:R/stoke/fan_flames",
+     "live_wire:C",
+     "funeral_pyre:X"
+    ]
+   },
+   "result": "bench",
+   "time": 32.3,
+   "chambers": 17,
+   "bossTimes": [
+    null,
+    null
+   ],
+   "kills": 38,
+   "embers": 34,
+   "carried": 34,
+   "kept": 0,
+   "lost": 0,
+   "boons": [
+    "searing_edge:E/lingering_heat/wildfire",
+    "blazing_wake:R/long_embers/broad_trail",
+    "cinder_burst:R/firebrand",
+    "kindled_spirit:R/stoke/fan_flames",
+    "live_wire:C",
+    "funeral_pyre:X"
+   ]
+  },
+  {
+   "v": "0.97.39",
+   "date": "2026-10-15T10:37:02.676Z",
+   "weapon": "staff",
+   "seed": 2607,
+   "upgrades": {},
+   "bot": true,
+   "log": 2,
+   "rooms": [
+    {
+     "b": 1,
+     "ch": 6,
+     "kind": "combat",
+     "reward": "boon",
+     "hpIn": 148,
+     "maxHp": 148,
+     "dmg": 0,
+     "hits": {},
+     "dealt": {
+      "attack": 660,
+      "special": 1143,
+      "combo": 793,
+      "burn:cinder": 89
+     },
+     "killsBy": {
+      "thrall": 1,
+      "bonecaller": 2,
+      "brute": 2,
+      "husk": 2,
+      "bulwark": 4,
+      "swarmer": 7,
+      "flarecaster": 1,
+      "hexer": 1,
+      "elite": 1
+     },
+     "ev": {
+      "special": 5,
+      "dash": 6,
+      "ring:missed": 1,
+      "shards": 22
+     },
+     "clearT": 23.7,
+     "dur": 23.7,
+     "kills": 21,
+     "hpOut": 148,
+     "perf": {
+      "n": 3353,
+      "fps": 138.1,
+      "p50": 7,
+      "p95": 7.5,
+      "p99": 14,
+      "max": 27.8,
+      "slow": 1,
+      "stall": 0,
+      "cpu": 3.7,
+      "cpu95": 11.5,
+      "cpuMax": 27.2,
+      "ent": 11,
+      "fx": 700,
+      "shots": 2,
+      "tintMax": 9,
+      "tint": 1.6,
+      "sl": [
+       {
+        "t": 2.9,
+        "ms": 20.7,
+        "cpu": 3.6,
+        "fx": 33,
+        "sh": 0,
+        "n": 7,
+        "tk": 0.5,
+        "tint": 2,
+        "newFoes": [
+         "bulwark",
+         "thrall"
+        ]
+       },
+       {
+        "t": 4.3,
+        "ms": 20.9,
+        "cpu": 2.5,
+        "fx": 129,
+        "sh": 2,
+        "n": 6,
+        "tk": 0.2,
+        "tint": 2
+       },
+       {
+        "t": 5,
+        "ms": 20.7,
+        "cpu": 13.7,
+        "fx": 86,
+        "sh": 0,
+        "n": 5,
+        "tk": 0.3,
+        "tint": 2
+       },
+       {
+        "t": 5.1,
+        "ms": 20.6,
+        "cpu": 11.8,
+        "fx": 78,
+        "sh": 0,
+        "n": 5,
+        "tk": 0.1,
+        "tint": 2
+       },
+       {
+        "t": 5.6,
+        "ms": 20.7,
+        "cpu": 3.1,
+        "fx": 70,
+        "sh": 0,
+        "n": 4,
+        "tk": 0.4,
+        "tint": 2
+       },
+       {
+        "t": 15.6,
+        "ms": 20.7,
+        "cpu": 3.1,
+        "fx": 287,
+        "sh": 1,
+        "n": 10,
+        "tk": 0,
+        "tint": 2,
+        "newFoes": [
+         "elite"
+        ]
+       },
+       {
+        "t": 18.3,
+        "ms": 20.8,
+        "cpu": 3,
+        "fx": 700,
+        "sh": 1,
+        "n": 3,
+        "tk": 0.1,
+        "tint": 9,
+        "hs": 1
+       },
+       {
+        "t": 18.4,
+        "ms": 20.7,
+        "cpu": 4.3,
+        "fx": 675,
+        "sh": 1,
+        "n": 3,
+        "tk": 0.5,
+        "tint": 9
+       },
+       {
+        "t": 18.5,
+        "ms": 27.8,
+        "cpu": 2.8,
+        "fx": 630,
+        "sh": 1,
+        "n": 3,
+        "tk": 0.3,
+        "tint": 9
+       },
+       {
+        "t": 18.6,
+        "ms": 20.8,
+        "cpu": 2.6,
+        "fx": 461,
+        "sh": 1,
+        "n": 3,
+        "tk": 0.2,
+        "tint": 9
+       }
+      ],
+      "low": 130
+     }
+    }
+   ],
+   "picks": [],
+   "revives": [],
+   "rerolls": 0,
+   "env": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cores": 16,
+    "dpr": 1,
+    "cw": 1920,
+    "ch": 911,
+    "hz": 145,
+    "cap": 0
+   },
+   "pact": {
+    "lv": 4,
+    "ranks": {
+     "horde": 3,
+     "relentless": 1
+    },
+    "embers": 0
+   },
+   "lab": {
+    "mode": "bench",
+    "stage": "Start of The Cinderworks",
+    "hp": 1,
+    "scene": "crowd",
+    "bench": "2026-10-15T10:07:46.193Z",
+    "quick": 0,
+    "kind": "full",
+    "src": "fixed",
+    "picks": [],
+    "build": [
+     "frostbite:R/lingering_frost/rime_shards",
+     "glacial_step:E/cold_front/shatterstep",
+     "cinder_burst:R/smoulder",
+     "brittle:R/permafrost",
+     "kindled_spirit:C",
+     "vitality:R",
+     "thermal_shock:X"
+    ]
+   },
+   "result": "bench",
+   "time": 23.7,
+   "chambers": 12,
+   "bossTimes": [
+    null
+   ],
+   "kills": 21,
+   "embers": 13,
+   "carried": 13,
+   "kept": 0,
+   "lost": 0,
+   "boons": [
+    "frostbite:R/lingering_frost/rime_shards",
+    "glacial_step:E/cold_front/shatterstep",
+    "cinder_burst:R/smoulder",
+    "brittle:R/permafrost",
+    "kindled_spirit:C",
+    "vitality:R",
+    "thermal_shock:X"
+   ]
+  }
+ ]
+}
