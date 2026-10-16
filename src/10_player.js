@@ -17,7 +17,7 @@ function updatePlayer(dt, inp) {
   p.comboT = Math.max(0, p.comboT - dt);
   if (p.rushT > 0) { p.rushT -= dt; if (p.rushT <= 0) p.rush = 0; }   // Bloodrush stacks
   augUpdate(p, dt, inp);
-  if (G.variant) updateVariantPlayer(p, dt);   // 0.97.31 (10b)
+  if (G.variant) updateVariantPlayer(p, dt, inp);   // 0.97.31 (10b); 0.97.53: inp for the held shield
 
   // dash recharge (one charge at a time)
   if (p.dashCharges < p.maxDashCharges) {
@@ -69,7 +69,7 @@ function updatePlayer(dt, inp) {
     if (pl.t <= 0) p.pull = null;
   } else {
     let tvx = inp.mx * speed, tvy = inp.my * speed;
-    if (p.atk || p.parry) { tvx *= B.moveMultWhileAttacking; tvy *= B.moveMultWhileAttacking; }   // 0.97.31: the Riposte guard too
+    if (p.atk) { tvx *= B.moveMultWhileAttacking; tvy *= B.moveMultWhileAttacking; } else if (p.parry) { tvx *= CONFIG.variants.bastion.moveMult; tvy *= CONFIG.variants.bastion.moveMult; }   // 0.97.53: the raised shield
     if (p.bow && p.bow.charging) { tvx *= CONFIG.bow.moveMultCharging; tvy *= CONFIG.bow.moveMultCharging; }
     if (p.staff && p.staff.n > 0) { tvx *= CONFIG.staff.moveMultFiring; tvy *= CONFIG.staff.moveMultFiring; }
     const k = 1 - Math.exp(-P.accel * dt);

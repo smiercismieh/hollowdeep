@@ -2,6 +2,15 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.53 (Blade · Bastion replaces Riposte (decision 010))
+- Maciej after the 0.97.51 Riposte run (63% parries, still 27 damage per room and a death: one-target timing cannot cover a crowd): replace Riposte with a sword-and-shield variant (decision 010).
+- `CONFIG.variants.bastion` (replaces `riposte`): hold RMB = `raiseGuard` (`p.parry = { t, used }`); `updateVariantPlayer(p, dt, inp)` lowers it when RMB is released, on a dash or death (`lowerGuard`: re-raise after `reraise` 0.4 s via `specialCd`); no attacks while raised (`parryBusy`), move ×0.5.
+- `variantGuard` (called from `hurtPlayer`): sources within `arcDeg` 150° of the aim are blocked: a hit within `perfect` 0.2 s of raising (once per raise) is a perfect guard (`perfectGuard`: 0 damage, i-frames, Special-slot boons, `spinBurst`, the nearest non-boss attacker reels `stagger` 0.6 s, the next swing crits; a shot is reflected); later blows deal `chip` 0.25 and knock back ×0.4; shots stop with no damage and no i-frames (`hurtByShot`, set by `updateProjectiles`). Behind / the side and ground marks / blasts are not blocked.
+- `drawShield` (after the bodies): a heater shield raised in front of the aim (glowing in the perfect window) or small on the back; the floor shows the 150° cone. The red crossed circle (`NO_PARRY_STATES`) now marks attacks that cannot be guarded.
+- The variant id is `bastion`; a saved `riposte` choice reads as Bastion (`VARIANT_ALIAS`); Riposte records are not carried over. Log: `guard`, `block`, `blockShot`, `parry`, `parryBy:<source>`, `parryStun`, `reflect`.
+- The base game is untouched: the Pact 0 replay against 0.97.52 passes.
+- Regression: "bastion 0.97.53" (chip in front, full from behind, no attacks, shot stopped without i-frames, re-raise wait, dash drops it, perfect guard with burst / stagger / reflect, log, tells, the save alias); the variants check uses Bastion.
+
 ## 0.97.52 (Blade: swing armour and longer, wider hits; leech removed (decision 010))
 - Maciej after the 0.97.51 run (decision 010, `docs/decisions/010-blade-armor-and-bastion.md`): the leech "changes nothing" in a crowd; chosen instead: A (armour) + B (reach).
 - `CONFIG.blade.swingArmor` 0.6: `hurtPlayer` (09) multiplies damage by it while a Blade combo swing runs (`p.atk`, wind-up to recovery); `ev.armored`. `drawPlayer` (16b) shows a pale rim at the feet and a white glow during swings.

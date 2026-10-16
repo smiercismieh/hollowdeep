@@ -53,7 +53,8 @@ function updateProjectiles(dt) {
     // passes through the player while invulnerable (dash / post-hit i-frames)
     if (!dead && !p.dead && dist2(pr.x, pr.y, p.x, p.y) < (pr.hitR + hr) * (pr.hitR + hr)) {
       G.hurtSrc = pr.src || '?';
-      if (hurtPlayer(pr.dmg, pr.x - pr.vx * 0.05, pr.y - pr.vy * 0.05)) { if (G.variant) reflectParried(pr); if (!pr.pierce) dead = true; }   // a crescent flies on through you; 0.97.49: a parried shot flies back
+      hurtByShot = true; const hitP = hurtPlayer(pr.dmg, pr.x - pr.vx * 0.05, pr.y - pr.vy * 0.05); hurtByShot = false;
+      if (hitP) { if (G.variant) reflectParried(pr); if (!pr.pierce) dead = true; }   // a crescent flies on through you; 0.97.49: a parried shot flies back
     }
     if (!dead) G.projectiles[w++] = pr;
   }

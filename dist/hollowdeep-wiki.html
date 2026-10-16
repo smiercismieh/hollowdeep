@@ -171,7 +171,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.52';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.53';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -337,7 +337,7 @@ const CONFIG = {
   variants: {
     on: true,
     unlockPact: 2,   // a victory with that weapon at Pact >= this unlocks its variant (council median: 0 / 2 / 4)
-    riposte: { window: 0.30, reach: 110, okInvuln: 0.25, okCd: 0.3, missLock: 0.25, missCd: 1.0, strikeT: 1.5, moveMult: 0.35, burst: true, stagger: 0.6, reflect: 12, reflectSpeed: 900 },   // 0.97.49 (decision 008): window 0.22 -> 0.30, a miss locks attacks only (dash stays free) 0.25 s, cd 1.0; a parry fires the base spin, staggers the foe 0.6 s, reflects a shot for 12 (all guessed); the strike is a forced crit of kind 'special'
+    bastion: { arcDeg: 150, chip: 0.25, perfect: 0.2, reraise: 0.4, moveMult: 0.5, kbMult: 0.4, okInvuln: 0.25, strikeT: 1.5, burst: true, stagger: 0.6, reflect: 12, reflectSpeed: 900 },   // 0.97.53 (decision 010, Maciej): Blade · Bastion replaces Riposte. Hold RMB: a shield in front (arcDeg around the aim): blows deal chip x0.25, shots stop; a hit within `perfect` s of raising = a perfect guard (spin burst, stagger, reflect, the next swing crits); re-raise after `reraise` s (all guessed)
     volley: { damage: 14, interval: 0.3, maxPlanted: 6, life: 6, recallDamage: 12, recallSpeed: 1300, lift: 0.15, cooldown: 4, hitR: 12, knockback: 150 },   // 14 / 0.3 s = 47 DPS (base 45, calculated)
     glyphs: { max: 3, arm: 0.6, life: 10, cooldown: 2.5, trigger: 0.75 },   // trigger = share of the blast radius; guessed
   },
@@ -1405,7 +1405,7 @@ const Save = {
             for (const u of UPGRADES) { const t = o.upgrades[u.id]; if (Number.isInteger(t) && t > 0) d.upgrades[u.id] = Math.min(t, upgradeCosts(u.id).length); }
           }
           if (typeof o.weapon === 'string' && o.weapon in WEAPON_UNLOCK) d.weapon = o.weapon;
-          if (o.variants && typeof o.variants === 'object') for (const w in WEAPON_UNLOCK) { const v = o.variants[w]; if (typeof v === 'string' && VARIANT_BY_ID[v] && VARIANT_BY_ID[v].weapon === w) d.variants[w] = v; }   // 0.97.31
+          if (o.variants && typeof o.variants === 'object') for (const w in WEAPON_UNLOCK) { let v = o.variants[w]; if (VARIANT_ALIAS[v]) v = VARIANT_ALIAS[v]; if (typeof v === 'string' && VARIANT_BY_ID[v] && VARIANT_BY_ID[v].weapon === w) d.variants[w] = v; }   // 0.97.31
           if (o.stats && typeof o.stats === 'object') {
             for (const k in d.stats) if (Number.isFinite(o.stats[k]) && o.stats[k] >= 0) d.stats[k] = o.stats[k];
             // pre-biome saves: bestChamber counted 8 crypt chambers (+1 for the Warden)
@@ -2582,16 +2582,18 @@ function healPlayer(amount, quiet = false, gain = false) {   // gain: filling ne
 function hurtPlayer(dmg, sx, sy) {
   const p = G.player, P = CONFIG.player;
   if (!p || p.dead || G.god || p.invulnT > 0 || p.hurtT > 0) return false;
-  if (G.variant && tryParry(p, sx, sy)) return true;   // 0.97.31: Riposte (10b)
+  let guard = 1;
+  if (G.variant) { const g = variantGuard(p, sx, sy); if (g === true) return true; guard = g; }   // 0.97.53: Bastion (10b): a perfect guard / a blocked shot, or chip damage
   if (augBlockHit(p)) return true;   // Glacier Skin
   const armor = G.weapon === 'blade' && p.atk ? CONFIG.blade.swingArmor : 1;   // 0.97.52 (decision 010): the Blade's swing armour
   if (armor < 1) RunLog.ev('armored');
-  dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * armor));   // 0.97.23: Hard Hits
+  dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * armor * guard));   // 0.97.23: Hard Hits
   const hpBefore = p.hp;
   p.hp -= dmg; p.hurtT = P.hurtInvuln; p.hpLagDelay = 0.35;
   RunLog.hit(dmg);
   let kx = p.x - sx, ky = p.y - sy; const l = Math.hypot(kx, ky) || 1; kx /= l; ky /= l;
-  p.kvx += kx * P.hurtKnockback; p.kvy += ky * P.hurtKnockback;
+  const kbk = guard < 1 ? CONFIG.variants.bastion.kbMult : 1;
+  p.kvx += kx * P.hurtKnockback * kbk; p.kvy += ky * P.hurtKnockback * kbk;
   G.hurtFlash = 1;
   dmgText(p.x, p.y - p.r - 10, dmg, false, '#ff5a6e');
   sparks(p.x, p.y, Math.atan2(ky, kx), 0.9, 12, 380, '#ff7088', 0.35, 2.5);
@@ -3495,7 +3497,7 @@ function updatePlayer(dt, inp) {
   p.comboT = Math.max(0, p.comboT - dt);
   if (p.rushT > 0) { p.rushT -= dt; if (p.rushT <= 0) p.rush = 0; }   // Bloodrush stacks
   augUpdate(p, dt, inp);
-  if (G.variant) updateVariantPlayer(p, dt);   // 0.97.31 (10b)
+  if (G.variant) updateVariantPlayer(p, dt, inp);   // 0.97.31 (10b); 0.97.53: inp for the held shield
 
   // dash recharge (one charge at a time)
   if (p.dashCharges < p.maxDashCharges) {
@@ -3547,7 +3549,7 @@ function updatePlayer(dt, inp) {
     if (pl.t <= 0) p.pull = null;
   } else {
     let tvx = inp.mx * speed, tvy = inp.my * speed;
-    if (p.atk || p.parry) { tvx *= B.moveMultWhileAttacking; tvy *= B.moveMultWhileAttacking; }   // 0.97.31: the Riposte guard too
+    if (p.atk) { tvx *= B.moveMultWhileAttacking; tvy *= B.moveMultWhileAttacking; } else if (p.parry) { tvx *= CONFIG.variants.bastion.moveMult; tvy *= CONFIG.variants.bastion.moveMult; }   // 0.97.53: the raised shield
     if (p.bow && p.bow.charging) { tvx *= CONFIG.bow.moveMultCharging; tvy *= CONFIG.bow.moveMultCharging; }
     if (p.staff && p.staff.n > 0) { tvx *= CONFIG.staff.moveMultFiring; tvy *= CONFIG.staff.moveMultFiring; }
     const k = 1 - Math.exp(-P.accel * dt);
@@ -3944,15 +3946,16 @@ function spinBurst(p) {
 // §10b WEAPON VARIANTS (0.97.31, night decision 002, build F): one per weapon, rules not numbers
 // =====================================================================================
 // G.variant is null for the base weapons, and every hook below returns early then, so the plain game is untouched.
-//   Blade · Riposte: RMB parries blows from close and shots; the next swing is a forced crit of kind 'special'.
+//   Blade · Bastion (0.97.53, replaced Riposte): hold RMB for a shield in front; a perfect guard bursts, staggers, reflects; the next swing crits.
 //   Bow · Volley: no charge; arrows stay planted where they land (max 6); RMB calls them back through foes.
 //   Staff · Glyphs: RMB sets a trap rune (max 3) that erupts when a foe steps in.
 const VARIANTS = [
-  { id: 'riposte', weapon: 'blade', name: 'Riposte', line: 'RMB parries: a burst, the foe reels, shots fly back.', long: 'RMB parries blows from close and shots, never ground marks or blasts (red crossed circle). A parry bursts like the spin, staggers the foe, sends shots back; the next swing crits.' },
+  { id: 'bastion', weapon: 'blade', name: 'Bastion', line: 'Hold RMB: shield. Raise it just in time: riposte.', long: 'Hold RMB to raise a shield in front: blows deal a quarter, shots stop; not from behind, not ground marks or blasts (red crossed circle). A blow in the first moment of raising is a perfect guard: a burst, the foe reels, shots fly back, the next swing crits.' },
   { id: 'volley', weapon: 'bow', name: 'Volley', line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
   { id: 'glyphs', weapon: 'staff', name: 'Glyphs', line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
 ];
 const VARIANT_BY_ID = Object.fromEntries(VARIANTS.map(v => [v.id, v]));
+const VARIANT_ALIAS = { riposte: 'bastion' };   // 0.97.53: a saved Riposte choice reads as Bastion
 const variantOf = w => VARIANTS.find(v => v.weapon === w) || null;
 const VC = () => CONFIG.variants;
 function variantUnlocked(w) {   // a victory with that weapon (base or variant) at Pact >= unlockPact
@@ -3974,43 +3977,52 @@ function setVariant(w, id) {
 
 // RMB for a variant: true when handled (startSpecial then does nothing else)
 function variantSpecial(p, inp) {
-  if (G.variant === 'riposte') { startParry(p); return true; }
+  if (G.variant === 'bastion') { raiseGuard(p); return true; }
   if (G.variant === 'volley') { startRecall(p); return true; }
   if (G.variant === 'glyphs') { castGlyph(p, inp); return true; }
   return false;
 }
 
-// --- Riposte -------------------------------------------------------------------------------
-function startParry(p) {
-  p.parry = { t: 0 }; p.atk = null; p.comboT = 0;
-  Sfx.play('swing');
+// --- Bastion (0.97.53, decision 010; replaced Riposte) ----------------------------------
+// p.parry = the raised shield { t, used }. Held while RMB is down; a dash drops it; lowering starts the re-raise cooldown (specialCd).
+function raiseGuard(p) {
+  p.parry = { t: 0, used: false }; p.atk = null; p.comboT = 0;
+  RunLog.ev('guard'); Sfx.play('swing');
 }
-function updateVariantPlayer(p, dt) {
-  if (G.variant !== 'riposte') return;
-  const R = VC().riposte;
-  if (p.parryLag > 0) p.parryLag = Math.max(0, p.parryLag - dt);
+function lowerGuard(p) { p.parry = null; p.specialCd = VC().bastion.reraise * G.stats.specCdMult; }
+function updateVariantPlayer(p, dt, inp) {
+  if (G.variant !== 'bastion') return;
   if (p.riposteT > 0) p.riposteT = Math.max(0, p.riposteT - dt);
-  if (p.parry && p.dash) { p.parry = null; p.specialCd = R.missCd * G.stats.specCdMult; RunLog.ev('parryCancel'); }   // 0.97.49: a dash cancels the guard (no lock)
-  if (p.parry) {
-    p.parry.t += dt;
-    if (p.parry.t >= R.window) { p.parry = null; p.parryLag = R.missLock; p.specialCd = R.missCd * G.stats.specCdMult; RunLog.ev('parryMiss'); }
-  }
+  if (!p.parry) return;
+  p.parry.t += dt;
+  if (p.dash || p.dead || !(inp && inp.rmb)) lowerGuard(p);
 }
-const parryBusy = p => !!(p.parry || p.parryLag > 0);   // no attack while guarding or after a miss (0.97.49: the dash stays free)
-let parriedNow = false;   // 0.97.49: set by a successful parry inside hurtPlayer, read once by the projectile that caused it (reflect)
-// called from hurtPlayer: a parryable blow lands during the guard
-function tryParry(p, sx, sy) {
+const parryBusy = p => !!p.parry;   // no attack while the shield is up (the dash stays free and drops it)
+let parriedNow = false;   // set by a perfect guard inside hurtPlayer, read once by the projectile that caused it (reflect)
+let hurtByShot = false;   // 0.97.53: set by updateProjectiles around its hurtPlayer call (a blocked shot stops completely)
+// called from hurtPlayer: true = the hit is fully handled (perfect guard, a blocked shot), a number < 1 = chip damage factor, 1 = not blocked
+function variantGuard(p, sx, sy) {
   parriedNow = false;
-  if (G.variant !== 'riposte' || !p.parry || G.noParry || !Number.isFinite(sx) || dist(p.x, p.y, sx, sy) > p.r + VC().riposte.reach) return false;
-  const R = VC().riposte;
-  p.parry = null; p.riposteT = R.strikeT; p.invulnT = Math.max(p.invulnT, R.okInvuln);
-  augOnSpecial(p); boonOnSpecial(p);   // the Special slot answers a good parry, not a pressed button (once: the guard ends here)
-  if (R.burst) spinBurst(p);   // 0.97.49 (decision 008): the base lunge's spin (35, r 90) fires on a parry
-  p.specialCd = R.okCd * G.stats.specCdMult;
-  if (R.stagger > 0) {   // 0.97.49: the foe whose blow was parried reels (never a boss)
+  if (G.variant !== 'bastion' || !p.parry || G.noParry || !Number.isFinite(sx)) return 1;
+  const B = VC().bastion, d = dist(p.x, p.y, sx, sy);
+  if (d > 3 && Math.abs(angDiff(p.aim, Math.atan2(sy - p.y, sx - p.x))) > B.arcDeg * Math.PI / 360) return 1;   // from behind / the side: not blocked
+  if (p.parry.t <= B.perfect && !p.parry.used) { perfectGuard(p, sx, sy); return true; }
+  const a = Math.atan2(sy - p.y, sx - p.x);
+  sparks(p.x + Math.cos(a) * 20, p.y + Math.sin(a) * 20, a, 0.7, 8, 360, '#dfe9ff', 0.2, 2);
+  Sfx.play('block');
+  if (hurtByShot) { RunLog.ev('blockShot'); return true; }
+  RunLog.ev('block');
+  return B.chip;
+}
+function perfectGuard(p, sx, sy) {
+  const B = VC().bastion;
+  p.parry.used = true; p.riposteT = B.strikeT; p.invulnT = Math.max(p.invulnT, B.okInvuln);
+  augOnSpecial(p); boonOnSpecial(p);   // the Special slot answers a perfect guard, not a pressed button (once per raise)
+  if (B.burst) { const cd = p.specialCd; spinBurst(p); p.specialCd = cd; }   // the base lunge's spin (35, r 90)
+  if (B.stagger > 0) {   // the foe whose blow was guarded reels (never a boss)
     let best = null, bd = 1e9;
-    for (const e of G.enemies) { if (e.dead || e.def.boss || e.def.part) continue; const d = dist(e.x, e.y, sx, sy) - e.r; if (d < bd) { bd = d; best = e; } }
-    if (best && bd < 40) { best.parryStun = R.stagger; best.vx = best.vy = 0; RunLog.ev('parryStun'); }
+    for (const e of G.enemies) { if (e.dead || e.def.boss || e.def.part) continue; const dd = dist(e.x, e.y, sx, sy) - e.r; if (dd < bd) { bd = dd; best = e; } }
+    if (best && bd < 40) { best.parryStun = B.stagger; best.vx = best.vy = 0; RunLog.ev('parryStun'); }
   }
   parriedNow = true;
   RunLog.ev('parryBy:' + (G.hurtSrc || '?'));
@@ -4019,17 +4031,16 @@ function tryParry(p, sx, sy) {
   sparks(p.x + Math.cos(a) * 18, p.y + Math.sin(a) * 18, a, 0.8, 16, 520, '#fff1a8', 0.28, 2.4);
   Sfx.play('block'); hitstop(0.08); shake(0.2);
   RunLog.ev('parry');
-  return true;
 }
 // 0.97.49: a parried shot flies back along its path as the player's Special hit
 function reflectParried(pr) {
   if (!parriedNow) return; parriedNow = false;
-  const R = VC().riposte; if (!(R.reflect > 0)) return;
+  const R = VC().bastion; if (!(R.reflect > 0)) return;
   const sp = Math.hypot(pr.vx, pr.vy) || 1, ux = -pr.vx / sp, uy = -pr.vy / sp;
   G.arrows.push({ x: pr.x, y: pr.y, px: pr.x, py: pr.y, vx: ux * R.reflectSpeed, vy: uy * R.reflectSpeed, dmg: R.reflect, kind: 'special', life: 0.8, pierce: 0, full: false, kb: 150, hit: new Set(), age: 0, refl: true });
   RunLog.ev('reflect');
 }
-// 0.97.49 (decision 008): attacks that a parry can never meet, by foe type and state; a red crossed circle shows over the foe while Riposte is equipped
+// 0.97.49 (decision 008): attacks that a guard can never meet, by foe type and state; a red crossed circle shows over the foe while Bastion is equipped
 const NO_PARRY_STATES = { warden: { stomp_w: 1, leap_c: 1, leap_air: 1, slams_w: 1 }, kiln: { exhaust_w: 1, vent_w: 1, overheat_w: 1 }, thorn: { ring_w: 1 }, king: { spin_w: 1 } };
 function noParryTell(e) {
   if (e.dead) return false;
@@ -4037,7 +4048,8 @@ function noParryTell(e) {
   return !!(e.def.cfg && e.def.cfg.slamRadius && e.state === 'windup');   // Brutes: the slam round the body
 }
 function drawNoParryMarks(alpha) {
-  if (G.variant !== 'riposte') return;
+  if (G.variant !== 'bastion') return;
+  drawShield(alpha);
   ctx.save();
   for (const e of G.enemies) {
     if (!noParryTell(e)) continue;
@@ -4047,6 +4059,20 @@ function drawNoParryMarks(alpha) {
     ctx.beginPath(); ctx.moveTo(x - r * 0.6, y - r * 0.6); ctx.lineTo(x + r * 0.6, y + r * 0.6); ctx.stroke();
   }
   ctx.restore();
+}
+// 0.97.53: the shield, drawn after the bodies: raised in front of the aim (bright in the perfect window), or small on the back when lowered
+function drawShield(alpha) {
+  const p = G.player; if (!p || p.dead) return;
+  const x = ix(p, alpha), y = iy(p, alpha), up = !!p.parry, a = p.aim, B = VC().bastion;
+  const fwd = up ? 18 : -10, s = up ? 1 : 0.62, cx = x + Math.cos(a) * fwd, cy = y - 20 + Math.sin(a) * fwd * 0.5;
+  const perfect = up && p.parry.t <= B.perfect && !p.parry.used;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(Math.cos(a) < 0 ? -s : s, s);
+  ctx.beginPath(); ctx.moveTo(-9, -15); ctx.lineTo(9, -15); ctx.lineTo(9, 2); ctx.quadraticCurveTo(9, 12, 0, 17); ctx.quadraticCurveTo(-9, 12, -9, 2); ctx.closePath();
+  ctx.fillStyle = up ? '#8fa3c4' : '#6d7f9e'; ctx.fill();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = perfect ? '#fff1a8' : '#ffd36b'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(0, 12); ctx.moveTo(-6, -3); ctx.lineTo(6, -3); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,224,138,0.8)'; ctx.stroke();
+  ctx.restore();
+  if (perfect) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(cx, cy, 26, '255,236,160', 0.45); ctx.restore(); }
 }
 // a ground mark (ring, zone, pool, hazard, root line, fissure, lava) can never be parried
 function hurtGround(dmg, x, y) { G.noParry = true; const r = hurtPlayer(dmg, x, y); G.noParry = false; return r; }
@@ -4110,9 +4136,9 @@ function updateVolley(dt) {
 }
 function drawVariantFx(alpha) {   // floor layer: planted arrows, recalls, the Riposte guard
   const p = G.player;
-  if (p && !p.dead && (p.parry || p.riposteT > 0)) {   // a gold arc in front while guarding; a gold glint on the blade while the strike is ready
+  if (p && !p.dead && (p.parry || p.riposteT > 0)) {   // the shield's cone while guarding; a gold glint on the blade while the strike is ready
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    if (p.parry) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 16, 0, TAU); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,224,138,0.85)'; ctx.stroke(); }   // 0.97.49: a full ring (facing is not checked)
+    if (p.parry) { const h = VC().bastion.arcDeg * Math.PI / 360; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, p.r + 26, p.aim - h, p.aim + h); ctx.closePath(); ctx.fillStyle = 'rgba(255,224,138,0.12)'; ctx.fill(); ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 26, p.aim - h, p.aim + h); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,224,138,0.8)'; ctx.stroke(); }   // 0.97.53: the shield's cone on the floor (facing counts now)
     else glow(p.x, p.y - 20, 26, '255,224,138', 0.35 + 0.2 * Math.sin(AT * 12));
     ctx.restore();
   }
@@ -5822,7 +5848,8 @@ function updateProjectiles(dt) {
     // passes through the player while invulnerable (dash / post-hit i-frames)
     if (!dead && !p.dead && dist2(pr.x, pr.y, p.x, p.y) < (pr.hitR + hr) * (pr.hitR + hr)) {
       G.hurtSrc = pr.src || '?';
-      if (hurtPlayer(pr.dmg, pr.x - pr.vx * 0.05, pr.y - pr.vy * 0.05)) { if (G.variant) reflectParried(pr); if (!pr.pierce) dead = true; }   // a crescent flies on through you; 0.97.49: a parried shot flies back
+      hurtByShot = true; const hitP = hurtPlayer(pr.dmg, pr.x - pr.vx * 0.05, pr.y - pr.vy * 0.05); hurtByShot = false;
+      if (hitP) { if (G.variant) reflectParried(pr); if (!pr.pierce) dead = true; }   // a crescent flies on through you; 0.97.49: a parried shot flies back
     }
     if (!dead) G.projectiles[w++] = pr;
   }
@@ -6707,7 +6734,7 @@ const Bot = {
     if (l > 1e-6) { s.mx = mx / l; s.my = my / l; }
     // 0.97.38: weapon variants (10b). The bot cannot time a parry, so Riposte never presses RMB (it plays the plain
     // combo); Volley calls its arrows back once enough are planted.
-    if (G.variant === 'riposte') s.specialAt = -1e9;
+    if (G.variant === 'bastion') s.specialAt = -1e9;
     else if (G.variant === 'volley') s.specialAt = G.planted && G.planted.length >= this.volleyRecall && p.specialCd <= 0 ? G.clock : -1e9;
     return s;
   },

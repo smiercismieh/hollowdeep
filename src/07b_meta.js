@@ -47,7 +47,7 @@ const Save = {
             for (const u of UPGRADES) { const t = o.upgrades[u.id]; if (Number.isInteger(t) && t > 0) d.upgrades[u.id] = Math.min(t, upgradeCosts(u.id).length); }
           }
           if (typeof o.weapon === 'string' && o.weapon in WEAPON_UNLOCK) d.weapon = o.weapon;
-          if (o.variants && typeof o.variants === 'object') for (const w in WEAPON_UNLOCK) { const v = o.variants[w]; if (typeof v === 'string' && VARIANT_BY_ID[v] && VARIANT_BY_ID[v].weapon === w) d.variants[w] = v; }   // 0.97.31
+          if (o.variants && typeof o.variants === 'object') for (const w in WEAPON_UNLOCK) { let v = o.variants[w]; if (VARIANT_ALIAS[v]) v = VARIANT_ALIAS[v]; if (typeof v === 'string' && VARIANT_BY_ID[v] && VARIANT_BY_ID[v].weapon === w) d.variants[w] = v; }   // 0.97.31
           if (o.stats && typeof o.stats === 'object') {
             for (const k in d.stats) if (Number.isFinite(o.stats[k]) && o.stats[k] >= 0) d.stats[k] = o.stats[k];
             // pre-biome saves: bestChamber counted 8 crypt chambers (+1 for the Warden)

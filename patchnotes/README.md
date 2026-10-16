@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.53](v0.97.53.md) | Blade · Bastion: sword and shield instead of Riposte |
 | [0.97.52](v0.97.52.md) | Blade: armour while swinging, longer and wider hits; no more leech |
 | [0.97.51](v0.97.51.md) | Codex in English |
 | [0.97.50](v0.97.50.md) | Feats page: clean kills per boss and a swift win per weapon |

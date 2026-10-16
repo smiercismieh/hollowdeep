@@ -245,16 +245,18 @@ function healPlayer(amount, quiet = false, gain = false) {   // gain: filling ne
 function hurtPlayer(dmg, sx, sy) {
   const p = G.player, P = CONFIG.player;
   if (!p || p.dead || G.god || p.invulnT > 0 || p.hurtT > 0) return false;
-  if (G.variant && tryParry(p, sx, sy)) return true;   // 0.97.31: Riposte (10b)
+  let guard = 1;
+  if (G.variant) { const g = variantGuard(p, sx, sy); if (g === true) return true; guard = g; }   // 0.97.53: Bastion (10b): a perfect guard / a blocked shot, or chip damage
   if (augBlockHit(p)) return true;   // Glacier Skin
   const armor = G.weapon === 'blade' && p.atk ? CONFIG.blade.swingArmor : 1;   // 0.97.52 (decision 010): the Blade's swing armour
   if (armor < 1) RunLog.ev('armored');
-  dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * armor));   // 0.97.23: Hard Hits
+  dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * armor * guard));   // 0.97.23: Hard Hits
   const hpBefore = p.hp;
   p.hp -= dmg; p.hurtT = P.hurtInvuln; p.hpLagDelay = 0.35;
   RunLog.hit(dmg);
   let kx = p.x - sx, ky = p.y - sy; const l = Math.hypot(kx, ky) || 1; kx /= l; ky /= l;
-  p.kvx += kx * P.hurtKnockback; p.kvy += ky * P.hurtKnockback;
+  const kbk = guard < 1 ? CONFIG.variants.bastion.kbMult : 1;
+  p.kvx += kx * P.hurtKnockback * kbk; p.kvy += ky * P.hurtKnockback * kbk;
   G.hurtFlash = 1;
   dmgText(p.x, p.y - p.r - 10, dmg, false, '#ff5a6e');
   sparks(p.x, p.y, Math.atan2(ky, kx), 0.9, 12, 380, '#ff7088', 0.35, 2.5);

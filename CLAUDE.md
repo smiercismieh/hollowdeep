@@ -203,6 +203,6 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   Wrathful Lords III echoes (`11g_echo.js`): run only at rank 3; an echo replaces one attack pick of an idle boss. Hub upgrades can carry a Pact gate (`CONFIG.meta.pactGate`).
   The Weekly Descent (`07e_week.js`, 0.97.36): rooms / doors / waves / offers use their own streams only while `G.week` is set (`weekRoom`, `withWs`, `withOffer`);
   bump `CONFIG.week.ruleset` with any balance change, or friends on different builds share a week code but not the same run. `Bot.shop` (0.97.38) stays off outside balance probes.
-- Night 2026-10-16 (decisions 007–010): Blade swing armour (`CONFIG.blade.swingArmor`, applied in `hurtPlayer` while `p.atk`; the 0.97.48 leech was removed in 0.97.52). Riposte: a new attack that
-  hurts through `hurtGround` (cannot be parried) also needs a line in `NO_PARRY_STATES` (10b), or Riposte players get no tell. Feats (07d): recorded only from normal runs
+- Night 2026-10-16 (decisions 007–010): Blade swing armour (`CONFIG.blade.swingArmor`, applied in `hurtPlayer` while `p.atk`; the 0.97.48 leech was removed in 0.97.52). Blade · Bastion (0.97.53, replaced Riposte;
+  `variantGuard` in `hurtPlayer`, `hurtByShot` set by `updateProjectiles`): a new attack that hurts through `hurtGround` (cannot be guarded) also needs a line in `NO_PARRY_STATES` (10b), or Bastion players get no tell. Feats (07d): recorded only from normal runs
   (`featsOn`: not Lab / Weekly / god / bot); a new boss index needs a column in `FEAT_COLS` (17h) and `CONFIG.feats.clean` stays per weapon.

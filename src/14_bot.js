@@ -291,7 +291,7 @@ const Bot = {
     if (l > 1e-6) { s.mx = mx / l; s.my = my / l; }
     // 0.97.38: weapon variants (10b). The bot cannot time a parry, so Riposte never presses RMB (it plays the plain
     // combo); Volley calls its arrows back once enough are planted.
-    if (G.variant === 'riposte') s.specialAt = -1e9;
+    if (G.variant === 'bastion') s.specialAt = -1e9;
     else if (G.variant === 'volley') s.specialAt = G.planted && G.planted.length >= this.volleyRecall && p.specialCd <= 0 ? G.clock : -1e9;
     return s;
   },

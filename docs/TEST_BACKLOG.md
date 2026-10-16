@@ -4,6 +4,12 @@ Things for Maciej to check in a playtest. Each build adds its items at the top o
 
 ## Open
 
+### 0.97.53 – Blade · Bastion (decision 010)
+- [ ] Bastion at Pact 2, 2+ runs: damage taken per room vs the base Blade (target: clearly lower), clear time, deaths. `logsum.py` night line: guard / block / blockShot / parry.
+- [ ] In a crowd: does holding the shield toward the pack keep you alive, and does the 25% chip plus no attacking stop it from being a turtle mode?
+- [ ] Perfect guard (first 0.2 s after raising): how often does it land, and is it worth lowering and re-raising (0.4 s wait) to fish for it?
+- [ ] Readability: the raised shield, the cone on the floor, the glow in the perfect window, the red crossed circle over attacks the shield cannot stop.
+
 ### 0.97.52 – Blade swing armour and reach (decision 010)
 - [ ] Blade at Pact 2, ≥ 3 runs: damage taken per room vs your Bow (target ≤ 2×), clear time, deaths. `logsum.py` shows `armored` (hits taken during a swing).
 - [ ] Does the pale rim at your feet during swings read as "I take less now"? Does it change how you commit to the combo in a crowd?

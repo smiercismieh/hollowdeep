@@ -103,8 +103,8 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 114 | Run snapshot | The "reload" button on the browser bar asks as when closing the tab (the browser does not tell it apart from closing; F5 / Ctrl+R do not ask). A browser crash or a killed process do not ask at all, but the snapshot exists anyway. | 0.97.46 | L |
 | 115 | Run snapshot | The log does not record the interrupted room attempt (damage, kills before the tab was closed): the room in the log is only the attempt after resuming, plus `ev.resume`. | 0.97.46 | L |
 | 117 | Tools | The `--balance` bot dodges almost perfectly, so the Blade is already its best weapon (3/3); swing armour and reach are not measurable with it. | 0.97.48 | L |
-| 118 | Riposte | Stagger only for normal foes; bosses never reel (guessed: a boss stun would trivialise the duel). The stagger stops the foe's AI but its state timer keeps running, so a reeling foe may skip part of its recovery. | 0.97.49 | L |
-| 119 | Riposte | The no-parry tell covers boss states and Brutes by a fixed list (`NO_PARRY_STATES`); an echo (Lords III) or a new attack that uses `hurtGround` needs a line there, or it has no tell. | 0.97.49 | M |
+| 118 | Bastion | Stagger only for normal foes; bosses never reel from a perfect guard (guessed: a boss stun would trivialise the duel). The stagger stops the foe's AI but its state timer keeps running, so a reeling foe may skip part of its recovery. | 0.97.49 | L |
+| 119 | Bastion | The no-parry / no-block tell covers boss states and Brutes by a fixed list (`NO_PARRY_STATES`); an echo (Lords III) or a new attack that uses `hurtGround` needs a line there, or Bastion players get no tell. | 0.97.49 | M |
 | 120 | Feats | Caps (45 / 10 / 15 damage) and the swift time (15:00) guessed; mastery counts start at 0.97.50 (not back-filled from the run log). An older build that rewrites the Pact key drops `feats` and `mastery`. | 0.97.50 | L |
 
 ## Fixed
