@@ -78,6 +78,7 @@ node tests/regression.js           # headless regression suite; must print ALL P
 node tests/regression.js --balance # adds a table of bot runs (the bot dodges almost perfectly, so its numbers are optimistic)
 python tools/logsum.py <export.json> [--perf]   # summary of an exported run log or Lab export
 node tools/offersim.js 900 '[{"name":"now"}]'   # simulation of boon offers with the real offer code
+python tools/meleesum.py                        # per-weapon room / boss damage and damage classes from all exports in playtests/
 ```
 
 The regression suite replays fixed seeds at Pact 0 against an archived build (`PACT0_BASE`), so any unintended change to the plain game fails it.
@@ -86,7 +87,7 @@ The regression suite replays fixed seeds at Pact 0 against an archived build (`P
 
 ```
 src/          game source: one module per area (NN_name.js), concatenated in the order of src/ORDER.txt; src/wiki/ is the Codex
-tools/        build.py, logsum.py (log summaries), offersim.js (offer simulation)
+tools/        build.py, logsum.py (log summaries), meleesum.py (melee analysis), offersim.js (offer simulation)
 tests/        regression.js
 dist/         build output (committed): the latest game, the Codex and archived versions
 docs/         STATUS.md (state and backlog), ARCHITECTURE.md (code map), CHANGELOG.md, PLAYTESTS.md, TEST_BACKLOG.md,

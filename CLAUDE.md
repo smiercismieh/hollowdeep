@@ -34,6 +34,7 @@ src/            game source, concatenated in the order of src/ORDER.txt
 tools/build.py  builds dist/hollowdeep.html (+ --check); --release also writes dist/versions/hollowdeep-v<VERSION>.html
 tools/logsum.py summary of exported playtest logs (python tools/logsum.py export.json)
 tools/logsum.py also reads Lab exports (hollowdeep-lab-*.json): bench sessions as a table
+tools/meleesum.py melee analysis of the exported logs per weapon (room / boss damage, damage classes a guard can or cannot meet; decision 011)
 tools/offersim.js offer simulation with the real offer code + a pick model fitted to the logs (node tools/offersim.js 900 '[{"name":"now"}]')
 tests/regression.js   headless regression suite (--balance adds bot balance table)
 dist/           build output, never edit by hand: hollowdeep.html = latest build (what Maciej
