@@ -18,6 +18,8 @@ Time budget: ~4.5 h of work. Worked 23:10–23:40 on 2026-10-15 (stalled: permis
 - [x] Build 0.97.51: Codex in English.
 - [x] Report `docs/night/2026-10-16.md`. Night finished 2026-10-16 ~09:05; delete this file at the merge.
 
+- [x] Day: 0.97.52 (Blade armour + reach, leech removed) and 0.97.53 (Bastion replaces Riposte), decision 010.
+
 ## Next (nothing left from the plan)
 
 ## Round 1 / 2 so far (A+B)
