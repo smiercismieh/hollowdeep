@@ -4,6 +4,9 @@ Things for Maciej to check in a playtest. Each build adds its items at the top o
 
 ## Open
 
+### 0.97.51 – night: Codex in English
+- [ ] Open `dist/hollowdeep-wiki.html`: anything still Polish, cut off, or a name that should match the game better (Rend, Root reply, Slam march, Bolt ring, Dying exhaust, Furnace breath)?
+
 ### 0.97.50 – night: Feats page (decision 009)
 - [ ] Pact ≥ 8: beat a boss with little damage (Blade ≤ 45, Bow ≤ 10, Staff ≤ 15 in the fight): does the toast "Feat: clean kill" appear and the cell light on Pact → Goals → Feats?
 - [ ] Are the caps fair per weapon? (`logsum.py` shows `featNear` with the damage when you miss by up to 50%.)

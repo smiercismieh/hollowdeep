@@ -2,6 +2,11 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.51 (Codex in English (night branch))
+- Maciej's decision 2026-10-15 (everything in the repo in English): the Codex texts are translated: `src/wiki/wiki_text.js` (every foe's role, behaviour, counter and attack texts, the CONFIG key notes; all `{key}` placeholders kept), `src/wiki/wiki.js` (headings, ledes, tables, pose-sheet labels, inspector, hints; booleans show yes / no; the filmstrip file is `hollowdeep-<type>-frames.png`), `src/wiki/_head.html` (`lang="en"`, navigation).
+- Attack names that have no in-game string were translated literally (Rend, Root reply, Slam march, Bolt ring, Dying exhaust, Furnace breath); Maciej may rename them.
+- The game itself is unchanged (only VERSION): the Pact 0 replay against 0.97.48 passes.
+
 ## 0.97.50 (Feats per weapon, mastery line (decision 009, first step, no power; night branch))
 - Council decision 009 (`docs/decisions/009-after-pact-8.md`): weapon levelling as XP / stats rejected 7 of 7 (grind, flattens the Pact ladder); first build = per-weapon feats and a mastery line with no power, also as the test of whether Pact 9–12 resists (#104).
 - `CONFIG.feats` (07d, 01): **clean kill** per boss = a boss beaten at Pact ≥ `minPact` (8) taking ≤ `clean[weapon]` damage in its room (Blade 45, Bow 10, Staff 15; guessed); **swift** = a win at Pact ≥ 8 under `swift` (900 s); a miss within `nearFrac` is logged (`ev.featNear:<id>`), a lit feat logs `ev.feat:<id>` and shows a toast.

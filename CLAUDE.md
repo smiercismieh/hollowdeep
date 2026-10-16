@@ -10,7 +10,7 @@ Hades, Dark Souls or other games.
 - Talk in **Polish**. Everything inside the game, plus code identifiers and comments, is in **English**.
 - **Maciej's decision 2026-10-15: everything in the repo is in English** (docs, decisions, briefs, night reports and patchnotes too;
   the Polish patchnotes rule from 0.83 is revoked). Conversation with Maciej stays in Polish. Kept in Polish as an archive:
-  patchnotes up to v0.97.47, decisions and briefs 001–006, `docs/night/REPORT.md`, and the Codex texts in `src/wiki/wiki_text.js` until translated.
+  patchnotes up to v0.97.47, decisions and briefs 001–006, `docs/night/REPORT.md`. The Codex (`src/wiki/`) is English since 0.97.51.
 - Be critical and honest. Point out flawed assumptions, including his. Say what was and
   was not tested (headless Chromium only, no audio, no real GPU).
 - Don't draw conclusions about his play style from one data point. Bot results are

@@ -2,7 +2,7 @@
 // WIKI — the Hollowdeep Codex (dist/hollowdeep-wiki.html). A dev tool built from the SAME
 // game code: stats come from CONFIG, art from the real draw functions, the live inspector runs
 // the real simulation. Nothing here is saved: Save and RunLog writes are stubbed out below.
-// UI text is Polish (it's a tool for Maciej); game names stay English.
+// UI text is English (Maciej, 2026-10-15: everything in the repo is in English).
 // =====================================================================================
 const Wiki = (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -12,7 +12,7 @@ const Wiki = (() => {
   const BOSS_ORDER = ['warden', 'kiln', 'thorn', 'king'];
   const HOME = { husk: 0, bonecaller: 0, brute: 0, elite: 0, swarmer: 0, hexer: 0, thrall: 1, flarecaster: 1, bulwark: 1, stoker: 1, sporecap: 2, lasher: 2, stalker: 2, thornroot: 2, broodpod: 2, thornpetal: 2, oathknight: 3, lancer: 3, adept: 3, champion: 3, king: 3, warden: 0, kiln: 1, thorn: 2 };
   const ELITE_OF = { elite: 'brute', champion: 'oathknight' };   // the champion: the court's duel (chamber 3)   // the elite rolls in elite chambers, not from typeWeights
-  const SUMMONED = { stoker: ['kiln', 'faza 2'], thornroot: ['thorn', 'faza 1'], broodpod: ['thorn', 'faza 2'], thornpetal: ['thorn', 'faza 3'] };   // foes / parts only a boss brings in (0.97.02, 0.97.04)
+  const SUMMONED = { stoker: ['kiln', 'phase 2'], thornroot: ['thorn', 'phase 1'], broodpod: ['thorn', 'phase 2'], thornpetal: ['thorn', 'phase 3'] };   // foes / parts only a boss brings in (0.97.02, 0.97.04)
   const CRYPT_FOES = ['husk', 'bonecaller', 'brute', 'elite', 'swarmer', 'hexer'];
 
   // ---- isolation: the codex never touches the player's save or run log ---------------------
@@ -25,7 +25,7 @@ const Wiki = (() => {
   }
 
   // ---- number formatting -------------------------------------------------------------------
-  const fmtN = v => typeof v === 'boolean' ? (v ? 'tak' : 'nie') : Number.isFinite(v) ? (Number.isInteger(v) ? String(v) : String(+v.toFixed(3))) : String(v);
+  const fmtN = v => typeof v === 'boolean' ? (v ? 'yes' : 'no') : Number.isFinite(v) ? (Number.isInteger(v) ? String(v) : String(+v.toFixed(3))) : String(v);
   const pctS = v => Math.round(v * 100) + '%';
   function fmtVal(v, percent) {
     const one = x => (percent && typeof x === 'number') ? pctS(x) : fmtN(x);
@@ -124,36 +124,36 @@ const Wiki = (() => {
   const FRONT_VIEW = { kiln: 1, thorn: 1 };   // stationary bosses face the camera in the side-view set
   function biomeChips(type) {
     if (!CRYPT_FOES.includes(type)) return '';
-    return `<div class="chips" role="group" aria-label="Wariant biomu">${CONFIG.biomes.map((b, i) =>
+    return `<div class="chips" role="group" aria-label="Biome variant">${CONFIG.biomes.map((b, i) =>
       `<button class="chip" data-act="variant" data-type="${type}" data-biome="${i}" aria-pressed="${i === 0}">${esc(b.short)}</button>`).join('')}</div>`;
   }
   function sideBox(type) {
     return `<div class="side">
-      <div class="thumb"><canvas data-thumb="${type}" data-biome="${HOME[type] || 0}" aria-label="Wygląd: ${esc(type)}"></canvas></div>
+      <div class="thumb"><canvas data-thumb="${type}" data-biome="${HOME[type] || 0}" aria-label="Look: ${esc(type)}"></canvas></div>
       ${biomeChips(type)}
-      <button class="live" data-act="inspect" data-type="${type}">Podgląd na żywo</button>
+      <button class="live" data-act="inspect" data-type="${type}">Live preview</button>
     </div>`;
   }
   function statTable(type, cfg, apps) {
     const rows = apps.map(a => {
       const b = a.b, hp = Math.round(cfg.hp * b.enemyHpMult);
-      const where = a.boss ? 'boss biomu' : a.summon ? `przywołuje go ${ENEMY_DEFS[SUMMONED[type][0]].name} (${SUMMONED[type][1]})` : `${a.elite ? 'komnaty elitarne ' + b.eliteChambers.join(', ') : 'od komnaty ' + a.unlock + ', waga ' + fmtN(a.w) + ' (' + pctS(a.share) + ' wag)'}`;
+      const where = a.boss ? 'biome boss' : a.summon ? `summoned by ${ENEMY_DEFS[SUMMONED[type][0]].name} (${SUMMONED[type][1]})` : `${a.elite ? 'elite rooms ' + b.eliteChambers.join(', ') : 'from room ' + a.unlock + ', weight ' + fmtN(a.w) + ' (' + pctS(a.share) + ' of weights)'}`;
       const name = CRYPT_FOES.includes(type) && FOE_VARIANTS[b.id] && FOE_VARIANTS[b.id][type] ? FOE_VARIANTS[b.id][type].name : ENEMY_DEFS[type].name;
       return `<tr><td>${esc(b.short)}</td><td>${esc(name)}</td><td class="n">${hp}</td><td class="n">×${fmtN(b.enemyDmgMult)}</td><td class="g">${where}</td></tr>`;
     }).join('');
-    return `<div class="tbl-wrap"><table><thead><tr><th>Biom</th><th>Nazwa</th><th class="n">HP</th><th class="n">Obrażenia</th><th>Występowanie</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="tbl-wrap"><table><thead><tr><th>Biome</th><th>Name</th><th class="n">HP</th><th class="n">Damage</th><th>Where it appears</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   function rawTable(cfg) {
     const rows = flatten(cfg).map(([k, v]) => {
       const leaf = k.split('.').pop(), gl = WIKI_KEYS[k] || WIKI_KEYS[leaf] || '';
       return `<tr><td class="num">${esc(k)}</td><td class="n">${esc(fmtVal(v))}</td><td class="g">${esc(gl)}</td></tr>`;
     }).join('');
-    return `<details><summary>Wszystkie parametry z CONFIG</summary><div class="tbl-wrap"><table><tbody>${rows}</tbody></table></div></details>`;
+    return `<details><summary>All parameters from CONFIG</summary><div class="tbl-wrap"><table><tbody>${rows}</tbody></table></div></details>`;
   }
   function creatureEntry(type) {
     const def = ENEMY_DEFS[type], cfg = def.cfg, T = WIKI_FOES[type], apps = appearances(type);
-    const tags = [def.boss ? 'boss' : (cfg.ranged ? 'dystansowy' : 'wręcz'), `r=${cfg.radius} px`, `prędkość ${fmtN(cfg.speed || 0)}`,
-      cfg.cost !== undefined ? `koszt ${fmtN(cfg.cost)}` : null, `Embery ${fmtN(cfg.embers)}`, artScale(type) !== 1 ? `skala grafiki ×${artScale(type)}` : null].filter(Boolean);
+    const tags = [def.boss ? 'boss' : (cfg.ranged ? 'ranged' : 'melee'), `r=${cfg.radius} px`, `speed ${fmtN(cfg.speed || 0)}`,
+      cfg.cost !== undefined ? `cost ${fmtN(cfg.cost)}` : null, `Embers ${fmtN(cfg.embers)}`, artScale(type) !== 1 ? `art scale ×${artScale(type)}` : null].filter(Boolean);
     const atk = T.attacks.map(a => `<li><div><b>${esc(a.name)}</b>${a.phases ? `<div class="ph">${[1, 2, 3].map(n => `<span class="${a.phases.includes(n) ? 'on' : ''}">F${n}</span>`).join('')}</div>` : ''}</div><div>${fill(a.text, cfg)}</div></li>`).join('');
     return `<article class="entry" id="c-${type}">
       ${sideBox(type)}
@@ -161,24 +161,24 @@ const Wiki = (() => {
         <div class="head-row"><h3>${esc(def.name)}</h3><span class="tag">${esc(T.role)}</span></div>
         <p class="flavor">${esc(def.flavor || '')}</p>
         <div style="margin-top:8px">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-        <h4>Zachowanie</h4><p>${fill(T.behavior, cfg)}</p>
-        <h4>${def.boss ? 'Moveset' : 'Ataki'}</h4><ul class="attacks">${atk}</ul>
-        <h4>Jak walczyć</h4><p>${fill(T.counter, cfg)}</p>
-        <h4>Gdzie i ile</h4>${statTable(type, cfg, apps)}
+        <h4>Behavior</h4><p>${fill(T.behavior, cfg)}</p>
+        <h4>${def.boss ? 'Moveset' : 'Attacks'}</h4><ul class="attacks">${atk}</ul>
+        <h4>How to fight it</h4><p>${fill(T.counter, cfg)}</p>
+        <h4>Where and how much</h4>${statTable(type, cfg, apps)}
         ${rawTable(cfg)}
       </div></article>`;
   }
 
   function sectionFoes() {
     const groups = CONFIG.biomes.map((b, i) => ({ b, list: FOE_ORDER.filter(t => HOME[t] === i) }));
-    return `<section id="foes"><h2>Przeciwnicy</h2>
-      <p class="lede">${FOE_ORDER.length} typów, pogrupowane według biomu pochodzenia. Liczby pochodzą prosto z CONFIG (HP w tabeli już z mnożnikiem biomu, obrażenia w opisach bez mnożnika). Miniatury są dopasowane do ramki (prawdziwe proporcje: sekcja „Skala i wygląd”). „Podgląd na żywo” uruchamia prawdziwą symulację z zoomem i zwolnieniem.</p>
+    return `<section id="foes"><h2>Foes</h2>
+      <p class="lede">${FOE_ORDER.length} types, grouped by home biome. The numbers come straight from CONFIG (HP in the table already includes the biome multiplier, damage in the descriptions does not). Thumbnails are fitted to the frame (true proportions: the "Scale and looks" section). "Live preview" runs the real simulation with zoom and slow motion.</p>
       ${groups.map(g => `<div class="group-h">${esc(g.b.name)}</div><div class="entries">${g.list.map(creatureEntry).join('')}</div>`).join('')}
     </section>`;
   }
   function sectionBosses() {
-    return `<section id="bosses"><h2>Bossowie</h2>
-      <p class="lede">Moveset z fazami, w których atak może paść. W podglądzie na żywo możesz wybrać fazę i wymusić konkretny atak.</p>
+    return `<section id="bosses"><h2>Bosses</h2>
+      <p class="lede">Moveset with the phases in which each attack can come. In the live preview you can pick a phase and force a specific attack.</p>
       <div class="entries">${BOSS_ORDER.map(creatureEntry).join('')}</div></section>`;
   }
 
@@ -187,86 +187,86 @@ const Wiki = (() => {
   // duration: CONFIG key of the creature, a number of seconds, or 'walk' (one gait cycle, by age).
   const WB = () => CONFIG.boss, WK = () => CONFIG.kiln, WT = () => CONFIG.thorn;
   const POSE_SHEET = {
-    thrall: [['chase', 'walk', 'chód', e => { e.vx = 120; }], ['windup', 'windup', 'zamach'], ['lunge', 'lungeTime', 'wypad'], ['recover', 'recovery', 'odpoczynek']],
-    bulwark: [['advance', 'walk', 'marsz', e => { e.vx = 60; }], ['windup', 'windup', 'zamach tarczą'], ['bash', 'bashTime', 'uderzenie'], ['recover', 'recovery', 'po uderzeniu'], ['stagger', 'breakStun', 'rozbita garda', e => { e.guardDown = 2; }]],
-    sporecap: [['walk', 'walk', 'chód', e => { e.vx = 40; }], ['swell', 'swell', 'nabrzmiewanie'], ['recover', 'recovery', 'po wybuchu'], ['stagger', 'staggerTime', 'przerwany']],
-    lasher: [['idle', 'walk', 'czeka'], ['aim', 'aimTime', 'celowanie', e => { e.aimDir = 0.2; }], ['lash', 0.25, 'smagnięcie', (e, u) => { e.aimDir = 0.2; e.vine = 270 * Math.min(1, u * 1.3); }], ['retract', 'retract', 'zwijanie', (e, u) => { e.aimDir = 0.2; e.vineFrom = 270; e.vine = 270 * (1 - u); }], ['bite_w', 'biteWindup', 'zamach na ugryzienie'], ['bite_r', 'biteRecovery', 'ugryzienie'], ['stagger', 'staggerTime', 'przerwany']],
-    king: [['idle', 'walk', 'krok', e => { e.vx = 90; }], ['intro', () => CONFIG.king.introTime, 'wejście (wstaje z kolana)'],
-      ['combo_w', () => CONFIG.king.combo.windups[0], 'seria: zamach', e => { e.cut = 0; e.cuts = 3; }], ['combo', () => CONFIG.king.combo.active, 'seria: cięcie', e => { e.cut = 0; e.cuts = 3; }],
-      ['combo_w', () => CONFIG.king.combo.windups[1], 'seria: zamach 2', e => { e.cut = 1; e.cuts = 3; }], ['combo', () => CONFIG.king.combo.active, 'seria: cięcie 2', e => { e.cut = 1; e.cuts = 3; }],
-      ['combo_w', () => CONFIG.king.combo.windups[2], 'finał z góry: zamach', e => { e.cut = 3; e.cuts = 4; e.phase = 2; }], ['combo', () => CONFIG.king.combo.active, 'finał z góry', e => { e.cut = 3; e.cuts = 4; e.phase = 2; }],
-      ['guard', () => CONFIG.king.guard.raise + CONFIG.king.guard.time[0], 'garda'], ['riposte_w', () => CONFIG.king.guard.riposteWindup, 'riposta: zamach'], ['riposte', () => CONFIG.king.guard.riposteTime, 'riposta'],
-      ['lunge_w', () => CONFIG.king.lunge.windup, 'wypad: zamach'], ['lunge', () => CONFIG.king.lunge.time, 'wypad'], ['spin_w', () => CONFIG.king.lunge.spinWindup, 'obrót po wypadzie'],
-      ['backstep', () => CONFIG.king.backstep.time, 'odskok'], ['sunwave_w', () => CONFIG.king.sunwave.windup, 'fale światła'], ['pillars_w', () => CONFIG.king.pillars.windup, 'filary światła'],
-      ['crescent_w', () => CONFIG.king.crescents.windup, 'sierpy księżyca', e => { e.phase = 3; }], ['rend_w', () => CONFIG.king.rend.windup, 'rozdarcie: zamach', e => { e.phase = 3; e.rendX = e.x; e.rendY = e.y; e.rendA = 0.7; }],
-      ['recover', () => CONFIG.king.rend.recovery, 'wyczerpany po rozdarciu', e => { e.spent = true; e.recT = CONFIG.king.rend.recovery; e.phase = 3; }],
-      ['stagger', () => CONFIG.king.guard.breakStun, 'rozbita garda'], ['transition', () => CONFIG.king.phaseTransition, 'zmiana fazy (zaćmienie)', e => { e.phase = 3; }]],
-    oathknight: [['stalk', 'walk', 'krok', e => { e.vx = 80; }], ['cut_w', () => CONFIG.enemies.oathknight.cuts[0].windup, 'cięcie 1: zamach', e => { e.cut = 0; }], ['cut', () => CONFIG.enemies.oathknight.cuts[0].active, 'cięcie 1', e => { e.cut = 0; }],
-      ['cut_w', () => CONFIG.enemies.oathknight.cuts[1].windup, 'cięcie 2: zamach', e => { e.cut = 1; }], ['cut', () => CONFIG.enemies.oathknight.cuts[1].active, 'cięcie 2', e => { e.cut = 1; }], ['recover', 'recovery', 'odpoczynek'],
-      ['guard', () => CONFIG.enemies.oathknight.guardRaise + CONFIG.enemies.oathknight.guardTime, 'garda'], ['riposte_w', 'riposteWindup', 'riposta: zamach'], ['riposte', 'riposteTime', 'riposta'], ['stagger', 'breakStun', 'rozbita garda', e => { e.stunT = e.def.cfg.breakStun; }]],
-    champion: [['stalk', 'walk', 'krok', e => { e.vx = 80; }], ['cut_w', () => CONFIG.enemies.champion.cuts[0].windup, 'cięcie 1: zamach', e => { e.cut = 0; }], ['cut', () => CONFIG.enemies.champion.cuts[0].active, 'cięcie 1', e => { e.cut = 0; }],
-      ['cut_w', () => CONFIG.enemies.champion.cuts[2].windup, 'z góry: zamach', e => { e.cut = 2; }], ['cut', () => CONFIG.enemies.champion.cuts[2].active, 'z góry', e => { e.cut = 2; }], ['guard', () => CONFIG.enemies.champion.guardRaise + CONFIG.enemies.champion.guardTime, 'garda'],
-      ['riposte_w', 'riposteWindup', 'riposta: zamach'], ['lunge_w', () => CONFIG.enemies.champion.lunge.windup, 'wypad: zamach'], ['lunge', () => CONFIG.enemies.champion.lunge.time, 'wypad'], ['flare_w', () => CONFIG.enemies.champion.flare.windup, 'rozbłysk słońca'], ['stagger', 'breakStun', 'rozbita garda', e => { e.stunT = e.def.cfg.breakStun; }]],
-    lancer: [['move', 'walk', 'krok', e => { e.vx = 90; }], ['aim', 'aimTime', 'celowanie', e => { e.dir = 0.25; }], ['thrust', 'thrustTime', 'pchnięcie', e => { e.dir = 0.25; }], ['exposed', 'exposedTime', 'odsłonięty'], ['sweep_w', 'sweepWindup', 'zamach drzewcem'], ['sweep_r', 'sweepRecovery', 'po zamachu']],
-    adept: [['move', 'walk', 'szybowanie', e => { e.vx = 70; }], ['aim', 'castTime', 'rzut sierpem'], ['recover', 0.45, 'po rzucie'], ['stagger', 'staggerTime', 'przerwany']],
-    husk: [['chase', 'walk', 'chód'], ['windup', 'windup', 'zamach'], ['lunge', 'lungeTime', 'wypad'], ['recover', 'recovery', 'odpoczynek']],
-    stalker: [['prowl', 'walk', 'skradanie'], ['reveal', 'revealTime', 'ujawnienie'], ['pounce', 'pounceTime', 'skok'], ['exposed', 'exposedTime', 'odsłonięty']],
-    bonecaller: [['move', 'walk', 'chód', e => { e.vx = 60; }], ['aim', 'aimTime', 'celowanie', e => { e.aimDir = 0.3; }], ['aim', 'aimTime', 'celowanie w dół', e => { e.aimDir = 1.0; }], ['recover', 'recover', 'po strzale'], ['stagger', 'staggerTime', 'trafiony w celowaniu']],
-    swarmer: [['chase', 'walk', 'bieg'], ['crouch', 'crouch', 'przysiad'], ['pounce', 'pounceTime', 'skok'], ['recover', 'recovery', 'lądowanie']],
-    hexer: [['move', 'walk', 'zawis'], ['move', 'walk', 'lot', e => { e.vx = e.def.cfg.speed; }], ['summon', 'summonChannel', 'przywołanie'], ['cast', 'hazardCast', 'klątwa'], ['stagger', 'staggerTime', 'przerwany']],
-    brute: [['chase', 'walk', 'chód'], ['windup', 'windup', 'uderzenie: zamach'], ['recover', 'recovery', 'uderzenie: po ciosie']],
-    elite: [['chase', 'walk', 'chód'], ['windup', 'windup', 'uderzenie: zamach'], ['recover', 'recovery', 'uderzenie: po ciosie']],
-    flarecaster: [['move', 'walk', 'chód'], ['cast', 'castTime', 'rzut'], ['recover', 0.4, 'po rzucie'], ['stagger', 'staggerTime', 'trafiony w rzucie']],
+    thrall: [['chase', 'walk', 'walk', e => { e.vx = 120; }], ['windup', 'windup', 'windup'], ['lunge', 'lungeTime', 'lunge'], ['recover', 'recovery', 'recovery']],
+    bulwark: [['advance', 'walk', 'advance', e => { e.vx = 60; }], ['windup', 'windup', 'shield windup'], ['bash', 'bashTime', 'bash'], ['recover', 'recovery', 'after bash'], ['stagger', 'breakStun', 'guard broken', e => { e.guardDown = 2; }]],
+    sporecap: [['walk', 'walk', 'walk', e => { e.vx = 40; }], ['swell', 'swell', 'swelling'], ['recover', 'recovery', 'after burst'], ['stagger', 'staggerTime', 'interrupted']],
+    lasher: [['idle', 'walk', 'waiting'], ['aim', 'aimTime', 'aiming', e => { e.aimDir = 0.2; }], ['lash', 0.25, 'lash', (e, u) => { e.aimDir = 0.2; e.vine = 270 * Math.min(1, u * 1.3); }], ['retract', 'retract', 'retracting', (e, u) => { e.aimDir = 0.2; e.vineFrom = 270; e.vine = 270 * (1 - u); }], ['bite_w', 'biteWindup', 'bite windup'], ['bite_r', 'biteRecovery', 'bite'], ['stagger', 'staggerTime', 'interrupted']],
+    king: [['idle', 'walk', 'step', e => { e.vx = 90; }], ['intro', () => CONFIG.king.introTime, 'intro (rises from one knee)'],
+      ['combo_w', () => CONFIG.king.combo.windups[0], 'combo: windup', e => { e.cut = 0; e.cuts = 3; }], ['combo', () => CONFIG.king.combo.active, 'combo: cut', e => { e.cut = 0; e.cuts = 3; }],
+      ['combo_w', () => CONFIG.king.combo.windups[1], 'combo: windup 2', e => { e.cut = 1; e.cuts = 3; }], ['combo', () => CONFIG.king.combo.active, 'combo: cut 2', e => { e.cut = 1; e.cuts = 3; }],
+      ['combo_w', () => CONFIG.king.combo.windups[2], 'overhead finisher: windup', e => { e.cut = 3; e.cuts = 4; e.phase = 2; }], ['combo', () => CONFIG.king.combo.active, 'overhead finisher', e => { e.cut = 3; e.cuts = 4; e.phase = 2; }],
+      ['guard', () => CONFIG.king.guard.raise + CONFIG.king.guard.time[0], 'guard'], ['riposte_w', () => CONFIG.king.guard.riposteWindup, 'riposte: windup'], ['riposte', () => CONFIG.king.guard.riposteTime, 'riposte'],
+      ['lunge_w', () => CONFIG.king.lunge.windup, 'lunge: windup'], ['lunge', () => CONFIG.king.lunge.time, 'lunge'], ['spin_w', () => CONFIG.king.lunge.spinWindup, 'spin after lunge'],
+      ['backstep', () => CONFIG.king.backstep.time, 'backstep'], ['sunwave_w', () => CONFIG.king.sunwave.windup, 'light waves'], ['pillars_w', () => CONFIG.king.pillars.windup, 'light pillars'],
+      ['crescent_w', () => CONFIG.king.crescents.windup, 'moon crescents', e => { e.phase = 3; }], ['rend_w', () => CONFIG.king.rend.windup, 'rend: windup', e => { e.phase = 3; e.rendX = e.x; e.rendY = e.y; e.rendA = 0.7; }],
+      ['recover', () => CONFIG.king.rend.recovery, 'spent after rend', e => { e.spent = true; e.recT = CONFIG.king.rend.recovery; e.phase = 3; }],
+      ['stagger', () => CONFIG.king.guard.breakStun, 'guard broken'], ['transition', () => CONFIG.king.phaseTransition, 'phase change (eclipse)', e => { e.phase = 3; }]],
+    oathknight: [['stalk', 'walk', 'step', e => { e.vx = 80; }], ['cut_w', () => CONFIG.enemies.oathknight.cuts[0].windup, 'cut 1: windup', e => { e.cut = 0; }], ['cut', () => CONFIG.enemies.oathknight.cuts[0].active, 'cut 1', e => { e.cut = 0; }],
+      ['cut_w', () => CONFIG.enemies.oathknight.cuts[1].windup, 'cut 2: windup', e => { e.cut = 1; }], ['cut', () => CONFIG.enemies.oathknight.cuts[1].active, 'cut 2', e => { e.cut = 1; }], ['recover', 'recovery', 'recovery'],
+      ['guard', () => CONFIG.enemies.oathknight.guardRaise + CONFIG.enemies.oathknight.guardTime, 'guard'], ['riposte_w', 'riposteWindup', 'riposte: windup'], ['riposte', 'riposteTime', 'riposte'], ['stagger', 'breakStun', 'guard broken', e => { e.stunT = e.def.cfg.breakStun; }]],
+    champion: [['stalk', 'walk', 'step', e => { e.vx = 80; }], ['cut_w', () => CONFIG.enemies.champion.cuts[0].windup, 'cut 1: windup', e => { e.cut = 0; }], ['cut', () => CONFIG.enemies.champion.cuts[0].active, 'cut 1', e => { e.cut = 0; }],
+      ['cut_w', () => CONFIG.enemies.champion.cuts[2].windup, 'overhead: windup', e => { e.cut = 2; }], ['cut', () => CONFIG.enemies.champion.cuts[2].active, 'overhead', e => { e.cut = 2; }], ['guard', () => CONFIG.enemies.champion.guardRaise + CONFIG.enemies.champion.guardTime, 'guard'],
+      ['riposte_w', 'riposteWindup', 'riposte: windup'], ['lunge_w', () => CONFIG.enemies.champion.lunge.windup, 'lunge: windup'], ['lunge', () => CONFIG.enemies.champion.lunge.time, 'lunge'], ['flare_w', () => CONFIG.enemies.champion.flare.windup, 'sun flare'], ['stagger', 'breakStun', 'guard broken', e => { e.stunT = e.def.cfg.breakStun; }]],
+    lancer: [['move', 'walk', 'step', e => { e.vx = 90; }], ['aim', 'aimTime', 'aiming', e => { e.dir = 0.25; }], ['thrust', 'thrustTime', 'thrust', e => { e.dir = 0.25; }], ['exposed', 'exposedTime', 'exposed'], ['sweep_w', 'sweepWindup', 'shaft sweep: windup'], ['sweep_r', 'sweepRecovery', 'after sweep']],
+    adept: [['move', 'walk', 'gliding', e => { e.vx = 70; }], ['aim', 'castTime', 'sickle throw'], ['recover', 0.45, 'after throw'], ['stagger', 'staggerTime', 'interrupted']],
+    husk: [['chase', 'walk', 'walk'], ['windup', 'windup', 'windup'], ['lunge', 'lungeTime', 'lunge'], ['recover', 'recovery', 'recovery']],
+    stalker: [['prowl', 'walk', 'prowling'], ['reveal', 'revealTime', 'reveal'], ['pounce', 'pounceTime', 'pounce'], ['exposed', 'exposedTime', 'exposed']],
+    bonecaller: [['move', 'walk', 'walk', e => { e.vx = 60; }], ['aim', 'aimTime', 'aiming', e => { e.aimDir = 0.3; }], ['aim', 'aimTime', 'aiming down', e => { e.aimDir = 1.0; }], ['recover', 'recover', 'after shot'], ['stagger', 'staggerTime', 'hit while aiming']],
+    swarmer: [['chase', 'walk', 'run'], ['crouch', 'crouch', 'crouch'], ['pounce', 'pounceTime', 'pounce'], ['recover', 'recovery', 'landing']],
+    hexer: [['move', 'walk', 'hover'], ['move', 'walk', 'flight', e => { e.vx = e.def.cfg.speed; }], ['summon', 'summonChannel', 'summon'], ['cast', 'hazardCast', 'curse'], ['stagger', 'staggerTime', 'interrupted']],
+    brute: [['chase', 'walk', 'walk'], ['windup', 'windup', 'smash: windup'], ['recover', 'recovery', 'smash: recovery']],
+    elite: [['chase', 'walk', 'walk'], ['windup', 'windup', 'smash: windup'], ['recover', 'recovery', 'smash: recovery']],
+    flarecaster: [['move', 'walk', 'walk'], ['cast', 'castTime', 'throw'], ['recover', 0.4, 'after throw'], ['stagger', 'staggerTime', 'hit while throwing']],
     warden: [
-      ['idle', 'walk', 'chód'], ['intro', 'introTime', 'wejście'],
-      ['sweep_w', () => WB().sweep.windup, 'zamach: przygotowanie'], ['sweep_a', () => WB().sweep.active, 'zamach: cios'],
-      ['recover', () => WB().sweep.recovery, 'zamach: powrót', e => { e.lastAtk = 'sweep'; e.recoverT = WB().sweep.recovery; }],
-      ['sweep_w', () => WB().sweep.windup * 0.6, 'zamach powrotny: przygotowanie', e => { e.backswing = true; }],
-      ['sweep_a', () => WB().sweep.active, 'zamach powrotny: cios', e => { e.backswing = true; }],
-      ['stomp_w', () => WB().stomp.windup, 'tupnięcie'], ['recover', () => WB().stomp.recovery, 'tupnięcie: powrót', e => { e.lastAtk = 'stomp'; e.recoverT = WB().stomp.recovery; }],
-      ['charge_w', () => WB().charge.windup, 'szarża: przygotowanie'], ['charge', 'walk', 'szarża'], ['stun', () => WB().charge.stun, 'ogłuszenie'],
-      ['burst_w', () => WB().burst.windup, 'pierścień: przygotowanie'], ['burst_f', () => WB().burst.ringGap * 2, 'pierścień: wybuch', e => { e.ringsLeft = 0; }],
-      ['slams_w', () => WB().slams.windup, 'marsz uderzeń: przygotowanie'], ['slams_a', () => WB().slams.delay + WB().slams.interval * (WB().slams.count - 1) + 0.2, 'marsz uderzeń', e => { e.slamDur = 9; }],
-      ['summon', () => WB().summon.channel, 'przywołanie'], ['leap_c', () => WB().leap.crouch, 'skok: przysiad'],
-      ['leap_air', () => WB().leap.air, 'skok: lot', (e, u) => { e.airH = Math.sin(Math.PI * u) * 150; }],
-      ['recover', () => WB().leap.recovery, 'skok: lądowanie', e => { e.lastAtk = 'leap'; e.recoverT = WB().leap.recovery; }],
-      ['transition', 'phaseTransition', 'zmiana fazy'],
+      ['idle', 'walk', 'walk'], ['intro', 'introTime', 'intro'],
+      ['sweep_w', () => WB().sweep.windup, 'sweep: windup'], ['sweep_a', () => WB().sweep.active, 'sweep: strike'],
+      ['recover', () => WB().sweep.recovery, 'sweep: recovery', e => { e.lastAtk = 'sweep'; e.recoverT = WB().sweep.recovery; }],
+      ['sweep_w', () => WB().sweep.windup * 0.6, 'backswing: windup', e => { e.backswing = true; }],
+      ['sweep_a', () => WB().sweep.active, 'backswing: strike', e => { e.backswing = true; }],
+      ['stomp_w', () => WB().stomp.windup, 'stomp'], ['recover', () => WB().stomp.recovery, 'stomp: recovery', e => { e.lastAtk = 'stomp'; e.recoverT = WB().stomp.recovery; }],
+      ['charge_w', () => WB().charge.windup, 'charge: windup'], ['charge', 'walk', 'charge'], ['stun', () => WB().charge.stun, 'stunned'],
+      ['burst_w', () => WB().burst.windup, 'ring: windup'], ['burst_f', () => WB().burst.ringGap * 2, 'ring: burst', e => { e.ringsLeft = 0; }],
+      ['slams_w', () => WB().slams.windup, 'slam march: windup'], ['slams_a', () => WB().slams.delay + WB().slams.interval * (WB().slams.count - 1) + 0.2, 'slam march', e => { e.slamDur = 9; }],
+      ['summon', () => WB().summon.channel, 'summon'], ['leap_c', () => WB().leap.crouch, 'leap: crouch'],
+      ['leap_air', () => WB().leap.air, 'leap: air', (e, u) => { e.airH = Math.sin(Math.PI * u) * 150; }],
+      ['recover', () => WB().leap.recovery, 'leap: landing', e => { e.lastAtk = 'leap'; e.recoverT = WB().leap.recovery; }],
+      ['transition', 'phaseTransition', 'phase change'],
     ],
     kiln: [
-      ['idle', 'walk', 'spoczynek'], ['idle', 'walk', 'chód (F2+)', e => { e.vx = 60; e.phase = 2; }], ['intro', 'introTime', 'wejście'],
-      ['breath_w', () => WK().breath.windup, 'dech: przygotowanie', e => { e.bA = 0.4; }], ['breath', () => WK().breath.active, 'dech pieca', (e, u) => { e.bA = 0.4 + u; }],
-      ['exhaust_w', () => WK().exhaust.windup, 'wydech (do tyłu)'],
-      ['beams_w', () => WK().beams.windup, 'promienie: przygotowanie'], ['beams_a', () => WK().beams.active, 'promienie'],
-      ['slam_w', () => WK().slam.windup, 'kowadło: zamach'], ['slam_a', () => WK().slam.recovery, 'kowadło: uderzenie'],
-      ['overheat_w', () => WK().overheat.windup, 'przeciążenie: zawory', e => { e.pressure = 100; }], ['overheat', () => WK().overheat.time, 'przeciążenie: otwarty rdzeń'],
-      ['flood_c', 0.6, 'zalanie lawą'], ['rain_w', () => WK().rain.windup + WK().rain.interval * 6, 'deszcz żaru'],
-      ['vent_w', () => WK().vent.windup, 'wybuch z wentyli'], ['summon', 0.8, 'wezwanie Palaczy'], ['transition', 'phaseTransition', 'zmiana fazy'],
+      ['idle', 'walk', 'rest'], ['idle', 'walk', 'walk (F2+)', e => { e.vx = 60; e.phase = 2; }], ['intro', 'introTime', 'intro'],
+      ['breath_w', () => WK().breath.windup, 'breath: windup', e => { e.bA = 0.4; }], ['breath', () => WK().breath.active, 'furnace breath', (e, u) => { e.bA = 0.4 + u; }],
+      ['exhaust_w', () => WK().exhaust.windup, 'exhaust (backwards)'],
+      ['beams_w', () => WK().beams.windup, 'beams: windup'], ['beams_a', () => WK().beams.active, 'beams'],
+      ['slam_w', () => WK().slam.windup, 'anvil: windup'], ['slam_a', () => WK().slam.recovery, 'anvil: slam'],
+      ['overheat_w', () => WK().overheat.windup, 'overheat: valves', e => { e.pressure = 100; }], ['overheat', () => WK().overheat.time, 'overheat: open core'],
+      ['flood_c', 0.6, 'lava flood'], ['rain_w', () => WK().rain.windup + WK().rain.interval * 6, 'ember rain'],
+      ['vent_w', () => WK().vent.windup, 'vent blast'], ['summon', 0.8, 'summoning Stokers'], ['transition', 'phaseTransition', 'phase change'],
     ],
-    stoker: [['run', 'walk', 'bieg do zaworów', e => { e.vx = 110; }], ['feed', () => WK().stokers.feed, 'odkręca zawór'], ['stagger', 'staggerTime', 'zatrzymany']],
+    stoker: [['run', 'walk', 'run to the valves', e => { e.vx = 110; }], ['feed', () => WK().stokers.feed, 'opens a valve'], ['stagger', 'staggerTime', 'stopped']],
     thorn: [
-      ['idle', 'walk', 'spoczynek'], ['idle', 'walk', 'chód na korzeniach (F2+)', e => { e.vx = 60; e.phase = 2; }], ['intro', 'introTime', 'wejście'],
-      ['roots_w', () => WT().roots.windup, 'korzenie: przygotowanie'], ['roots_a', () => WT().roots.active, 'korzenie'], ['ring_w', () => WT().ring.windup, 'pierścień cierni'],
-      ['seeds_w', () => WT().seeds.windup + WT().seeds.interval * 4, 'nasiona'], ['uproot', () => WT().anchors.uproot, 'wyrwana: upadek'],
-      ['uprooted', () => WT().anchors.uprootedTime, 'wyrwana (×2)'], ['reroot', () => WT().anchors.reroot, 'wrasta z powrotem'],
-      ['lash_w', () => WT().lash.windup, 'bicz: zamach', e => { e.lashA = 0.2; e.phase = 2; }], ['lash', () => WT().lash.active, 'bicz: smagnięcie', e => { e.lashA = 0.2; e.phase = 2; }],
-      ['recover', () => WT().lash.recovery, 'bicz: powrót', e => { e.lashA = 0.2; e.lastAtk = 'lash'; e.recoverT = WT().lash.recovery; e.phase = 2; }],
-      ['pods_w', () => WT().pods.windup + 0.44, 'strąki potomstwa', e => { e.phase = 2; }],
-      ['idle', () => WT().bloom.charge, 'Kwiat Serca: ładowanie', (e, u) => { e.phase = 3; e.charge = { t: u * WT().bloom.charge }; }],
-      ['burst', () => WT().bloom.burst, 'wybuch pyłku', e => { e.phase = 3; }], ['bared', () => WT().bloom.baredTime, 'serce odsłonięte (×1.5)', e => { e.phase = 3; }],
-      ['transition', 'phaseTransition', 'zmiana fazy'],
+      ['idle', 'walk', 'rest'], ['idle', 'walk', 'walk on roots (F2+)', e => { e.vx = 60; e.phase = 2; }], ['intro', 'introTime', 'intro'],
+      ['roots_w', () => WT().roots.windup, 'roots: windup'], ['roots_a', () => WT().roots.active, 'roots'], ['ring_w', () => WT().ring.windup, 'thorn ring'],
+      ['seeds_w', () => WT().seeds.windup + WT().seeds.interval * 4, 'seeds'], ['uproot', () => WT().anchors.uproot, 'uprooted: fall'],
+      ['uprooted', () => WT().anchors.uprootedTime, 'uprooted (×2)'], ['reroot', () => WT().anchors.reroot, 're-rooting'],
+      ['lash_w', () => WT().lash.windup, 'lash: windup', e => { e.lashA = 0.2; e.phase = 2; }], ['lash', () => WT().lash.active, 'lash: strike', e => { e.lashA = 0.2; e.phase = 2; }],
+      ['recover', () => WT().lash.recovery, 'lash: recovery', e => { e.lashA = 0.2; e.lastAtk = 'lash'; e.recoverT = WT().lash.recovery; e.phase = 2; }],
+      ['pods_w', () => WT().pods.windup + 0.44, 'brood pods', e => { e.phase = 2; }],
+      ['idle', () => WT().bloom.charge, 'Heart Bloom: charging', (e, u) => { e.phase = 3; e.charge = { t: u * WT().bloom.charge }; }],
+      ['burst', () => WT().bloom.burst, 'pollen burst', e => { e.phase = 3; }], ['bared', () => WT().bloom.baredTime, 'heart bared (×1.5)', e => { e.phase = 3; }],
+      ['transition', 'phaseTransition', 'phase change'],
     ],
-    thornroot: [['sprout', () => WT().anchors.sprout, 'kiełkuje'], ['live', 'walk', 'trzyma'], ['live', () => CONFIG.enemies.thornroot.reply.delay + CONFIG.enemies.thornroot.reply.windup + CONFIG.enemies.thornroot.reply.active, 'odpowiedź na cięcie', (e, u) => { const R = CONFIG.enemies.thornroot.reply; e.reply = { t: u * (R.delay + R.windup + R.active) }; }], ['live', 'walk', 'przecięty w połowie', e => { e.hp = e.maxHp * 0.45; }]],
-    broodpod: [['grow', 'grow', 'wzrost do wyklucia']],
-    thornpetal: [['live', 'walk', 'leży'], ['live', 'walk', 'nadcięty', e => { e.hp = e.maxHp * 0.4; }]],
+    thornroot: [['sprout', () => WT().anchors.sprout, 'sprouting'], ['live', 'walk', 'holding'], ['live', () => CONFIG.enemies.thornroot.reply.delay + CONFIG.enemies.thornroot.reply.windup + CONFIG.enemies.thornroot.reply.active, 'reply to a cut', (e, u) => { const R = CONFIG.enemies.thornroot.reply; e.reply = { t: u * (R.delay + R.windup + R.active) }; }], ['live', 'walk', 'cut halfway', e => { e.hp = e.maxHp * 0.45; }]],
+    broodpod: [['grow', 'grow', 'growing until it hatches']],
+    thornpetal: [['live', 'walk', 'lying'], ['live', 'walk', 'nicked', e => { e.hp = e.maxHp * 0.4; }]],
   };
   const PS = { zoom: 1.5 };
   function sectionPoses() {
     const types = Object.keys(POSE_SHEET).filter(t => PROFILE_ART[t]);
-    return `<section id="poses"><h2>Widok z boku: arkusz póz</h2>
-      <p class="lede">Każdy stan postaci z boku w 7 równych momentach (od początku do końca stanu). Pozy są liczone z czasu stanu, więc to dokładnie te klatki, które zobaczysz w grze. Ruch na żywo: przycisk przy postaci albo „Podgląd na żywo”.</p>
+    return `<section id="poses"><h2>Side view: pose sheet</h2>
+      <p class="lede">Every state of each creature from the side at 7 evenly spaced moments (from the start to the end of the state). Poses are computed from the state time, so these are exactly the frames you will see in the game. Live motion: the button next to the creature or "Live preview".</p>
       <div class="lineup-ctl"><span><label>Zoom</label><span class="chips">${[1, 1.5, 2, 3].map(z => `<button class="chip" data-act="ps-zoom" data-v="${z}" aria-pressed="${z === PS.zoom}">${z}×</button>`).join('')}</span></span>
-        <span><label>Postać</label><span class="chips">${types.map((t, i) => `<button class="chip" data-act="ps-type" data-v="${t}" aria-pressed="${i === 0}">${esc(ENEMY_DEFS[t].name)}</button>`).join('')}</span></span></div>
-      <div class="lineup"><canvas id="posesheet" aria-label="Arkusz póz"></canvas></div></section>`;
+        <span><label>Creature</label><span class="chips">${types.map((t, i) => `<button class="chip" data-act="ps-type" data-v="${t}" aria-pressed="${i === 0}">${esc(ENEMY_DEFS[t].name)}</button>`).join('')}</span></span></div>
+      <div class="lineup"><canvas id="posesheet" aria-label="Pose sheet"></canvas></div></section>`;
   }
   PS.type = null;
   function drawPoseSheet() {
@@ -302,20 +302,20 @@ const Wiki = (() => {
   // ---- scale / lineup ---------------------------------------------------------------------
   const LU = { zoom: 2, biome: 0 };
   function sectionScale() {
-    return `<section id="scale"><h2>Skala i wygląd</h2>
-      <p class="lede">Wszystkie postacie obok siebie w prawdziwej skali gry, od najmniejszej. Pod każdą: promień hitboxa (r) i przybliżona średnica grafiki (⌀) w jednostkach gry (ekran 1280×720). Zoom 2× to wielkość w grze na monitorze 1440p, 1.5× na 1080p. Im większa postać, tym bardziej widać uproszczenia kształtów, więc tu najłatwiej porównać poziom detalu.</p>
+    return `<section id="scale"><h2>Scale and looks</h2>
+      <p class="lede">All creatures side by side at true game scale, smallest first. Under each: hitbox radius (r) and approximate art diameter (⌀) in game units (1280×720 screen). Zoom 2× is the in-game size on a 1440p monitor, 1.5× on 1080p. The bigger the creature, the more the simplified shapes show, so this is the easiest place to compare the level of detail.</p>
       <div class="lineup-ctl">
         <span><label>Zoom</label><span class="chips">${[1, 1.5, 2, 3].map(z => `<button class="chip" data-act="lu-zoom" data-v="${z}" aria-pressed="${z === LU.zoom}">${z}×</button>`).join('')}</span></span>
-        <span><label>Wrogowie z krypty jako</label><span class="chips">${CONFIG.biomes.map((b, i) => `<button class="chip" data-act="lu-biome" data-v="${i}" aria-pressed="${i === 0}">${esc(b.short)}</button>`).join('')}</span></span>
+        <span><label>Crypt foes as</label><span class="chips">${CONFIG.biomes.map((b, i) => `<button class="chip" data-act="lu-biome" data-v="${i}" aria-pressed="${i === 0}">${esc(b.short)}</button>`).join('')}</span></span>
       </div>
-      <div class="lineup"><canvas id="lineup" aria-label="Porównanie rozmiarów wszystkich postaci"></canvas></div>
+      <div class="lineup"><canvas id="lineup" aria-label="Size comparison of all creatures"></canvas></div>
     </section>`;
   }
   function drawLineup() {
     const cv = $('#lineup'); if (!cv) return;
     const types = ['player', ...FOE_ORDER, ...BOSS_ORDER];
     const items = types.map(t => {
-      if (t === 'player') return { t, r: CONFIG.player.radius, name: 'Wraith (gracz)', vis: CONFIG.player.radius * 2 };
+      if (t === 'player') return { t, r: CONFIG.player.radius, name: 'Wraith (player)', vis: CONFIG.player.radius * 2 };
       const r = ENEMY_DEFS[t].cfg.radius; return { t, r, name: ENEMY_DEFS[t].name, vis: r * artScale(t) * 2 };
     }).sort((a, b) => a.vis - b.vis);
     const Z = LU.zoom, dpr = DPR(), pad = 18, labH = 44;
@@ -361,16 +361,16 @@ const Wiki = (() => {
     const B = CONFIG.boons, R = B.rarities;
     const fams = Object.entries(FAMILIES);
     const rules = `<div class="rules">
-      <div><b>Rzadkości</b> (waga startowa): ${R.slice(0, 3).map(r => `<span style="color:${r.color}">${r.name}</span> ×${fmtN(r.mult)} (${r.weight})`).join(', ')}. Co komnatę: Rare +${fmtN(B.rareGainPerChamber)}, Epic +${fmtN(B.epicGainPerChamber)} wagi (z puli Common).</div>
-      <div><b>Gniazda</b> (0.97.08): ${B.slots.join(', ')} mieszczą po jednym boonie; Passive i Combo bez limitu. Boon do zajętego gniazda zastępuje posiadany (karta „REPLACES”): dostaje wyższą z dwóch rzadkości i tyle własnych augmentów (losowych, widocznych na karcie), ile miał stary (0.97.16); wzięte Combo zostaje. Najwyżej jedna karta REPLACES na ofertę (szansa ${pctS(B.replaceChance)}). Od 0.97.24: karty wymiany do jednego gniazda odrzucone ${B.slotRejectLimit} razy = to gniazdo odpoczywa od wymian przez ${B.slotCooldown} oferty (wzięcie wymiany zeruje licznik).</div>
-      <div><b>Cienka pula</b> (0.97.16): boon pokazany i nie wzięty ${B.rejectLimit} razy nie pojawia się przez ${B.rejectCooldown} kolejne oferty. Gdy zostaje mniej niż 3 świeżych boonów, wolne miejsca dostają ulepszenie rzadkości (tylko Common → ${R[B.upgradeMax].name}) albo augment (bez losowania szansy).</div>
-      <div><b>Ulepszenie</b>: ${pctS(B.upgradeChance)} na wybór, że jedna karta podnosi posiadany boon o rzadkość, tylko Common → ${R[B.upgradeMax].name}; od 0.97.24, gdy to nic nie da, posiadany Rare może wrócić jako Epic z szansą ${pctS(B.epicUpgradeChance)} na ofertę (nigdy z uzupełnienia cienkiej puli). <b>Combo</b>: ${pctS(B.comboChance)} na wybór, gdy masz składniki.</div>
-      <div><b>Augmenty</b> (0.94): ${pctS(B.augmentChance)} na wybór, że jedna karta dodaje augment do posiadanego boona (najwyżej jedna taka karta w ofercie). Augmenty nie zależą od rzadkości. Razem ${AUGMENTS.length}: 9 dla Ember (0.94), po 2 na boon dla reszty rodzin (0.95 i 0.97.08). Boony łączone nie mają augmentów.</div>
-      <div><b>Podpalenie</b>: tik co ${fmtN(B.burnTick)} s przez ${fmtN(B.burnDuration)} s. Każde źródło ognia to osobny stos z własnym czasem: najsilniejszy zadaje 100%, każdy następny ${pctS(B.burnStackShare)}, liczy się najwyżej ${B.burnMaxStacks}. <b>Spowolnienie</b>: najwyżej ${pctS(B.maxSlow)}. <b>Łańcuch</b>: ${B.chainTargets} cele w ${B.chainRange} px, ${pctS(B.chainDamage)} obrażeń.</div>
-      <div><b>Last Stand</b> działa poniżej ${pctS(B.lastStandHp)} HP. Rerolle na start runu: ${CONFIG.run.startRerolls} (+ Fortune).</div></div>`;
+      <div><b>Rarities</b> (starting weight): ${R.slice(0, 3).map(r => `<span style="color:${r.color}">${r.name}</span> ×${fmtN(r.mult)} (${r.weight})`).join(', ')}. Each room: Rare +${fmtN(B.rareGainPerChamber)}, Epic +${fmtN(B.epicGainPerChamber)} weight (taken from the Common pool).</div>
+      <div><b>Slots</b> (0.97.08): ${B.slots.join(', ')} hold one boon each; Passive and Combo have no limit. A boon for a taken slot replaces the owned one (the "REPLACES" card): it gets the higher of the two rarities and as many of its own augments (random, shown on the card) as the old one had (0.97.16); a Combo already taken stays. At most one REPLACES card per offer (chance ${pctS(B.replaceChance)}). From 0.97.24: swap cards for one slot turned down ${B.slotRejectLimit} times = that slot rests from swaps for ${B.slotCooldown} offers (taking a swap resets the counter).</div>
+      <div><b>Thin pool</b> (0.97.16): a boon shown and not taken ${B.rejectLimit} times does not appear for the next ${B.rejectCooldown} offers. When fewer than 3 fresh boons are left, the empty places get a rarity upgrade (Common → ${R[B.upgradeMax].name} only) or an augment (no chance roll).</div>
+      <div><b>Upgrade</b>: ${pctS(B.upgradeChance)} per pick that one card raises an owned boon by one rarity, Common → ${R[B.upgradeMax].name} only; from 0.97.24, when that gives nothing, an owned Rare can come back as Epic with a ${pctS(B.epicUpgradeChance)} chance per offer (never from a thin-pool fill). <b>Combo</b>: ${pctS(B.comboChance)} per pick when you have the ingredients.</div>
+      <div><b>Augments</b> (0.94): ${pctS(B.augmentChance)} per pick that one card adds an augment to an owned boon (at most one such card per offer). Augments do not depend on rarity. ${AUGMENTS.length} in total: 9 for Ember (0.94), 2 per boon for the other families (0.95 and 0.97.08). Combo boons have no augments.</div>
+      <div><b>Burn</b>: a tick every ${fmtN(B.burnTick)} s for ${fmtN(B.burnDuration)} s. Each fire source is a separate stack with its own timer: the strongest deals 100%, each next one ${pctS(B.burnStackShare)}, at most ${B.burnMaxStacks} count. <b>Slow</b>: at most ${pctS(B.maxSlow)}. <b>Chain</b>: ${B.chainTargets} targets within ${B.chainRange} px, ${pctS(B.chainDamage)} damage.</div>
+      <div><b>Last Stand</b> works below ${pctS(B.lastStandHp)} HP. Rerolls at the start of a run: ${CONFIG.run.startRerolls} (+ Fortune).</div></div>`;
     const counts = {}; for (const b of BOONS) counts[b.fam] = (counts[b.fam] || 0) + 1;
-    const filters = `<div class="filters" role="group" aria-label="Filtr rodzin">
-      <button class="chip" data-act="bf" data-v="all" aria-pressed="true">Wszystkie (${BOONS.length})</button>
+    const filters = `<div class="filters" role="group" aria-label="Family filter">
+      <button class="chip" data-act="bf" data-v="all" aria-pressed="true">All (${BOONS.length})</button>
       ${fams.map(([id, f]) => `<button class="chip" data-act="bf" data-v="${id}" aria-pressed="false" style="border-color:${f.color}55">${esc(f.name)} (${BOONS.filter(b => b.fam === id || b.fam2 === id).length})</button>`).join('')}
       <button class="chip" data-act="bf" data-v="combo" aria-pressed="false">Combo (${BOONS.filter(b => b.combo).length})</button>
       ${['Attack', 'Special', 'Dash', 'Passive'].map(s => `<button class="chip" data-act="bf" data-v="slot:${s}" aria-pressed="false">${s} (${BOONS.filter(b => b.slot === s).length})</button>`).join('')}</div>`;   // counts = what the filter shows (0.97.09)
@@ -379,7 +379,7 @@ const Wiki = (() => {
       const f = FAMILIES[b.fam], f2 = b.fam2 && FAMILIES[b.fam2];
       const lines = b.combo
         ? `<div class="desc">${glueHtml(b.desc(1))}</div>
-           <div class="recipe">Wymaga: ${b.combo.map(l => l.map(name).join(' lub ')).map(s => `(${esc(s)})`).join(' + ')}</div>`
+           <div class="recipe">Requires: ${b.combo.map(l => l.map(name).join(' or ')).map(s => `(${esc(s)})`).join(' + ')}</div>`
         : rarityText(b);
       const augs = augsFor(b.id).map(a => `<div class="aug"><b style="color:${f.color}">◆ ${esc(a.name)}</b><span>${glueHtml(a.desc())}</span></div>`).join('');
       return `<article class="boon" data-fam="${b.fam}" data-fam2="${b.fam2 || ''}" data-slot="${b.slot}" data-combo="${b.combo ? 1 : 0}">
@@ -388,7 +388,7 @@ const Wiki = (() => {
           <div class="fam"><span style="color:${f.color}">${esc(f.name)}</span>${f2 ? ` + <span style="color:${f2.color}">${esc(f2.name)}</span>` : ''} · ${esc(SLOT_LABEL[b.slot] || b.slot)}</div>
           <p class="flavor">${esc(b.flavor || '')}</p>${lines}${augs}</div></article>`;
     }).join('');
-    return `<section id="boons"><h2>Boony</h2><p class="lede">${BOONS.length} boonów: ${BOONS.filter(b => !b.combo).length} zwykłych w ${fams.length} rodzinach i ${BOONS.filter(b => b.combo).length} łączonych. Opisy to dokładnie teksty z gry; liczby zależne od rzadkości stoją obok siebie w jej kolorach: ${R.slice(0, 3).map(r => `<b style="color:${r.color}">${r.name}</b>`).join(' / ')}.</p>${rules}${filters}<div class="boons">${cards}</div></section>`;
+    return `<section id="boons"><h2>Boons</h2><p class="lede">${BOONS.length} boons: ${BOONS.filter(b => !b.combo).length} regular ones in ${fams.length} families and ${BOONS.filter(b => b.combo).length} combos. The descriptions are exactly the game texts; numbers that depend on rarity stand side by side in its colours: ${R.slice(0, 3).map(r => `<b style="color:${r.color}">${r.name}</b>`).join(' / ')}.</p>${rules}${filters}<div class="boons">${cards}</div></section>`;
   }
   // 0.97.09: one sentence for all three rarities when only the numbers differ ("9 / 14.4 / 19.8", in rarity colours);
   // otherwise one row per rarity as before. A number stays on the line of its unit (no "4 / s." breaks).
@@ -428,13 +428,13 @@ const Wiki = (() => {
     const rows = PACT.map(m => `<tr><td><canvas data-pact="${m.id}" width="56" height="56" style="width:28px;height:28px;vertical-align:middle"></canvas> <b>${esc(m.name)}</b></td><td class="n">${m.cost}</td>${[1, 2, 3].map(r => `<td>${r <= m.max ? esc(m.desc(r)) : '<span style="color:var(--dim)">(D.2)</span>'}</td>`).join('')}</tr>`).join('');
     const aff = AFFIX_IDS.map(id => { const A = AFFIXES[id], c = X[id];
       return `<tr><td><canvas data-affix="${id}" width="56" height="56" style="width:28px;height:28px;vertical-align:middle"></canvas> <b style="color:rgb(${A.rgb})">${esc(A.name)}</b></td><td>${esc(A.desc)}</td><td class="num">${esc(Object.entries(c).map(([k, v]) => k + ' ' + fmtVal(v)).join(', '))}</td></tr>`; }).join('');
-    return `<section id="pact"><h2>Pakt</h2><p class="lede">Modułowa trudność (build D, 0.97.23). Każda ranga kosztuje tyle punktów, ile podano; poziom Paktu to suma (max ${PACT_MAX}).
-      Embery bankowane (kapliczka, koniec runu) ×(1 + ${fmtN(P.emberPerPoint)} × poziom). Poziom 0 = gra bez zmian. Pakt otwiera pierwsza wygrana; rekord (najwyższy wygrany poziom, potem czas) osobno na broń.
-      Teksty rang to dokładnie teksty z gry.</p>
-      <div class="tbl-wrap"><table><thead><tr><th>Modyfikator</th><th class="n">Koszt</th><th>Ranga I</th><th>Ranga II</th><th>Ranga III</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <h3 style="margin-top:22px">Afiksy (Anointed)</h3><p class="lede">Elity w komnatach z elitą, przy wyższych rangach także wrogowie z ostatniej fali i Champion. Znak: pierścień w kolorze afiksu u stóp i ikona nad paskiem HP.
-      Mortar nie trafia na strzelców, Swift na wrogów, którzy stoją w miejscu.</p>
-      <div class="tbl-wrap"><table><thead><tr><th>Afiks</th><th>Działanie</th><th>Liczby</th></tr></thead><tbody>${aff}</tbody></table></div></section>`;
+    return `<section id="pact"><h2>Pact</h2><p class="lede">Modular difficulty (build D, 0.97.23). Each rank costs the listed number of points; the Pact level is the sum (max ${PACT_MAX}).
+      Banked Embers (shrine, end of run) ×(1 + ${fmtN(P.emberPerPoint)} × level). Level 0 = the unchanged game. The first win unlocks the Pact; the record (highest level won, then time) is kept per weapon.
+      The rank texts are exactly the game texts.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Modifier</th><th class="n">Cost</th><th>Rank I</th><th>Rank II</th><th>Rank III</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <h3 style="margin-top:22px">Affixes (Anointed)</h3><p class="lede">Elites in elite rooms; at higher ranks also foes from the last wave and the Champion. Mark: a ring in the affix colour at the feet and an icon above the HP bar.
+      Mortar never goes to ranged foes, Swift never to foes that stand still.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Affix</th><th>Effect</th><th>Numbers</th></tr></thead><tbody>${aff}</tbody></table></div></section>`;
   }
   function drawPactIcons() {
     for (const cv of document.querySelectorAll('canvas[data-pact],canvas[data-affix]')) {
@@ -447,37 +447,37 @@ const Wiki = (() => {
   function kv(obj, keys) { return `<table><tbody>${keys.map(([k, lab]) => `<tr><td>${esc(lab)}</td><td class="n">${esc(fmtVal(getPath(obj, k)))}</td></tr>`).join('')}</tbody></table>`; }
   function sectionPlayer() {
     const P = CONFIG.player, D = CONFIG.dash, Bl = CONFIG.blade, Bw = CONFIG.bow, M = CONFIG.meta;
-    const combo = `<table><thead><tr><th>Cios</th><th class="n">Obr.</th><th class="n">Zamach</th><th class="n">Aktywny</th><th class="n">Odpoczynek</th><th class="n">Łuk</th><th class="n">Zasięg</th><th class="n">Odrzut</th></tr></thead><tbody>${Bl.combo.map((c, i) => `<tr><td>${i + 1}</td><td class="n">${c.dmg}</td><td class="n">${c.windup}</td><td class="n">${c.active}</td><td class="n">${c.recovery}</td><td class="n">${c.arcDeg}°</td><td class="n">${c.range}</td><td class="n">${c.knockback}</td></tr>`).join('')}</tbody></table>`;
+    const combo = `<table><thead><tr><th>Hit</th><th class="n">Dmg</th><th class="n">Windup</th><th class="n">Active</th><th class="n">Recovery</th><th class="n">Arc</th><th class="n">Range</th><th class="n">Knockback</th></tr></thead><tbody>${Bl.combo.map((c, i) => `<tr><td>${i + 1}</td><td class="n">${c.dmg}</td><td class="n">${c.windup}</td><td class="n">${c.active}</td><td class="n">${c.recovery}</td><td class="n">${c.arcDeg}°</td><td class="n">${c.range}</td><td class="n">${c.knockback}</td></tr>`).join('')}</tbody></table>`;
     const ups = UPGRADES.map(u => { const c = M.upgrades[u.id] || []; return `<tr><td>${esc(u.name)}</td><td>${esc(u.step())}</td><td class="n">${c.join(' / ')}</td><td class="n">${c.reduce((a, x) => a + x, 0)}</td></tr>`; }).join('');
     const total = Object.values(M.upgrades).flat().reduce((a, x) => a + x, 0);
-    return `<section id="player"><h2>Gracz</h2><p class="lede">Wartości bazowe, bez ulepszeń z huba i boonów.</p>
+    return `<section id="player"><h2>Player</h2><p class="lede">Base values, without hub upgrades and boons.</p>
       <div class="entries">${(() => {
-        const T = { role: 'Gracz', flavor: '' };
+        const T = { role: 'Player', flavor: '' };
         return `<article class="entry" id="c-player">${sideBox('player')}<div style="min-width:0"><div class="head-row"><h3>Wraith</h3><span class="tag">${esc(T.role)}</span></div>
           <div class="cols" style="margin-top:10px">
-            <div class="card"><h4 style="margin-top:0">Postać</h4>${kv(P, [['maxHp', 'HP'], ['speed', 'prędkość [px/s]'], ['radius', 'promień kolizji'], ['hurtRadius', 'promień trafienia'], ['hurtInvuln', 'nietykalność po trafieniu [s]'], ['critChance', 'szansa krytyka'], ['critMult', 'mnożnik krytyka']])}</div>
-            <div class="card"><h4 style="margin-top:0">Dash</h4>${kv(D, [['distance', 'dystans [px]'], ['duration', 'czas [s]'], ['invuln', 'nietykalność [s]'], ['charges', 'ładunki'], ['recharge', 'odnowienie ładunku [s]'], ['buffer', 'bufor wejścia [s]']])}</div>
+            <div class="card"><h4 style="margin-top:0">Character</h4>${kv(P, [['maxHp', 'HP'], ['speed', 'speed [px/s]'], ['radius', 'collision radius'], ['hurtRadius', 'hurt radius'], ['hurtInvuln', 'untouchable after taking damage [s]'], ['critChance', 'crit chance'], ['critMult', 'crit multiplier']])}</div>
+            <div class="card"><h4 style="margin-top:0">Dash</h4>${kv(D, [['distance', 'distance [px]'], ['duration', 'duration [s]'], ['invuln', 'untouchable [s]'], ['charges', 'charges'], ['recharge', 'charge recharge [s]'], ['buffer', 'input buffer [s]']])}</div>
           </div></div></article>`;
       })()}</div>
       <div class="cols" style="margin-top:14px">
-        <div class="card"><h3>Blade</h3><p class="flavor">Kombo z 3 ciosów, specjal to wypad z wirującym cięciem.</p><div class="tbl-wrap">${combo}</div>
-          <h4>Specjal</h4>${kv(Bl.special, [['dmg', 'obrażenia'], ['radius', 'promień [px]'], ['cooldown', 'odnowienie [s]'], ['lungeDist', 'wypad [px]'], ['knockback', 'odrzut']])}</div>
-        <div class="card"><h3>Bow</h3><p class="flavor">Przytrzymanie ładuje strzał, pełny przebija wszystkich w linii.</p>
-          ${kv(Bw, [['damage', 'obrażenia (tap)'], ['interval', 'odstęp strzałów [s]'], ['chargeTime', 'pełne ładowanie [s]'], ['chargeMult', 'mnożnik pełnego strzału'], ['speed', 'prędkość strzały'], ['moveMultCharging', 'ruch przy ładowaniu']])}
-          <h4>Specjal (wachlarz)</h4>${kv(Bw.special, [['count', 'strzały'], ['damage', 'obrażenia'], ['cooldown', 'odnowienie [s]']])}</div>
-        <div class="card"><h3>Staff</h3><p class="flavor">Przytrzymanie: serie 3 pocisków, każde trafienie daje ładunek (Charge). Specjal: runa pod kursorem wybucha z opóźnieniem i zużywa cały ładunek; ignoruje tarcze, pełna przełamuje osłonę i przerywa zamachy. Odblokowanie: Sorcery.</p>
-          ${kv(CONFIG.staff, [['bolt.damage', 'obrażenia pocisku'], ['burst', 'pociski w serii'], ['burstGap', 'odstęp w serii [s]'], ['recovery', 'przerwa po serii [s]'], ['bolt.speed', 'prędkość pocisku'], ['bolt.life', 'czas lotu [s]'], ['moveMultFiring', 'ruch przy strzelaniu'], ['chargeMax', 'maks. ładunek']])}
-          <h4>Specjal (runa)</h4>${kv(CONFIG.staff.rune, [['damage', 'obrażenia (0 ład.)'], ['damagePerCharge', '+ za ładunek'], ['radius', 'promień (0 ład.)'], ['radiusPerCharge', '+ px za ładunek'], ['delay', 'opóźnienie [s]'], ['range', 'zasięg [px]'], ['cooldown', 'odnowienie [s]']])}</div>
-        <div class="card"><h3>Ulepszenia huba</h3><div class="tbl-wrap"><table><thead><tr><th>Ulepszenie</th><th>Poziom</th><th class="n">Koszty</th><th class="n">Razem</th></tr></thead><tbody>${ups}</tbody></table></div><p class="g" style="margin-top:6px;color:var(--dim)">Wszystkie razem: <span class="num">${total}</span> Emberów. Od 0.97.29 część kafelków otwiera wygrana na danym poziomie Paktu: ${Object.entries(M.pactGate || {}).map(([k, v]) => esc((UPGRADES.find(u => u.id === k) || { name: k }).name) + ' ' + v).join(', ')}.</p></div>
-        <div class="card"><h3>Warianty broni (0.97.31)</h3><p class="g">Odblokowanie: wygrana daną bronią na Pakcie ≥ ${CONFIG.variants.unlockPact}. Wariant ma własny rekord; pierwsza wygrana daje znak ✦ na karcie broni. Liczby: <code>CONFIG.variants</code>.</p><div class="tbl-wrap"><table><thead><tr><th>Broń</th><th>Wariant</th><th>Zasada</th></tr></thead><tbody>${VARIANTS.map(v => `<tr><td>${esc(WEAPON_NAMES[v.weapon])}</td><td>${esc(v.name)}</td><td>${esc(v.long)}</td></tr>`).join('')}</tbody></table></div></div>
-        <div class="card"><h3>Porównania i cele (0.97.33–0.97.36)</h3><p class="g"><b>Karta wyniku</b>: po runie „Copy result” (albo C) kopiuje kilka linii (wersja, broń i wariant, Pakt z rangami, wynik, czas, seed, bossowie z obrażeniami, gniazda, boony, kod kontrolny). <b>Siatka celów</b>: ekran Paktu → Goals; wiersze broń / wariant, kolumny Pakt ${CONFIG.goals.steps.join(' / ')}; następny cel także pod przyciskiem Descend. <b>Weekly Descent</b>: tydzień ISO w UTC, broń i jeden z ${CONFIG.week.pacts.length} zestawów Paktu z seeda, bez ulepszeń huba, wariantów i Emberów; sale, drzwi, fale i oferty z własnych strumieni (ruleset ${CONFIG.week.ruleset}); rekord pierwszego i najlepszego podejścia.</p></div>
-        <div class="card"><h3>Kuźnia i Odłamki (0.97.30)</h3><p class="g">Odłamki to waluta tylko na run (bez mnożnika Paktu, przepadają na końcu). Za komnatę: ${CONFIG.forge.clear} + ${CONFIG.forge.perBiome} × numer biomu, komnata z elitą +${CONFIG.forge.elite}, boss +${CONFIG.forge.boss}; w ostatnim biomie nic (po nim nie ma Kuźni, 0.97.40). Kuźnia (kowadło w każdym Threshold) pokazuje ${CONFIG.forge.stock} towary (Wider Stock: +1), każdy do kupienia raz; oferta z własnego seeda, nie rusza losowania runu. Od 0.97.40 losowana przy pierwszym otwarciu, a towar, który przestał pasować (augment zdobyty gdzie indziej, boon wymieniony), losuje się od nowa przy każdym otwarciu.</p><p class="g"><b>Embery (0.97.40)</b>: wrogowie (nie bossowie) upuszczają ×${CONFIG.run.killEmberMult} swoich Emberów (ułamek przechodzi na następne zabójstwa, bez losowania); drzwi z Emberami: ${CONFIG.run.embersBonusBase} + ${CONFIG.run.embersBonusPerChamber} × numer komnaty; pod Horde dodatkowi wrogowie nic nie dają (×1 / (1 + budżet fali)).</p><div class="tbl-wrap"><table><thead><tr><th>Towar</th><th>Działanie</th><th class="n">Cena</th><th class="n">Waga</th></tr></thead><tbody>${Object.entries(CONFIG.forge.wares).map(([k, w]) => `<tr><td>${esc(FORGE_WARES[k].name)}</td><td>${esc(k === 'temper' ? 'posiadany boon Common → Rare' : k === 'augment' ? 'augment do posiadanego boona (pokazany na karcie)' : FORGE_WARES[k].desc({}))}</td><td class="n">${w.price}</td><td class="n">${w.w}</td></tr>`).join('')}</tbody></table></div></div>
+        <div class="card"><h3>Blade</h3><p class="flavor">A 3-hit combo; the special is a lunge with a spinning cut.</p><div class="tbl-wrap">${combo}</div>
+          <h4>Special</h4>${kv(Bl.special, [['dmg', 'damage'], ['radius', 'radius [px]'], ['cooldown', 'cooldown [s]'], ['lungeDist', 'lunge [px]'], ['knockback', 'knockback']])}</div>
+        <div class="card"><h3>Bow</h3><p class="flavor">Holding charges a shot; a full one pierces everything in a line.</p>
+          ${kv(Bw, [['damage', 'damage (tap)'], ['interval', 'shot interval [s]'], ['chargeTime', 'full charge [s]'], ['chargeMult', 'full shot multiplier'], ['speed', 'arrow speed'], ['moveMultCharging', 'movement while charging']])}
+          <h4>Special (fan)</h4>${kv(Bw.special, [['count', 'arrows'], ['damage', 'damage'], ['cooldown', 'cooldown [s]']])}</div>
+        <div class="card"><h3>Staff</h3><p class="flavor">Hold: bursts of 3 bolts, each hit gives a charge (Charge). Special: a rune under the cursor explodes after a delay and uses up all charge; it ignores shields, and a full one breaks guards and interrupts windups. Unlock: Sorcery.</p>
+          ${kv(CONFIG.staff, [['bolt.damage', 'bolt damage'], ['burst', 'bolts per burst'], ['burstGap', 'gap within a burst [s]'], ['recovery', 'pause after a burst [s]'], ['bolt.speed', 'bolt speed'], ['bolt.life', 'flight time [s]'], ['moveMultFiring', 'movement while firing'], ['chargeMax', 'max charge']])}
+          <h4>Special (rune)</h4>${kv(CONFIG.staff.rune, [['damage', 'damage (0 charge)'], ['damagePerCharge', '+ per charge'], ['radius', 'radius (0 charge)'], ['radiusPerCharge', '+ px per charge'], ['delay', 'delay [s]'], ['range', 'range [px]'], ['cooldown', 'cooldown [s]']])}</div>
+        <div class="card"><h3>Hub upgrades</h3><div class="tbl-wrap"><table><thead><tr><th>Upgrade</th><th>Level</th><th class="n">Costs</th><th class="n">Total</th></tr></thead><tbody>${ups}</tbody></table></div><p class="g" style="margin-top:6px;color:var(--dim)">All together: <span class="num">${total}</span> Embers. From 0.97.29 some tiles are unlocked by a win at a given Pact level: ${Object.entries(M.pactGate || {}).map(([k, v]) => esc((UPGRADES.find(u => u.id === k) || { name: k }).name) + ' ' + v).join(', ')}.</p></div>
+        <div class="card"><h3>Weapon variants (0.97.31)</h3><p class="g">Unlock: a win with that weapon at Pact ≥ ${CONFIG.variants.unlockPact}. A variant has its own record; the first win puts a ✦ mark on the weapon card. Numbers: <code>CONFIG.variants</code>.</p><div class="tbl-wrap"><table><thead><tr><th>Weapon</th><th>Variant</th><th>Rule</th></tr></thead><tbody>${VARIANTS.map(v => `<tr><td>${esc(WEAPON_NAMES[v.weapon])}</td><td>${esc(v.name)}</td><td>${esc(v.long)}</td></tr>`).join('')}</tbody></table></div></div>
+        <div class="card"><h3>Comparisons and goals (0.97.33–0.97.36)</h3><p class="g"><b>Result card</b>: after a run, "Copy result" (or C) copies a few lines (version, weapon and variant, Pact with ranks, result, time, seed, bosses with damage, slots, boons, check code). <b>Goal grid</b>: Pact screen → Goals; rows weapon / variant, columns Pact ${CONFIG.goals.steps.join(' / ')}; the next goal also shows under the Descend button. <b>Weekly Descent</b>: ISO week in UTC, the weapon and one of ${CONFIG.week.pacts.length} Pact sets from the seed, no hub upgrades, variants or Embers; rooms, doors, waves and offers from their own streams (ruleset ${CONFIG.week.ruleset}); records for the first and the best attempt.</p></div>
+        <div class="card"><h3>The Forge and Shards (0.97.30)</h3><p class="g">Shards are a run-only currency (no Pact multiplier, lost at the end). Per room: ${CONFIG.forge.clear} + ${CONFIG.forge.perBiome} × biome number, elite room +${CONFIG.forge.elite}, boss +${CONFIG.forge.boss}; nothing in the last biome (there is no Forge after it, 0.97.40). The Forge (the anvil in every Threshold) shows ${CONFIG.forge.stock} wares (Wider Stock: +1), each can be bought once; the stock comes from its own seed and does not touch the run's rolls. From 0.97.40 it is rolled on the first opening, and a ware that no longer fits (augment gained elsewhere, boon swapped) is rerolled on every opening.</p><p class="g"><b>Embers (0.97.40)</b>: foes (not bosses) drop ×${CONFIG.run.killEmberMult} of their Embers (the fraction carries over to the next kills, no roll); Ember doors: ${CONFIG.run.embersBonusBase} + ${CONFIG.run.embersBonusPerChamber} × room number; under Horde the extra foes give nothing (×1 / (1 + wave budget)).</p><div class="tbl-wrap"><table><thead><tr><th>Ware</th><th>Effect</th><th class="n">Price</th><th class="n">Weight</th></tr></thead><tbody>${Object.entries(CONFIG.forge.wares).map(([k, w]) => `<tr><td>${esc(FORGE_WARES[k].name)}</td><td>${esc(k === 'temper' ? 'owned boon Common → Rare' : k === 'augment' ? 'augment for an owned boon (shown on the card)' : FORGE_WARES[k].desc({}))}</td><td class="n">${w.price}</td><td class="n">${w.w}</td></tr>`).join('')}</tbody></table></div></div>
       </div></section>`;
   }
 
   // ---- biomes ---------------------------------------------------------------------------------
   function sectionBiomes() {
-    return `<section id="biomes"><h2>Biomy</h2><p class="lede">Skład komnat. Waga to szansa wylosowania typu przy składaniu fali (koszt w budżecie też ma znaczenie, więc to nie jest dokładny procent spotkań).</p>
+    return `<section id="biomes"><h2>Biomes</h2><p class="lede">Room makeup. The weight is the chance of rolling a type when a wave is built (its cost in the budget matters too, so this is not an exact share of encounters).</p>
       <div class="cols">${CONFIG.biomes.map((b, i) => {
         const tot = Object.values(b.typeWeights).reduce((a, x) => a + x, 0), mx = Math.max(...Object.values(b.typeWeights));
         const rows = Object.entries(b.typeWeights).sort((x, y) => y[1] - x[1]).map(([t, w]) => {
@@ -486,9 +486,9 @@ const Wiki = (() => {
         }).join('');
         const budget = Array.from({ length: b.chambers }, (_, k) => fmtN(+(b.budgetBase + b.budgetPerChamber * k).toFixed(1))).join(' / ');
         return `<div class="card"><h3>${esc(b.name)}</h3>
-          <p style="margin-top:6px">${b.chambers} komnat, boss: <a href="#c-${b.boss}">${esc(b.bossName)}</a>. HP wrogów ×${fmtN(b.enemyHpMult)}, obrażenia ×${fmtN(b.enemyDmgMult)}.</p>
-          <p>Budżet fal w komnatach: <span class="num">${budget}</span>. Elity w komnatach ${b.eliteChambers.join(', ')}.</p>
-          <div class="tbl-wrap"><table><thead><tr><th>Typ</th><th class="n">Waga</th><th>Udział wag</th><th class="n">Od komnaty</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+          <p style="margin-top:6px">${b.chambers} rooms, boss: <a href="#c-${b.boss}">${esc(b.bossName)}</a>. Foe HP ×${fmtN(b.enemyHpMult)}, damage ×${fmtN(b.enemyDmgMult)}.</p>
+          <p>Wave budget per room: <span class="num">${budget}</span>. Elites in rooms ${b.eliteChambers.join(', ')}.</p>
+          <div class="tbl-wrap"><table><thead><tr><th>Type</th><th class="n">Weight</th><th>Share of weights</th><th class="n">From room</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
       }).join('')}</div></section>`;
   }
 
@@ -574,7 +574,7 @@ const Wiki = (() => {
       ctx.restore();
     });
     const e = target;
-    $('#sb-hud').textContent = e ? `${foeName(e)}\nstan: ${e.state}  t=${e.t.toFixed(2)}s${e.def.boss ? `  faza ${e.phase}` : ''}\nskala ${S.zoom}×  tempo ${S.speed}×${S.paused ? '  PAUZA' : ''}` : '';
+    $('#sb-hud').textContent = e ? `${foeName(e)}\nstate: ${e.state}  t=${e.t.toFixed(2)}s${e.def.boss ? `  phase ${e.phase}` : ''}\nscale ${S.zoom}×  speed ${S.speed}×${S.paused ? '  PAUSED' : ''}` : '';
   }
   function loop(now) {
     if (!insp) return;
@@ -592,7 +592,7 @@ const Wiki = (() => {
   // filmstrip: 16 frames, one every `every` sim steps, cropped around the creature
   function startRec() {
     rec = { n: 0, every: +$('#rec-every').value, frames: [] };
-    $('#frames').innerHTML = ''; $('#rec-msg').textContent = 'Nagrywam…';
+    $('#frames').innerHTML = ''; $('#rec-msg').textContent = 'Recording…';
   }
   function captureFrame() {
     const cv = $('#sb'), dpr = DPR(), z = S.zoom * dpr;
@@ -603,7 +603,7 @@ const Wiki = (() => {
     fr.getContext('2d').drawImage(cv, cx - half, cy - half, half * 2, half * 2, 0, 0, half * 2, half * 2);
     fr.title = `${t.state || ''} t=${(t.t || 0).toFixed(2)}`;
     $('#frames').appendChild(fr); rec.frames.push(fr);
-    if (rec.frames.length >= 16) { $('#rec-msg').textContent = `16 klatek co ${(rec.every / 60).toFixed(2)} s czasu gry`; rec = null; }
+    if (rec.frames.length >= 16) { $('#rec-msg').textContent = `16 frames, one every ${(rec.every / 60).toFixed(2)} s of game time`; rec = null; }
   }
   function savePng(canvas, name) {
     const a = document.createElement('a'); a.download = name; a.href = canvas.toDataURL('image/png'); a.click();
@@ -612,7 +612,7 @@ const Wiki = (() => {
     const fr = [...$('#frames').children]; if (!fr.length) return;
     const w = fr[0].width, out = document.createElement('canvas'); out.width = w * fr.length; out.height = w;
     const g = out.getContext('2d'); fr.forEach((f, i) => g.drawImage(f, i * w, 0));
-    savePng(out, `hollowdeep-${S.type}-klatki.png`);
+    savePng(out, `hollowdeep-${S.type}-frames.png`);
   }
 
   function openInspector(type) {
@@ -621,28 +621,28 @@ const Wiki = (() => {
     S.mode = type === 'player' ? 'bot' : 'stand';
     S.zoom = ENEMY_DEFS[type] && ENEMY_DEFS[type].boss ? 1.5 : 2.5;
     const boss = ENEMY_DEFS[type] && ENEMY_DEFS[type].boss;
-    const name = type === 'player' ? 'Wraith (gracz)' : ENEMY_DEFS[type].name;
-    const el = document.createElement('div'); el.className = 'insp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Podgląd na żywo: ' + name);
+    const name = type === 'player' ? 'Wraith (player)' : ENEMY_DEFS[type].name;
+    const el = document.createElement('div'); el.className = 'insp'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Live preview: ' + name);
     el.innerHTML = `<div class="insp-box">
-      <div class="stage"><canvas id="sb" tabindex="0" aria-label="Symulacja"></canvas><div class="hud" id="sb-hud"></div></div>
+      <div class="stage"><canvas id="sb" tabindex="0" aria-label="Simulation"></canvas><div class="hud" id="sb-hud"></div></div>
       <div class="ctl">
-        <div class="head-row" style="justify-content:space-between"><h3>${esc(name)}</h3><button class="btn" data-x="close" aria-label="Zamknij">Zamknij ✕</button></div>
+        <div class="head-row" style="justify-content:space-between"><h3>${esc(name)}</h3><button class="btn" data-x="close" aria-label="Close">Close ✕</button></div>
         <div class="grp"><span>Zoom</span><div class="chips">${[1, 1.5, 2, 2.5, 3, 4].map(z => `<button class="chip" data-x="zoom" data-v="${z}" aria-pressed="${z === S.zoom}">${z}×</button>`).join('')}</div></div>
-        <div class="grp"><span>Tempo</span><div class="chips">${[1, 0.5, 0.25, 0.1].map(v => `<button class="chip" data-x="speed" data-v="${v}" aria-pressed="${v === S.speed}">${v}×</button>`).join('')}</div>
-          <div class="chips"><button class="btn" data-x="pause">Pauza (spacja)</button><button class="btn" data-x="step">Klatka (.)</button></div></div>
-        ${CRYPT_FOES.includes(type) ? `<div class="grp"><span>Biom (wariant)</span><select data-x="biome">${CONFIG.biomes.map((b, i) => `<option value="${i}" ${i === S.biome ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></div>` : ''}
-        ${boss ? `<div class="grp"><span>Faza</span><div class="chips">${[1, 2, 3].map(n => `<button class="chip" data-x="phase" data-v="${n}" aria-pressed="${n === 1}">F${n}</button>`).join('')}</div></div>
-        <div class="grp"><span>Atak</span><select data-x="force"><option value="">Losowo (jak w grze)</option>${BOSS_ATTACKS[type].map(a => { const t = WIKI_FOES[type].attacks.find(x => x.id === a); return `<option value="${a}">${esc(t ? t.name : a)} (F${t ? t.phases.join(',') : '?'})</option>`; }).join('')}</select>
-          <div class="hint">Wymuszony atak ustawia gracza obok bossa, jeśli atak tego wymaga. Atak spoza wybranej fazy przełącza fazę.</div></div>` : ''}
-        <div class="grp"><span>${type === 'player' ? 'Gracz' : 'Manekin gracza'}</span><div class="chips"><button class="chip" data-x="mode" data-v="stand" aria-pressed="${S.mode === 'stand'}">Stoi</button><button class="chip" data-x="mode" data-v="bot" aria-pressed="${S.mode === 'bot'}">Walczy (bot)</button></div>
-          <div class="hint">Kliknij na scenie, żeby przestawić manekina. Gracz jest nieśmiertelny, ${type === 'player' ? 'cel (Husk)' : 'potwór'} też.</div></div>
-        <div class="grp"><span>Opcje</span><div class="chips"><button class="chip" data-x="hitbox" aria-pressed="${S.hitbox}">Hitboxy</button><button class="chip" data-x="follow" aria-pressed="${S.follow}">Kamera za celem</button></div>
-          <div class="chips"><button class="btn" data-x="restart">Od nowa</button><button class="btn" data-x="shot">Zrzut PNG</button></div></div>
-        <div class="hint">Skróty: spacja pauza, . klatka, 1–4 zoom, Esc zamyka. Na zoomie powyżej 2× błysk trafienia jest lekko rozmyty (gra renderuje go w mniejszej rozdzielczości).</div>
+        <div class="grp"><span>Speed</span><div class="chips">${[1, 0.5, 0.25, 0.1].map(v => `<button class="chip" data-x="speed" data-v="${v}" aria-pressed="${v === S.speed}">${v}×</button>`).join('')}</div>
+          <div class="chips"><button class="btn" data-x="pause">Pause (space)</button><button class="btn" data-x="step">Frame (.)</button></div></div>
+        ${CRYPT_FOES.includes(type) ? `<div class="grp"><span>Biome (variant)</span><select data-x="biome">${CONFIG.biomes.map((b, i) => `<option value="${i}" ${i === S.biome ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></div>` : ''}
+        ${boss ? `<div class="grp"><span>Phase</span><div class="chips">${[1, 2, 3].map(n => `<button class="chip" data-x="phase" data-v="${n}" aria-pressed="${n === 1}">F${n}</button>`).join('')}</div></div>
+        <div class="grp"><span>Attack</span><select data-x="force"><option value="">Random (as in the game)</option>${BOSS_ATTACKS[type].map(a => { const t = WIKI_FOES[type].attacks.find(x => x.id === a); return `<option value="${a}">${esc(t ? t.name : a)} (F${t ? t.phases.join(',') : '?'})</option>`; }).join('')}</select>
+          <div class="hint">A forced attack puts the player next to the boss if the attack needs it. An attack from outside the chosen phase switches the phase.</div></div>` : ''}
+        <div class="grp"><span>${type === 'player' ? 'Player' : 'Player dummy'}</span><div class="chips"><button class="chip" data-x="mode" data-v="stand" aria-pressed="${S.mode === 'stand'}">Stands</button><button class="chip" data-x="mode" data-v="bot" aria-pressed="${S.mode === 'bot'}">Fights (bot)</button></div>
+          <div class="hint">Click the stage to move the dummy. The player is immortal, and so is the ${type === 'player' ? 'target (Husk)' : 'creature'}.</div></div>
+        <div class="grp"><span>Options</span><div class="chips"><button class="chip" data-x="hitbox" aria-pressed="${S.hitbox}">Hitboxes</button><button class="chip" data-x="follow" aria-pressed="${S.follow}">Camera follows target</button></div>
+          <div class="chips"><button class="btn" data-x="restart">Restart</button><button class="btn" data-x="shot">Screenshot PNG</button></div></div>
+        <div class="hint">Shortcuts: space pause, . frame, 1–4 zoom, Esc closes. At zoom above 2× the hit flash is slightly blurred (the game renders it at a lower resolution).</div>
       </div>
-      <div class="strip"><button class="btn" data-x="rec">Nagraj 16 klatek</button>
-        <select id="rec-every" aria-label="Odstęp klatek"><option value="3">co 0.05 s</option><option value="6" selected>co 0.1 s</option><option value="12">co 0.2 s</option></select>
-        <div class="frames" id="frames"></div><span class="msg" id="rec-msg">Klatki pokazują płynność animacji ataku.</span><button class="btn" data-x="savestrip">Zapisz PNG</button></div>
+      <div class="strip"><button class="btn" data-x="rec">Record 16 frames</button>
+        <select id="rec-every" aria-label="Frame interval"><option value="3">every 0.05 s</option><option value="6" selected>every 0.1 s</option><option value="12">every 0.2 s</option></select>
+        <div class="frames" id="frames"></div><span class="msg" id="rec-msg">The frames show how smooth the attack animation is.</span><button class="btn" data-x="savestrip">Save PNG</button></div>
     </div>`;
     document.body.appendChild(el); insp = el; document.body.style.overflow = 'hidden';
     el.addEventListener('click', onInspClick); el.addEventListener('change', onInspChange);
@@ -734,7 +734,7 @@ const Wiki = (() => {
     $('#ver').textContent = 'v' + VERSION;
     document.title = 'Hollowdeep Codex ' + VERSION;
     $('#main').innerHTML = sectionFoes() + sectionBosses() + sectionScale() + sectionPoses() + sectionBoons() + sectionPlayer() + sectionBiomes() + sectionPact()
-      + `<p class="lede" style="margin-top:40px">Kodeks jest budowany razem z grą (tools/build.py) z tego samego kodu, więc pokazuje dokładnie wersję ${VERSION}. Nic tu nie zapisuje się w save ani w logu runów.</p>`;
+      + `<p class="lede" style="margin-top:40px">The Codex is built together with the game (tools/build.py) from the same code, so it shows exactly version ${VERSION}. Nothing here is written to the save or the run log.</p>`;
     drawThumbs(); drawLineup(); drawPoseSheet(); drawIcons(); drawPactIcons();
     document.addEventListener('click', onPageClick);
     document.addEventListener('keydown', onKey);
