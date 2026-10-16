@@ -16,10 +16,12 @@ echo.
 rem git is often missing from PATH when the file is double-clicked (Git Bash adds it itself): try the usual install folders
 where git >nul 2>nul
 if errorlevel 1 (
-  for %%D in ("%ProgramFiles%\Git\cmd" "%ProgramFiles(x86)%\Git\cmd" "%LocalAppData%\Programs\Git\cmd" "%ProgramW6432%\Git\cmd") do (
+  for %%D in ("%ProgramFiles%\Git\cmd" "%ProgramFiles(x86)%\Git\cmd" "%LocalAppData%\Programs\Git\cmd" "%ProgramW6432%\Git\cmd" "%SystemDrive%\msys64\ucrt64\bin" "%SystemDrive%\msys64\mingw64\bin" "%SystemDrive%\msys64\usr\bin") do (
     if exist "%%~D\git.exe" set "PATH=%%~D;!PATH!"
   )
 )
+rem MSYS2 git keeps its settings (safe.directory, login) in the MSYS2 home; use it when cmd has no HOME of its own
+if not defined HOME if exist "%SystemDrive%\msys64\home\%USERNAME%\.gitconfig" set "HOME=%SystemDrive%\msys64\home\%USERNAME%"
 where git >nul 2>nul
 if errorlevel 1 (
   echo  Nie widze programu git. Uruchom ten plik po instalacji Git for Windows
