@@ -120,6 +120,17 @@ Maciej's decisions (0.97.02): every boss has a different "verb" (Warden = brawle
 
 ### Later
 
+**Weapons and variants (Maciej, 2026-10-16; after the current balance builds are played):**
+- Rename the weapons after the way they fight (melee / ranged / magic), not after one object (today Blade / Bow / Staff).
+- Give every weapon variant its own look, so each is visually unique.
+- **Third melee variant, rogue archetype:** two daggers, a short vanish, a damage multiplier from stealth / from behind the foe.
+- **Third ranged variant, rain of arrows:** an area Special that deals damage in a marked area after a short delay.
+- Rename Volley: the name does not suggest what it does (arrows stick in the floor and are recalled through foes).
+- **Third magic variant, curses:** damage over time of a type other than burn; Special: summon a demon that fights beside you for a short time (warlock / necromancer archetype).
+- After the third variants exist: boons that differ by weapon type and variant (today some boon / variant pairs make no sense together).
+- Balance stays open until there are enough runs on the current builds.
+
+
 - Difficulty modifiers for repeat runs: moved to item 4 (together with the hub rebuild).
 - (Maciej, 0.95) **Redesign of boon cards** on the pick screen.
 - (Maciej, 0.95) **Reward icons in the doors** at the end of the map: centre them.

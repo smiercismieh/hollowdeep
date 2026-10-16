@@ -43,3 +43,10 @@ Success ≥ 45% over ~60 attempts (2 runs), no deaths caused by the miss lock, B
 
 Numbers in `CONFIG.variants.riposte` (window, missLock, missCd, burst, stagger, reflect); `reflect: 0` / `burst: false` switch the new parts off;
 `git revert` the 0.97.49 commit restores 0.97.31's Riposte. The base game is untouched (variant null), so the Pact 0 replay does not move in 0.97.49.
+
+## Update 2026-10-16 11:28 (Maciej, after one Riposte run on 0.97.51)
+
+Parries 32 of 51 (63%, the window fix worked), but 27 damage per room in biome 2 and a death: in a crowd every foe attacks at its own moment,
+so a one-target timing window cannot cover them, and slams around a body cannot be parried at all. Maciej: Riposte stays unplayable; replace it
+with a sword-and-shield variant: holding a guard takes less damage, a perfect parry gives what the riposte gives. Built as **Blade · Bastion**
+(0.97.53, replacing Riposte; the gate and the stats above no longer apply).
