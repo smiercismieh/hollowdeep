@@ -15,9 +15,10 @@ Time budget: ~4.5 h of work. Worked 23:10–23:40 on 2026-10-15 (stalled: permis
 - [x] Build 0.97.49: Riposte fix (decision 008).
 - [x] Brief 009, council C rounds 1 and 2 (all 7).
 - [x] Decision 009 written; build 0.97.50 (feats page, mastery line, no power; council unanimous on the first step).
+- [x] Build 0.97.51: Codex in English.
+- [x] Report `docs/night/2026-10-16.md`. Night finished 2026-10-16 ~09:05; delete this file at the merge.
 
-## Next
-4. Report `docs/night/2026-10-16.md` (English), push. Codex texts in English only if time is left.
+## Next (nothing left from the plan)
 
 ## Round 1 / 2 so far (A+B)
 - A, round 2 finals: Ola, Kuba, Tomasz: leech 1% of Blade attack damage, cap 10/room, Drought-scaled, visible; Kuba / Tomasz + move while attacking ×0.5;
