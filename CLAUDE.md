@@ -10,7 +10,8 @@ Hades, Dark Souls or other games.
 - Talk in **Polish**. Everything inside the game, plus code identifiers and comments, is in **English**.
 - **Maciej's decision 2026-10-15: everything in the repo is in English** (docs, decisions, briefs, night reports and patchnotes too;
   the Polish patchnotes rule from 0.83 is revoked). Conversation with Maciej stays in Polish. Kept in Polish as an archive:
-  patchnotes up to v0.97.47, decisions and briefs 001–006, `docs/night/REPORT.md`. The Codex (`src/wiki/`) is English since 0.97.51.
+  patchnotes up to v0.97.47, decisions and briefs 001–006, `docs/night/REPORT.md`, `docs/RESEARCH.md` and research R-001–R-009
+  (`docs/research/`; new research and new "Wnioski sesji" sections are written in English). The Codex (`src/wiki/`) is English since 0.97.51.
 - Be critical and honest. Point out flawed assumptions, including his. Say what was and
   was not tested (headless Chromium only, no audio, no real GPU).
 - Don't draw conclusions about his play style from one data point. Bot results are
@@ -43,6 +44,7 @@ dist/           build output, never edit by hand: hollowdeep.html = latest build
 docs/           ARCHITECTURE.md, STATUS.md, CHANGELOG.md, PLAYTESTS.md, TEST_BACKLOG.md, KNOWN_ISSUES.md, LOOP_PLAN.md
   decisions/    NNN-topic.md design decisions (English from 007) + briefs/; council/ = advisory personas (README has the procedure)
   night/        one report per unattended night session (YYYY-MM-DD.md; REPORT.md = the first night, Polish)
+  research/     R-NNN-topic.md: outside research (Perplexity prompts, results, the session's verification); index and rules in docs/RESEARCH.md
 patchnotes/     one file per delivered version (v<VERSION>.md, English from v0.97.48; older ones Polish) + README.md index
 playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named <date>-<who>.json; never upload them to the Project
 ```
@@ -104,8 +106,10 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 8. `python tools/build.py --release` writes the archive copy (it refuses to replace an archive with other
    content: bump VERSION first). Push it (step 10) and send `dist/hollowdeep.html` and `dist/hollowdeep-wiki.html` in the chat
    (`SendUserFile`) for a quick look; his folder gets them through `aktualizuj.bat`. Never overwrite another version's archive copy.
-9. GitHub `main` is the source of truth. When STATUS / PLAYTESTS / TEST_BACKLOG / KNOWN_ISSUES / ARCHITECTURE / CLAUDE.md
-   change, also update the copies in the claude.ai Project (`project_write`) so new chats
+9. GitHub `main` is the source of truth. When STATUS / PLAYTESTS / TEST_BACKLOG / KNOWN_ISSUES / ARCHITECTURE / LOOP_PLAN /
+   RESEARCH.md / research/R-*.md / CLAUDE.md change, commit them to `main` first, then update the copies in the claude.ai Project
+   (`project_write`, same path; CLAUDE.md goes to `claude/CLAUDE.md`). A chat that edits a Project copy without the repo (e.g. a
+   research chat) leaves it out of sync: the next repo session copies it back before working. So new chats
    start informed. Never upload code or dist to the Project: it costs tokens on every message.
 10. Git: commit and push as in "Working on your own" (`main` for a normal session, a `night/...` branch for an unattended one).
     Check `git status --short` before each commit (no `node_modules`, `Claude outputs`, files over 2 MB); if something unexpected or

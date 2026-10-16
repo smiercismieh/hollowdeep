@@ -92,7 +92,7 @@ tests/        regression.js
 dist/         build output (committed): the latest game, the Codex and archived versions
 docs/         STATUS.md (state and backlog), ARCHITECTURE.md (code map), CHANGELOG.md, PLAYTESTS.md, TEST_BACKLOG.md,
               KNOWN_ISSUES.md, LOOP_PLAN.md, decisions/ (design decisions and their briefs), council/ (advisory personas),
-              night/ (reports of unattended sessions)
+              night/ (reports of unattended sessions), RESEARCH.md + research/ (outside research and its verification, Polish)
 patchnotes/   one file per version for players (Polish up to v0.97.47, English from v0.97.48), index in README.md
 playtests/    raw run-log exports from playtests (private)
 aktualizuj.bat  Windows helper: fast-forwards a local copy of main and tags the versions
