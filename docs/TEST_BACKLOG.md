@@ -4,6 +4,12 @@ Things for Maciej to check in a playtest. Each build adds its items at the top o
 
 ## Open
 
+### 0.97.48 – night: Blade leech, lighter knockback (decision 007)
+- [ ] Blade at Pact 2 (≥ 3 runs; Michał ≥ 2): damage taken per room vs your Bow / Staff (target ≤ 2×), clear time (target ≤ the ranged weapons), deaths. `python tools/logsum.py` shows `leech` per room.
+- [ ] Do you notice the green "+1" while fighting, and does it make you stay in the fight instead of backing off?
+- [ ] Hits 1–2 no longer push foes out of reach: does the combo feel stickier, or do foes now hit back during it?
+- [ ] Does the Blade become the safest weapon (net damage per room below the Bow)? Then the cap of 10 is too high.
+
 ### 0.97.47 – post-run screen
 - [ ] Win on the Pact with a record (and a variant unlock, if it happens): does nothing overlap, are the boss times readable on their own line?
 - [ ] Death: does the layout also look good with fewer lines?

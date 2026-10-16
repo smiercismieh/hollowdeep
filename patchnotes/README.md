@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.48](v0.97.48.md) | Blade: hits heal, lighter knockback |
 | [0.97.47](v0.97.47.md) | Post-run screen: lines no longer overlap, gap above New Run, Copy result on the bottom strip |
 | [0.97.46](v0.97.46.md) | Run snapshot on entering a room: Continue / Abandon after closing the tab |
 | [0.97.45](v0.97.45.md) | Version numbering with a two-digit patch (0.97.00–0.97.09 renamed) |

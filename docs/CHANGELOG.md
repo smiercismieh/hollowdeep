@@ -2,6 +2,13 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.48 (Blade: leech and lighter knockback (decision 007, night branch))
+- Council decision 007 (`docs/decisions/007-weapon-balance.md`): the Blade took 3–7× the damage per room of Bow / Staff in every player's logs and still cleared slower; any global difficulty lever only hurt the Blade.
+- `bladeLeech` (10): every Blade attack swing heals `CONFIG.blade.leech.frac` (0.01) of the damage it dealt, paid in whole HP through `healPlayer` (so Drought scales it), at most `capRoom` (10) per room (`p.leechRoom`, reset in `enterRoom`); not the Special / Riposte strike, burn, boon damage or boss parts. Small green "+1"; `RunLog.ev('leech')`.
+- Combo hits 1–2: knockback 260 → 120 (hit 3 stays 520), so the combo keeps foes in reach.
+- Pact 0 changes on purpose: `PACT0_BASE` → 0.97.48 (the replay check skips on the first run of this build, then compares later builds against it); `CONFIG.week.ruleset` 2 → 3.
+- Regression: "blade leech 0.97.48" (heals exactly the cap of 10 in a long fight, logs `ev.leech`, resets on entering a room, knockback values).
+
 ## Workflow 2026-10-15 (no build): GitHub `main` is the source of truth
 - Maciej: sessions push builds to `main` themselves (night / unattended sessions on a `night/YYYY-MM-DD` branch); his folder is a working copy updated by `aktualizuj.bat` (repo root: stops on local changes, `git pull --ff-only`, tags every `vX.YY.ZZ:` commit and pushes the tags, which the session proxy cannot). Rules in CLAUDE.md, "Working on your own". `.gitattributes`: `*.bat text eol=crlf`.
 

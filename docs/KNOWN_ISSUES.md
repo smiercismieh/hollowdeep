@@ -103,6 +103,8 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 113 | Run snapshot | A run interrupted before a game update (`aktualizuj.bat`) cannot be resumed in the new version, only abandoned (half the Embers). There is deliberately no migration. | 0.97.46 | L |
 | 114 | Run snapshot | The "reload" button on the browser bar asks as when closing the tab (the browser does not tell it apart from closing; F5 / Ctrl+R do not ask). A browser crash or a killed process do not ask at all, but the snapshot exists anyway. | 0.97.46 | L |
 | 115 | Run snapshot | The log does not record the interrupted room attempt (damage, kills before the tab was closed): the room in the log is only the attempt after resuming, plus `ev.resume`. | 0.97.46 | L |
+| 116 | Balance | Blade leech numbers guessed (1% of attack damage, cap 10 per room); replay with cap 15 says 0 of 14 Blade runs die, cap 10 was not replayed. With Drought the +1 rounds (0.75 / 0.5 / 0.25 HP per point). | 0.97.48 | M |
+| 117 | Tools | The `--balance` bot dodges almost perfectly, so the Blade is already its best weapon (3/3); the leech is not measurable with it. | 0.97.48 | L |
 
 ## Fixed
 

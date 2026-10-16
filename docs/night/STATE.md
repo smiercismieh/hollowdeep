@@ -9,11 +9,11 @@ Time budget: ~4.5 h of work. Worked 23:10–23:40 on 2026-10-15 (stalled: permis
 - [x] D: README rewritten; STATUS, PLAYTESTS, TEST_BACKLOG, KNOWN_ISSUES (prio H/M/L), LOOP_PLAN, council, patchnotes/README translated; CLAUDE.md language rule (7ec100f).
 - [x] Personas `combat.md` (Rafał), `progression.md` (Iga).
 - [x] Briefs 007 (weapon balance, with log table, naive replay, bot table) and 008 (variants).
-- [x] Council A+B round 1 (all 7) and round 2 (Ola, Kuba, Marta, Tomasz).
+- [x] Council A+B rounds 1 and 2 (all 7); decisions 007 and 008 written.
+- [x] Build 0.97.48: Blade leech 1% cap 10/room + hits 1-2 knockback 120; PACT0_BASE 0.97.48, week ruleset 3.
 
 ## Next
-1. Round 2 for Agnieszka, Rafał, Iga → synthesis → `docs/decisions/007-weapon-balance.md`, `008-weapon-variants.md`.
-2. Build 0.97.48 (A, Blade) and 0.97.49 (B, Riposte fix): full workflow; move PACT0_BASE on purpose for A, bump CONFIG.week.ruleset.
+2. Build 0.97.49 (B, Riposte fix; code saved in scratchpad s49/ while committing 0.97.48): full workflow.
 3. Brief 009 + council C (two rounds) → `docs/decisions/009-after-pact-8.md` (design only).
 4. Report `docs/night/2026-10-16.md` (English), push. Codex texts in English only if time is left.
 

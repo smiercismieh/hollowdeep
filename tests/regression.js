@@ -225,6 +225,23 @@ const check = (name, ok, info) => {
     return r;
   });
   check('variants 0.97.31: locked until a Pact 2 win, saved; Riposte parries a blow (not a ground mark), a miss locks, the next swing is a Special crit; Volley plants up to 6 and recalls them through foes; Glyphs: max 3, erupt on a foe, fade', Object.values(vari).every(v => v === true), vari);
+  // --- 0.97.48 (decision 007): Blade leech (1% of attack damage, capped per room), hits 1-2 knockback 120 ---
+  const leech = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false);
+    const inp = { mx: 0, my: 0, aimX: 900, aimY: 400, lmb: true, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+    const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+    HD.setWeapon('blade'); HD.newRun(61); G.state = 'play'; HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5);
+    const p = G.player, L = HD.CONFIG.blade.leech; p.x = 400; p.y = 400; p.hp = 20;
+    HD.spawn('husk'); HD.step(70); const e = G.enemies[0]; e.hp = e.maxHp = 1e6; e.cd = 99; e.atkCd = 99;
+    let healed = 0; for (let i = 0; i < 1200; i++) { e.x = p.x + 45; e.y = p.y; e.vx = e.vy = 0; e.state = 'stagger'; e.t = 0; p.hurtT = 1; inp.aimX = e.x; inp.aimY = e.y; inp.attackAt = G.clock; HD.step(1); }
+    healed = p.hp - 20; r.healed = healed; r.capped = healed === L.capRoom && p.leechRoom === L.capRoom;
+    r.logged = (RunLog.room && RunLog.room.ev && RunLog.room.ev.leech) === L.capRoom;
+    r.kb = HD.CONFIG.blade.combo[0].knockback === 120 && HD.CONFIG.blade.combo[1].knockback === 120 && HD.CONFIG.blade.combo[2].knockback === 520;
+    enterRoom({ kind: 'combat' }); r.reset = G.player.leechRoom === 0; Suspend.clear();
+    HD.Bot.think = real; HD.setBot(false); HD.Save.reset(); HD.Pact.reset();
+    return r;
+  });
+  check('blade leech 0.97.48: attack swings heal 1% of the damage dealt, capped at 10 per room, logged as ev.leech, reset on entering a room; hits 1-2 knockback 120', leech.capped && leech.logged && leech.kb && leech.reset, leech);
   // --- 0.97.32 (decision 003, D.2): Wrathful Lords III echoes ---
   const echo = await page.evaluate(() => {
     const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(true); HD.setBot(false);
@@ -1372,7 +1389,7 @@ const check = (name, ok, info) => {
 
   // Pact 0 replays a seed exactly like the last build before the Pact (needs the archived build; skipped without it).
   // A later build that changes the plain game ON PURPOSE (balance, offers) moves PACT0_BASE to its own archive.
-  const PACT0_BASE = '0.97.24';   // 0.97.24 changed the offer rules (Maciej), so the plain game moved on
+  const PACT0_BASE = '0.97.48';   // 0.97.24 changed the offer rules (Maciej); 0.97.48 (decision 007) the Blade (leech, knockback), so the plain game moved on
   const arch = path.resolve(__dirname, '..', 'dist', 'versions', `hollowdeep-v${PACT0_BASE}.html`);
   if (fs.existsSync(arch)) {
     const traceOf = async (file, unlock) => {

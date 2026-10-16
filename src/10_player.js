@@ -415,13 +415,27 @@ function bladeHit(p, h) {
     if (!hasLoS(p.x, p.y, e.x, e.y)) continue;
     let kx = Math.cos(a) * 0.6 + Math.cos(dir) * 0.4, ky = Math.sin(a) * 0.6 + Math.sin(dir) * 0.4;
     const kl = Math.hypot(kx, ky) || 1;
-    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1), { kind: p.atk.riposte ? 'special' : 'attack', crit: !!p.atk.riposte, kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
+    const dealt = hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1), { kind: p.atk.riposte ? 'special' : 'attack', crit: !!p.atk.riposte, kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
+    if (!p.atk.riposte && !e.def.part) bladeLeech(p, dealt);   // 0.97.48 (decision 007)
     any = true;
   }
   slashFx(p.x, p.y, dir, h.arcDeg * Math.PI / 180, p.r + 6, h.range + 6, heavy ? 0.2 : 0.14, heavy);
   if (heavy) sparks(p.x + Math.cos(dir) * 30, p.y + Math.sin(dir) * 30, dir, 0.25, 6, 500, '#bff8ff', 0.2, 2);
   Sfx.play(heavy ? 'swingHeavy' : 'swing');
   if (any && !h.hitstop) hitstop(CONFIG.feel.hitstopLight);
+}
+
+// 0.97.48 (decision 007): a Blade attack swing heals a share of the damage it dealt, paid in whole HP, capped per room.
+// Goes through healPlayer, so Drought scales it; a small green +1 shows each point.
+function bladeLeech(p, dealt) {
+  const L = CONFIG.blade.leech;
+  if (!(dealt > 0) || !(L.frac > 0) || p.leechRoom >= L.capRoom) return;
+  p.leechAcc += dealt * L.frac;
+  while (p.leechAcc >= 1 && p.leechRoom < L.capRoom) {
+    p.leechAcc -= 1; p.leechRoom++;
+    const got = healPlayer(1, true);
+    if (got > 0) { RunLog.ev('leech', got); G.texts.push({ x: p.x + fxRand(-8, 8), y: p.y - p.r - 18, vx: 0, vy: -50, life: 0.6, max: 0.6, text: '+' + got, color: '#7dffa0', size: 14 }); }
+  }
 }
 
 function startSpecial(p, inp) {

@@ -31,6 +31,7 @@ function enterRoom(door, resumed) {
   p.x = p.px = 640; p.y = p.py = FLOOR.y1 - 46;
   if (!circleFree(p.x, p.y, p.r, 4)) { const q = findFreeNear(640, FLOOR.y1 - 46, p.r); p.x = p.px = q.x; p.y = p.py = q.y; }
   p.vx = p.vy = p.kvx = p.kvy = 0; p.dash = null; p.atk = null; p.spec = null; p.aim = -Math.PI / 2;
+  p.leechRoom = 0;   // 0.97.48: the Blade leech cap is per room
   if (door.kind === 'combat') {
     G.chamber = G.biomeCleared + 1;
     startChamber();

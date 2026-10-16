@@ -59,6 +59,7 @@ function makePlayer() {
     dash: null, dashCharges: CONFIG.dash.charges, maxDashCharges: CONFIG.dash.charges, dashRechargeT: 0,
     invulnT: 0, hurtT: 0, atk: null, comboT: 0, lastHit: -1, spec: null, specialCd: 0,
     dead: false, ghostT: 0,
+    leechAcc: 0, leechRoom: 0,   // 0.97.48: Blade leech (fraction carried, HP healed in this room)
   };
 }
 
