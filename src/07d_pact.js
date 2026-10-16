@@ -35,7 +35,7 @@ const PACT_WEAPONS = ['blade', 'bow', 'staff'];
 
 const Pact = {
   data: null, persistent: true,
-  defaults() { return { ranks: {}, best: {}, bestV: {}, wins: 0 }; },   // 0.97.31: bestV[variant] = the same record for weapon variants   // best[weapon] = { lv, time, ranks, v, date }; wins = victories at Pact 1+
+  defaults() { return { ranks: {}, best: {}, bestV: {}, wins: 0, feats: {}, mastery: {} }; },   // 0.97.50: feats[weapon] = { c: [4 boss clean kills], s: swift }, mastery[weapon] = { r: runs, wn: wins, b: bosses beaten }   // 0.97.31: bestV[variant] = the same record for weapon variants   // best[weapon] = { lv, time, ranks, v, date }; wins = victories at Pact 1+
   load() {
     const d = this.defaults();
     let raw = null;
@@ -47,6 +47,9 @@ const Pact = {
       if (o.best && typeof o.best === 'object') for (const w of PACT_WEAPONS) { const b = this.cleanRecord(o.best[w]); if (b) d.best[w] = b; }
       if (o.bestV && typeof o.bestV === 'object') for (const v of VARIANTS) { const b = this.cleanRecord(o.bestV[v.id]); if (b) d.bestV[v.id] = b; }   // 0.97.31
       if (Number.isFinite(o.wins) && o.wins >= 0) d.wins = Math.floor(o.wins);
+      const nat = x => Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0;   // 0.97.50 (decision 009): feats and mastery, sanitized
+      if (o.feats && typeof o.feats === 'object') for (const w of PACT_WEAPONS) { const f = o.feats[w]; if (f && typeof f === 'object') d.feats[w] = { c: [0, 1, 2, 3].map(i => Array.isArray(f.c) && f.c[i] ? 1 : 0), s: f.s ? 1 : 0 }; }
+      if (o.mastery && typeof o.mastery === 'object') for (const w of PACT_WEAPONS) { const m = o.mastery[w]; if (m && typeof m === 'object') d.mastery[w] = { r: nat(m.r), wn: nat(m.wn), b: nat(m.b) }; }
       this.data = d;
     } else {
       this.data = d;
@@ -164,8 +167,37 @@ function updateDeadline(dt) {
 function deadlineLeft() { return G.deadline && pr('deadline') ? G.deadline.limit - G.deadline.t : null; }
 
 // --- end of a run: the record for the weapon ------------------------------------------------
+// --- 0.97.50 (decision 009): feats per weapon, no power. Recorded from normal runs only (not the Lab, the Weekly or god mode). ---
+function featsOn() { return CONFIG.feats.on && !!Pact.data && !G.lab && !G.week && !G.god && !G.bot && !WIKI_MODE; }
+function featOf(w) { const F = Pact.data.feats || (Pact.data.feats = {}); return F[w] || (F[w] = { c: [0, 0, 0, 0], s: 0 }); }
+function masteryOf(w) { const M = Pact.data.mastery || (Pact.data.mastery = {}); return M[w] || (M[w] = { r: 0, wn: 0, b: 0 }); }
+function featBossDown() {   // called when a boss falls; the damage taken in this room is the fight's
+  if (!featsOn() || !PACT_WEAPONS.includes(G.weapon)) return;
+  const C = CONFIG.feats, w = G.weapon, i = G.biome, m = masteryOf(w); m.b++;
+  const dmg = (RunLog.room && RunLog.room.dmg) || 0, cap = C.clean[w];
+  if ((G.pactLevel || 0) >= C.minPact && i >= 0 && i < 4) {
+    const f = featOf(w);
+    if (dmg <= cap) { if (!f.c[i]) { f.c[i] = 1; RunLog.ev('feat:clean' + i); toast(`Feat: clean kill with the ${WEAPON_NAMES[w]}`); } }
+    else if (dmg <= cap * (1 + C.nearFrac)) RunLog.ev('featNear:clean' + i, dmg);
+  }
+  Pact.write();
+}
+function featRunEnd(victory) {   // from pactRecordRun: runs, wins, swift
+  if (!featsOn() || !PACT_WEAPONS.includes(G.weapon)) return;
+  const C = CONFIG.feats, w = G.weapon, m = masteryOf(w); m.r++;
+  if (victory) {
+    m.wn++;
+    if ((G.pactLevel || 0) >= C.minPact) {
+      const f = featOf(w);
+      if (G.runTime < C.swift) { if (!f.s) { f.s = 1; RunLog.ev('feat:swift'); } }
+      else if (G.runTime < C.swift * (1 + C.nearFrac / 5)) RunLog.ev('featNear:swift', Math.round(G.runTime));
+    }
+  }
+}
+
 function pactRecordRun(victory) {
   G.pactRecord = false; G.variantFirst = false; G.variantNew = null;
+  if (featsOn()) { featRunEnd(victory); Pact.write(); }   // 0.97.50 (decision 009)
   if (!victory || G.bot || G.god || WIKI_MODE || !Pact.data) return;
   if (G.pactLevel > 0) Pact.data.wins++;
   const vBefore = variantUnlocked(G.weapon);

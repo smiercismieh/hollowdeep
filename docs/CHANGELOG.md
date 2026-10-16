@@ -2,6 +2,14 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.50 (Feats per weapon, mastery line (decision 009, first step, no power; night branch))
+- Council decision 009 (`docs/decisions/009-after-pact-8.md`): weapon levelling as XP / stats rejected 7 of 7 (grind, flattens the Pact ladder); first build = per-weapon feats and a mastery line with no power, also as the test of whether Pact 9–12 resists (#104).
+- `CONFIG.feats` (07d, 01): **clean kill** per boss = a boss beaten at Pact ≥ `minPact` (8) taking ≤ `clean[weapon]` damage in its room (Blade 45, Bow 10, Staff 15; guessed); **swift** = a win at Pact ≥ 8 under `swift` (900 s); a miss within `nearFrac` is logged (`ev.featNear:<id>`), a lit feat logs `ev.feat:<id>` and shows a toast.
+- Mastery per weapon: runs, wins, bosses beaten (lost runs count). `featBossDown` (from the boss death in 09), `featRunEnd` (from `pactRecordRun`). Stored in the Pact key (`feats`, `mastery`; sanitized on load, survives `saveVersion` resets; an older build that rewrites the Pact key drops them). Not recorded in the Lab, the Weekly, god mode or for the bot.
+- Goals screen: "Feats ›" opens a Feats page (rows = weapons with the mastery line, columns = the 4 bosses + the swift win, n of 15); "‹ Pact grid" goes back.
+- No change to any run: the Pact 0 replay against 0.97.48 passes.
+- Regression: "feats 0.97.50" (clean kill at the cap, near miss, not below Pact 8, not in the Lab, swift, mastery, kept and sanitized, page buttons on the floor).
+
 ## 0.97.49 (Riposte fix (decision 008, night branch))
 - Council decision 008 (`docs/decisions/008-weapon-variants.md`, 7 of 7: fix, not replace): Maciej's run had 9 of 29 parries (31%) and a death on the Warden; a success paid one 40-damage crit, a miss cost 0.4 s with no attack and no dash.
 - `CONFIG.variants.riposte`: window 0.22 → 0.30 s; miss: attacks locked 0.25 s (was 0.4), special cd 1.0 (was 1.2), **the dash is never blocked** (`parryBusy` no longer gates the dash; a dash during the guard cancels it, `ev.parryCancel`).

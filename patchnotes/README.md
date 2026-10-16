@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.50](v0.97.50.md) | Feats page: clean kills per boss and a swift win per weapon |
 | [0.97.49](v0.97.49.md) | Riposte fixed: wider window, dash after a miss, burst / stagger / reflect |
 | [0.97.48](v0.97.48.md) | Blade: hits heal, lighter knockback |
 | [0.97.47](v0.97.47.md) | Post-run screen: lines no longer overlap, gap above New Run, Copy result on the bottom strip |

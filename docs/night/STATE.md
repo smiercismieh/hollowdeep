@@ -14,9 +14,9 @@ Time budget: ~4.5 h of work. Worked 23:10–23:40 on 2026-10-15 (stalled: permis
 
 - [x] Build 0.97.49: Riposte fix (decision 008).
 - [x] Brief 009, council C rounds 1 and 2 (all 7).
+- [x] Decision 009 written; build 0.97.50 (feats page, mastery line, no power; council unanimous on the first step).
 
 ## Next
-3. `docs/decisions/009-after-pact-8.md` (design only); round 2 consensus: first build = weapon-scaled feats + mastery line, no power; then sidegrades (Embers yes: Tomasz, Iga, Agnieszka; no: Kuba, Marta, Rafał, Ola).
 4. Report `docs/night/2026-10-16.md` (English), push. Codex texts in English only if time is left.
 
 ## Round 1 / 2 so far (A+B)

@@ -278,6 +278,27 @@ const check = (name, ok, info) => {
     return r;
   });
   check('blade leech 0.97.48: attack swings heal 1% of the damage dealt, capped at 10 per room, logged as ev.leech, reset on entering a room; hits 1-2 knockback 120', leech.capped && leech.logged && leech.kb && leech.reset, leech);
+  // --- 0.97.50 (decision 009): feats per weapon (clean kills at Pact >= 8, swift win), mastery line, Feats page; no power ---
+  const feats = await page.evaluate(() => {
+    const G = HD.G, r = {}, C = HD.CONFIG.feats; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false); HD.setBot(false);
+    HD.setWeapon('blade'); HD.newRun(81); G.state = 'play';
+    G.pactLevel = 8; G.biome = 0; RunLog.room.dmg = C.clean.blade; featBossDown();
+    r.clean = HD.Pact.data.feats.blade.c[0] === 1 && HD.Pact.data.mastery.blade.b === 1;
+    G.biome = 1; RunLog.room.dmg = C.clean.blade + 5; featBossDown();
+    r.near = HD.Pact.data.feats.blade.c[1] === 0 && !!(RunLog.room.ev && RunLog.room.ev['featNear:clean1']);
+    G.pactLevel = 4; G.biome = 2; RunLog.room.dmg = 0; featBossDown(); r.lowPact = HD.Pact.data.feats.blade.c[2] === 0 && HD.Pact.data.mastery.blade.b === 3;
+    G.pactLevel = 8; G.runTime = C.swift - 10; featRunEnd(true); r.swift = HD.Pact.data.feats.blade.s === 1 && HD.Pact.data.mastery.blade.wn === 1 && HD.Pact.data.mastery.blade.r === 1;
+    G.lab = true; G.biome = 3; RunLog.room.dmg = 0; featBossDown(); G.lab = false; r.noLab = HD.Pact.data.feats.blade.c[3] === 0;
+    HD.Pact.write(); HD.Pact.load(); r.kept = HD.Pact.data.feats.blade.c.join('') === '1000' && HD.Pact.data.feats.blade.s === 1 && HD.Pact.data.mastery.blade.b === 3;
+    localStorage.setItem(HD.CONFIG.pact.key, JSON.stringify({ ranks: {}, best: {}, feats: { blade: { c: 'x', s: 9 }, bow: 5 }, mastery: { staff: { r: -3, wn: 'a', b: 2.7 } } }));
+    HD.Pact.load(); r.sanitized = HD.Pact.data.feats.blade.c.join('') === '0000' && HD.Pact.data.feats.blade.s === 1 && !HD.Pact.data.feats.bow && HD.Pact.data.mastery.staff.r === 0 && HD.Pact.data.mastery.staff.b === 2;
+    G.state = 'hub'; G.pactOpen = true; G.goalsOpen = true; goalsPage = 'feats'; HD.renderOnce();
+    r.page = UI.buttons.length === 2 && UI.buttons.every(b => b.x >= 40 && b.x + b.w <= 1240 && b.y >= 64 && b.y + b.h <= 656);
+    goalsPage = 'pact'; HD.renderOnce(); r.toggle = UI.buttons.length === 2;
+    G.goalsOpen = false; G.pactOpen = false; HD.Save.reset(); HD.Pact.reset();
+    return r;
+  });
+  check('feats 0.97.50: clean kill at Pact 8 within the weapon cap (near miss logged, not below Pact 8, not in the Lab), swift win, mastery counts, kept and sanitized in the Pact key, Feats page on the floor', Object.values(feats).every(v => v === true), feats);
   // --- 0.97.32 (decision 003, D.2): Wrathful Lords III echoes ---
   const echo = await page.evaluate(() => {
     const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(true); HD.setBot(false);
@@ -323,8 +344,8 @@ const check = (name, ok, info) => {
     r.best = HD.goalBest('blade', null) === 9 && HD.goalBest('blade', 'riposte') === 4 && HD.goalBest('bow', null) === -1;
     const ng = HD.nextGoal(); r.next = !!ng && ng.step === 0 && ng.row.w === 'bow' && !ng.row.v;
     HD.goHub(); G.pactOpen = true; G.goalsOpen = true; HD.renderOnce();
-    r.buttons = HD.UI.buttons.length === 1 && HD.UI.buttons.every(b => b.x >= 40 && b.x + b.w <= 1240 && b.y >= 64 && b.y + b.h <= 656);
-    HD.UI.buttons[0].onClick(); r.back = !G.goalsOpen && G.pactOpen;
+    r.buttons = HD.UI.buttons.length === 2 && HD.UI.buttons.every(b => b.x >= 40 && b.x + b.w <= 1240 && b.y >= 64 && b.y + b.h <= 656);   // 0.97.50: + Feats
+    HD.UI.buttons[HD.UI.buttons.length - 1].onClick(); r.back = !G.goalsOpen && G.pactOpen;
     G.pactOpen = false; HD.Pact.reset(); HD.Save.reset();
     return r;
   });

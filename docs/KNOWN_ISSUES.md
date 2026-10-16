@@ -106,6 +106,7 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 117 | Tools | The `--balance` bot dodges almost perfectly, so the Blade is already its best weapon (3/3); the leech is not measurable with it. | 0.97.48 | L |
 | 118 | Riposte | Stagger only for normal foes; bosses never reel (guessed: a boss stun would trivialise the duel). The stagger stops the foe's AI but its state timer keeps running, so a reeling foe may skip part of its recovery. | 0.97.49 | L |
 | 119 | Riposte | The no-parry tell covers boss states and Brutes by a fixed list (`NO_PARRY_STATES`); an echo (Lords III) or a new attack that uses `hurtGround` needs a line there, or it has no tell. | 0.97.49 | M |
+| 120 | Feats | Caps (45 / 10 / 15 damage) and the swift time (15:00) guessed; mastery counts start at 0.97.50 (not back-filled from the run log). An older build that rewrites the Pact key drops `feats` and `mastery`. | 0.97.50 | L |
 
 ## Fixed
 

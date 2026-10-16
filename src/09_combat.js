@@ -215,6 +215,7 @@ function killEnemy(e, ang = 0) {
   if (e.affixes) affixOnDeath(e);   // 0.97.23: Anointed (Volatile blast)
   if (e.def.boss) {   // the boss falls: everything else crumbles with it
     RunLog.bossDown();
+    featBossDown();   // 0.97.50 (decision 009, 07d)
     G.bossDefeatT = 0; G.bossesSlain++; G.bossTimes.push(G.bossTime);
     for (const o of G.enemies) if (o !== e && !o.dead) killEnemy(o, 0);
     G.spawns.length = 0; clearHostiles();

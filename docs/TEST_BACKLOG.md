@@ -4,6 +4,12 @@ Things for Maciej to check in a playtest. Each build adds its items at the top o
 
 ## Open
 
+### 0.97.50 – night: Feats page (decision 009)
+- [ ] Pact ≥ 8: beat a boss with little damage (Blade ≤ 45, Bow ≤ 10, Staff ≤ 15 in the fight): does the toast "Feat: clean kill" appear and the cell light on Pact → Goals → Feats?
+- [ ] Are the caps fair per weapon? (`logsum.py` shows `featNear` with the damage when you miss by up to 50%.)
+- [ ] Does the Feats page give you a reason for another run at Pact 9+? Which feat would you chase first?
+- [ ] The mastery line (runs, wins, bosses beaten, best Pact) counts from this build on (older runs are not back-filled).
+
 ### 0.97.49 – night: Riposte fix (decision 008)
 - [ ] Blade · Riposte, 2 runs: parry success rate (target ≥ 45%; `logsum.py` night line: parry / parryMiss), deaths caused by the miss lock (should be none now that the dash works).
 - [ ] Does the burst on a parry (the old spin) and the reflected shot feel like a reward worth the risk? Is 0.30 s fair on the Warden's sweep and the King's combo?

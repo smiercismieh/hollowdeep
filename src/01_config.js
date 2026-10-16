@@ -155,7 +155,8 @@ const CONFIG = {
       { hardHits: 2, relentless: 2, anointed: 2, deadline: 1 },
       { drought: 2, scarce: 2, lords: 2, horde: 1, hardHits: 1 },
     ] },
-  goals: { steps: [0, 4, 8, 12, 16, 20, 25, 30] },   // 0.97.34 (decision 004): Pact thresholds of the goals grid (Tomasz; matches the hub gates 2 / 4 / 8)
+  goals: { steps: [0, 4, 8, 12, 16, 20, 25, 30] },
+  feats: { on: true, minPact: 8, clean: { blade: 45, bow: 10, staff: 15 }, swift: 900, nearFrac: 0.5 },   // 0.97.50 (decision 009): per-weapon feats, no power. Clean kill = a boss beaten at Pact >= minPact taking <= clean[weapon] damage in the fight (guessed, scaled by the logs' per-room damage); swift = a win at Pact >= minPact under 900 s (guessed); a miss within nearFrac of the cap is logged   // 0.97.34 (decision 004): Pact thresholds of the goals grid (Tomasz; matches the hub gates 2 / 4 / 8)
 
   // 0.97.31 (night decision 002, build F): one weapon variant each, rules not numbers (10b_variants.js). Base weapons untouched.
   variants: {
