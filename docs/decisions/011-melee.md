@@ -135,3 +135,8 @@ clean-kill caps 45 / 10 / 15). The council rejected it implicitly; it is Maciej'
 6. A cost for range (direction 3): later as its own build, or never (ranged stays the easier style)?
 7. Third variants and weapon boons: frozen until direction 1 passes?
 8. A log-only build with the per-hit fields first (cheap, changes no gameplay)?
+
+## Maciej's answers
+
+- 2026-10-16 14:47: question 1, **yes**: he plays 2–3 runs with the plain Blade (0.97.53, variant Base = the 0.97.52 Blade) and sends the logs before anything is built.
+  The other questions stay open until those runs are read (`python tools/meleesum.py playtests/*.json`).
