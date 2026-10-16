@@ -31,15 +31,15 @@ const CONFIG = {
   blade: {
     // One entry per combo hit. Timings in seconds. arcDeg = full arc width.
     combo: [
-      { dmg: 20, windup: 0.06, active: 0.05, recovery: 0.19, arcDeg: 100, range: 70, knockback: 120, lunge: 0,  hitstop: 0.0,  shake: 0.10 },   // 0.97.48 (decision 007): knockback 260 -> 120 on hits 1-2, so the combo keeps foes in reach
-      { dmg: 20, windup: 0.06, active: 0.05, recovery: 0.19, arcDeg: 100, range: 70, knockback: 120, lunge: 0,  hitstop: 0.0,  shake: 0.10 },   // 0.97.48 (decision 007): knockback 260 -> 120 on hits 1-2, so the combo keeps foes in reach
-      { dmg: 32, windup: 0.10, active: 0.06, recovery: 0.22, arcDeg: 110, range: 78, knockback: 520, lunge: 46, hitstop: 0.05, shake: 0.28 },
+      { dmg: 20, windup: 0.06, active: 0.05, recovery: 0.19, arcDeg: 130, range: 88, knockback: 120, lunge: 0,  hitstop: 0.0,  shake: 0.10 },   // 0.97.48: knockback 260 -> 120; 0.97.52 (decision 010): arc 100 -> 130, range 70 -> 88 (guessed)
+      { dmg: 20, windup: 0.06, active: 0.05, recovery: 0.19, arcDeg: 130, range: 88, knockback: 120, lunge: 0,  hitstop: 0.0,  shake: 0.10 },   // 0.97.48: knockback 260 -> 120; 0.97.52 (decision 010): arc 100 -> 130, range 70 -> 88 (guessed)
+      { dmg: 32, windup: 0.10, active: 0.06, recovery: 0.22, arcDeg: 130, range: 92, knockback: 520, lunge: 46, hitstop: 0.05, shake: 0.28 },   // 0.97.52: arc 110 -> 130, range 78 -> 92 (guessed)
     ],
     comboWindow: 0.32,           // time after a hit ends in which the next one continues the combo
     inputBuffer: 0.2,            // an attack click this early is queued
     moveMultWhileAttacking: 0.35,
     staggerKnockback: 400,       // hits with knockback >= this interrupt enemy windups
-    leech: { frac: 0.01, capRoom: 10 },   // 0.97.48 (decision 007): attack swings heal 1% of the damage dealt (guessed), at most 10 HP per room (computed: Maciej took 11.8 per room)
+    swingArmor: 0.6,   // 0.97.52 (decision 010, Maciej): damage taken x0.6 (-40%) while a combo swing runs (wind-up to recovery), shown as a pale rim (guessed); replaces the 0.97.48 leech
     special: {
       dmg: 35, radius: 90, cooldown: 5,
       lungeDist: 110, lungeTime: 0.12,   // gap-closer toward the cursor (capped by cursor distance)
@@ -145,7 +145,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
-  week: { key: 'hollowdeep.week.v1', ruleset: 3,
+  week: { key: 'hollowdeep.week.v1', ruleset: 4,
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },

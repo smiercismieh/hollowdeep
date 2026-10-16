@@ -261,23 +261,22 @@ const check = (name, ok, info) => {
     return r;
   });
   check('riposte 0.97.49: window 0.30, a miss locks attacks but not the dash; a parry takes no damage, bursts like the spin, staggers the foe, reflects a shot as a Special hit; logged; red tell on unparryable wind-ups', Object.entries(rip).every(([k, v]) => k === 'reflectInfo' || v === true), rip);
-  // --- 0.97.48 (decision 007): Blade leech (1% of attack damage, capped per room), hits 1-2 knockback 120 ---
-  const leech = await page.evaluate(() => {
-    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false);
-    const inp = { mx: 0, my: 0, aimX: 900, aimY: 400, lmb: true, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
-    const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+  // --- 0.97.52 (decision 010): the Blade's swing armour (-40% while a combo swing runs), longer and wider hits 1-2, knockback 120 ---
+  const armor = await page.evaluate(() => {
+    const G = HD.G, r = {}, B = HD.CONFIG.blade; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false); HD.setBot(false);
     HD.setWeapon('blade'); HD.newRun(61); G.state = 'play'; HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5);
-    const p = G.player, L = HD.CONFIG.blade.leech; p.x = 400; p.y = 400; p.hp = 20;
-    HD.spawn('husk'); HD.step(70); const e = G.enemies[0]; e.hp = e.maxHp = 1e6; e.cd = 99; e.atkCd = 99;
-    let healed = 0; for (let i = 0; i < 1200; i++) { e.x = p.x + 45; e.y = p.y; e.vx = e.vy = 0; e.state = 'stagger'; e.t = 0; p.hurtT = 1; inp.aimX = e.x; inp.aimY = e.y; inp.attackAt = G.clock; HD.step(1); }
-    healed = p.hp - 20; r.healed = healed; r.capped = healed === L.capRoom && p.leechRoom === L.capRoom;
-    r.logged = (RunLog.room && RunLog.room.ev && RunLog.room.ev.leech) === L.capRoom;
-    r.kb = HD.CONFIG.blade.combo[0].knockback === 120 && HD.CONFIG.blade.combo[1].knockback === 120 && HD.CONFIG.blade.combo[2].knockback === 520;
-    enterRoom({ kind: 'combat' }); r.reset = G.player.leechRoom === 0; Suspend.clear();
-    HD.Bot.think = real; HD.setBot(false); HD.Save.reset(); HD.Pact.reset();
+    const p = G.player; p.x = 400; p.y = 400;
+    const hit = () => { p.hurtT = 0; p.invulnT = 0; const h = p.hp; hurtPlayer(20, p.x + 30, p.y); return h - p.hp; };
+    p.atk = null; const plain = hit(); p.hp = p.maxHp;
+    p.atk = { i: 0, t: 0, dir: 0, hit: false, blocked: false, mult: 1 }; const swing = hit(); p.atk = null;
+    r.plain = plain; r.swing = swing; r.armored = swing === Math.max(1, Math.round(plain * B.swingArmor)) && swing < plain;
+    r.logged = !!(RunLog.room && RunLog.room.ev && RunLog.room.ev.armored >= 1);
+    r.reach = B.combo[0].range === 88 && B.combo[1].arcDeg === 130 && B.combo[2].range === 92 && B.combo[0].knockback === 120 && B.combo[2].knockback === 520;
+    r.noLeech = !('leech' in B) && typeof bladeLeech === 'undefined';
+    HD.Save.reset(); HD.Pact.reset();
     return r;
   });
-  check('blade leech 0.97.48: attack swings heal 1% of the damage dealt, capped at 10 per room, logged as ev.leech, reset on entering a room; hits 1-2 knockback 120', leech.capped && leech.logged && leech.kb && leech.reset, leech);
+  check('blade 0.97.52: a combo swing takes x0.6 damage (logged), hits 1-2 reach 88 px / 130 deg, knockback 120 / 520, no leech', armor.armored && armor.logged && armor.reach && armor.noLeech, armor);
   // --- 0.97.50 (decision 009): feats per weapon (clean kills at Pact >= 8, swift win), mastery line, Feats page; no power ---
   const feats = await page.evaluate(() => {
     const G = HD.G, r = {}, C = HD.CONFIG.feats; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false); HD.setBot(false);
@@ -1446,7 +1445,7 @@ const check = (name, ok, info) => {
 
   // Pact 0 replays a seed exactly like the last build before the Pact (needs the archived build; skipped without it).
   // A later build that changes the plain game ON PURPOSE (balance, offers) moves PACT0_BASE to its own archive.
-  const PACT0_BASE = '0.97.48';   // 0.97.24 changed the offer rules (Maciej); 0.97.48 (decision 007) the Blade (leech, knockback), so the plain game moved on
+  const PACT0_BASE = '0.97.52';   // 0.97.24 changed the offer rules (Maciej); 0.97.48 (decision 007) and 0.97.52 (decision 010) the Blade, so the plain game moved on
   const arch = path.resolve(__dirname, '..', 'dist', 'versions', `hollowdeep-v${PACT0_BASE}.html`);
   if (fs.existsSync(arch)) {
     const traceOf = async (file, unlock) => {

@@ -4,6 +4,11 @@ Things for Maciej to check in a playtest. Each build adds its items at the top o
 
 ## Open
 
+### 0.97.52 – Blade swing armour and reach (decision 010)
+- [ ] Blade at Pact 2, ≥ 3 runs: damage taken per room vs your Bow (target ≤ 2×), clear time, deaths. `logsum.py` shows `armored` (hits taken during a swing).
+- [ ] Does the pale rim at your feet during swings read as "I take less now"? Does it change how you commit to the combo in a crowd?
+- [ ] Hits 1–2 now reach 88 px in a 130° arc: does the Blade hit crowds from their edge, or does it feel too generous?
+
 ### 0.97.51 – night: Codex in English
 - [ ] Open `dist/hollowdeep-wiki.html`: anything still Polish, cut off, or a name that should match the game better (Rend, Root reply, Slam march, Bolt ring, Dying exhaust, Furnace breath)?
 

@@ -186,7 +186,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   `drawTelegraphs`; `def.subBar(e, y)` draws extra HUD under the boss bar.
 - The Pact (0.97.23, `07d_pact.js`): read ranks in a run with `pr(id)` (from `G.pact`, all 0 while locked), never from `Pact.data`.
   Rank 0 must be the plain game to the bit: no changed number, no extra `G.rng` draw (the regression suite replays seeds
-  against the archive named by `PACT0_BASE`, now 0.97.48 (decision 007); a build that changes the plain game on purpose moves it to its own version). Ranks and records live in their own key `hollowdeep.pact.v1`
+  against the archive named by `PACT0_BASE`, now 0.97.52 (decisions 007, 010); a build that changes the plain game on purpose moves it to its own version). Ranks and records live in their own key `hollowdeep.pact.v1`
   (an older build rewrites the save with only the fields it knows); 'Erase all progress' clears it, a `saveVersion` reset must not.
   A new Pact modifier needs a `PACT` entry (max, cost, desc fitting one row of the Pact screen), its numbers in `CONFIG.pact`,
   a Codex row (automatic) and a line in the "pact" regression check. A new affix: `AFFIXES` + `CONFIG.pact.affix` + a glyph in `drawAffixGlyph`.
@@ -203,6 +203,6 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   Wrathful Lords III echoes (`11g_echo.js`): run only at rank 3; an echo replaces one attack pick of an idle boss. Hub upgrades can carry a Pact gate (`CONFIG.meta.pactGate`).
   The Weekly Descent (`07e_week.js`, 0.97.36): rooms / doors / waves / offers use their own streams only while `G.week` is set (`weekRoom`, `withWs`, `withOffer`);
   bump `CONFIG.week.ruleset` with any balance change, or friends on different builds share a week code but not the same run. `Bot.shop` (0.97.38) stays off outside balance probes.
-- Night 2026-10-16 (decisions 007–009): Blade leech (`bladeLeech`, 10; `CONFIG.blade.leech`, cap per room in `p.leechRoom`, reset in `enterRoom`). Riposte: a new attack that
+- Night 2026-10-16 (decisions 007–010): Blade swing armour (`CONFIG.blade.swingArmor`, applied in `hurtPlayer` while `p.atk`; the 0.97.48 leech was removed in 0.97.52). Riposte: a new attack that
   hurts through `hurtGround` (cannot be parried) also needs a line in `NO_PARRY_STATES` (10b), or Riposte players get no tell. Feats (07d): recorded only from normal runs
   (`featsOn`: not Lab / Weekly / god / bot); a new boss index needs a column in `FEAT_COLS` (17h) and `CONFIG.feats.clean` stays per weapon.

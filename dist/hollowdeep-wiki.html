@@ -171,7 +171,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.51';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.52';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -206,15 +206,15 @@ const CONFIG = {
   blade: {
     // One entry per combo hit. Timings in seconds. arcDeg = full arc width.
     combo: [
-      { dmg: 20, windup: 0.06, active: 0.05, recovery: 0.19, arcDeg: 100, range: 70, knockback: 120, lunge: 0,  hitstop: 0.0,  shake: 0.10 },   // 0.97.48 (decision 007): knockback 260 -> 120 on hits 1-2, so the combo keeps foes in reach
-      { dmg: 20, windup: 0.06, active: 0.05, recovery: 0.19, arcDeg: 100, range: 70, knockback: 120, lunge: 0,  hitstop: 0.0,  shake: 0.10 },   // 0.97.48 (decision 007): knockback 260 -> 120 on hits 1-2, so the combo keeps foes in reach
-      { dmg: 32, windup: 0.10, active: 0.06, recovery: 0.22, arcDeg: 110, range: 78, knockback: 520, lunge: 46, hitstop: 0.05, shake: 0.28 },
+      { dmg: 20, windup: 0.06, active: 0.05, recovery: 0.19, arcDeg: 130, range: 88, knockback: 120, lunge: 0,  hitstop: 0.0,  shake: 0.10 },   // 0.97.48: knockback 260 -> 120; 0.97.52 (decision 010): arc 100 -> 130, range 70 -> 88 (guessed)
+      { dmg: 20, windup: 0.06, active: 0.05, recovery: 0.19, arcDeg: 130, range: 88, knockback: 120, lunge: 0,  hitstop: 0.0,  shake: 0.10 },   // 0.97.48: knockback 260 -> 120; 0.97.52 (decision 010): arc 100 -> 130, range 70 -> 88 (guessed)
+      { dmg: 32, windup: 0.10, active: 0.06, recovery: 0.22, arcDeg: 130, range: 92, knockback: 520, lunge: 46, hitstop: 0.05, shake: 0.28 },   // 0.97.52: arc 110 -> 130, range 78 -> 92 (guessed)
     ],
     comboWindow: 0.32,           // time after a hit ends in which the next one continues the combo
     inputBuffer: 0.2,            // an attack click this early is queued
     moveMultWhileAttacking: 0.35,
     staggerKnockback: 400,       // hits with knockback >= this interrupt enemy windups
-    leech: { frac: 0.01, capRoom: 10 },   // 0.97.48 (decision 007): attack swings heal 1% of the damage dealt (guessed), at most 10 HP per room (computed: Maciej took 11.8 per room)
+    swingArmor: 0.6,   // 0.97.52 (decision 010, Maciej): damage taken x0.6 (-40%) while a combo swing runs (wind-up to recovery), shown as a pale rim (guessed); replaces the 0.97.48 leech
     special: {
       dmg: 35, radius: 90, cooldown: 5,
       lungeDist: 110, lungeTime: 0.12,   // gap-closer toward the cursor (capped by cursor distance)
@@ -320,7 +320,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
-  week: { key: 'hollowdeep.week.v1', ruleset: 3,
+  week: { key: 'hollowdeep.week.v1', ruleset: 4,
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -1353,7 +1353,6 @@ function makePlayer() {
     dash: null, dashCharges: CONFIG.dash.charges, maxDashCharges: CONFIG.dash.charges, dashRechargeT: 0,
     invulnT: 0, hurtT: 0, atk: null, comboT: 0, lastHit: -1, spec: null, specialCd: 0,
     dead: false, ghostT: 0,
-    leechAcc: 0, leechRoom: 0,   // 0.97.48: Blade leech (fraction carried, HP healed in this room)
   };
 }
 
@@ -2585,7 +2584,9 @@ function hurtPlayer(dmg, sx, sy) {
   if (!p || p.dead || G.god || p.invulnT > 0 || p.hurtT > 0) return false;
   if (G.variant && tryParry(p, sx, sy)) return true;   // 0.97.31: Riposte (10b)
   if (augBlockHit(p)) return true;   // Glacier Skin
-  dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult()));   // 0.97.23: Hard Hits
+  const armor = G.weapon === 'blade' && p.atk ? CONFIG.blade.swingArmor : 1;   // 0.97.52 (decision 010): the Blade's swing armour
+  if (armor < 1) RunLog.ev('armored');
+  dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * armor));   // 0.97.23: Hard Hits
   const hpBefore = p.hp;
   p.hp -= dmg; p.hurtT = P.hurtInvuln; p.hpLagDelay = 0.35;
   RunLog.hit(dmg);
@@ -3892,27 +3893,13 @@ function bladeHit(p, h) {
     if (!hasLoS(p.x, p.y, e.x, e.y)) continue;
     let kx = Math.cos(a) * 0.6 + Math.cos(dir) * 0.4, ky = Math.sin(a) * 0.6 + Math.sin(dir) * 0.4;
     const kl = Math.hypot(kx, ky) || 1;
-    const dealt = hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1), { kind: p.atk.riposte ? 'special' : 'attack', crit: !!p.atk.riposte, kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
-    if (!p.atk.riposte && !e.def.part) bladeLeech(p, dealt);   // 0.97.48 (decision 007)
+    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1), { kind: p.atk.riposte ? 'special' : 'attack', crit: !!p.atk.riposte, kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
     any = true;
   }
   slashFx(p.x, p.y, dir, h.arcDeg * Math.PI / 180, p.r + 6, h.range + 6, heavy ? 0.2 : 0.14, heavy);
   if (heavy) sparks(p.x + Math.cos(dir) * 30, p.y + Math.sin(dir) * 30, dir, 0.25, 6, 500, '#bff8ff', 0.2, 2);
   Sfx.play(heavy ? 'swingHeavy' : 'swing');
   if (any && !h.hitstop) hitstop(CONFIG.feel.hitstopLight);
-}
-
-// 0.97.48 (decision 007): a Blade attack swing heals a share of the damage it dealt, paid in whole HP, capped per room.
-// Goes through healPlayer, so Drought scales it; a small green +1 shows each point.
-function bladeLeech(p, dealt) {
-  const L = CONFIG.blade.leech;
-  if (!(dealt > 0) || !(L.frac > 0) || p.leechRoom >= L.capRoom) return;
-  p.leechAcc += dealt * L.frac;
-  while (p.leechAcc >= 1 && p.leechRoom < L.capRoom) {
-    p.leechAcc -= 1; p.leechRoom++;
-    const got = healPlayer(1, true);
-    if (got > 0) { RunLog.ev('leech', got); G.texts.push({ x: p.x + fxRand(-8, 8), y: p.y - p.r - 18, vx: 0, vy: -50, life: 0.6, max: 0.6, text: '+' + got, color: '#7dffa0', size: 14 }); }
-  }
 }
 
 function startSpecial(p, inp) {
@@ -5969,7 +5956,6 @@ function enterRoom(door, resumed) {
   p.x = p.px = 640; p.y = p.py = FLOOR.y1 - 46;
   if (!circleFree(p.x, p.y, p.r, 4)) { const q = findFreeNear(640, FLOOR.y1 - 46, p.r); p.x = p.px = q.x; p.y = p.py = q.y; }
   p.vx = p.vy = p.kvx = p.kvy = 0; p.dash = null; p.atk = null; p.spec = null; p.aim = -Math.PI / 2;
-  p.leechRoom = 0;   // 0.97.48: the Blade leech cap is per room
   if (door.kind === 'combat') {
     G.chamber = G.biomeCleared + 1;
     startChamber();
@@ -7578,6 +7564,10 @@ function drawPlayer(p, x, y) {
   if (p.hurtT > 0 && Math.floor(p.hurtT * 18) % 2 === 0) ctx.globalAlpha = 0.45;
   ctx.globalCompositeOperation = 'lighter';
   glow(x, y, 56, '90,230,255', p.invulnT > 0 ? 0.42 : 0.22);
+  if (G.weapon === 'blade' && p.atk && CONFIG.blade.swingArmor < 1) {   // 0.97.52: the swing armour reads as a pale rim at the feet and a white glow
+    glow(x, y - 16, 34, '235,245,255', 0.28);
+    ctx.beginPath(); ctx.ellipse(x, y + 2, r + 10, (r + 10) * 0.42, 0, 0, TAU); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(235,245,255,0.75)'; ctx.stroke();
+  }
   ctx.globalCompositeOperation = 'source-over';
   const vx = p.dash ? p.dash.dx * 600 : p.vx, vy = p.dash ? p.dash.dy * 600 : p.vy;
   const sp = Math.hypot(vx, vy);

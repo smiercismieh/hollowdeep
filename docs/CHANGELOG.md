@@ -2,6 +2,14 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.52 (Blade: swing armour and longer, wider hits; leech removed (decision 010))
+- Maciej after the 0.97.51 run (decision 010, `docs/decisions/010-blade-armor-and-bastion.md`): the leech "changes nothing" in a crowd; chosen instead: A (armour) + B (reach).
+- `CONFIG.blade.swingArmor` 0.6: `hurtPlayer` (09) multiplies damage by it while a Blade combo swing runs (`p.atk`, wind-up to recovery); `ev.armored`. `drawPlayer` (16b) shows a pale rim at the feet and a white glow during swings.
+- Combo hits 1–2: range 70 → 88, arc 100 → 130; hit 3: range 78 → 92, arc 110 → 130. Knockback 120 / 120 / 520 kept from 0.97.48.
+- Removed: `bladeLeech`, `CONFIG.blade.leech`, `p.leechAcc` / `p.leechRoom` (0.97.48).
+- Pact 0 changes on purpose: `PACT0_BASE` → 0.97.52 (the check skips on this build's first run), `CONFIG.week.ruleset` 3 → 4.
+- Regression: "blade 0.97.52" replaces "blade leech 0.97.48" (swing takes ×0.6 and is logged, reach / arc / knockback values, no leech).
+
 ## 0.97.51 (Codex in English (night branch))
 - Maciej's decision 2026-10-15 (everything in the repo in English): the Codex texts are translated: `src/wiki/wiki_text.js` (every foe's role, behaviour, counter and attack texts, the CONFIG key notes; all `{key}` placeholders kept), `src/wiki/wiki.js` (headings, ledes, tables, pose-sheet labels, inspector, hints; booleans show yes / no; the filmstrip file is `hollowdeep-<type>-frames.png`), `src/wiki/_head.html` (`lang="en"`, navigation).
 - Attack names that have no in-game string were translated literally (Rend, Root reply, Slam march, Bolt ring, Dying exhaust, Furnace breath); Maciej may rename them.

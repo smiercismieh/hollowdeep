@@ -50,6 +50,10 @@ function drawPlayer(p, x, y) {
   if (p.hurtT > 0 && Math.floor(p.hurtT * 18) % 2 === 0) ctx.globalAlpha = 0.45;
   ctx.globalCompositeOperation = 'lighter';
   glow(x, y, 56, '90,230,255', p.invulnT > 0 ? 0.42 : 0.22);
+  if (G.weapon === 'blade' && p.atk && CONFIG.blade.swingArmor < 1) {   // 0.97.52: the swing armour reads as a pale rim at the feet and a white glow
+    glow(x, y - 16, 34, '235,245,255', 0.28);
+    ctx.beginPath(); ctx.ellipse(x, y + 2, r + 10, (r + 10) * 0.42, 0, 0, TAU); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(235,245,255,0.75)'; ctx.stroke();
+  }
   ctx.globalCompositeOperation = 'source-over';
   const vx = p.dash ? p.dash.dx * 600 : p.vx, vy = p.dash ? p.dash.dy * 600 : p.vy;
   const sp = Math.hypot(vx, vy);

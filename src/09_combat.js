@@ -247,7 +247,9 @@ function hurtPlayer(dmg, sx, sy) {
   if (!p || p.dead || G.god || p.invulnT > 0 || p.hurtT > 0) return false;
   if (G.variant && tryParry(p, sx, sy)) return true;   // 0.97.31: Riposte (10b)
   if (augBlockHit(p)) return true;   // Glacier Skin
-  dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult()));   // 0.97.23: Hard Hits
+  const armor = G.weapon === 'blade' && p.atk ? CONFIG.blade.swingArmor : 1;   // 0.97.52 (decision 010): the Blade's swing armour
+  if (armor < 1) RunLog.ev('armored');
+  dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * armor));   // 0.97.23: Hard Hits
   const hpBefore = p.hp;
   p.hp -= dmg; p.hurtT = P.hurtInvuln; p.hpLagDelay = 0.35;
   RunLog.hit(dmg);

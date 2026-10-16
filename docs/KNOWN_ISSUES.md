@@ -102,14 +102,14 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 113 | Run snapshot | A run interrupted before a game update (`aktualizuj.bat`) cannot be resumed in the new version, only abandoned (half the Embers). There is deliberately no migration. | 0.97.46 | L |
 | 114 | Run snapshot | The "reload" button on the browser bar asks as when closing the tab (the browser does not tell it apart from closing; F5 / Ctrl+R do not ask). A browser crash or a killed process do not ask at all, but the snapshot exists anyway. | 0.97.46 | L |
 | 115 | Run snapshot | The log does not record the interrupted room attempt (damage, kills before the tab was closed): the room in the log is only the attempt after resuming, plus `ev.resume`. | 0.97.46 | L |
-| 116 | Balance | Blade leech numbers guessed (1% of attack damage, cap 10 per room); replay with cap 15 says 0 of 14 Blade runs die, cap 10 was not replayed. With Drought the +1 rounds (0.75 / 0.5 / 0.25 HP per point). | 0.97.48 | M |
-| 117 | Tools | The `--balance` bot dodges almost perfectly, so the Blade is already its best weapon (3/3); the leech is not measurable with it. | 0.97.48 | L |
+| 117 | Tools | The `--balance` bot dodges almost perfectly, so the Blade is already its best weapon (3/3); swing armour and reach are not measurable with it. | 0.97.48 | L |
 | 118 | Riposte | Stagger only for normal foes; bosses never reel (guessed: a boss stun would trivialise the duel). The stagger stops the foe's AI but its state timer keeps running, so a reeling foe may skip part of its recovery. | 0.97.49 | L |
 | 119 | Riposte | The no-parry tell covers boss states and Brutes by a fixed list (`NO_PARRY_STATES`); an echo (Lords III) or a new attack that uses `hurtGround` needs a line there, or it has no tell. | 0.97.49 | M |
 | 120 | Feats | Caps (45 / 10 / 15 damage) and the swift time (15:00) guessed; mastery counts start at 0.97.50 (not back-filled from the run log). An older build that rewrites the Pact key drops `feats` and `mastery`. | 0.97.50 | L |
 
 ## Fixed
 
+- 0.97.52: #116 the Blade leech numbers: the leech is removed (decision 010)
 - 0.97.49: #90 a parried shot vanished (now it flies back, decision 008; the reflect was marked FOR MACIEJ TO DECIDE in decision 002, the council took it on the night branch) and the guard was a front arc (now a full ring); also: a miss no longer blocks the dash, unparryable wind-ups have a red tell
 - 0.97.44: #111 Esc in full screen (Mac) only left full screen and cut the game off without a pause; now the run pauses.
 - 0.97.41: the hub and the Pact screen showed only the base weapon record; a win with a variant (Michał: Pact 8 with Glyphs) was not displayed. Now the better of both (level, then time), with the variant name.
