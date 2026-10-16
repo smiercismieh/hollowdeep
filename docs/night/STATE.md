@@ -12,9 +12,11 @@ Time budget: ~4.5 h of work. Worked 23:10–23:40 on 2026-10-15 (stalled: permis
 - [x] Council A+B rounds 1 and 2 (all 7); decisions 007 and 008 written.
 - [x] Build 0.97.48: Blade leech 1% cap 10/room + hits 1-2 knockback 120; PACT0_BASE 0.97.48, week ruleset 3.
 
+- [x] Build 0.97.49: Riposte fix (decision 008).
+- [x] Brief 009, council C rounds 1 and 2 (all 7).
+
 ## Next
-2. Build 0.97.49 (B, Riposte fix; code saved in scratchpad s49/ while committing 0.97.48): full workflow.
-3. Brief 009 + council C (two rounds) → `docs/decisions/009-after-pact-8.md` (design only).
+3. `docs/decisions/009-after-pact-8.md` (design only); round 2 consensus: first build = weapon-scaled feats + mastery line, no power; then sidegrades (Embers yes: Tomasz, Iga, Agnieszka; no: Kuba, Marta, Rafał, Ola).
 4. Report `docs/night/2026-10-16.md` (English), push. Codex texts in English only if time is left.
 
 ## Round 1 / 2 so far (A+B)

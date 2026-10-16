@@ -4,6 +4,12 @@ Things for Maciej to check in a playtest. Each build adds its items at the top o
 
 ## Open
 
+### 0.97.49 – night: Riposte fix (decision 008)
+- [ ] Blade · Riposte, 2 runs: parry success rate (target ≥ 45%; `logsum.py` night line: parry / parryMiss), deaths caused by the miss lock (should be none now that the dash works).
+- [ ] Does the burst on a parry (the old spin) and the reflected shot feel like a reward worth the risk? Is 0.30 s fair on the Warden's sweep and the King's combo?
+- [ ] The red crossed circle over stomp / leap / slam / exhaust / vent / thorn ring / spin / Brute slam: visible in time, readable, never on an attack that can be parried?
+- [ ] Damage taken per room with Riposte vs the base Blade (target: not more).
+
 ### 0.97.48 – night: Blade leech, lighter knockback (decision 007)
 - [ ] Blade at Pact 2 (≥ 3 runs; Michał ≥ 2): damage taken per room vs your Bow / Staff (target ≤ 2×), clear time (target ≤ the ranged weapons), deaths. `python tools/logsum.py` shows `leech` per room.
 - [ ] Do you notice the green "+1" while fighting, and does it make you stay in the fight instead of backing off?

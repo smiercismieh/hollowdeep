@@ -2,6 +2,15 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.49 (Riposte fix (decision 008, night branch))
+- Council decision 008 (`docs/decisions/008-weapon-variants.md`, 7 of 7: fix, not replace): Maciej's run had 9 of 29 parries (31%) and a death on the Warden; a success paid one 40-damage crit, a miss cost 0.4 s with no attack and no dash.
+- `CONFIG.variants.riposte`: window 0.22 → 0.30 s; miss: attacks locked 0.25 s (was 0.4), special cd 1.0 (was 1.2), **the dash is never blocked** (`parryBusy` no longer gates the dash; a dash during the guard cancels it, `ev.parryCancel`).
+- On a parry (`tryParry`, 10b): the base spin fires (`spinBurst`, 35 in r 90, `burst`), the nearest non-boss foe within 40 px of the blow's source reels 0.6 s (`e.parryStun`: no AI in `updateEnemy`, `stagger`), a parried shot flies back along its path as a 12-damage Special arrow (`reflectParried` from `updateProjectiles`, `reflect`, `reflectSpeed`); boons fire once (the guard ends at the first parry); `ev.parryBy:<source>`, `parryStun`, `reflect`.
+- No-parry tell: while Riposte is equipped, a red crossed circle shows over a foe winding up an attack a parry can never meet (`NO_PARRY_STATES`: Warden stomp / leap / slams, Kiln exhaust / vent / overheat, Thornmother thorn ring, King spin; Brutes' slam), drawn after the bodies (`drawNoParryMarks`).
+- The guard is drawn as a full gold ring (facing was never checked; the old front arc suggested it was). Variant texts updated (hub line, Codex table).
+- The base game is untouched (variant null): the Pact 0 replay against 0.97.48 passes.
+- Regression: "riposte 0.97.49" (window, dash during the miss lock, parry with no damage, burst hits a second foe, stagger holds the foe's state, reflected shot, log, tells).
+
 ## 0.97.48 (Blade: leech and lighter knockback (decision 007, night branch))
 - Council decision 007 (`docs/decisions/007-weapon-balance.md`): the Blade took 3–7× the damage per room of Bow / Staff in every player's logs and still cleared slower; any global difficulty lever only hurt the Blade.
 - `bladeLeech` (10): every Blade attack swing heals `CONFIG.blade.leech.frac` (0.01) of the damage it dealt, paid in whole HP through `healPlayer` (so Drought scales it), at most `capRoom` (10) per room (`p.leechRoom`, reset in `enterRoom`); not the Special / Riposte strike, burn, boon damage or boss parts. Small green "+1"; `RunLog.ev('leech')`.

@@ -161,7 +161,7 @@ const CONFIG = {
   variants: {
     on: true,
     unlockPact: 2,   // a victory with that weapon at Pact >= this unlocks its variant (council median: 0 / 2 / 4)
-    riposte: { window: 0.22, reach: 110, okInvuln: 0.25, okCd: 0.3, missLock: 0.4, missCd: 1.2, strikeT: 1.5, moveMult: 0.35 },   // guessed (Marta 0.18, Kuba 0.25); the strike is a forced crit of kind 'special'
+    riposte: { window: 0.30, reach: 110, okInvuln: 0.25, okCd: 0.3, missLock: 0.25, missCd: 1.0, strikeT: 1.5, moveMult: 0.35, burst: true, stagger: 0.6, reflect: 12, reflectSpeed: 900 },   // 0.97.49 (decision 008): window 0.22 -> 0.30, a miss locks attacks only (dash stays free) 0.25 s, cd 1.0; a parry fires the base spin, staggers the foe 0.6 s, reflects a shot for 12 (all guessed); the strike is a forced crit of kind 'special'
     volley: { damage: 14, interval: 0.3, maxPlanted: 6, life: 6, recallDamage: 12, recallSpeed: 1300, lift: 0.15, cooldown: 4, hitR: 12, knockback: 150 },   // 14 / 0.3 s = 47 DPS (base 45, calculated)
     glyphs: { max: 3, arm: 0.6, life: 10, cooldown: 2.5, trigger: 0.75 },   // trigger = share of the blast radius; guessed
   },

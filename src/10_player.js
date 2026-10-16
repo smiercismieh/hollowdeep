@@ -26,7 +26,7 @@ function updatePlayer(dt, inp) {
   } else p.dashRechargeT = 0;
 
   // --- action starts. Dash has top priority and cancels anything. ---
-  if (!p.dash && p.dashCharges > 0 && !(G.variant && parryBusy(p)) && G.clock - inp.dashAt <= D.buffer) { startDash(p, inp); inp.dashAt = -1e9; RunLog.ev('dash'); }
+  if (!p.dash && p.dashCharges > 0 && G.clock - inp.dashAt <= D.buffer) { startDash(p, inp); inp.dashAt = -1e9; RunLog.ev('dash'); }
   if (!p.dash && !p.spec && p.specialCd <= 0 && !(G.variant && parryBusy(p)) && G.clock - inp.specialAt <= B.inputBuffer) { startSpecial(p, inp); inp.specialAt = -1e9; RunLog.ev('special'); }
   if (G.weapon === 'bow') { if (G.variant === 'volley') updateVolleyInput(p, inp, dt); else updateBowInput(p, inp, dt); }   // 0.97.31: Volley (10b)
   else if (G.weapon === 'staff') updateStaffInput(p, inp, dt);

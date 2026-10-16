@@ -860,6 +860,7 @@ function drawWorld(alpha) {
   drawPickups(alpha);
   drawAimMarker(alpha);
   drawEntities(alpha);
+  if (G.variant) drawNoParryMarks(alpha);   // 0.97.49 (10b)
   drawShaftBeams();   // side view: the light falling on the bodies (16p)
   drawLineTelegraphs(alpha);
   drawProjectiles(alpha);

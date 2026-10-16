@@ -82,7 +82,6 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 87 | The Forge | The Forge screen hides toasts, so a purchase is confirmed only by the SOLD label and the counter change. The anvil is a simple drawing (no animation). | 0.97.30 | L |
 | 88 | Bot | The bot does not use the Forge, so the `--balance` table does not count its power. | 0.97.30 | L |
 | 89 | Variants | Numbers guessed (parry window 0.22 s, Volley 14 / 0.3 s, 6 arrows, recall 12, glyphs 3 × 10 s). The bot does not use them (plays the base); we do not tune the parry window with the bot (it parries perfectly). | 0.97.31 | H |
-| 90 | Riposte | A parried projectile vanishes (no reflection; FOR MACIEJ TO DECIDE). The guard animation is only a gold arc in front of the character. (Since 0.97.39 the blasts around the body – the Warden's stomp and leap, the Kiln's exhausts / vent, the thorn ring, the King's spin, the Brute's slam – cannot be parried, like ground marks.) | 0.97.31 | M |
 | 91 | Volley | Stuck arrows and recalls are drawn in the floor layer (under the characters). An arrow that hit a foe sticks where it hit. The Lab bench has no Volley scene. | 0.97.31 | L |
 | 92 | Pact | An older build that writes the Pact key does not know `bestV` (variant records) and will delete them. | 0.97.31 | L |
 | 93 | Pact | Wrathful Lords III: pairs, frequency (14 s) and numbers guessed; the bot cannot judge whether an echo is fair. Kiln (march) and Thornmother (orbs) checked only in the test, not on a screenshot. | 0.97.32 | H |
@@ -105,9 +104,12 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 115 | Run snapshot | The log does not record the interrupted room attempt (damage, kills before the tab was closed): the room in the log is only the attempt after resuming, plus `ev.resume`. | 0.97.46 | L |
 | 116 | Balance | Blade leech numbers guessed (1% of attack damage, cap 10 per room); replay with cap 15 says 0 of 14 Blade runs die, cap 10 was not replayed. With Drought the +1 rounds (0.75 / 0.5 / 0.25 HP per point). | 0.97.48 | M |
 | 117 | Tools | The `--balance` bot dodges almost perfectly, so the Blade is already its best weapon (3/3); the leech is not measurable with it. | 0.97.48 | L |
+| 118 | Riposte | Stagger only for normal foes; bosses never reel (guessed: a boss stun would trivialise the duel). The stagger stops the foe's AI but its state timer keeps running, so a reeling foe may skip part of its recovery. | 0.97.49 | L |
+| 119 | Riposte | The no-parry tell covers boss states and Brutes by a fixed list (`NO_PARRY_STATES`); an echo (Lords III) or a new attack that uses `hurtGround` needs a line there, or it has no tell. | 0.97.49 | M |
 
 ## Fixed
 
+- 0.97.49: #90 a parried shot vanished (now it flies back, decision 008; the reflect was marked FOR MACIEJ TO DECIDE in decision 002, the council took it on the night branch) and the guard was a front arc (now a full ring); also: a miss no longer blocks the dash, unparryable wind-ups have a red tell
 - 0.97.44: #111 Esc in full screen (Mac) only left full screen and cut the game off without a pause; now the run pauses.
 - 0.97.41: the hub and the Pact screen showed only the base weapon record; a win with a variant (Michał: Pact 8 with Glyphs) was not displayed. Now the better of both (level, then time), with the variant name.
 - 0.97.40: #101 augment and temper cards in the Forge without a description of what they do; #102 "No longer fits" (offer rolled on entering the Threshold); #103 Horde added Embers; #105 the Deadline description read as a per-room limit; #106 Shards from biome 4 were always lost.

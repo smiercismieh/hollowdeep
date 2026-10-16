@@ -225,6 +225,42 @@ const check = (name, ok, info) => {
     return r;
   });
   check('variants 0.97.31: locked until a Pact 2 win, saved; Riposte parries a blow (not a ground mark), a miss locks, the next swing is a Special crit; Volley plants up to 6 and recalls them through foes; Glyphs: max 3, erupt on a foe, fade', Object.values(vari).every(v => v === true), vari);
+  // --- 0.97.49 (decision 008): Riposte fix: wider window, a miss keeps the dash, a parry bursts / staggers / reflects, no-parry tell ---
+  const rip = await page.evaluate(() => {
+    const G = HD.G, r = {}, R = HD.CONFIG.variants.riposte; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1;
+    HD.setGod(false); HD.Pact.data.best.blade = { lv: 2, time: 900, ranks: {}, v: 't', date: '' }; setVariant('blade', 'riposte');
+    const inp = { mx: 0, my: 0, aimX: 900, aimY: 400, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+    const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+    HD.setWeapon('blade'); HD.newRun(71); G.state = 'play'; HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5);
+    const p = G.player; p.x = 400; p.y = 400; p.hurtT = 0; p.invulnT = 0;
+    r.window = R.window === 0.3 && R.missLock === 0.25 && R.missCd === 1;
+    // a miss: attacks locked, but the dash still works
+    inp.specialAt = G.clock; HD.step(Math.ceil(R.window * 60) + 3); r.missLocked = p.parryLag > 0;
+    const ch = p.dashCharges; inp.dashAt = G.clock; HD.step(1); r.dashInLock = !!p.dash || p.dashCharges < ch;
+    HD.step(90);
+    // a parry of a husk's blow: burst hits a foe nearby, the husk reels, no damage taken
+    HD.spawn('husk'); HD.spawn('husk'); HD.step(70);
+    const a = G.enemies[0], b = G.enemies[1]; a.hp = a.maxHp = 9999; b.hp = b.maxHp = 9999; a.x = p.x + 30; a.y = p.y; b.x = p.x - 50; b.y = p.y; a.cd = b.cd = 9;
+    p.hurtT = 0; p.invulnT = 0; p.specialCd = 0; p.parryLag = 0; inp.specialAt = G.clock; HD.step(2);
+    const hp0 = p.hp, bh = b.hp; const ok = hurtPlayer(10, a.x, a.y);
+    r.parry = ok && p.hp === hp0; r.burst = b.hp < bh; r.stagger = a.parryStun > 0;
+    const st = a.state, t0 = a.t; HD.step(10); r.reeling = a.parryStun > 0 && a.state === st;
+    // a parried shot flies back as the player's Special hit
+    HD.step(60); HD.killAll(); HD.step(2); p.hurtT = 0; p.invulnT = 0; p.specialCd = 0; p.parryLag = 0; inp.specialAt = G.clock; HD.step(2);
+    const n0 = G.arrows.length;
+    G.projectiles.push({ src: 'test', kind: 'bolt', x: p.x + 4, y: p.y, px: p.x + 4, py: p.y, vx: -300, vy: 0, hitR: 6, vr: 6, dmg: 12, life: 1, age: 0 });
+    const hpR = p.hp; HD.step(1); const la = G.arrows[G.arrows.length - 1]; r.reflect = G.arrows.length === n0 + 1 && !!la && !!la.refl && la.vx > 0 && p.hp === hpR;
+    if (!r.reflect) r.reflectInfo = [n0, G.arrows.length, hpR, p.hp, !!p.parry, p.specialCd, p.parryLag, !!p.spec, !!p.dash].join(',');
+    r.logged = !!(RunLog.room && RunLog.room.ev && RunLog.room.ev.parry >= 2 && RunLog.room.ev.reflect === 1 && RunLog.room.ev.parryMiss >= 1);
+    // the no-parry tell: a Brute winding up its slam, the Warden's stomp
+    HD.killAll(); HD.step(2); HD.spawn('brute'); HD.step(70); const br = G.enemies[0]; br.state = 'windup'; r.tellBrute = noParryTell(br);
+    br.state = 'chase'; r.noTellChase = !noParryTell(br);
+    r.tellWarden = noParryTell({ type: 'warden', state: 'stomp_w', def: {} }) && !noParryTell({ type: 'warden', state: 'sweep_w', def: {} });
+    HD.renderOnce();
+    HD.Bot.think = real; HD.setBot(false); setVariant('blade', null); HD.Save.reset(); HD.Pact.reset();
+    return r;
+  });
+  check('riposte 0.97.49: window 0.30, a miss locks attacks but not the dash; a parry takes no damage, bursts like the spin, staggers the foe, reflects a shot as a Special hit; logged; red tell on unparryable wind-ups', Object.entries(rip).every(([k, v]) => k === 'reflectInfo' || v === true), rip);
   // --- 0.97.48 (decision 007): Blade leech (1% of attack damage, capped per room), hits 1-2 knockback 120 ---
   const leech = await page.evaluate(() => {
     const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false);

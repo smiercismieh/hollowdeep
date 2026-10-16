@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.48';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.49';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -196,7 +196,7 @@ const CONFIG = {
   variants: {
     on: true,
     unlockPact: 2,   // a victory with that weapon at Pact >= this unlocks its variant (council median: 0 / 2 / 4)
-    riposte: { window: 0.22, reach: 110, okInvuln: 0.25, okCd: 0.3, missLock: 0.4, missCd: 1.2, strikeT: 1.5, moveMult: 0.35 },   // guessed (Marta 0.18, Kuba 0.25); the strike is a forced crit of kind 'special'
+    riposte: { window: 0.30, reach: 110, okInvuln: 0.25, okCd: 0.3, missLock: 0.25, missCd: 1.0, strikeT: 1.5, moveMult: 0.35, burst: true, stagger: 0.6, reflect: 12, reflectSpeed: 900 },   // 0.97.49 (decision 008): window 0.22 -> 0.30, a miss locks attacks only (dash stays free) 0.25 s, cd 1.0; a parry fires the base spin, staggers the foe 0.6 s, reflects a shot for 12 (all guessed); the strike is a forced crit of kind 'special'
     volley: { damage: 14, interval: 0.3, maxPlanted: 6, life: 6, recallDamage: 12, recallSpeed: 1300, lift: 0.15, cooldown: 4, hitR: 12, knockback: 150 },   // 14 / 0.3 s = 47 DPS (base 45, calculated)
     glyphs: { max: 3, arm: 0.6, life: 10, cooldown: 2.5, trigger: 0.75 },   // trigger = share of the blast radius; guessed
   },
@@ -3329,7 +3329,7 @@ function updatePlayer(dt, inp) {
   } else p.dashRechargeT = 0;
 
   // --- action starts. Dash has top priority and cancels anything. ---
-  if (!p.dash && p.dashCharges > 0 && !(G.variant && parryBusy(p)) && G.clock - inp.dashAt <= D.buffer) { startDash(p, inp); inp.dashAt = -1e9; RunLog.ev('dash'); }
+  if (!p.dash && p.dashCharges > 0 && G.clock - inp.dashAt <= D.buffer) { startDash(p, inp); inp.dashAt = -1e9; RunLog.ev('dash'); }
   if (!p.dash && !p.spec && p.specialCd <= 0 && !(G.variant && parryBusy(p)) && G.clock - inp.specialAt <= B.inputBuffer) { startSpecial(p, inp); inp.specialAt = -1e9; RunLog.ev('special'); }
   if (G.weapon === 'bow') { if (G.variant === 'volley') updateVolleyInput(p, inp, dt); else updateBowInput(p, inp, dt); }   // 0.97.31: Volley (10b)
   else if (G.weapon === 'staff') updateStaffInput(p, inp, dt);
@@ -3787,7 +3787,7 @@ function spinBurst(p) {
 //   Bow · Volley: no charge; arrows stay planted where they land (max 6); RMB calls them back through foes.
 //   Staff · Glyphs: RMB sets a trap rune (max 3) that erupts when a foe steps in.
 const VARIANTS = [
-  { id: 'riposte', weapon: 'blade', name: 'Riposte', line: 'RMB parries; the next swing is a Special crit.', long: 'RMB parries blows from close and shots (not marks on the ground); the next swing within a moment is a critical Special.' },
+  { id: 'riposte', weapon: 'blade', name: 'Riposte', line: 'RMB parries: a burst, the foe reels, shots fly back.', long: 'RMB parries blows from close and shots, never ground marks or blasts (red crossed circle). A parry bursts like the spin, staggers the foe, sends shots back; the next swing crits.' },
   { id: 'volley', weapon: 'bow', name: 'Volley', line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
   { id: 'glyphs', weapon: 'staff', name: 'Glyphs', line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
 ];
@@ -3829,24 +3829,63 @@ function updateVariantPlayer(p, dt) {
   const R = VC().riposte;
   if (p.parryLag > 0) p.parryLag = Math.max(0, p.parryLag - dt);
   if (p.riposteT > 0) p.riposteT = Math.max(0, p.riposteT - dt);
+  if (p.parry && p.dash) { p.parry = null; p.specialCd = R.missCd * G.stats.specCdMult; RunLog.ev('parryCancel'); }   // 0.97.49: a dash cancels the guard (no lock)
   if (p.parry) {
     p.parry.t += dt;
     if (p.parry.t >= R.window) { p.parry = null; p.parryLag = R.missLock; p.specialCd = R.missCd * G.stats.specCdMult; RunLog.ev('parryMiss'); }
   }
 }
-const parryBusy = p => !!(p.parry || p.parryLag > 0);   // no attack or dash while guarding or after a miss
+const parryBusy = p => !!(p.parry || p.parryLag > 0);   // no attack while guarding or after a miss (0.97.49: the dash stays free)
+let parriedNow = false;   // 0.97.49: set by a successful parry inside hurtPlayer, read once by the projectile that caused it (reflect)
 // called from hurtPlayer: a parryable blow lands during the guard
 function tryParry(p, sx, sy) {
+  parriedNow = false;
   if (G.variant !== 'riposte' || !p.parry || G.noParry || !Number.isFinite(sx) || dist(p.x, p.y, sx, sy) > p.r + VC().riposte.reach) return false;
   const R = VC().riposte;
-  p.parry = null; p.riposteT = R.strikeT; p.invulnT = Math.max(p.invulnT, R.okInvuln); p.specialCd = R.okCd * G.stats.specCdMult;
-  augOnSpecial(p); boonOnSpecial(p);   // the Special slot answers a good parry, not a pressed button
+  p.parry = null; p.riposteT = R.strikeT; p.invulnT = Math.max(p.invulnT, R.okInvuln);
+  augOnSpecial(p); boonOnSpecial(p);   // the Special slot answers a good parry, not a pressed button (once: the guard ends here)
+  if (R.burst) spinBurst(p);   // 0.97.49 (decision 008): the base lunge's spin (35, r 90) fires on a parry
+  p.specialCd = R.okCd * G.stats.specCdMult;
+  if (R.stagger > 0) {   // 0.97.49: the foe whose blow was parried reels (never a boss)
+    let best = null, bd = 1e9;
+    for (const e of G.enemies) { if (e.dead || e.def.boss || e.def.part) continue; const d = dist(e.x, e.y, sx, sy) - e.r; if (d < bd) { bd = d; best = e; } }
+    if (best && bd < 40) { best.parryStun = R.stagger; best.vx = best.vy = 0; RunLog.ev('parryStun'); }
+  }
+  parriedNow = true;
+  RunLog.ev('parryBy:' + (G.hurtSrc || '?'));
   const a = Math.atan2(sy - p.y, sx - p.x);
   ringFx(p.x, p.y, 8, 46, 0.22, '#ffe08a', 5);
   sparks(p.x + Math.cos(a) * 18, p.y + Math.sin(a) * 18, a, 0.8, 16, 520, '#fff1a8', 0.28, 2.4);
   Sfx.play('block'); hitstop(0.08); shake(0.2);
   RunLog.ev('parry');
   return true;
+}
+// 0.97.49: a parried shot flies back along its path as the player's Special hit
+function reflectParried(pr) {
+  if (!parriedNow) return; parriedNow = false;
+  const R = VC().riposte; if (!(R.reflect > 0)) return;
+  const sp = Math.hypot(pr.vx, pr.vy) || 1, ux = -pr.vx / sp, uy = -pr.vy / sp;
+  G.arrows.push({ x: pr.x, y: pr.y, px: pr.x, py: pr.y, vx: ux * R.reflectSpeed, vy: uy * R.reflectSpeed, dmg: R.reflect, kind: 'special', life: 0.8, pierce: 0, full: false, kb: 150, hit: new Set(), age: 0, refl: true });
+  RunLog.ev('reflect');
+}
+// 0.97.49 (decision 008): attacks that a parry can never meet, by foe type and state; a red crossed circle shows over the foe while Riposte is equipped
+const NO_PARRY_STATES = { warden: { stomp_w: 1, leap_c: 1, leap_air: 1, slams_w: 1 }, kiln: { exhaust_w: 1, vent_w: 1, overheat_w: 1 }, thorn: { ring_w: 1 }, king: { spin_w: 1 } };
+function noParryTell(e) {
+  if (e.dead) return false;
+  const m = NO_PARRY_STATES[e.type]; if (m) return !!m[e.state];
+  return !!(e.def.cfg && e.def.cfg.slamRadius && e.state === 'windup');   // Brutes: the slam round the body
+}
+function drawNoParryMarks(alpha) {
+  if (G.variant !== 'riposte') return;
+  ctx.save();
+  for (const e of G.enemies) {
+    if (!noParryTell(e)) continue;
+    const x = ix(e, alpha), y = profileTopY(e, iy(e, alpha)) - 16, r = 9;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = 'rgba(40,6,14,0.75)'; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#ff4060'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - r * 0.6, y - r * 0.6); ctx.lineTo(x + r * 0.6, y + r * 0.6); ctx.stroke();
+  }
+  ctx.restore();
 }
 // a ground mark (ring, zone, pool, hazard, root line, fissure, lava) can never be parried
 function hurtGround(dmg, x, y) { G.noParry = true; const r = hurtPlayer(dmg, x, y); G.noParry = false; return r; }
@@ -3912,7 +3951,7 @@ function drawVariantFx(alpha) {   // floor layer: planted arrows, recalls, the R
   const p = G.player;
   if (p && !p.dead && (p.parry || p.riposteT > 0)) {   // a gold arc in front while guarding; a gold glint on the blade while the strike is ready
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    if (p.parry) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 16, p.aim - 1.1, p.aim + 1.1); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,224,138,0.85)'; ctx.stroke(); }
+    if (p.parry) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 16, 0, TAU); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,224,138,0.85)'; ctx.stroke(); }   // 0.97.49: a full ring (facing is not checked)
     else glow(p.x, p.y - 20, 26, '255,224,138', 0.35 + 0.2 * Math.sin(AT * 12));
     ctx.restore();
   }
@@ -4032,7 +4071,8 @@ function updateEnemy(e, dt) {
   if (G.pactLevel) pactQuicken(e, dt);   // 0.97.23: Relentless / Swift / Wrathful Lords (recovery only, never wind-ups)
   if (G.pactLevel && e.def.boss && echoOn(e)) updateEcho(e, dt);   // 0.97.32: Wrathful Lords III (11g)
   if (e.affixes) affixUpdate(e, dt);   // 0.97.23: Anointed (11f)
-  e.def.update(e, dt);
+  if (e.parryStun > 0) { e.parryStun -= dt; e.vx *= 0.8; e.vy *= 0.8; }   // 0.97.49: reeling from a parry (Riposte): no AI this frame
+  else e.def.update(e, dt);
   if (e.def.boss || (G.duel && e.type === 'champion')) RunLog.bossTick(e);   // 0.97.06: states and phases for the log
   const kk = Math.exp(-10 * dt);
   e.kvx *= kk; e.kvy *= kk;
@@ -5621,7 +5661,7 @@ function updateProjectiles(dt) {
     // passes through the player while invulnerable (dash / post-hit i-frames)
     if (!dead && !p.dead && dist2(pr.x, pr.y, p.x, p.y) < (pr.hitR + hr) * (pr.hitR + hr)) {
       G.hurtSrc = pr.src || '?';
-      if (hurtPlayer(pr.dmg, pr.x - pr.vx * 0.05, pr.y - pr.vy * 0.05) && !pr.pierce) dead = true;   // a crescent flies on through you
+      if (hurtPlayer(pr.dmg, pr.x - pr.vx * 0.05, pr.y - pr.vy * 0.05)) { if (G.variant) reflectParried(pr); if (!pr.pierce) dead = true; }   // a crescent flies on through you; 0.97.49: a parried shot flies back
     }
     if (!dead) G.projectiles[w++] = pr;
   }
@@ -9204,6 +9244,7 @@ function drawWorld(alpha) {
   drawPickups(alpha);
   drawAimMarker(alpha);
   drawEntities(alpha);
+  if (G.variant) drawNoParryMarks(alpha);   // 0.97.49 (10b)
   drawShaftBeams();   // side view: the light falling on the bodies (16p)
   drawLineTelegraphs(alpha);
   drawProjectiles(alpha);
