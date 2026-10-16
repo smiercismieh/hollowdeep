@@ -2,11 +2,24 @@
 rem Hollowdeep: bring this folder up to date with GitHub (main) and tag new versions.
 rem Double-click it. It never deletes or overwrites your own changes: with any local change it stops.
 setlocal EnableDelayedExpansion
-cd /d "%~dp0"
+rem Run from a copy in %TEMP%: git pull may replace this file, and cmd reads a running .bat line by line from the disk.
+if /i not "%~1"=="--copy" (
+  copy /y "%~f0" "%TEMP%\hollowdeep-aktualizuj.bat" >nul
+  call "%TEMP%\hollowdeep-aktualizuj.bat" --copy "%~dp0"
+  exit /b
+)
+cd /d "%~2"
 title Hollowdeep - aktualizacja
 echo.
 echo  == Hollowdeep: aktualizacja z GitHuba ==
 echo.
+rem git is often missing from PATH when the file is double-clicked (Git Bash adds it itself): try the usual install folders
+where git >nul 2>nul
+if errorlevel 1 (
+  for %%D in ("%ProgramFiles%\Git\cmd" "%ProgramFiles(x86)%\Git\cmd" "%LocalAppData%\Programs\Git\cmd" "%ProgramW6432%\Git\cmd") do (
+    if exist "%%~D\git.exe" set "PATH=%%~D;!PATH!"
+  )
+)
 where git >nul 2>nul
 if errorlevel 1 (
   echo  Nie widze programu git. Uruchom ten plik po instalacji Git for Windows
