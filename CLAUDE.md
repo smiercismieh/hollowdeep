@@ -94,6 +94,8 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Columns (`status`): `inbox` (ideas and plans for later), `decide` (FOR MACIEJ TO DECIDE), `ready`, `doing` (limit 2), `playtest` (waiting for his runs or
   a Lab bench), `done`. Cost is in sessions: S part of one, M one, L 2-5, XL more or unknown; `risk` (low / mid / high) says how much the estimate is worth.
   `value` (1-3) is his alone: never fill it. When a topic closes, set `actual` (sessions) so the estimates can be calibrated.
+- **Check the board first:** before working on a topic, look for its card (the board prompt names it as `HD-NNN`). If the topic has no card,
+  create one before you start (`status: "doing"`, the next free `HD-NNN`, cost and risk estimated, goal and done criteria, refs) and tell Maciej its number.
 - A session that starts, finishes or changes the state of a topic moves its card and adds one line to `notes`; a new decision question or a new
   "Later" item gets a card; a build updates `meta/board.gameVersion`. Without `ArtifactData` in the session, say so in the report and list the card changes for him.
 
