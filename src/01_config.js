@@ -39,6 +39,7 @@ const CONFIG = {
     inputBuffer: 0.2,            // an attack click this early is queued
     moveMultWhileAttacking: 0.35,
     staggerKnockback: 400,       // hits with knockback >= this interrupt enemy windups
+    lungeToReach: true, lungeStopPad: 8,   // 0.97.54 (decision 011, Maciej): hit 3's lunge stops when a foe is within its reach minus this pad (px, guessed), so holding LMB no longer walks you under a boss
     swingArmor: 0.6,   // 0.97.52 (decision 010, Maciej): damage taken x0.6 (-40%) while a combo swing runs (wind-up to recovery), shown as a pale rim (guessed); replaces the 0.97.48 leech
     special: {
       dmg: 35, radius: 90, cooldown: 5,
@@ -145,7 +146,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
-  week: { key: 'hollowdeep.week.v1', ruleset: 4,
+  week: { key: 'hollowdeep.week.v1', ruleset: 5,
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -161,6 +162,7 @@ const CONFIG = {
   // 0.97.31 (night decision 002, build F): one weapon variant each, rules not numbers (10b_variants.js). Base weapons untouched.
   variants: {
     on: true,
+    hidden: ['bastion'],   // 0.97.54 (decision 011, Maciej): withdrawn from the hub, the Lab and the goals until the melee rework; the code and CONFIG stay
     unlockPact: 2,   // a victory with that weapon at Pact >= this unlocks its variant (council median: 0 / 2 / 4)
     bastion: { arcDeg: 150, chip: 0.25, perfect: 0.2, reraise: 0.4, moveMult: 0.5, kbMult: 0.4, okInvuln: 0.25, strikeT: 1.5, burst: true, stagger: 0.6, reflect: 12, reflectSpeed: 900 },   // 0.97.53 (decision 010, Maciej): Blade · Bastion replaces Riposte. Hold RMB: a shield in front (arcDeg around the aim): blows deal chip x0.25, shots stop; a hit within `perfect` s of raising = a perfect guard (spin burst, stagger, reflect, the next swing crits); re-raise after `reraise` s (all guessed)
     volley: { damage: 14, interval: 0.3, maxPlanted: 6, life: 6, recallDamage: 12, recallSpeed: 1300, lift: 0.15, cooldown: 4, hitR: 12, knockback: 150 },   // 14 / 0.3 s = 47 DPS (base 45, calculated)
@@ -470,7 +472,7 @@ CONFIG.kiln = {
   slam: { phases: [2, 3], windup: 0.8, reach: 92, radius: 82, damage: 24, fissures: 3, spreadDeg: 24, length: 430, width: 30, delay: 0.45, active: 0.35, fissureDamage: 18, recovery: 0.8, cooldown: 4.2 },
   slag: { every: 1.4, r: 32, life: 5, dmg: 7 },   // phase 2: its steps leave slag pools
   stokers: { phases: [2], cooldown: 12, count: 2, drain: 50, feed: 0.7 },   // the first pair comes right as phase 2 starts; they run to its back and bleed this much Pressure
-  vent: { phases: [1, 2, 3], trigger: 85, windup: 0.6, radius: 150, damage: 20, knockback: 520, cooldown: 4 },   // anti-hug
+  vent: { phases: [1, 2, 3], trigger: 68, windup: 0.6, radius: 150, damage: 20, knockback: 520, cooldown: 4 },   // anti-hug; 0.97.54 (decision 011): trigger 85 -> 68, chosen below 126 px from the centre, the Blade reaches 146 (a 20 px edge band)
   meltdown: { stepEvery: 6.5, warn: 1.5, stepFrac: 0.075, maxFrac: 0.3, damage: 12 },   // phase 3: lava from the walls in steps, the same share of width and height (Maciej); stops at maxFrac of each half
 };
 Object.assign(CONFIG.enemies, {
@@ -548,7 +550,7 @@ CONFIG.thorn = {
   anchors: { sprout: 1.0, uproot: 0.5, uprootedTime: 6.0, uprootedMult: 2.0, reroot: 1.0,   // the roots themselves: CONFIG.enemies.thornroot
     layouts: [[[470, 130], [955, 440], [325, 440]], [[330, 170], [950, 170], [640, 605]], [[380, 560], [900, 560], [810, 115]]] },   // 0.97.05 (Maciej): no root straight above her (her head hid it in side view)
   roots: { phases: [1, 2, 3], windup: 0.95, active: 0.45, count: [3, 3, 4], spread: 0.42, length: 760, width: 26, damage: 16, cooldown: 5.5, secondWave: [false, false, true] },
-  ring: { phases: [1, 2, 3], trigger: 110, windup: 0.7, radius: 150, damage: 18, knockback: 460, cooldown: 4 },
+  ring: { phases: [1, 2, 3], trigger: 68, windup: 0.7, radius: 150, damage: 18, knockback: 460, cooldown: 4 },   // 0.97.54 (decision 011): trigger 110 -> 68, chosen below 118 px from the centre, the Blade reaches 138 (a 20 px edge band)
   seeds: { phases: [1], windup: 0.6, count: [4, 0, 0], spread: 190, interval: 0.15, flight: 1.0, radius: 46, damage: 12, arc: 200, cloud: { r: 52, life: 2.2, dmg: 6 }, cooldown: 7 },
   walk: { speed: 60, accel: 3, keep: 170 },   // phases 2-3 (not while charging the bloom)
   lash: { phases: [2, 3], trigger: 240, windup: 0.65, lockTime: 0.2, active: 0.12, arcDeg: 130, reach: 210, damage: 18, knockback: 380, recovery: 0.5, cooldown: 3.5 },

@@ -12,7 +12,7 @@ const VARIANTS = [
 ];
 const VARIANT_BY_ID = Object.fromEntries(VARIANTS.map(v => [v.id, v]));
 const VARIANT_ALIAS = { riposte: 'bastion' };   // 0.97.53: a saved Riposte choice reads as Bastion
-const variantOf = w => VARIANTS.find(v => v.weapon === w) || null;
+const variantOf = w => VARIANTS.find(v => v.weapon === w && !(CONFIG.variants.hidden || []).includes(v.id)) || null;   // 0.97.54: hidden variants do not exist for the hub, the Lab or the goals
 const VC = () => CONFIG.variants;
 function variantUnlocked(w) {   // a victory with that weapon (base or variant) at Pact >= unlockPact
   if (!VC().on || !Pact.data) return false;

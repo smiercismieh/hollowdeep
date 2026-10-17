@@ -181,6 +181,41 @@ const check = (name, ok, info) => {
     return r;
   });
   check('pact records 0.97.41: the weapon line shows its variant win when it is higher (level first, then time), a higher level always replaces a faster lower one', Object.values(rec41).every(v => v === true), rec41);
+  // --- 0.97.54 (decision 011): hit 3's lunge stops at reach; Kiln vent / Thornmother ring chosen inside the Blade's reach; Bastion hidden ---
+  const melee54 = await page.evaluate(() => {
+    const G = HD.G, C = HD.CONFIG, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1;
+    const inp = { mx: 0, my: 0, aimX: 900, aimY: 400, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+    const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true); HD.setGod(true);
+    HD.setWeapon('blade'); HD.newRun(54); G.state = 'play';
+    const trial = (gap, on) => {
+      HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(2);
+      C.blade.lungeToReach = on;
+      const p = G.player; p.x = p.px = 400; p.y = p.py = 400; p.vx = p.vy = p.kvx = p.kvy = 0; p.aim = 0; p.atk = null; p.dash = null;
+      const k = makeEnemy('oathknight', 400 + gap, 400); k.age = 1; G.enemies.push(k); k.state = 'stagger'; k.stunT = 9;
+      const x0 = p.x; startAttack(p, 2);
+      for (let i = 0; i < 40 && p.atk; i++) HD.step(1);
+      return p.x - x0;
+    };
+    const h3 = C.blade.combo[2], kr = C.enemies.oathknight.radius, near = h3.range + kr - C.blade.lungeStopPad - 6;
+    r.stopsAtReach = trial(near, true) < 3;
+    r.oldWalksIn = trial(near, false) > 15;   // 0.97.53 behaviour: the lunge carried on to body contact
+    r.farStillLunges = trial(300, true) > 35;
+    C.blade.lungeToReach = true;
+    const reach = C.blade.combo[0].range;
+    r.ventBand = C.kiln.radius + C.kiln.vent.trigger <= C.kiln.radius + reach - 15;
+    r.ringBand = C.thorn.radius + C.thorn.ring.trigger <= C.thorn.radius + reach - 15;
+    // Bastion withdrawn: no Blade variant in the hub / goals / Lab, a saved choice reads as the plain Blade
+    r.hidden = (C.variants.hidden || []).includes('bastion') && variantOf('blade') === null && variantOf('bow') && variantOf('bow').id === 'volley';
+    HD.Pact.data.best.blade = { lv: 4, time: 900, ranks: {}, v: 't', date: '' };
+    HD.Save.data.variants = { blade: 'bastion' }; r.noChoice = !variantUnlocked('blade') && chosenVariant('blade') === null;
+    HD.setWeapon('blade'); HD.newRun(55); r.plainRun = G.variant === null;
+    r.goals = HD.goalRows().every(x => !(x.w === 'blade' && x.v));
+    HD.goHub(); HD.renderOnce(); r.hub = G.state === 'hub';
+    HD.Bot.think = real; HD.setBot(false); HD.Pact.reset(); HD.Save.reset();
+    C.variants.hidden = [];   // the Bastion checks below test the withdrawn variant's code; restored after the Lab check
+    return r;
+  });
+  check('melee 0.97.54 (decision 011): hit 3 stops its lunge at reach (0.97.53 walked in), still lunges at a far foe; Kiln vent and thorn ring are chosen inside the Blade reach; Bastion hidden (no hub / goal / run variant)', Object.values(melee54).every(v => v === true), melee54);
   // --- 0.97.31 (decision 002, F): weapon variants ---
   const vari = await page.evaluate(() => {
     const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1;
@@ -368,6 +403,7 @@ const check = (name, ok, info) => {
     return r;
   });
   check('lab 0.97.35: a stage starts with the chosen variant (only for its own weapon), the bench has a Volley scene', Object.values(lab35).every(v => v === true), lab35);
+  await page.evaluate(() => { HD.CONFIG.variants.hidden = ['bastion']; });   // 0.97.54: back to the shipped config
   // --- 0.97.36 (decision 004): the Weekly Descent ---
   const week = await page.evaluate(() => {
     const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); localStorage.removeItem(HD.CONFIG.week.key); HD.Week.load();
@@ -1452,7 +1488,7 @@ const check = (name, ok, info) => {
 
   // Pact 0 replays a seed exactly like the last build before the Pact (needs the archived build; skipped without it).
   // A later build that changes the plain game ON PURPOSE (balance, offers) moves PACT0_BASE to its own archive.
-  const PACT0_BASE = '0.97.52';   // 0.97.24 changed the offer rules (Maciej); 0.97.48 (decision 007) and 0.97.52 (decision 010) the Blade, so the plain game moved on
+  const PACT0_BASE = '0.97.54';   // 0.97.24 changed the offer rules (Maciej); 0.97.48 (decision 007), 0.97.52 (decision 010) and 0.97.54 (decision 011) the Blade / boss triggers, so the plain game moved on
   const arch = path.resolve(__dirname, '..', 'dist', 'versions', `hollowdeep-v${PACT0_BASE}.html`);
   if (fs.existsSync(arch)) {
     const traceOf = async (file, unlock) => {

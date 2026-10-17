@@ -106,6 +106,8 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 118 | Bastion | Stagger only for normal foes; bosses never reel from a perfect guard (guessed: a boss stun would trivialise the duel). The stagger stops the foe's AI but its state timer keeps running, so a reeling foe may skip part of its recovery. | 0.97.49 | L |
 | 119 | Bastion | The no-parry / no-block tell covers boss states and Brutes by a fixed list (`NO_PARRY_STATES`); an echo (Lords III) or a new attack that uses `hurtGround` needs a line there, or Bastion players get no tell. | 0.97.49 | M |
 | 120 | Feats | Caps (45 / 10 / 15 damage) and the swift time (15:00) guessed; mastery counts start at 0.97.50 (not back-filled from the run log). An older build that rewrites the Pact key drops `feats` and `mastery`. | 0.97.50 | L |
+| 121 | Melee | The Kiln vent / Thornmother ring are now chosen only inside the Blade's reach (0.97.54), but nothing on the floor shows that distance; it is learned by feel. | 0.97.54 | M |
+| 122 | Melee | The swing-armour rim (×0.6 damage during a swing) went unnoticed in Maciej's two runs (21 of 45 hits landed armoured); the log has no armoured damage amount. | 0.97.52 | L |
 
 ## Fixed
 

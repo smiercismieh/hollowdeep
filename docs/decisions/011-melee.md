@@ -191,3 +191,6 @@ the reach and the armour shipped together, so their effects cannot be separated.
 3. Light-hit flinch stays the room lever, after 1–2 are measured (rooms improved most where body blasts were: −52% body + flare, while blow damage fell
    −30% at P0, −34% at P2).
 4. Bastion: still withdraw. More runs at P0 and P2 (≥ 3 each) with the next build before any further step.
+- 2026-10-17 18:04: "go with the recommendations" → built **0.97.54** on a branch (moves `PACT0_BASE`): (1) hit 3 lunges only to reach,
+  (2) Kiln vent / Thornmother ring chosen inside the Blade's reach (triggers 85 / 110 → 68, radii kept; Brute / Elite unchanged),
+  (4) Bastion withdrawn (hidden). Light-hit flinch (3) waits for the 0.97.54 runs. Open: an armour tell, a floor marker for the band (#121, #122).
