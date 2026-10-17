@@ -220,7 +220,7 @@ const CARD_HELP = {
   AUGMENT: ['Augment', 'Changes how a boon you own works. It takes no slot and has no rarity of its own; one boon can carry several.'],
   UPGRADE: ['Upgrade', 'Raises a boon you own one rarity step. Its augments stay. Common to Rare is common; Rare to Epic is rare.'],
   COMBO: ['Combo', 'Joins two boons you own from different families. It takes no slot and stays even if one of the two is swapped out later.'],
-  REPLACES: ['Swap', 'Attack, Special and Dash hold one boon each. This card pushes out the boon shown behind it. The higher rarity of the two stays, and the new boon gets as many augments of its own as the old one had.'],
+  REPLACES: ['Swap', 'Attack, Special and Dash hold one boon each. This card pushes out the boon shown behind it (click its band to see that card). The higher rarity of the two stays, and the new boon gets as many augments of its own as the old one had.'],
 };
 let helpHover = null;
 function helpIcon(key, cx, cy) {
@@ -268,7 +268,7 @@ function drawSwapConfirm(o) {
 const KEY_PHRASES = ['chain lightning', 'crit chance', 'crit damage', 'attack speed', 'move speed', 'max HP', 'dash charge', 'dash strike', 'frost nova', 'fire trail'];
 const KEY_WORD = /^(burns?|burning|slow|slows|slowed|specials?|attacks?|dash|dashes|dashing|crits?|critical|heals?|healing|cooldown|untouchable|invulnerability|knockback|ignites?)$/i;
 function richTokens(str) {
-  let s = str.replace(/(\d%?) (s|px|HP)\b/g, '$1\u00a0$2');
+  let s = str.replace(/(\d%?) (s|m|px|HP)\b/g, '$1\u00a0$2');
   for (const ph of KEY_PHRASES) s = s.replace(new RegExp(ph, 'gi'), m => m.replace(/ /g, '\u00a0'));
   return s.split(' ').map(w => {
     const bare = w.replace(/[^A-Za-z\u00a0]/g, ''), low = bare.replace(/\u00a0/g, ' ').toLowerCase();
@@ -298,9 +298,12 @@ function drawRich(lines, cx, y, lh) {
 // 0.97.11 (Maciej: the REPLACES pill read like the AUGMENT one): a REPLACES card is a stack. The owned boon's card
 // sits behind it, tilted, its top edge showing the boon it pushes out (icon, name, rarity) on an orange band;
 // the new card lifts off it on hover. No pill, so no other card looks like this.
-function drawReplaceBack(c, x, y, W, H) {
+// 0.97.55 (Maciej): a click on the band brings that card to the front (peek); the offered card then sits behind, its band
+// naming it, and a click on either turns back.
+function drawReplaceBack(c, x, y, W, H, peek = false) {
   const old = G.boons.find(b => b.id === c.replaces); if (!old) return;
-  const ob = BOON_BY_ID[old.id], of = FAMILIES[ob.fam], R = CONFIG.boons.rarities[old.rarity];
+  const bk = peek ? c : old, ob = BOON_BY_ID[bk.id], of = FAMILIES[ob.fam], R = CONFIG.boons.rarities[bk.rarity];
+  const over = Input.mouseX >= x + 10 && Input.mouseX <= x + W - 10 && Input.mouseY >= y - 36 && Input.mouseY < y;
   ctx.save();
   ctx.translate(x + W / 2, y + H / 2); ctx.rotate(-0.035); ctx.translate(-(x + W / 2), -(y + H / 2));
   const bx = x + 10, by = y - 30, bw = W - 20;
@@ -308,9 +311,9 @@ function drawReplaceBack(c, x, y, W, H) {
   const g = ctx.createLinearGradient(0, by, 0, by + 40);
   g.addColorStop(0, `rgba(${of.rgb},0.35)`); g.addColorStop(1, 'rgba(16,11,30,0.97)');
   ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = R.color; ctx.stroke();
-  roundRectPath(ctx, bx + 6, by + 5, bw - 12, 22, 7); ctx.fillStyle = 'rgba(255,166,92,0.92)'; ctx.fill();
-  drawBoonIcon(old.id, old.rarity, bx + 20, by + 16, 18);
-  fitText(`REPLACES  ${ob.name} · ${R.name}`, bx + 34, by + 16.5, bw - 72, 12, '#120a22', 'left', '900');
+  roundRectPath(ctx, bx + 6, by + 5, bw - 12, 22, 7); ctx.fillStyle = peek ? (over ? 'rgba(200,236,255,1)' : 'rgba(143,216,255,0.92)') : over ? 'rgba(255,196,130,1)' : 'rgba(255,166,92,0.92)'; ctx.fill();
+  drawBoonIcon(bk.id, bk.rarity, bx + 20, by + 16, 18);
+  fitText(`${peek ? 'OFFERED' : 'REPLACES'}  ${ob.name} · ${R.name}`, bx + 34, by + 16.5, bw - 72, 12, '#120a22', 'left', '900');
   ctx.restore();
   // 0.97.19: '?' at the band's right end, placed with the same tilt (drawn untilted so its hover spot matches)
   const cx0 = x + W / 2, cy0 = y + H / 2, px = bx + bw - 20 - cx0, py = by + 16 - cy0, a = -0.035;
@@ -346,6 +349,64 @@ function drawSubLine(parts, cx, y, maxW, size, color) {
   parts.forEach((p, i) => { text(p.t, x, y, sz, p.c || color, 'left', p.w || '600'); x += ws[i]; });
 }
 
+// 0.97.55: one card face. own = an owned boon shown in full (the card behind a REPLACES card, Maciej asked to see it)
+function drawCardFace(c, x, y, W, H, hv, own = null) {
+  const b = BOON_BY_ID[c.id], fam = FAMILIES[b.fam], R = CONFIG.boons.rarities[c.rarity], A = c.aug ? AUG_BY_ID[c.aug] : null;
+  // 0.97.13 (Maciej: too many colours): the border alone shows the quality (thick, a soft glow in its colour, a drop
+  // shadow for depth); the icon shows the family; everything else on the card is neutral.
+  const ownR = A ? CONFIG.boons.rarities[(G.boons.find(o => o.id === c.id) || { rarity: 0 }).rarity] : null;
+  const edge = A ? ownR.color : R.color;   // an augment wears the quality of the boon it changes (family yellow read like combo gold)
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+  roundRectPath(ctx, x, y, W, H, 14); ctx.fillStyle = '#120c22'; ctx.fill(); ctx.restore();
+  roundRectPath(ctx, x, y, W, H, 14);
+  const g = ctx.createLinearGradient(0, y, 0, y + H);
+  g.addColorStop(0, '#2a2142'); g.addColorStop(0.32, '#161029'); g.addColorStop(1, '#0f0a1c');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.shadowColor = edge; ctx.shadowBlur = (c.rarity >= 1 || A ? 14 : 6) + 10 * hv;
+  roundRectPath(ctx, x + 1.5, y + 1.5, W - 3, H - 3, 13); ctx.lineWidth = 4 + hv; ctx.strokeStyle = edge; ctx.stroke(); ctx.restore();
+  if (!b.combo) drawSlotGlyph(b.slot, x + 30, y + 30);   // 0.97.12: the input the boon belongs to (keys 1/2/3 still pick)
+  if (own) { /* the owned boon: no badge */ }
+  else if (c.upgrade !== undefined) drawCornerBadge('up', x + W - 30, y + 30, CARD_INK);
+  else if (!A && c.rarity !== 3 && comboUnlocks(c.id).length) drawCornerBadge('chain', x + W - 30, y + 30, CARD_INK);
+  drawBoonIcon(c.id, c.rarity, x + W / 2, y + 74, 76, true);
+  if (A) drawAugPips({ id: c.id, augs: [...(G.boons.find(o => o.id === c.id) || {}).augs || [], A.id] }, x + W / 2, y + 74, 76);
+  else if (own) drawAugPips(own, x + W / 2, y + 74, 76);   // 0.97.55: the augments it has now
+  else if (c.carry) drawAugPips({ id: c.id, augs: c.carry }, x + W / 2, y + 74, 76);   // 0.97.16: carried by the swap
+  fitText(A ? A.name : b.name, x + W / 2, y + 138, W - 30, 22, '#ffffff', 'center', '700', FONT_TITLE);
+  const up = !own && c.upgrade !== undefined, R0 = up ? CONFIG.boons.rarities[c.upgrade] : null;
+  // 0.97.15 (Maciej): the quality is named again under the title, in its own colour (= the border's colour)
+  const famSlot = `${fam.name} · ${SLOT_LABEL[b.slot] || b.slot}`, rq = r => ({ t: r.name, c: r.color, w: '700' });
+  const sub = A ? [{ t: `Changes your ${b.name}` }] : up ? [rq(R0), { t: ' → ' }, rq(R)]
+    : own ? [{ t: 'Yours: ', c: '#ffffff', w: '700' }, rq(R), { t: ' · ' + famSlot }]   // 0.97.55: the owned boon, as it works now
+    : b.fam2 ? [{ t: `${fam.name} + ${FAMILIES[b.fam2].name} · ` }, rq(R)] : [rq(R), { t: ' · ' + famSlot }];
+  drawSubLine(sub, x + W / 2, y + 166, W - 30, 13, CARD_SUB);
+  if (A) drawSubLine([rq(ownR), { t: ' · ' + famSlot }], x + W / 2, y + 184, W - 30, 12, COLORS.uiDim);
+  else if (up) fitText(famSlot, x + W / 2, y + 184, W - 30, 12, COLORS.uiDim, 'center', '600');
+  drawRich(richWrap(A ? A.desc() : b.desc(c.mult), W - 44, 15), x + W / 2, y + (A || up ? 214 : 202), 21, 15);
+  if (A) {
+    ctx.font = `italic 500 13px ${FONT_TITLE}`;
+    wrapLines(A.flavor, W - 50).forEach((l, j) => text(l, x + W / 2, y + H - 34 + j * 17, 13, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE));
+  } else if (up) {   // what you have now, instead of the flavour line
+    ctx.font = `500 12px ${FONT_UI}`;
+    wrapLines('Now: ' + changedPart(b.desc(R0.mult), b.desc(c.mult)), W - 50).slice(0, 2).forEach((l, j) => text(l, x + W / 2, y + H - 40 + j * 16, 12, COLORS.uiDim, 'center', '500'));
+  } else if (own) drawOwnedNote(own, x, y, W, H);
+  else if (c.replaces) drawReplaceNote(c, x, y, W, H);   // 0.97.08: the slot's boon it pushes out
+  else if (c.rarity === 3 || !comboUnlocks(c.id).length) {   // the combo-pair hint takes the flavour's place
+    ctx.font = `italic 500 13px ${FONT_TITLE}`;
+    wrapLines(b.flavor, W - 50).forEach((l, j) => text(l, x + W / 2, y + H - 34 + j * 17, 13, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE));
+  }
+  if (own) { /* no pill: the band behind names the offered card */ }
+  else if (A) drawTypePill('AUGMENT', x, y, W, edge);
+  else if (c.rarity === 3) drawTypePill('COMBO', x, y, W, edge);
+  else if (up) drawTypePill('UPGRADE', x, y, W, edge);
+  else if (!c.replaces && !own) drawComboPairHint(c.id, x, y, W, H);   // 0.97.12: a REPLACES card uses that space for what it replaces (they overlapped)
+}
+function drawOwnedNote(own, x, y, W, H) {   // 0.97.55: what the owned boon carries, and the way back
+  const n = (own.augs || []).length;
+  if (n) drawSubLine([{ t: 'Augments: ', w: '500' }, { t: own.augs.map(id => AUG_BY_ID[id].name).join(', '), c: '#ffffff', w: '700' }], x + W / 2, y + H - 40, W - 36, 12, COLORS.uiDim);
+  else fitText('No augments', x + W / 2, y + H - 40, W - 36, 12, COLORS.uiDim, 'center', '500');
+  fitText('Click to go back to the offer', x + W / 2, y + H - 22, W - 36, 12, CARD_SUB, 'center', '600');
+}
 function drawBoonPick() {
   const o = G.boonOffer; if (!o) return;
   helpHover = null;
@@ -356,58 +417,18 @@ function drawBoonPick() {
   text('It lasts until this run ends.', 640, 124, 14, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE);
   const W = 300, H = 340, gap = 30, x0 = 640 - (W * 3 + gap * 2) / 2, y0 = 166;   // all on the floor (72-636)
   o.cards.forEach((c, i) => {
-    const b = BOON_BY_ID[c.id], fam = FAMILIES[b.fam], R = CONFIG.boons.rarities[c.rarity], A = c.aug ? AUG_BY_ID[c.aug] : null;
     const appear = clamp((o.t - i * 0.07) / 0.35, 0, 1);
     const x = x0 + i * (W + gap);
     const over = Input.mouseX >= x && Input.mouseX <= x + W && Input.mouseY >= y0 && Input.mouseY <= y0 + H;
     const hv = UI.hover['card' + i] = lerp(UI.hover['card' + i] || 0, over ? 1 : 0, 0.25);
     const y = y0 + (1 - easeOutBack(appear)) * 60 - hv * 8;
-    UI.buttons.push({ x, y: y0, w: W, h: H, onClick: () => o.banishing ? banishCard(i) : choosePick(i) });
+    UI.buttons.push({ x, y: y0, w: W, h: H, onClick: () => o.banishing ? banishCard(i) : o.peek === c ? (o.peek = null) : choosePick(i) });   // 0.97.55: a click on the owned boon's card turns back
+    if (c.replaces && !o.banishing) UI.buttons.push({ x: x + 10, y: y0 - 36, w: W - 20, h: 36, onClick: () => { o.peek = o.peek === c ? null : c; } });   // 0.97.55: the card behind
     ctx.save(); ctx.globalAlpha = appear * (o.banishing && !canBanish(c) ? 0.35 : 1);   // 0.97.29 Exile: only fresh boons can go
-    if (c.replaces) drawReplaceBack(c, x, y0 + (1 - easeOutBack(appear)) * 60, W, H);   // 0.97.11: the old boon's card sticks out behind
-    // 0.97.13 (Maciej: too many colours): the border alone shows the quality (thick, a soft glow in its colour, a drop
-    // shadow for depth); the icon shows the family; everything else on the card is neutral.
-    const ownR = A ? CONFIG.boons.rarities[(G.boons.find(o => o.id === c.id) || { rarity: 0 }).rarity] : null;
-    const edge = A ? ownR.color : R.color;   // an augment wears the quality of the boon it changes (family yellow read like combo gold)
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
-    roundRectPath(ctx, x, y, W, H, 14); ctx.fillStyle = '#120c22'; ctx.fill(); ctx.restore();
-    roundRectPath(ctx, x, y, W, H, 14);
-    const g = ctx.createLinearGradient(0, y, 0, y + H);
-    g.addColorStop(0, '#2a2142'); g.addColorStop(0.32, '#161029'); g.addColorStop(1, '#0f0a1c');
-    ctx.fillStyle = g; ctx.fill();
-    ctx.save(); ctx.shadowColor = edge; ctx.shadowBlur = (c.rarity >= 1 || A ? 14 : 6) + 10 * hv;
-    roundRectPath(ctx, x + 1.5, y + 1.5, W - 3, H - 3, 13); ctx.lineWidth = 4 + hv; ctx.strokeStyle = edge; ctx.stroke(); ctx.restore();
-    if (!b.combo) drawSlotGlyph(b.slot, x + 30, y + 30);   // 0.97.12: the input the boon belongs to (keys 1/2/3 still pick)
-    if (c.upgrade !== undefined) drawCornerBadge('up', x + W - 30, y + 30, CARD_INK);
-    else if (!A && c.rarity !== 3 && comboUnlocks(c.id).length) drawCornerBadge('chain', x + W - 30, y + 30, CARD_INK);
-    drawBoonIcon(c.id, c.rarity, x + W / 2, y + 74, 76, true);
-    if (A) drawAugPips({ id: c.id, augs: [...(G.boons.find(o => o.id === c.id) || {}).augs || [], A.id] }, x + W / 2, y + 74, 76);
-    else if (c.carry) drawAugPips({ id: c.id, augs: c.carry }, x + W / 2, y + 74, 76);   // 0.97.16: carried by the swap
-    fitText(A ? A.name : b.name, x + W / 2, y + 138, W - 30, 22, '#ffffff', 'center', '700', FONT_TITLE);
-    const up = c.upgrade !== undefined, R0 = up ? CONFIG.boons.rarities[c.upgrade] : null;
-    // 0.97.15 (Maciej): the quality is named again under the title, in its own colour (= the border's colour)
-    const famSlot = `${fam.name} · ${SLOT_LABEL[b.slot] || b.slot}`, rq = r => ({ t: r.name, c: r.color, w: '700' });
-    const sub = A ? [{ t: `Changes your ${b.name}` }] : up ? [rq(R0), { t: ' → ' }, rq(R)]
-      : b.fam2 ? [{ t: `${fam.name} + ${FAMILIES[b.fam2].name} · ` }, rq(R)] : [rq(R), { t: ' · ' + famSlot }];
-    drawSubLine(sub, x + W / 2, y + 166, W - 30, 13, CARD_SUB);
-    if (A) drawSubLine([rq(ownR), { t: ' · ' + famSlot }], x + W / 2, y + 184, W - 30, 12, COLORS.uiDim);
-    else if (up) fitText(famSlot, x + W / 2, y + 184, W - 30, 12, COLORS.uiDim, 'center', '600');
-    drawRich(richWrap(A ? A.desc() : b.desc(c.mult), W - 44, 15), x + W / 2, y + (A || up ? 214 : 202), 21, 15);
-    if (A) {
-      ctx.font = `italic 500 13px ${FONT_TITLE}`;
-      wrapLines(A.flavor, W - 50).forEach((l, j) => text(l, x + W / 2, y + H - 34 + j * 17, 13, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE));
-    } else if (up) {   // what you have now, instead of the flavour line
-      ctx.font = `500 12px ${FONT_UI}`;
-      wrapLines('Now: ' + changedPart(b.desc(R0.mult), b.desc(c.mult)), W - 50).slice(0, 2).forEach((l, j) => text(l, x + W / 2, y + H - 40 + j * 16, 12, COLORS.uiDim, 'center', '500'));
-    } else if (c.replaces) drawReplaceNote(c, x, y, W, H);   // 0.97.08: the slot's boon it pushes out
-    else if (c.rarity === 3 || !comboUnlocks(c.id).length) {   // the combo-pair hint takes the flavour's place
-      ctx.font = `italic 500 13px ${FONT_TITLE}`;
-      wrapLines(b.flavor, W - 50).forEach((l, j) => text(l, x + W / 2, y + H - 34 + j * 17, 13, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE));
-    }
-    if (A) drawTypePill('AUGMENT', x, y, W, edge);
-    else if (c.rarity === 3) drawTypePill('COMBO', x, y, W, edge);
-    else if (up) drawTypePill('UPGRADE', x, y, W, edge);
-    else if (!c.replaces) drawComboPairHint(c.id, x, y, W, H);   // 0.97.12: a REPLACES card uses that space for what it replaces (they overlapped)
+    if (c.replaces) drawReplaceBack(c, x, y0 + (1 - easeOutBack(appear)) * 60, W, H, o.peek === c && !o.banishing);   // 0.97.11: the old boon's card sticks out behind
+    const peek = !!c.replaces && o.peek === c && !o.banishing, old = peek ? G.boons.find(q => q.id === c.replaces) : null;   // 0.97.55: the owned boon in front
+    if (old) drawCardFace({ id: old.id, rarity: old.rarity, mult: old.mult }, x, y, W, H, hv, old);
+    else drawCardFace(c, x, y, W, H, hv);
     if (o.banishing && canBanish(c)) {   // 0.97.29 Exile: the card you would banish
       roundRectPath(ctx, x + 2, y + 2, W - 4, H - 4, 14); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,120,170,' + (0.5 + over * 0.5) + ')'; ctx.stroke();
       roundRectPath(ctx, x + W / 2 - 60, y - 12, 120, 24, 8); ctx.fillStyle = 'rgba(60,14,36,0.97)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,120,170,0.8)'; ctx.stroke();

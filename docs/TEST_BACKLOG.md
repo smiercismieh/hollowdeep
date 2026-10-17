@@ -4,6 +4,11 @@ Things for Maciej to check in a playtest. Each build adds its items at the top o
 
 ## Open
 
+### 0.97.55 – UI fixes: damage numbers, the card behind REPLACES, augment texts
+- [ ] An elite with Warded (Pact: Anointed): the numbers after the shield show at most one decimal.
+- [ ] A REPLACES card: click the orange band behind it; your boon shows in full; click it (or the band) again to go back. Does it ever pick by accident?
+- [ ] Shockwave (and other augments with a size): does "1.8 m" read well, or would you rather have no number (only "around the target")?
+
 ### 0.97.54 – melee: lunge to reach, hug-blast bands, Bastion withdrawn (decision 011)
 - [ ] Pact 2: only 1 run so far (King 255 damage, riposte 132); more P2 Blade runs when Maciej feels like it.
 - [ ] Elite Brute: does the combo still carry you into the slam? (not reported)

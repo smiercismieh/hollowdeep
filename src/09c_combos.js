@@ -6,7 +6,7 @@ const CB = () => CONFIG.boons.combo;
 const COMBO_BOONS = [
   { id: 'thermal_shock', name: 'Thermal Shock', fam: 'ember', fam2: 'rime', slot: 'Combo', flavor: 'Fire and frost do not share a body.',
     combo: [['searing_edge', 'blazing_wake', 'cinder_burst'], ['frostbite', 'glacial_step', 'hoarfrost']],
-    desc: () => `Damaging a foe that is both Burning and slowed shatters it: ${CB().thermalShock.damage} damage within ${CB().thermalShock.radius} px (each foe once per ${CB().thermalShock.cooldown} s).`,
+    desc: () => `Damaging a foe that is both Burning and slowed shatters it: ${CB().thermalShock.damage} damage within ${meters(CB().thermalShock.radius)} (each foe once per ${CB().thermalShock.cooldown} s).`,
     apply: s => { s.thermalShock = 1; } },
   { id: 'arc_furnace', name: 'Arc Furnace', fam: 'ember', fam2: 'volt', slot: 'Combo', flavor: 'Every spark finds kindling.',
     combo: [['searing_edge', 'cinder_burst', 'kindled_spirit'], ['static_strike', 'live_wire']],
@@ -30,7 +30,7 @@ const COMBO_BOONS = [
     apply: s => { s.bloodrush = 1; } },
   { id: 'funeral_pyre', name: 'Funeral Pyre', fam: 'ember', fam2: 'general', slot: 'Combo', flavor: 'Nothing burns alone.',
     combo: [['searing_edge', 'blazing_wake', 'cinder_burst'], ['bloodletting', 'last_stand', 'vitality', 'reaping', 'soul_drain']],
-    desc: () => `Burning foes explode when they die: ${CB().funeralPyre.damage} damage within ${CB().funeralPyre.radius} px, and the blast sets them Burning.`,
+    desc: () => `Burning foes explode when they die: ${CB().funeralPyre.damage} damage within ${meters(CB().funeralPyre.radius)}, and the blast sets them Burning.`,
     apply: s => { s.funeralPyre = 1; } },
 ];
 

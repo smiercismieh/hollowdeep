@@ -1214,6 +1214,35 @@ const check = (name, ok, info) => {
   check('card texts: all boon / combo / augment descriptions fit 4 lines, no "hit" wording, at most 2 decimals',
     texts.n > 100 && !texts.long.length && !texts.hit.length && !texts.dec.length, texts);
 
+  // --- 0.97.55 (Maciej): sizes on cards in metres (no px); Shockwave names only the held weapon and is never offered to
+  // Volley; damage numbers show one decimal at most; the card behind a REPLACES card opens on a click and closes again ----
+  const c55 = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.newRun(55); G.state = 'play'; HD.setBot(false);
+    const all = [...AUGMENTS.map(a => a.desc()), ...HD.BOONS.map(b => b.desc(1))];
+    r.noPx = all.every(t => !/\bpx\b/.test(t)) && all.some(t => /\d m\b/.test(t));
+    const sw = AUG_BY_ID.shockwave, save = G.boons;
+    G.weapon = 'blade'; const tb = sw.desc(); G.weapon = 'bow'; const tw = sw.desc();
+    r.blade = /combo swing/.test(tb) && !/shot/.test(tb); r.bow = /charged shot/.test(tw) && !/swing/.test(tw);
+    r.fit = [tb, tw].every(t => richWrap(t, 256, 15).length <= 4);
+    G.boons = [{ id: 'heavy_hand', rarity: 0, mult: 1, augs: ['sunder'] }];
+    const count = () => { let n = 0; for (let i = 0; i < 200; i++) { const a = rollAugment(); if (a && a.id === 'shockwave') n++; } return n; };
+    G.variant = 'volley'; r.volley = count() === 0; G.variant = null; r.plainBow = count() > 0;
+    G.weapon = 'blade'; G.boons = save;
+    const n0 = G.texts.length; dmgText(0, 0, 7.428571, false); dmgText(0, 0, 12, true);
+    r.dmg = G.texts.slice(n0).map(t => t.text).join(',') === '7.4,12';
+    // peek: band click -> the owned boon in front; a click on it goes back without picking
+    G.boons = [{ id: 'searing_edge', rarity: 1, mult: 1.6, augs: Object.keys(AUG_BY_ID).filter(a => AUG_BY_ID[a].boon === 'searing_edge').slice(0, 1) }];
+    G.boonOffer = { cards: [{ id: 'live_wire', rarity: 0, mult: 1 }, { id: 'frostbite', rarity: 1, mult: 1.6, replaces: 'searing_edge' }, { id: 'heavy_hand', rarity: 0, mult: 1 }], onDone: null, t: 5 }; G.state = 'boon';
+    HD.renderOnce(); HD.UI.click(640, 151); r.open = G.boonOffer.peek === G.boonOffer.cards[1];
+    HD.renderOnce(); HD.UI.click(640, 330); r.back = G.state === 'boon' && G.boonOffer.peek === null && G.boons.length === 1 && G.boons[0].id === 'searing_edge';
+    HD.UI.click(640, 151); HD.UI.click(640, 151); r.toggle = G.boonOffer.peek === null;
+    HD.renderOnce(); HD.UI.click(310, 151); r.noBandOnPlain = !G.boonOffer.peek && G.state === 'boon';
+    G.state = 'play'; G.boonOffer = null;
+    return r;
+  });
+  check('0.97.55: card sizes in metres, Shockwave per weapon (never for Volley), damage numbers ≤ 1 decimal, REPLACES card behind opens and closes without picking',
+    Object.values(c55).every(v => v === true), c55);
+
   // --- foe variants (0.82): crypt foes in later biomes have that biome's name and colours ------
   const vars = await page.evaluate(() => {
     const G = HD.G; HD.Save.reset(); HD.newRun(44); G.state = 'play'; HD.setGod(true); HD.setBot(false);

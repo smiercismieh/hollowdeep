@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.54';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.55';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -39,7 +39,7 @@ const VERSION = '0.97.54';   // bump on every delivered build; shown on the titl
 const CONFIG = {
   view: { w: 1280, h: 720, maxRenderScale: 3 },
   sim: { hz: 60, maxFrameDt: 0.25, maxStepsPerFrame: 8 },
-  ui: { doorPlateDy: 26, tipTopY: 114, summaryGap: 34 },   // 0.97.20: door name plate centre below the floor edge (was 58); top of a panel tip (under the plates); 0.97.47: gap boons -> New Run on the run summary
+  ui: { doorPlateDy: 26, tipTopY: 114, summaryGap: 34, pxPerMeter: 40 },   // 0.97.55: card texts give sizes in metres, 1 m = pxPerMeter px (the floor is 30 × 15 m; the player is about 0.7 m wide, 1.6 m tall); 0.97.20: door name plate centre below the floor edge (was 58); top of a panel tip (under the plates); 0.97.47: gap boons -> New Run on the run summary
   perf: { tintMode: 'exact', tintHz: 60, tintHalf: 0.5,   // 0.97.28 frost / burn tint: 'exact' | 'cached' (per foe, at most tintHz redraws a second) | 'half' (offscreen at tintHalf resolution) | 'cachedHalf'; the Lab compares them (Tint A/B)
     binMs: 0.5, bins: 200, slowMs: 25, stallMs: 50, logMs: 20, gapMs: 1000, minFrames: 10, stallLog: 20, freshS: 1.0 },   // 0.97.17 run log frame times: histogram 0.5 ms × 200 (0-100 ms, more = last bin); slow > 25 ms (< 40 FPS), stall > 50 ms (visible stutter); a gap > 1 s (tab switch, window drag) is counted apart, not in the stats; rooms with fewer frames get no record; 0.97.21: up to stallLog frames > stallMs per room are logged one by one (fresh = the boss state began < freshS ago for the first time this page); 0.97.24 (Maciej: a 30 ms hitch at 240 Hz is visible): frames > logMs are logged one by one (stallLog per room), with the tick's share (tk)
   arena: { floor: { x0: 40, y0: 64, x1: 1240, y1: 656 }, bossDoorX: 640 },   // 0.88: top and bottom walls 64 px each (were 72 / 84); the bottom strip (656-720) holds the HUD; bossDoorX: boss room exit (0.90.1: back in the centre, Maciej: it is shut during the fight, the bar may cover it)
@@ -2144,9 +2144,9 @@ function ringFx(x, y, r0, r1, life, color, width) {
   if (width >= 6 && r1 >= 60 && typeof depthBurst === 'function') depthBurst(x, y, r1 * 0.5, rgbFromHex(color), color);   // side view: slams and blasts get height (0.88)
 }
 function slashFx(x, y, ang, arc, rIn, rOut, life, heavy) { addP({ type: 'slash', x, y, ang, arc, rIn, rOut, life, heavy }); }
-function dmgText(x, y, amount, crit, color) {
+function dmgText(x, y, amount, crit, color) {   // 0.97.55: one decimal at most (a Warded shield refills by fractions, so what got past it showed 7.428571…)
   if (!opt('damageNumbers')) return;
-  G.texts.push({ x, y, vx: fxRand(-20, 20), vy: -70, life: 0.75, max: 0.75, text: String(amount), color: color || (crit ? '#ffd84d' : '#ffffff'), size: crit ? 28 : 18 });
+  G.texts.push({ x, y, vx: fxRand(-20, 20), vy: -70, life: 0.75, max: 0.75, text: String(Math.round(amount * 10) / 10), color: color || (crit ? '#ffd84d' : '#ffffff'), size: crit ? 28 : 18 });
 }
 // Gameplay code must not truncate these arrays directly: it can run inside their own
 // update loops, whose in-place compaction (arr.length = w) would then re-extend the array
@@ -2504,6 +2504,7 @@ const FAMILIES = {
 };
 const pct = v => Math.round(v * 100) + '%';
 const num = v => (Math.round(v * 100) / 100).toString();   // 0.97.14: two decimals (0.15 s showed as 0.2)
+const meters = px => (Math.round(px / CONFIG.ui.pxPerMeter * 10) / 10) + ' m';   // 0.97.55 (Maciej: no px on cards): a size in metres, one decimal
 const PV = () => CONFIG.boons.passive;   // 0.97.16: Passive values (build C)
 // Bloodletting heals a whole number per rarity (CONFIG.boons.bloodletting); m is the rarity mult (an upgrade's gain passes the difference)
 const bloodHeal = m => { const R = CONFIG.boons.rarities, i = R.findIndex(r => Math.abs(r.mult - m) < 1e-6); return i >= 0 && i < 3 ? CONFIG.boons.bloodletting[i] : Math.round(CONFIG.boons.bloodletting[0] * m); };
@@ -2621,7 +2622,7 @@ function markReplace(card) {
   if (old.rarity > card.rarity) { card.rarity = old.rarity; card.mult = CONFIG.boons.rarities[old.rarity].mult; }
   const n = (old.augs || []).length;
   if (n) {
-    const opts = augsFor(card.id).filter(a => !a.weapons || a.weapons.includes(G.weapon)), carry = [];
+    const opts = augsFor(card.id).filter(augFits), carry = [];
     while (carry.length < n && opts.length) carry.push(opts.splice(Math.floor(G.rng.next() * opts.length), 1)[0].id);
     card.carry = carry;
   }
@@ -2882,7 +2883,7 @@ const CB = () => CONFIG.boons.combo;
 const COMBO_BOONS = [
   { id: 'thermal_shock', name: 'Thermal Shock', fam: 'ember', fam2: 'rime', slot: 'Combo', flavor: 'Fire and frost do not share a body.',
     combo: [['searing_edge', 'blazing_wake', 'cinder_burst'], ['frostbite', 'glacial_step', 'hoarfrost']],
-    desc: () => `Damaging a foe that is both Burning and slowed shatters it: ${CB().thermalShock.damage} damage within ${CB().thermalShock.radius} px (each foe once per ${CB().thermalShock.cooldown} s).`,
+    desc: () => `Damaging a foe that is both Burning and slowed shatters it: ${CB().thermalShock.damage} damage within ${meters(CB().thermalShock.radius)} (each foe once per ${CB().thermalShock.cooldown} s).`,
     apply: s => { s.thermalShock = 1; } },
   { id: 'arc_furnace', name: 'Arc Furnace', fam: 'ember', fam2: 'volt', slot: 'Combo', flavor: 'Every spark finds kindling.',
     combo: [['searing_edge', 'cinder_burst', 'kindled_spirit'], ['static_strike', 'live_wire']],
@@ -2906,7 +2907,7 @@ const COMBO_BOONS = [
     apply: s => { s.bloodrush = 1; } },
   { id: 'funeral_pyre', name: 'Funeral Pyre', fam: 'ember', fam2: 'general', slot: 'Combo', flavor: 'Nothing burns alone.',
     combo: [['searing_edge', 'blazing_wake', 'cinder_burst'], ['bloodletting', 'last_stand', 'vitality', 'reaping', 'soul_drain']],
-    desc: () => `Burning foes explode when they die: ${CB().funeralPyre.damage} damage within ${CB().funeralPyre.radius} px, and the blast sets them Burning.`,
+    desc: () => `Burning foes explode when they die: ${CB().funeralPyre.damage} damage within ${meters(CB().funeralPyre.radius)}, and the blast sets them Burning.`,
     apply: s => { s.funeralPyre = 1; } },
 ];
 
@@ -2997,7 +2998,7 @@ const AUGMENTS = [
     desc: () => `Searing Edge's Burn lasts ${AG().lingeringHeat.duration} s instead of ${CONFIG.boons.burnDuration} s.`,
     apply: s => { s.searDur = AG().lingeringHeat.duration; } },
   { id: 'wildfire', boon: 'searing_edge', name: 'Wildfire', flavor: 'Fire does not die with its host.',
-    desc: () => `When a foe Burning from Searing Edge dies, that Burn jumps to up to ${AG().wildfire.targets} foes within ${AG().wildfire.radius} px.`,
+    desc: () => `When a foe Burning from Searing Edge dies, that Burn jumps to up to ${AG().wildfire.targets} foes within ${meters(AG().wildfire.radius)}.`,
     apply: s => { s.wildfire = 1; } },
   { id: 'long_embers', boon: 'blazing_wake', name: 'Long Embers', flavor: 'The ground remembers where you ran.',
     desc: () => `Your fire trail lasts ${AG().longEmbers.life} s instead of ${CONFIG.boons.wakeLife} s.`,
@@ -3006,13 +3007,13 @@ const AUGMENTS = [
     desc: () => `Your fire trail is ${pct(AG().broadTrail.radius / CONFIG.boons.wakeRadius - 1)} wider.`,
     apply: s => { s.wakeR = AG().broadTrail.radius; } },
   { id: 'flare_step', boon: 'blazing_wake', name: 'Flare Step', flavor: 'Leave nothing but a flash.',
-    desc: () => `Dash bursts into flame where it starts: ${AG().flareStep.damage} damage within ${AG().flareStep.radius} px, and foes there Burn like in the trail.`,
+    desc: () => `Dash bursts into flame where it starts: ${AG().flareStep.damage} damage within ${meters(AG().flareStep.radius)}, and foes there Burn like in the trail.`,
     apply: s => { s.flareStep = 1; } },
   { id: 'smoulder', boon: 'cinder_burst', name: 'Smoulder', flavor: 'Slow coals, deep heat.',
     desc: () => `Your special's Burn deals ${AG().smoulder.dps} per second and lasts ${AG().smoulder.duration} s.`,
     apply: s => { s.cinderBurn = Math.max(s.cinderBurn, AG().smoulder.dps); s.cinderDur = AG().smoulder.duration; } },
   { id: 'firebrand', boon: 'cinder_burst', name: 'Firebrand', flavor: 'One spark, a whole pyre.',
-    desc: () => `Foes your special ignites spread Burn to every foe within ${AG().firebrand.radius} px.`,
+    desc: () => `Foes your special ignites spread Burn to every foe within ${meters(AG().firebrand.radius)}.`,
     apply: s => { s.firebrand = AG().firebrand.radius; } },
   { id: 'stoke', boon: 'kindled_spirit', name: 'Stoke', flavor: 'More fuel, more fury.',
     desc: () => `Kindled Spirit grows by +${pct(AG().stoke.perBurn)} for every Burn on the foe beyond the first.`,
@@ -3025,7 +3026,7 @@ const AUGMENTS = [
     desc: () => `Frostbite's slow lasts ${AG().lingeringFrost.duration} s instead of 2 s.`,
     apply: s => { s.frostDur = AG().lingeringFrost.duration; } },
   { id: 'rime_shards', boon: 'frostbite', name: 'Rime Shards', flavor: 'What freezes, breaks.',
-    desc: () => `A slowed foe bursts into ice when it dies: ${AG().rimeShards.damage} damage within ${AG().rimeShards.radius} px, slowing like Frostbite.`,
+    desc: () => `A slowed foe bursts into ice when it dies: ${AG().rimeShards.damage} damage within ${meters(AG().rimeShards.radius)}, slowing like Frostbite.`,
     apply: s => { s.rimeShards = 1; } },
   { id: 'cold_front', boon: 'glacial_step', name: 'Cold Front', flavor: 'Winter arrives all at once.',
     desc: () => `Your frost nova reaches ${pct(AG().coldFront.radius / 90 - 1)} further.`,
@@ -3043,7 +3044,7 @@ const AUGMENTS = [
     desc: () => `The first damage you take in each room is blocked.`,
     apply: s => { s.glacierSkin = 1; } },
   { id: 'chill_aura', boon: 'ice_ward', name: 'Chill Aura', flavor: 'Come closer. Slower.',
-    desc: () => `Foes within ${AG().chillAura.radius} px of you are slowed by ${pct(AG().chillAura.slow)}.`,
+    desc: () => `Foes within ${meters(AG().chillAura.radius)} of you are slowed by ${pct(AG().chillAura.slow)}.`,
     apply: s => { s.chillAura = 1; } },
   // --- Volt ---
   { id: 'forked_bolt', boon: 'static_strike', name: 'Forked Bolt', flavor: 'The storm splits and splits again.',
@@ -3053,7 +3054,7 @@ const AUGMENTS = [
     desc: () => `Each foe your special damages sets off chain lightning.`,
     apply: s => { s.surge = 1; } },
   { id: 'discharge', boon: 'overcharge', name: 'Discharge', flavor: 'Let it all out at once.',
-    desc: () => `Starting your special releases a shock: ${AG().discharge.damage} damage within ${AG().discharge.radius} px of you.`,
+    desc: () => `Starting your special releases a shock: ${AG().discharge.damage} damage within ${meters(AG().discharge.radius)} of you.`,
     apply: s => { s.discharge = 1; } },
   { id: 'feedback', boon: 'overcharge', name: 'Feedback', flavor: 'Every death recharges the coil.',
     desc: () => `Each kill takes ${num(AG().feedback.perKill)} s off your special's cooldown.`,
@@ -3062,7 +3063,7 @@ const AUGMENTS = [
     desc: () => `Each Dash Strike sets off chain lightning from the foe.`,
     apply: s => { s.staticTrail = 1; } },
   { id: 'wide_arc', boon: 'dash_strike', name: 'Wide Arc', flavor: 'No need to touch them.',
-    desc: () => `Dash Strike reaches foes up to ${AG().wideArc.pad} px beside your path.`,
+    desc: () => `Dash Strike reaches foes up to ${meters(AG().wideArc.pad)} beside your path.`,
     apply: s => { s.dashStrikePad = AG().wideArc.pad; } },
   { id: 'high_voltage', boon: 'live_wire', name: 'High Voltage', flavor: 'When it lands, it lands hard.',
     desc: () => `Crits deal ×${num(CONFIG.player.critMult + AG().highVoltage.critBonus)} instead of ×${CONFIG.player.critMult}.`,
@@ -3078,7 +3079,7 @@ const AUGMENTS = [
     desc: () => `After ${num(AG().windrunner.time)} s of moving without attacking, your next attack deals +${pct(AG().windrunner.damage)} damage.`,
     apply: s => { s.windrunner = 1; } },
   { id: 'gust', boon: 'second_wind', name: 'Gust', flavor: 'Make room.',
-    desc: () => `Each dash pushes foes within ${AG().gust.radius} px of your start point away.`,
+    desc: () => `Each dash pushes foes within ${meters(AG().gust.radius)} of your start point away.`,
     apply: s => { s.gust = 1; } },
   { id: 'catch_breath', boon: 'second_wind', name: 'Catch Breath', flavor: 'Never truly out of air.',
     desc: () => `Spending your last dash charge refills ${pct(AG().catchBreath.refill)} of the next one at once (every ${AG().catchBreath.cooldown} s at most).`,
@@ -3111,8 +3112,9 @@ const AUGMENTS = [
   { id: 'sunder', boon: 'heavy_hand', name: 'Sunder', flavor: 'No shield is a wall to you.',
     desc: () => `Attacks go through shields, and armour stops ${pct(AG().sunder.armor)} less of them.`,
     apply: s => { s.sunder = 1; } },
-  { id: 'shockwave', boon: 'heavy_hand', name: 'Shockwave', flavor: 'The ground carries the blow.', weapons: ['blade', 'bow'],   // the Staff has no heavy attack
-    desc: () => `Heavy attacks (third blade swing, full-charge arrow) also deal ${pct(AG().shockwave.share)} of their damage within ${AG().shockwave.radius} px.`,
+  { id: 'shockwave', boon: 'heavy_hand', name: 'Shockwave', flavor: 'The ground carries the blow.', weapons: ['blade', 'bow'], noVariants: ['volley'],   // the Staff has no heavy attack, Volley never charges (0.97.55)
+    desc: () => { const tail = ` also deal ${pct(AG().shockwave.share)} of their damage to foes within ${meters(AG().shockwave.radius)} of each foe they strike.`;   // 0.97.55 (Maciej): only the weapon you hold
+      return WIKI_MODE ? 'Heavy attacks (third combo swing, fully charged shot)' + tail : G.weapon === 'bow' ? 'Fully charged shots' + tail : G.weapon === 'blade' ? 'Third combo swings' + tail : 'Heavy attacks' + tail; },
     apply: s => { s.shockwave = 1; } },
   { id: 'defiance', boon: 'last_stand', name: 'Defiance', flavor: 'Not like this.',
     desc: () => `Once per room, damage that drops you below ${pct(CONFIG.boons.lastStandHp)} HP makes you untouchable for ${AG().defiance.invuln} s.`,
@@ -3122,13 +3124,13 @@ const AUGMENTS = [
     apply: s => { s.adrenaline = 1; } },
   // 0.97.08: the four new slot boons (2 each)
   { id: 'cold_snap', boon: 'hoarfrost', name: 'Cold Snap', flavor: 'The air freezes before the blow.',
-    desc: () => `Starting your special slows every foe within ${AG().coldSnap.radius} px like Hoarfrost.`,
+    desc: () => `Starting your special slows every foe within ${meters(AG().coldSnap.radius)} like Hoarfrost.`,
     apply: s => { s.coldSnap = 1; } },
   { id: 'glacial_edge', boon: 'hoarfrost', name: 'Glacial Edge', flavor: 'Slow things break cleanly.',
     desc: () => `Special deals +${pct(AG().glacialEdge.bonus)} damage to slowed foes.`,
     apply: s => { s.glacialEdge = AG().glacialEdge.bonus; } },
   { id: 'cyclone', boon: 'updraft', name: 'Cyclone', flavor: 'Lift off, and take the room with you.',
-    desc: () => `Starting your special throws foes within ${AG().cyclone.radius} px away from you.`,
+    desc: () => `Starting your special throws foes within ${meters(AG().cyclone.radius)} away from you.`,
     apply: s => { s.cyclone = 1; } },
   { id: 'tailspin', boon: 'updraft', name: 'Tailspin', flavor: 'Come down swinging.',
     desc: () => `While Updraft's speed lasts, you attack ${pct(AG().tailspin.atk)} faster.`,
@@ -3148,11 +3150,12 @@ const AUGMENTS = [
 ];
 const AUG_BY_ID = Object.fromEntries(AUGMENTS.map(a => [a.id, a]));
 const augsFor = boonId => AUGMENTS.filter(a => a.boon === boonId);
+const augFits = a => (!a.weapons || a.weapons.includes(G.weapon)) && !(a.noVariants && a.noVariants.includes(G.variant));   // 0.97.55: an augment that does nothing with this weapon / variant is never offered
 
 // One augment for an offer (or null): any augment of an owned boon not taken yet and not just shown.
 function rollAugment(exclude = [], force = false) {   // force (0.97.16): no chance roll (thin-pool fill)
   const opts = [];
-  for (const b of G.boons) for (const a of augsFor(b.id)) if (!(b.augs || []).includes(a.id) && !exclude.includes(a.id) && (!a.weapons || a.weapons.includes(G.weapon))) opts.push(a);
+  for (const b of G.boons) for (const a of augsFor(b.id)) if (!(b.augs || []).includes(a.id) && !exclude.includes(a.id) && augFits(a)) opts.push(a);
   if (!opts.length || (!force && !G.rng.chance(CONFIG.boons.augmentChance + (G.metaAug || 0)))) return null;
   return opts[Math.floor(G.rng.next() * opts.length)];
 }
@@ -14261,7 +14264,7 @@ const CARD_HELP = {
   AUGMENT: ['Augment', 'Changes how a boon you own works. It takes no slot and has no rarity of its own; one boon can carry several.'],
   UPGRADE: ['Upgrade', 'Raises a boon you own one rarity step. Its augments stay. Common to Rare is common; Rare to Epic is rare.'],
   COMBO: ['Combo', 'Joins two boons you own from different families. It takes no slot and stays even if one of the two is swapped out later.'],
-  REPLACES: ['Swap', 'Attack, Special and Dash hold one boon each. This card pushes out the boon shown behind it. The higher rarity of the two stays, and the new boon gets as many augments of its own as the old one had.'],
+  REPLACES: ['Swap', 'Attack, Special and Dash hold one boon each. This card pushes out the boon shown behind it (click its band to see that card). The higher rarity of the two stays, and the new boon gets as many augments of its own as the old one had.'],
 };
 let helpHover = null;
 function helpIcon(key, cx, cy) {
@@ -14309,7 +14312,7 @@ function drawSwapConfirm(o) {
 const KEY_PHRASES = ['chain lightning', 'crit chance', 'crit damage', 'attack speed', 'move speed', 'max HP', 'dash charge', 'dash strike', 'frost nova', 'fire trail'];
 const KEY_WORD = /^(burns?|burning|slow|slows|slowed|specials?|attacks?|dash|dashes|dashing|crits?|critical|heals?|healing|cooldown|untouchable|invulnerability|knockback|ignites?)$/i;
 function richTokens(str) {
-  let s = str.replace(/(\d%?) (s|px|HP)\b/g, '$1\u00a0$2');
+  let s = str.replace(/(\d%?) (s|m|px|HP)\b/g, '$1\u00a0$2');
   for (const ph of KEY_PHRASES) s = s.replace(new RegExp(ph, 'gi'), m => m.replace(/ /g, '\u00a0'));
   return s.split(' ').map(w => {
     const bare = w.replace(/[^A-Za-z\u00a0]/g, ''), low = bare.replace(/\u00a0/g, ' ').toLowerCase();
@@ -14339,9 +14342,12 @@ function drawRich(lines, cx, y, lh) {
 // 0.97.11 (Maciej: the REPLACES pill read like the AUGMENT one): a REPLACES card is a stack. The owned boon's card
 // sits behind it, tilted, its top edge showing the boon it pushes out (icon, name, rarity) on an orange band;
 // the new card lifts off it on hover. No pill, so no other card looks like this.
-function drawReplaceBack(c, x, y, W, H) {
+// 0.97.55 (Maciej): a click on the band brings that card to the front (peek); the offered card then sits behind, its band
+// naming it, and a click on either turns back.
+function drawReplaceBack(c, x, y, W, H, peek = false) {
   const old = G.boons.find(b => b.id === c.replaces); if (!old) return;
-  const ob = BOON_BY_ID[old.id], of = FAMILIES[ob.fam], R = CONFIG.boons.rarities[old.rarity];
+  const bk = peek ? c : old, ob = BOON_BY_ID[bk.id], of = FAMILIES[ob.fam], R = CONFIG.boons.rarities[bk.rarity];
+  const over = Input.mouseX >= x + 10 && Input.mouseX <= x + W - 10 && Input.mouseY >= y - 36 && Input.mouseY < y;
   ctx.save();
   ctx.translate(x + W / 2, y + H / 2); ctx.rotate(-0.035); ctx.translate(-(x + W / 2), -(y + H / 2));
   const bx = x + 10, by = y - 30, bw = W - 20;
@@ -14349,9 +14355,9 @@ function drawReplaceBack(c, x, y, W, H) {
   const g = ctx.createLinearGradient(0, by, 0, by + 40);
   g.addColorStop(0, `rgba(${of.rgb},0.35)`); g.addColorStop(1, 'rgba(16,11,30,0.97)');
   ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = R.color; ctx.stroke();
-  roundRectPath(ctx, bx + 6, by + 5, bw - 12, 22, 7); ctx.fillStyle = 'rgba(255,166,92,0.92)'; ctx.fill();
-  drawBoonIcon(old.id, old.rarity, bx + 20, by + 16, 18);
-  fitText(`REPLACES  ${ob.name} · ${R.name}`, bx + 34, by + 16.5, bw - 72, 12, '#120a22', 'left', '900');
+  roundRectPath(ctx, bx + 6, by + 5, bw - 12, 22, 7); ctx.fillStyle = peek ? (over ? 'rgba(200,236,255,1)' : 'rgba(143,216,255,0.92)') : over ? 'rgba(255,196,130,1)' : 'rgba(255,166,92,0.92)'; ctx.fill();
+  drawBoonIcon(bk.id, bk.rarity, bx + 20, by + 16, 18);
+  fitText(`${peek ? 'OFFERED' : 'REPLACES'}  ${ob.name} · ${R.name}`, bx + 34, by + 16.5, bw - 72, 12, '#120a22', 'left', '900');
   ctx.restore();
   // 0.97.19: '?' at the band's right end, placed with the same tilt (drawn untilted so its hover spot matches)
   const cx0 = x + W / 2, cy0 = y + H / 2, px = bx + bw - 20 - cx0, py = by + 16 - cy0, a = -0.035;
@@ -14387,6 +14393,64 @@ function drawSubLine(parts, cx, y, maxW, size, color) {
   parts.forEach((p, i) => { text(p.t, x, y, sz, p.c || color, 'left', p.w || '600'); x += ws[i]; });
 }
 
+// 0.97.55: one card face. own = an owned boon shown in full (the card behind a REPLACES card, Maciej asked to see it)
+function drawCardFace(c, x, y, W, H, hv, own = null) {
+  const b = BOON_BY_ID[c.id], fam = FAMILIES[b.fam], R = CONFIG.boons.rarities[c.rarity], A = c.aug ? AUG_BY_ID[c.aug] : null;
+  // 0.97.13 (Maciej: too many colours): the border alone shows the quality (thick, a soft glow in its colour, a drop
+  // shadow for depth); the icon shows the family; everything else on the card is neutral.
+  const ownR = A ? CONFIG.boons.rarities[(G.boons.find(o => o.id === c.id) || { rarity: 0 }).rarity] : null;
+  const edge = A ? ownR.color : R.color;   // an augment wears the quality of the boon it changes (family yellow read like combo gold)
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+  roundRectPath(ctx, x, y, W, H, 14); ctx.fillStyle = '#120c22'; ctx.fill(); ctx.restore();
+  roundRectPath(ctx, x, y, W, H, 14);
+  const g = ctx.createLinearGradient(0, y, 0, y + H);
+  g.addColorStop(0, '#2a2142'); g.addColorStop(0.32, '#161029'); g.addColorStop(1, '#0f0a1c');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.shadowColor = edge; ctx.shadowBlur = (c.rarity >= 1 || A ? 14 : 6) + 10 * hv;
+  roundRectPath(ctx, x + 1.5, y + 1.5, W - 3, H - 3, 13); ctx.lineWidth = 4 + hv; ctx.strokeStyle = edge; ctx.stroke(); ctx.restore();
+  if (!b.combo) drawSlotGlyph(b.slot, x + 30, y + 30);   // 0.97.12: the input the boon belongs to (keys 1/2/3 still pick)
+  if (own) { /* the owned boon: no badge */ }
+  else if (c.upgrade !== undefined) drawCornerBadge('up', x + W - 30, y + 30, CARD_INK);
+  else if (!A && c.rarity !== 3 && comboUnlocks(c.id).length) drawCornerBadge('chain', x + W - 30, y + 30, CARD_INK);
+  drawBoonIcon(c.id, c.rarity, x + W / 2, y + 74, 76, true);
+  if (A) drawAugPips({ id: c.id, augs: [...(G.boons.find(o => o.id === c.id) || {}).augs || [], A.id] }, x + W / 2, y + 74, 76);
+  else if (own) drawAugPips(own, x + W / 2, y + 74, 76);   // 0.97.55: the augments it has now
+  else if (c.carry) drawAugPips({ id: c.id, augs: c.carry }, x + W / 2, y + 74, 76);   // 0.97.16: carried by the swap
+  fitText(A ? A.name : b.name, x + W / 2, y + 138, W - 30, 22, '#ffffff', 'center', '700', FONT_TITLE);
+  const up = !own && c.upgrade !== undefined, R0 = up ? CONFIG.boons.rarities[c.upgrade] : null;
+  // 0.97.15 (Maciej): the quality is named again under the title, in its own colour (= the border's colour)
+  const famSlot = `${fam.name} · ${SLOT_LABEL[b.slot] || b.slot}`, rq = r => ({ t: r.name, c: r.color, w: '700' });
+  const sub = A ? [{ t: `Changes your ${b.name}` }] : up ? [rq(R0), { t: ' → ' }, rq(R)]
+    : own ? [{ t: 'Yours: ', c: '#ffffff', w: '700' }, rq(R), { t: ' · ' + famSlot }]   // 0.97.55: the owned boon, as it works now
+    : b.fam2 ? [{ t: `${fam.name} + ${FAMILIES[b.fam2].name} · ` }, rq(R)] : [rq(R), { t: ' · ' + famSlot }];
+  drawSubLine(sub, x + W / 2, y + 166, W - 30, 13, CARD_SUB);
+  if (A) drawSubLine([rq(ownR), { t: ' · ' + famSlot }], x + W / 2, y + 184, W - 30, 12, COLORS.uiDim);
+  else if (up) fitText(famSlot, x + W / 2, y + 184, W - 30, 12, COLORS.uiDim, 'center', '600');
+  drawRich(richWrap(A ? A.desc() : b.desc(c.mult), W - 44, 15), x + W / 2, y + (A || up ? 214 : 202), 21, 15);
+  if (A) {
+    ctx.font = `italic 500 13px ${FONT_TITLE}`;
+    wrapLines(A.flavor, W - 50).forEach((l, j) => text(l, x + W / 2, y + H - 34 + j * 17, 13, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE));
+  } else if (up) {   // what you have now, instead of the flavour line
+    ctx.font = `500 12px ${FONT_UI}`;
+    wrapLines('Now: ' + changedPart(b.desc(R0.mult), b.desc(c.mult)), W - 50).slice(0, 2).forEach((l, j) => text(l, x + W / 2, y + H - 40 + j * 16, 12, COLORS.uiDim, 'center', '500'));
+  } else if (own) drawOwnedNote(own, x, y, W, H);
+  else if (c.replaces) drawReplaceNote(c, x, y, W, H);   // 0.97.08: the slot's boon it pushes out
+  else if (c.rarity === 3 || !comboUnlocks(c.id).length) {   // the combo-pair hint takes the flavour's place
+    ctx.font = `italic 500 13px ${FONT_TITLE}`;
+    wrapLines(b.flavor, W - 50).forEach((l, j) => text(l, x + W / 2, y + H - 34 + j * 17, 13, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE));
+  }
+  if (own) { /* no pill: the band behind names the offered card */ }
+  else if (A) drawTypePill('AUGMENT', x, y, W, edge);
+  else if (c.rarity === 3) drawTypePill('COMBO', x, y, W, edge);
+  else if (up) drawTypePill('UPGRADE', x, y, W, edge);
+  else if (!c.replaces && !own) drawComboPairHint(c.id, x, y, W, H);   // 0.97.12: a REPLACES card uses that space for what it replaces (they overlapped)
+}
+function drawOwnedNote(own, x, y, W, H) {   // 0.97.55: what the owned boon carries, and the way back
+  const n = (own.augs || []).length;
+  if (n) drawSubLine([{ t: 'Augments: ', w: '500' }, { t: own.augs.map(id => AUG_BY_ID[id].name).join(', '), c: '#ffffff', w: '700' }], x + W / 2, y + H - 40, W - 36, 12, COLORS.uiDim);
+  else fitText('No augments', x + W / 2, y + H - 40, W - 36, 12, COLORS.uiDim, 'center', '500');
+  fitText('Click to go back to the offer', x + W / 2, y + H - 22, W - 36, 12, CARD_SUB, 'center', '600');
+}
 function drawBoonPick() {
   const o = G.boonOffer; if (!o) return;
   helpHover = null;
@@ -14397,58 +14461,18 @@ function drawBoonPick() {
   text('It lasts until this run ends.', 640, 124, 14, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE);
   const W = 300, H = 340, gap = 30, x0 = 640 - (W * 3 + gap * 2) / 2, y0 = 166;   // all on the floor (72-636)
   o.cards.forEach((c, i) => {
-    const b = BOON_BY_ID[c.id], fam = FAMILIES[b.fam], R = CONFIG.boons.rarities[c.rarity], A = c.aug ? AUG_BY_ID[c.aug] : null;
     const appear = clamp((o.t - i * 0.07) / 0.35, 0, 1);
     const x = x0 + i * (W + gap);
     const over = Input.mouseX >= x && Input.mouseX <= x + W && Input.mouseY >= y0 && Input.mouseY <= y0 + H;
     const hv = UI.hover['card' + i] = lerp(UI.hover['card' + i] || 0, over ? 1 : 0, 0.25);
     const y = y0 + (1 - easeOutBack(appear)) * 60 - hv * 8;
-    UI.buttons.push({ x, y: y0, w: W, h: H, onClick: () => o.banishing ? banishCard(i) : choosePick(i) });
+    UI.buttons.push({ x, y: y0, w: W, h: H, onClick: () => o.banishing ? banishCard(i) : o.peek === c ? (o.peek = null) : choosePick(i) });   // 0.97.55: a click on the owned boon's card turns back
+    if (c.replaces && !o.banishing) UI.buttons.push({ x: x + 10, y: y0 - 36, w: W - 20, h: 36, onClick: () => { o.peek = o.peek === c ? null : c; } });   // 0.97.55: the card behind
     ctx.save(); ctx.globalAlpha = appear * (o.banishing && !canBanish(c) ? 0.35 : 1);   // 0.97.29 Exile: only fresh boons can go
-    if (c.replaces) drawReplaceBack(c, x, y0 + (1 - easeOutBack(appear)) * 60, W, H);   // 0.97.11: the old boon's card sticks out behind
-    // 0.97.13 (Maciej: too many colours): the border alone shows the quality (thick, a soft glow in its colour, a drop
-    // shadow for depth); the icon shows the family; everything else on the card is neutral.
-    const ownR = A ? CONFIG.boons.rarities[(G.boons.find(o => o.id === c.id) || { rarity: 0 }).rarity] : null;
-    const edge = A ? ownR.color : R.color;   // an augment wears the quality of the boon it changes (family yellow read like combo gold)
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
-    roundRectPath(ctx, x, y, W, H, 14); ctx.fillStyle = '#120c22'; ctx.fill(); ctx.restore();
-    roundRectPath(ctx, x, y, W, H, 14);
-    const g = ctx.createLinearGradient(0, y, 0, y + H);
-    g.addColorStop(0, '#2a2142'); g.addColorStop(0.32, '#161029'); g.addColorStop(1, '#0f0a1c');
-    ctx.fillStyle = g; ctx.fill();
-    ctx.save(); ctx.shadowColor = edge; ctx.shadowBlur = (c.rarity >= 1 || A ? 14 : 6) + 10 * hv;
-    roundRectPath(ctx, x + 1.5, y + 1.5, W - 3, H - 3, 13); ctx.lineWidth = 4 + hv; ctx.strokeStyle = edge; ctx.stroke(); ctx.restore();
-    if (!b.combo) drawSlotGlyph(b.slot, x + 30, y + 30);   // 0.97.12: the input the boon belongs to (keys 1/2/3 still pick)
-    if (c.upgrade !== undefined) drawCornerBadge('up', x + W - 30, y + 30, CARD_INK);
-    else if (!A && c.rarity !== 3 && comboUnlocks(c.id).length) drawCornerBadge('chain', x + W - 30, y + 30, CARD_INK);
-    drawBoonIcon(c.id, c.rarity, x + W / 2, y + 74, 76, true);
-    if (A) drawAugPips({ id: c.id, augs: [...(G.boons.find(o => o.id === c.id) || {}).augs || [], A.id] }, x + W / 2, y + 74, 76);
-    else if (c.carry) drawAugPips({ id: c.id, augs: c.carry }, x + W / 2, y + 74, 76);   // 0.97.16: carried by the swap
-    fitText(A ? A.name : b.name, x + W / 2, y + 138, W - 30, 22, '#ffffff', 'center', '700', FONT_TITLE);
-    const up = c.upgrade !== undefined, R0 = up ? CONFIG.boons.rarities[c.upgrade] : null;
-    // 0.97.15 (Maciej): the quality is named again under the title, in its own colour (= the border's colour)
-    const famSlot = `${fam.name} · ${SLOT_LABEL[b.slot] || b.slot}`, rq = r => ({ t: r.name, c: r.color, w: '700' });
-    const sub = A ? [{ t: `Changes your ${b.name}` }] : up ? [rq(R0), { t: ' → ' }, rq(R)]
-      : b.fam2 ? [{ t: `${fam.name} + ${FAMILIES[b.fam2].name} · ` }, rq(R)] : [rq(R), { t: ' · ' + famSlot }];
-    drawSubLine(sub, x + W / 2, y + 166, W - 30, 13, CARD_SUB);
-    if (A) drawSubLine([rq(ownR), { t: ' · ' + famSlot }], x + W / 2, y + 184, W - 30, 12, COLORS.uiDim);
-    else if (up) fitText(famSlot, x + W / 2, y + 184, W - 30, 12, COLORS.uiDim, 'center', '600');
-    drawRich(richWrap(A ? A.desc() : b.desc(c.mult), W - 44, 15), x + W / 2, y + (A || up ? 214 : 202), 21, 15);
-    if (A) {
-      ctx.font = `italic 500 13px ${FONT_TITLE}`;
-      wrapLines(A.flavor, W - 50).forEach((l, j) => text(l, x + W / 2, y + H - 34 + j * 17, 13, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE));
-    } else if (up) {   // what you have now, instead of the flavour line
-      ctx.font = `500 12px ${FONT_UI}`;
-      wrapLines('Now: ' + changedPart(b.desc(R0.mult), b.desc(c.mult)), W - 50).slice(0, 2).forEach((l, j) => text(l, x + W / 2, y + H - 40 + j * 16, 12, COLORS.uiDim, 'center', '500'));
-    } else if (c.replaces) drawReplaceNote(c, x, y, W, H);   // 0.97.08: the slot's boon it pushes out
-    else if (c.rarity === 3 || !comboUnlocks(c.id).length) {   // the combo-pair hint takes the flavour's place
-      ctx.font = `italic 500 13px ${FONT_TITLE}`;
-      wrapLines(b.flavor, W - 50).forEach((l, j) => text(l, x + W / 2, y + H - 34 + j * 17, 13, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE));
-    }
-    if (A) drawTypePill('AUGMENT', x, y, W, edge);
-    else if (c.rarity === 3) drawTypePill('COMBO', x, y, W, edge);
-    else if (up) drawTypePill('UPGRADE', x, y, W, edge);
-    else if (!c.replaces) drawComboPairHint(c.id, x, y, W, H);   // 0.97.12: a REPLACES card uses that space for what it replaces (they overlapped)
+    if (c.replaces) drawReplaceBack(c, x, y0 + (1 - easeOutBack(appear)) * 60, W, H, o.peek === c && !o.banishing);   // 0.97.11: the old boon's card sticks out behind
+    const peek = !!c.replaces && o.peek === c && !o.banishing, old = peek ? G.boons.find(q => q.id === c.replaces) : null;   // 0.97.55: the owned boon in front
+    if (old) drawCardFace({ id: old.id, rarity: old.rarity, mult: old.mult }, x, y, W, H, hv, old);
+    else drawCardFace(c, x, y, W, H, hv);
     if (o.banishing && canBanish(c)) {   // 0.97.29 Exile: the card you would banish
       roundRectPath(ctx, x + 2, y + 2, W - 4, H - 4, 14); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,120,170,' + (0.5 + over * 0.5) + ')'; ctx.stroke();
       roundRectPath(ctx, x + W / 2 - 60, y - 12, 120, 24, 8); ctx.fillStyle = 'rgba(60,14,36,0.97)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,120,170,0.8)'; ctx.stroke();

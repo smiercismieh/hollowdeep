@@ -10,6 +10,7 @@ const FAMILIES = {
 };
 const pct = v => Math.round(v * 100) + '%';
 const num = v => (Math.round(v * 100) / 100).toString();   // 0.97.14: two decimals (0.15 s showed as 0.2)
+const meters = px => (Math.round(px / CONFIG.ui.pxPerMeter * 10) / 10) + ' m';   // 0.97.55 (Maciej: no px on cards): a size in metres, one decimal
 const PV = () => CONFIG.boons.passive;   // 0.97.16: Passive values (build C)
 // Bloodletting heals a whole number per rarity (CONFIG.boons.bloodletting); m is the rarity mult (an upgrade's gain passes the difference)
 const bloodHeal = m => { const R = CONFIG.boons.rarities, i = R.findIndex(r => Math.abs(r.mult - m) < 1e-6); return i >= 0 && i < 3 ? CONFIG.boons.bloodletting[i] : Math.round(CONFIG.boons.bloodletting[0] * m); };
@@ -127,7 +128,7 @@ function markReplace(card) {
   if (old.rarity > card.rarity) { card.rarity = old.rarity; card.mult = CONFIG.boons.rarities[old.rarity].mult; }
   const n = (old.augs || []).length;
   if (n) {
-    const opts = augsFor(card.id).filter(a => !a.weapons || a.weapons.includes(G.weapon)), carry = [];
+    const opts = augsFor(card.id).filter(augFits), carry = [];
     while (carry.length < n && opts.length) carry.push(opts.splice(Math.floor(G.rng.next() * opts.length), 1)[0].id);
     card.carry = carry;
   }

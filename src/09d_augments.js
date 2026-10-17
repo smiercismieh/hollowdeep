@@ -11,7 +11,7 @@ const AUGMENTS = [
     desc: () => `Searing Edge's Burn lasts ${AG().lingeringHeat.duration} s instead of ${CONFIG.boons.burnDuration} s.`,
     apply: s => { s.searDur = AG().lingeringHeat.duration; } },
   { id: 'wildfire', boon: 'searing_edge', name: 'Wildfire', flavor: 'Fire does not die with its host.',
-    desc: () => `When a foe Burning from Searing Edge dies, that Burn jumps to up to ${AG().wildfire.targets} foes within ${AG().wildfire.radius} px.`,
+    desc: () => `When a foe Burning from Searing Edge dies, that Burn jumps to up to ${AG().wildfire.targets} foes within ${meters(AG().wildfire.radius)}.`,
     apply: s => { s.wildfire = 1; } },
   { id: 'long_embers', boon: 'blazing_wake', name: 'Long Embers', flavor: 'The ground remembers where you ran.',
     desc: () => `Your fire trail lasts ${AG().longEmbers.life} s instead of ${CONFIG.boons.wakeLife} s.`,
@@ -20,13 +20,13 @@ const AUGMENTS = [
     desc: () => `Your fire trail is ${pct(AG().broadTrail.radius / CONFIG.boons.wakeRadius - 1)} wider.`,
     apply: s => { s.wakeR = AG().broadTrail.radius; } },
   { id: 'flare_step', boon: 'blazing_wake', name: 'Flare Step', flavor: 'Leave nothing but a flash.',
-    desc: () => `Dash bursts into flame where it starts: ${AG().flareStep.damage} damage within ${AG().flareStep.radius} px, and foes there Burn like in the trail.`,
+    desc: () => `Dash bursts into flame where it starts: ${AG().flareStep.damage} damage within ${meters(AG().flareStep.radius)}, and foes there Burn like in the trail.`,
     apply: s => { s.flareStep = 1; } },
   { id: 'smoulder', boon: 'cinder_burst', name: 'Smoulder', flavor: 'Slow coals, deep heat.',
     desc: () => `Your special's Burn deals ${AG().smoulder.dps} per second and lasts ${AG().smoulder.duration} s.`,
     apply: s => { s.cinderBurn = Math.max(s.cinderBurn, AG().smoulder.dps); s.cinderDur = AG().smoulder.duration; } },
   { id: 'firebrand', boon: 'cinder_burst', name: 'Firebrand', flavor: 'One spark, a whole pyre.',
-    desc: () => `Foes your special ignites spread Burn to every foe within ${AG().firebrand.radius} px.`,
+    desc: () => `Foes your special ignites spread Burn to every foe within ${meters(AG().firebrand.radius)}.`,
     apply: s => { s.firebrand = AG().firebrand.radius; } },
   { id: 'stoke', boon: 'kindled_spirit', name: 'Stoke', flavor: 'More fuel, more fury.',
     desc: () => `Kindled Spirit grows by +${pct(AG().stoke.perBurn)} for every Burn on the foe beyond the first.`,
@@ -39,7 +39,7 @@ const AUGMENTS = [
     desc: () => `Frostbite's slow lasts ${AG().lingeringFrost.duration} s instead of 2 s.`,
     apply: s => { s.frostDur = AG().lingeringFrost.duration; } },
   { id: 'rime_shards', boon: 'frostbite', name: 'Rime Shards', flavor: 'What freezes, breaks.',
-    desc: () => `A slowed foe bursts into ice when it dies: ${AG().rimeShards.damage} damage within ${AG().rimeShards.radius} px, slowing like Frostbite.`,
+    desc: () => `A slowed foe bursts into ice when it dies: ${AG().rimeShards.damage} damage within ${meters(AG().rimeShards.radius)}, slowing like Frostbite.`,
     apply: s => { s.rimeShards = 1; } },
   { id: 'cold_front', boon: 'glacial_step', name: 'Cold Front', flavor: 'Winter arrives all at once.',
     desc: () => `Your frost nova reaches ${pct(AG().coldFront.radius / 90 - 1)} further.`,
@@ -57,7 +57,7 @@ const AUGMENTS = [
     desc: () => `The first damage you take in each room is blocked.`,
     apply: s => { s.glacierSkin = 1; } },
   { id: 'chill_aura', boon: 'ice_ward', name: 'Chill Aura', flavor: 'Come closer. Slower.',
-    desc: () => `Foes within ${AG().chillAura.radius} px of you are slowed by ${pct(AG().chillAura.slow)}.`,
+    desc: () => `Foes within ${meters(AG().chillAura.radius)} of you are slowed by ${pct(AG().chillAura.slow)}.`,
     apply: s => { s.chillAura = 1; } },
   // --- Volt ---
   { id: 'forked_bolt', boon: 'static_strike', name: 'Forked Bolt', flavor: 'The storm splits and splits again.',
@@ -67,7 +67,7 @@ const AUGMENTS = [
     desc: () => `Each foe your special damages sets off chain lightning.`,
     apply: s => { s.surge = 1; } },
   { id: 'discharge', boon: 'overcharge', name: 'Discharge', flavor: 'Let it all out at once.',
-    desc: () => `Starting your special releases a shock: ${AG().discharge.damage} damage within ${AG().discharge.radius} px of you.`,
+    desc: () => `Starting your special releases a shock: ${AG().discharge.damage} damage within ${meters(AG().discharge.radius)} of you.`,
     apply: s => { s.discharge = 1; } },
   { id: 'feedback', boon: 'overcharge', name: 'Feedback', flavor: 'Every death recharges the coil.',
     desc: () => `Each kill takes ${num(AG().feedback.perKill)} s off your special's cooldown.`,
@@ -76,7 +76,7 @@ const AUGMENTS = [
     desc: () => `Each Dash Strike sets off chain lightning from the foe.`,
     apply: s => { s.staticTrail = 1; } },
   { id: 'wide_arc', boon: 'dash_strike', name: 'Wide Arc', flavor: 'No need to touch them.',
-    desc: () => `Dash Strike reaches foes up to ${AG().wideArc.pad} px beside your path.`,
+    desc: () => `Dash Strike reaches foes up to ${meters(AG().wideArc.pad)} beside your path.`,
     apply: s => { s.dashStrikePad = AG().wideArc.pad; } },
   { id: 'high_voltage', boon: 'live_wire', name: 'High Voltage', flavor: 'When it lands, it lands hard.',
     desc: () => `Crits deal ×${num(CONFIG.player.critMult + AG().highVoltage.critBonus)} instead of ×${CONFIG.player.critMult}.`,
@@ -92,7 +92,7 @@ const AUGMENTS = [
     desc: () => `After ${num(AG().windrunner.time)} s of moving without attacking, your next attack deals +${pct(AG().windrunner.damage)} damage.`,
     apply: s => { s.windrunner = 1; } },
   { id: 'gust', boon: 'second_wind', name: 'Gust', flavor: 'Make room.',
-    desc: () => `Each dash pushes foes within ${AG().gust.radius} px of your start point away.`,
+    desc: () => `Each dash pushes foes within ${meters(AG().gust.radius)} of your start point away.`,
     apply: s => { s.gust = 1; } },
   { id: 'catch_breath', boon: 'second_wind', name: 'Catch Breath', flavor: 'Never truly out of air.',
     desc: () => `Spending your last dash charge refills ${pct(AG().catchBreath.refill)} of the next one at once (every ${AG().catchBreath.cooldown} s at most).`,
@@ -125,8 +125,9 @@ const AUGMENTS = [
   { id: 'sunder', boon: 'heavy_hand', name: 'Sunder', flavor: 'No shield is a wall to you.',
     desc: () => `Attacks go through shields, and armour stops ${pct(AG().sunder.armor)} less of them.`,
     apply: s => { s.sunder = 1; } },
-  { id: 'shockwave', boon: 'heavy_hand', name: 'Shockwave', flavor: 'The ground carries the blow.', weapons: ['blade', 'bow'],   // the Staff has no heavy attack
-    desc: () => `Heavy attacks (third blade swing, full-charge arrow) also deal ${pct(AG().shockwave.share)} of their damage within ${AG().shockwave.radius} px.`,
+  { id: 'shockwave', boon: 'heavy_hand', name: 'Shockwave', flavor: 'The ground carries the blow.', weapons: ['blade', 'bow'], noVariants: ['volley'],   // the Staff has no heavy attack, Volley never charges (0.97.55)
+    desc: () => { const tail = ` also deal ${pct(AG().shockwave.share)} of their damage to foes within ${meters(AG().shockwave.radius)} of each foe they strike.`;   // 0.97.55 (Maciej): only the weapon you hold
+      return WIKI_MODE ? 'Heavy attacks (third combo swing, fully charged shot)' + tail : G.weapon === 'bow' ? 'Fully charged shots' + tail : G.weapon === 'blade' ? 'Third combo swings' + tail : 'Heavy attacks' + tail; },
     apply: s => { s.shockwave = 1; } },
   { id: 'defiance', boon: 'last_stand', name: 'Defiance', flavor: 'Not like this.',
     desc: () => `Once per room, damage that drops you below ${pct(CONFIG.boons.lastStandHp)} HP makes you untouchable for ${AG().defiance.invuln} s.`,
@@ -136,13 +137,13 @@ const AUGMENTS = [
     apply: s => { s.adrenaline = 1; } },
   // 0.97.08: the four new slot boons (2 each)
   { id: 'cold_snap', boon: 'hoarfrost', name: 'Cold Snap', flavor: 'The air freezes before the blow.',
-    desc: () => `Starting your special slows every foe within ${AG().coldSnap.radius} px like Hoarfrost.`,
+    desc: () => `Starting your special slows every foe within ${meters(AG().coldSnap.radius)} like Hoarfrost.`,
     apply: s => { s.coldSnap = 1; } },
   { id: 'glacial_edge', boon: 'hoarfrost', name: 'Glacial Edge', flavor: 'Slow things break cleanly.',
     desc: () => `Special deals +${pct(AG().glacialEdge.bonus)} damage to slowed foes.`,
     apply: s => { s.glacialEdge = AG().glacialEdge.bonus; } },
   { id: 'cyclone', boon: 'updraft', name: 'Cyclone', flavor: 'Lift off, and take the room with you.',
-    desc: () => `Starting your special throws foes within ${AG().cyclone.radius} px away from you.`,
+    desc: () => `Starting your special throws foes within ${meters(AG().cyclone.radius)} away from you.`,
     apply: s => { s.cyclone = 1; } },
   { id: 'tailspin', boon: 'updraft', name: 'Tailspin', flavor: 'Come down swinging.',
     desc: () => `While Updraft's speed lasts, you attack ${pct(AG().tailspin.atk)} faster.`,
@@ -162,11 +163,12 @@ const AUGMENTS = [
 ];
 const AUG_BY_ID = Object.fromEntries(AUGMENTS.map(a => [a.id, a]));
 const augsFor = boonId => AUGMENTS.filter(a => a.boon === boonId);
+const augFits = a => (!a.weapons || a.weapons.includes(G.weapon)) && !(a.noVariants && a.noVariants.includes(G.variant));   // 0.97.55: an augment that does nothing with this weapon / variant is never offered
 
 // One augment for an offer (or null): any augment of an owned boon not taken yet and not just shown.
 function rollAugment(exclude = [], force = false) {   // force (0.97.16): no chance roll (thin-pool fill)
   const opts = [];
-  for (const b of G.boons) for (const a of augsFor(b.id)) if (!(b.augs || []).includes(a.id) && !exclude.includes(a.id) && (!a.weapons || a.weapons.includes(G.weapon))) opts.push(a);
+  for (const b of G.boons) for (const a of augsFor(b.id)) if (!(b.augs || []).includes(a.id) && !exclude.includes(a.id) && augFits(a)) opts.push(a);
   if (!opts.length || (!force && !G.rng.chance(CONFIG.boons.augmentChance + (G.metaAug || 0)))) return null;
   return opts[Math.floor(G.rng.next() * opts.length)];
 }

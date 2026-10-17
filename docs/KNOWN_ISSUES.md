@@ -107,10 +107,13 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 119 | Bastion | The no-parry / no-block tell covers boss states and Brutes by a fixed list (`NO_PARRY_STATES`); an echo (Lords III) or a new attack that uses `hurtGround` needs a line there, or Bastion players get no tell. | 0.97.49 | M |
 | 120 | Feats | Caps (45 / 10 / 15 damage) and the swift time (15:00) guessed; mastery counts start at 0.97.50 (not back-filled from the run log). An older build that rewrites the Pact key drops `feats` and `mastery`. | 0.97.50 | L |
 | 121 | Melee | The Kiln vent / Thornmother ring are now chosen only inside the Blade's reach (0.97.54), but nothing on the floor shows that distance; it is learned by feel. | 0.97.54 | M |
+| 123 | Cards | Sizes on cards are in metres at a guessed 1 m = 40 px (`CONFIG.ui.pxPerMeter`); the Codex tables still list CONFIG numbers in px. | 0.97.55 | L |
+| 124 | Cards | The owned boon shown behind a REPLACES card lists its augments by name only, not what they do. | 0.97.55 | L |
 | 122 | Melee | The swing-armour rim (×0.6 damage during a swing) went unnoticed in Maciej's two runs (21 of 45 hits landed armoured); the log has no armoured damage amount. | 0.97.52 | L |
 
 ## Fixed
 
+- 0.97.55: damage numbers with long decimals against a Warded elite; Shockwave offered with Bow · Volley, which never charges (a dead card).
 - 0.97.52: #116 the Blade leech numbers: the leech is removed (decision 010)
 - 0.97.49: #90 a parried shot vanished (now it flies back, decision 008; the reflect was marked FOR MACIEJ TO DECIDE in decision 002, the council took it on the night branch) and the guard was a front arc (now a full ring); also: a miss no longer blocks the dash, unparryable wind-ups have a red tell
 - 0.97.44: #111 Esc in full screen (Mac) only left full screen and cut the game off without a pause; now the run pauses.
