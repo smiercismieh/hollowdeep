@@ -85,6 +85,18 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - **Report:** every build report ends with the commit hash and "kliknij `aktualizuj.bat`", instead of git commands for him.
   If the push failed, say so and give him the commands instead.
 
+## Development board (Maciej, 2026-10-17)
+
+- https://claude.ai/artifact/WnNXBwFvsLbFSDqSVG5xsH ("Tablica Hollowdeep", pinned in his claude.ai sidebar) is the index of threads: one card per topic,
+  written in Polish (it is his conversation tool, like the chat). Details stay in STATUS / decisions / KNOWN_ISSUES / TEST_BACKLOG; a card links to them.
+- Data lives in the artifact's database: collection `cards`, document id `HD-NNN` (fields `id, title, status, area, cost, risk, value, actual, goal, done,
+  refs, notes, order, created, updated`), plus `meta/board` with `gameVersion`. Read and write it with the `ArtifactData` tool (pin writes with `if_version`).
+- Columns (`status`): `inbox` (ideas and plans for later), `decide` (FOR MACIEJ TO DECIDE), `ready`, `doing` (limit 2), `playtest` (waiting for his runs or
+  a Lab bench), `done`. Cost is in sessions: S part of one, M one, L 2-5, XL more or unknown; `risk` (low / mid / high) says how much the estimate is worth.
+  `value` (1-3) is his alone: never fill it. When a topic closes, set `actual` (sessions) so the estimates can be calibrated.
+- A session that starts, finishes or changes the state of a topic moves its card and adds one line to `notes`; a new decision question or a new
+  "Later" item gets a card; a build updates `meta/board.gameVersion`. Without `ArtifactData` in the session, say so in the report and list the card changes for him.
+
 ## Workflow (keeps every change cheap)
 
 1. Read `docs/STATUS.md` for the current state and backlog.

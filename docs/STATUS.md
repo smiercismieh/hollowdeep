@@ -48,6 +48,8 @@ Patch notes for Maciej (in Polish, one file per version, since 0.65): the `patch
 
 ## Backlog (in order)
 
+**Development board (2026-10-17):** every open thread, decision question and later plan has a card on the board (link and rules in CLAUDE.md, "Development board"); this section keeps the details.
+
 Game plan (Maciej's decisions, 0.72): 4 biomes in the end, the final boss ("duelist") in the fourth. Biomes stay at 6 rooms; full run time is checked in practice (god-mode bot: 3 biomes ≈ 10.6 min). Order: 0.72 economy (done) → 0.8x Rootbound Vault with a plant boss → mage staff as a separate power in the hub (free 9th place) → biome 4 and the final boss. Later: difficulty modifiers (replayability without more biomes).
 
 ### 1. Playtests and logs (ongoing)
@@ -129,6 +131,8 @@ Maciej's decisions (0.97.02): every boss has a different "verb" (Warden = brawle
   - **Maciej, 2026-10-17:** build it in a separate chat **after the playtests of 0.97.54** (the Blade change); start with steps 1–2 in one session and decide on the rest from how well the bot with errors matches the logs.
 
 ### Later
+
+All items below are also cards on the development board (column "Pomysły i plany").
 
 **Weapons and variants (Maciej, 2026-10-16; after the current balance builds are played):**
 - Rename the weapons after the way they fight (melee / ranged / magic), not after one object (today Blade / Bow / Staff).
