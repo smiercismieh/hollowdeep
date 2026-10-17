@@ -140,3 +140,54 @@ clean-kill caps 45 / 10 / 15). The council rejected it implicitly; it is Maciej'
 
 - 2026-10-16 14:47: question 1, **yes**: he plays 2–3 runs with the plain Blade (0.97.53, variant Base = the 0.97.52 Blade) and sends the logs before anything is built.
   The other questions stay open until those runs are read (`python tools/meleesum.py playtests/*.json`).
+
+## Baseline: the plain 0.97.52 Blade (Maciej, 2026-10-17, 2 runs; `playtests/2026-10-17-maciej.json`)
+
+Two wins on 0.97.53, variant Base, Arsenal + Sorcery only: **Pact 0 16:23** and **Pact 2 14:05** (his fastest Blade run; earlier Blade P2 win 21:14).
+Maciej: "better than it was". Computed with `meleesum.py` (Maciej's runs only); n = 2, so every number here is a direction, not a result.
+
+| Maciej, combat rooms | old Blade (to 0.97.47) P0 / P2 | **0.97.52 Blade** P0 / P2 | Bow P0 / P2 | Staff P0 / P2 |
+|---|---|---|---|---|
+| damage per room | 12.3 / 11.4 | **10.0 / 7.8** | 1.9 / 2.5 | 4.0 / 1.7 |
+| hits per room | 0.86 / 0.83 | **0.83 / 0.62** | 0.17 / 0.23 | 0.31 / 0.15 |
+| blow damage per room | 6.7 / 5.0 | **4.7 / 3.3** | 1.5 / 1.1 | 2.6 / 0.7 |
+| body + flare per room | 4.6 / 4.0 | **2.2 / 2.0** | 0.2 / 0.8 | 1.1 / 0.3 |
+| Brute + Elite per room | 3.1 / 3.7 | **1.4 / 1.9** | 0.0 / 0.7 | 0.0 / 0.3 |
+| clear s per room | 25.6 / 27.8 | **22.7 / 20.6** | 23.0 / 23.4 | 21.9 / 23.6 |
+| damage dealt per second of clear | 49.9 / 42.2 | **56.5 / 68.5** | 53.2 / 57.5 | 59.7 / 57.1 |
+| dashes per minute (cap ~50) | 32.5 / 33.2 | **35.6 / 33.2** | 18.9 / 23.4 | 22.1 / 19.0 |
+
+Boss fights, damage per fight (all players for the old rows): Warden **0** (old Blade 57, Staff 12), Kiln **29** (72, Staff 25), Thornmother **20** (82, Staff 47),
+King **54** (132, Staff 53). HP at boss entry: 100% median (8 fights). Swing armour: **21 of 45 hits** taken in the two runs landed during a swing
+(`ev.armored`); the log does not store the armoured damage, so the saving is estimated at ~75–100 HP per run (guessed: armoured hits at the
+average hit size, ×0.6 instead of ×1). Maciej did not notice the rim at all.
+
+Gates of direction 1 against this baseline: Blade damage per room ≤ 2.5× Staff: **met at P0 (2.5×), not at P2 (4.6×)**; hits per room ≤ 0.6:
+**almost at P2 (0.62), not at P0 (0.83)**; blow damage per room ≤ 4 at P0: **not quite (4.7)**; per boss fight ≤ 2× Staff: **met for all four**;
+damage per second ≥ ranged −10%: **met** (now equal or higher); dashes ≤ 60% of the cap: **not met (66–71%)**.
+
+Caveats: 2 runs; Maciej has played the Blade more than any weapon this week (learning); the ranged rows come from 0.97.46–0.97.53, other boons;
+the reach and the armour shipped together, so their effects cannot be separated.
+
+### Maciej's observation: the Kiln, holding LMB walks you under the boss (computed from the code)
+
+- Hit 3 of the combo lunges 46 px along the aim (`CONFIG.blade.combo[2].lunge`). `startAttack` cancels the lunge only when a foe's body is within
+  `p.r + e.r + 14` in front, i.e. at body contact, not at weapon reach. Holding LMB therefore walks the player in by ~46 px per combo (~1 s)
+  until contact: Kiln from the edge of reach (146) to ~86 px in about two combos.
+- The bosses choose their hug-blast by centre distance: **Warden stomp at < 113** (Blade reach 136: a 23 px band where the stomp is never chosen),
+  **Kiln vent at < 143** (reach 146: 3 px), **Thornmother ring at < 160** (reach 138: none). Brutes start a slam at < 138, Elites at < 146
+  (reach 112 / 115: none). The lunge erases the Warden's band and the Kiln's 3 px; standing still at the tip of the sword is possible only if
+  the player releases LMB before hit 3.
+- So the boss fight becomes harder through the player's own weapon, not through the boss (Maciej: "not a bug, but exactly what makes this fight
+  hard"). His Elite Brute report is the same mechanism: the combo carries him into the slam, and the only exit is a dash back.
+
+### Revised recommendation (not decided)
+
+1. **Hit 3 lunges only up to reach** (stop when a foe is already inside the swing's `range + e.r` in the aim arc, not at body contact). Blade only,
+   cost S, plain game changes (`PACT0_BASE`, Weekly ruleset). It turns the existing Warden band into a real choice and is the precondition for any
+   edge band.
+2. **Edge band by trigger, not by radius:** move the hug-blast choice distances (Kiln vent, Thornmother ring; Elite slam start) just inside the
+   Blade's reach, keep the blast radii. A player at the tip of the sword is never answered with a blast; one who steps in is. Cost S, CONFIG only.
+3. Light-hit flinch stays the room lever, after 1–2 are measured (rooms improved most where body blasts were: −52% body + flare, while blow damage fell
+   −30% at P0, −34% at P2).
+4. Bastion: still withdraw. More runs at P0 and P2 (≥ 3 each) with the next build before any further step.

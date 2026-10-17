@@ -10,11 +10,6 @@ Things for Maciej to check in a playtest. Each build adds its items at the top o
 - [ ] Perfect guard (first 0.2 s after raising): how often does it land, and is it worth lowering and re-raising (0.4 s wait) to fish for it?
 - [ ] Readability: the raised shield, the cone on the floor, the glow in the perfect window, the red crossed circle over attacks the shield cannot stop.
 
-### 0.97.52 – Blade swing armour and reach (decision 010)
-- [ ] Blade at Pact 2, ≥ 3 runs: damage taken per room vs your Bow (target ≤ 2×), clear time, deaths. `logsum.py` shows `armored` (hits taken during a swing).
-- [ ] Does the pale rim at your feet during swings read as "I take less now"? Does it change how you commit to the combo in a crowd?
-- [ ] Hits 1–2 now reach 88 px in a 130° arc: does the Blade hit crowds from their edge, or does it feel too generous?
-
 ### 0.97.51 – night: Codex in English
 - [ ] Open `dist/hollowdeep-wiki.html`: anything still Polish, cut off, or a name that should match the game better (Rend, Root reply, Slam march, Bolt ring, Dying exhaust, Furnace breath)?
 
@@ -289,6 +284,7 @@ Tested in parallel with the work on the mage's staff (Maciej's decision); conclu
 
 ## Checked
 
+- 0.97.52 Blade, armour and reach (Maciej, 2026-10-17, 2 wins at P0 / P2): damage per room 10.0 / 7.8 (old Blade 12.3 / 11.4; Bow 1.9 / 2.5, Staff 4.0 / 1.7), clear 22.7 / 20.6 s (now the fastest), boss fights 0–84; "better than it was". Only 2 runs (≥ 3 asked). The armour rim was not noticed (21 of 45 hits landed during a swing). Hit 3's lunge walks the player into hug-blasts (Kiln vent, Elite slam): decision 011 addendum.
 - 0.97.46 run snapshot (Maciej, 2026-10-15: "works"): 1 resume in the Blade Pact 2 win, logged as `resumes: 1`; no stutter after entering rooms on his PC.
 - Michał's bench in fullscreen 2560×1440, integrated Radeon: JS p95 32.5–44 ms in every scene, at 1920×911 9–15.5 ms. Cause of #61 for him: the integrated GPU at 1440p (Chrome does not use the RTX 3070).
 - `chrome://gpu` on Michał's PC: Canvas "Hardware accelerated" (also Rasterization, Compositing, WebGL). The "canvas drawn in software" hypothesis is out (#61).
