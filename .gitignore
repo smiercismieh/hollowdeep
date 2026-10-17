@@ -1,3 +1,4 @@
 node_modules/
 dist/_check.js
 Claude outputs/
+__pycache__/
