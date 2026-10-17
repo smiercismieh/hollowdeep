@@ -82,8 +82,8 @@ function updatePlayer(dt, inp) {
     const h = B.combo[p.atk.i], tm = hitTiming(h);
     p.atk.t += dt;
     if (h.lunge > 0 && !p.atk.blocked && p.atk.t <= tm.windup + tm.active) {
-      const sp = h.lunge / (tm.windup + tm.active);
-      vx += Math.cos(p.atk.dir) * sp; vy += Math.sin(p.atk.dir) * sp;
+      if (B.lungeToReach && bladeInReach(p, h)) p.atk.blocked = true;   // 0.97.54 (decision 011): the lunge stops once a foe is within the swing's reach, not at body contact
+      else { const sp = h.lunge / (tm.windup + tm.active); vx += Math.cos(p.atk.dir) * sp; vy += Math.sin(p.atk.dir) * sp; }
     }
     if (!p.atk.hit && p.atk.t >= tm.windup) { p.atk.hit = true; bladeHit(p, h); }
     if (p.atk.t >= tm.windup + tm.active + tm.recovery) {
@@ -399,6 +399,18 @@ function startAttack(p, i) {
   }
   if (p.riposteT > 0) { atk.riposte = true; p.riposteT = 0; RunLog.ev('riposte'); }   // 0.97.31: the swing after a good parry
   p.atk = atk;
+}
+
+// 0.97.54 (decision 011): is a foe already where this swing would land (same reach and arc test as bladeHit, minus lungeStopPad)?
+function bladeInReach(p, h) {
+  const dir = p.atk.dir, half = h.arcDeg * Math.PI / 360, pad = CONFIG.blade.lungeStopPad;
+  for (const e of G.enemies) {
+    if (e.dead) continue;
+    const d = dist(p.x, p.y, e.x, e.y);
+    if (d > h.range + e.r - pad) continue;
+    if (Math.abs(angDiff(dir, Math.atan2(e.y - p.y, e.x - p.x))) <= half + Math.atan2(e.r, Math.max(d, 1))) return true;
+  }
+  return false;
 }
 
 function bladeHit(p, h) {

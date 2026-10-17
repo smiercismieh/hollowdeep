@@ -2,6 +2,14 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.54 (melee: hit 3 lunges to reach, hug-blasts chosen inside the Blade's reach, Bastion withdrawn (decision 011))
+- Maciej after two plain-Blade wins on 0.97.53 (P0 / P2): on the Kiln, holding LMB walks the player under the boss into the vent; the Elite Brute's slam the same way. Cause (decision 011 addendum): hit 3's 46 px lunge stopped only at body contact (`startAttack`: `p.r + e.r + 14`). Maciej: "go with the recommendations".
+- `bladeInReach(p, h)` (10_player): the lunge stops (`p.atk.blocked`) once a foe is within the swing's `range + e.r - CONFIG.blade.lungeStopPad` (8 px, guessed) in its arc; checked every frame of the lunge. `CONFIG.blade.lungeToReach` switches it off. Holding LMB at the tip of the sword against a Kiln-sized target: 0.97.53 walked 68 px in (centre 140 -> 72), 0.97.54 stays (headless, frozen target).
+- Hug-blast choice moved inside the Blade's reach (radii unchanged): Kiln vent `trigger` 85 -> 68 (chosen below 126 px from the centre; hits 1-2 reach 146), Thornmother ring `trigger` 110 -> 68 (below 118; reach 138). The Warden's stomp is already chosen only below 113 (reach 136). Brute / Elite slam start unchanged (Maciej: the Brute is fine, the Elite problem was the lunge).
+- Blade · Bastion withdrawn: `CONFIG.variants.hidden = ['bastion']`; `variantOf` skips hidden variants, so the Blade has no variant in the hub, the goals grid or the Lab, and a saved choice plays the plain Blade. The code, CONFIG and its regression checks stay (the suite clears `hidden` for them). The Codex marks it withdrawn.
+- Plain game changes on purpose: `PACT0_BASE` -> 0.97.54, `CONFIG.week.ruleset` 4 -> 5.
+- Regression: "melee 0.97.54" (lunge stops at reach, the old rule walked in, a far foe still gets the lunge; vent / ring bands; Bastion hidden in hub / goals / run).
+
 ## 0.97.53 (Blade · Bastion replaces Riposte (decision 010))
 - Maciej after the 0.97.51 Riposte run (63% parries, still 27 damage per room and a death: one-target timing cannot cover a crowd): replace Riposte with a sword-and-shield variant (decision 010).
 - `CONFIG.variants.bastion` (replaces `riposte`): hold RMB = `raiseGuard` (`p.parry = { t, used }`); `updateVariantPlayer(p, dt, inp)` lowers it when RMB is released, on a dash or death (`lowerGuard`: re-raise after `reraise` 0.4 s via `specialCd`); no attacks while raised (`parryBusy`), move ×0.5.

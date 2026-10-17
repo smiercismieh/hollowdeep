@@ -4,7 +4,13 @@ Things for Maciej to check in a playtest. Each build adds its items at the top o
 
 ## Open
 
-### 0.97.53 – Blade · Bastion (decision 010)
+### 0.97.54 – melee: lunge to reach, hug-blast bands, Bastion withdrawn (decision 011)
+- [ ] Blade, ≥ 3 runs at Pact 0 and ≥ 3 at Pact 2 (Arsenal + Sorcery): damage per room, hits per room, boss damage, dashes per minute vs the 0.97.53 baseline (`python tools/meleesum.py playtests/*.json`).
+- [ ] Kiln / Thornmother: holding LMB at the tip of the sword keeps you out of the vent / ring; stepping in still draws them. Spacing, not a free zone?
+- [ ] Elite Brute: does the combo still carry you into the slam?
+- [ ] Hit 3 still closes in on a target one step away.
+
+### 0.97.53 – Blade · Bastion (decision 010) (withdrawn in 0.97.54; the items below are moot unless it returns)
 - [ ] Bastion at Pact 2, 2+ runs: damage taken per room vs the base Blade (target: clearly lower), clear time, deaths. `logsum.py` night line: guard / block / blockShot / parry.
 - [ ] In a crowd: does holding the shield toward the pack keep you alive, and does the 25% chip plus no attacking stop it from being a turtle mode?
 - [ ] Perfect guard (first 0.2 s after raising): how often does it land, and is it worth lowering and re-raising (0.4 s wait) to fish for it?

@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.54](v0.97.54.md) | Blade: hit 3 stops at reach, Kiln / Thornmother blasts only inside the reach, Bastion withdrawn |
 | [0.97.53](v0.97.53.md) | Blade · Bastion: sword and shield instead of Riposte |
 | [0.97.52](v0.97.52.md) | Blade: armour while swinging, longer and wider hits; no more leech |
 | [0.97.51](v0.97.51.md) | Codex in English |
