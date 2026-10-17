@@ -5,9 +5,8 @@ Things for Maciej to check in a playtest. Each build adds its items at the top o
 ## Open
 
 ### 0.97.54 – melee: lunge to reach, hug-blast bands, Bastion withdrawn (decision 011)
-- [ ] Blade, ≥ 3 runs at Pact 0 and ≥ 3 at Pact 2 (Arsenal + Sorcery): damage per room, hits per room, boss damage, dashes per minute vs the 0.97.53 baseline (`python tools/meleesum.py playtests/*.json`). 1 of 6 so far (P0 win, 2026-10-17).
-- [ ] Elite Brute: does the combo still carry you into the slam?
-- [ ] Hit 3 still closes in on a target one step away.
+- [ ] Pact 2: only 1 run so far (King 255 damage, riposte 132); more P2 Blade runs when Maciej feels like it.
+- [ ] Elite Brute: does the combo still carry you into the slam? (not reported)
 
 ### 0.97.53 – Blade · Bastion (decision 010) (withdrawn in 0.97.54; the items below are moot unless it returns)
 - [ ] Bastion at Pact 2, 2+ runs: damage taken per room vs the base Blade (target: clearly lower), clear time, deaths. `logsum.py` night line: guard / block / blockShot / parry.
@@ -289,6 +288,7 @@ Tested in parallel with the work on the mage's staff (Maciej's decision); conclu
 
 ## Checked
 
+- 0.97.54 Blade (Maciej, 2026-10-17, 4 wins: 3× P0, 1× P2): P0 rooms 8.7 damage / 0.60 hits per room (old Blade 12.3 / 0.86; Staff 4.0), blow damage 3.2, clear 22.5 s (as the ranged weapons); Kiln vent damage 0 in all 4 runs (old: 24 at P0, 92 at P2 per 4 runs); thorn ring 24 in 3 P0 runs (old 117 in 4). Decision 011 gates met at P0 except dashes (73% of the cap) and the Warden (31 vs Staff 12 per fight). P2: 1 run, 10.7 per room, King 255.
 - 0.97.54 Kiln / Thornmother bands (Maciej, 2026-10-17, 1 run at P0: "it's OK"): no vent and no ring damage taken (8 vent and 3 ring wind-ups, so he still stepped in at times); the Warden cost 78 (stomp 38) in that run. More runs pending.
 - 0.97.52 Blade, armour and reach (Maciej, 2026-10-17, 2 wins at P0 / P2): damage per room 10.0 / 7.8 (old Blade 12.3 / 11.4; Bow 1.9 / 2.5, Staff 4.0 / 1.7), clear 22.7 / 20.6 s (now the fastest), boss fights 0–84; "better than it was". Only 2 runs (≥ 3 asked). The armour rim was not noticed (21 of 45 hits landed during a swing). Hit 3's lunge walks the player into hug-blasts (Kiln vent, Elite slam): decision 011 addendum.
 - 0.97.46 run snapshot (Maciej, 2026-10-15: "works"): 1 resume in the Blade Pact 2 win, logged as `resumes: 1`; no stutter after entering rooms on his PC.

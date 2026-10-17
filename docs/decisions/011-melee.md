@@ -194,3 +194,22 @@ the reach and the armour shipped together, so their effects cannot be separated.
 - 2026-10-17 18:04: "go with the recommendations" → built **0.97.54** on a branch (moves `PACT0_BASE`): (1) hit 3 lunges only to reach,
   (2) Kiln vent / Thornmother ring chosen inside the Blade's reach (triggers 85 / 110 → 68, radii kept; Brute / Elite unchanged),
   (4) Bastion withdrawn (hidden). Light-hit flinch (3) waits for the 0.97.54 runs. Open: an armour tell, a floor marker for the band (#121, #122).
+
+## 0.97.54 results (Maciej, 2026-10-17, 4 wins: 3 at P0, 1 at P2; computed, Maciej's runs only)
+
+| Maciej, combat rooms | old Blade P0 | 0.97.53 P0 (1 run) | **0.97.54 P0 (3 runs)** | Bow P0 | Staff P0 |
+|---|---|---|---|---|---|
+| damage per room | 12.3 | 10.0 | **8.7** | 1.9 | 4.0 |
+| hits per room | 0.86 | 0.83 | **0.60** | 0.17 | 0.31 |
+| blow damage per room | 6.7 | 4.7 | **3.2** | 1.5 | 2.6 |
+| body + flare per room | 4.6 | 2.2 | **4.3** (Sporecap 95, Elite Barkhide 91 of 96 rooms' total) | 0.2 | 1.1 |
+| clear s per room | 25.6 | 22.7 | **22.5** | 23.0 | 21.9 |
+| dealt per second | 49.9 | 56.5 | **55.8** | 53.2 | 59.7 |
+| dashes per minute (cap ~50) | 32.5 | 35.6 | **36.6** | 18.9 | 22.1 |
+
+- Hug blasts (all 4 runs): **Kiln vent damage 0** (13 + 5 vent wind-ups, so he still stepped in and got out); thorn ring 24 in 3 P0 runs (old Blade P0: 117 in 4);
+  Warden stomp 52 in 3 P0 runs (old 96 in 4). Boss damage per fight at P0: Warden 31, Kiln 35, Thornmother 38, King 63 (all players' Staff: 12 / 25 / 47 / 53).
+- Gates (direction 1) at P0: damage per room 2.2× Staff (≤ 2.5 **met**), hits 0.60 (≤ 0.6 **met**), blow 3.2 (≤ 4 **met**), boss fights ≤ 2× Staff **met except the Warden (2.6×)**,
+  damage per second **met**, dashes 73% of the cap (≤ 60% **not met**).
+- P2, one run: 10.7 per room (Staff 1.7), King 255 damage in 249 s (his riposte 132: hits into the King's guard). Not enough to judge P2.
+- Maciej: enough Blade runs for now. Open for the next melee step: the King's guard / riposte against melee, the Sporecap cloud (the largest body-class source in the Vault), dash budget.
