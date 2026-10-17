@@ -182,3 +182,7 @@ Na początku napisz mi: (1) co dokładnie w kodzie oznacza „combo zajmuje poje
 Wynik to raport z liczbami i ograniczeniami (offersim nie ma walki, więc nie mierzy siły buildu w walce). Decyzje o balansie zostają przy mnie.
 Przy okazji dopisz do docs/STATUS.md (Backlog) wpis „Narzędzia symulacji i cele trudności” z R-001 (sekcja „Wpis do roadmapy”).
 ```
+
+### D2 result (2026-10-17, English)
+
+Done offline in `tools/offersim.js`: `research/R-001-D2-combo-capacity.md`. Combos are taken 62% of the time when shown (logs, 84 of 135), not ~100%; counting combos against a shared limit K = 8 cuts combo picks only if the player values the cost (58% → 37%) and mostly lowers build power (−12%) and variety. The roadmap entry above was added to `docs/STATUS.md` (Backlog) in English.

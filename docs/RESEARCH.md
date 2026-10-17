@@ -28,6 +28,7 @@ Cel: tokenochłonny research (źródła, porównania z innymi grami) robimy w Pe
 | Id | Temat | Status |
 |---|---|---|
 | R-001 | Pętla rozgrywki i balans: trudność vs siła buildów, Pakt, bossowie, ekonomia, warianty broni (`research/R-001-petla-i-balans.md`) | wynik otrzymany 2026-10-16, częściowo zweryfikowany; D1 przeformułowane 21:28 (zasady jakościowe, liczby wycofane), D2 tak (osobny czat, jeśli tani), D3 do roadmapy, D4 zrobione |
+| R-001-D2 | Offline combo A/B (capacity vs unlimited) in `tools/offersim.js`, not Perplexity (`research/R-001-D2-combo-capacity.md`) | done 2026-10-17; for Maciej to decide |
 | R-001b | Publiczne źródła o procesie balansu (retrieval-only: cytaty + URL, bez wniosków) (`research/R-001b-zrodla-procesu.md`) | wynik otrzymany 2026-10-16, 12 z 26 wpisów zweryfikowanych |
 | R-002 | Czytelność i uczciwość zagrożeń dystansowych (telegrafy, pociski, kolorystyka, dostępność dla daltonistów) w 2D action | pomysł |
 | R-003 | Wydajność Canvas 2D przy wysokich rozdzielczościach: zintegrowany GPU, skala renderu, rozgrzewka efektów, wybór GPU w Chrome na laptopach z dwiema kartami (KNOWN_ISSUES #61, #110) | pomysł |
