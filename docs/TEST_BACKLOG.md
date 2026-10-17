@@ -5,8 +5,7 @@ Things for Maciej to check in a playtest. Each build adds its items at the top o
 ## Open
 
 ### 0.97.54 – melee: lunge to reach, hug-blast bands, Bastion withdrawn (decision 011)
-- [ ] Blade, ≥ 3 runs at Pact 0 and ≥ 3 at Pact 2 (Arsenal + Sorcery): damage per room, hits per room, boss damage, dashes per minute vs the 0.97.53 baseline (`python tools/meleesum.py playtests/*.json`).
-- [ ] Kiln / Thornmother: holding LMB at the tip of the sword keeps you out of the vent / ring; stepping in still draws them. Spacing, not a free zone?
+- [ ] Blade, ≥ 3 runs at Pact 0 and ≥ 3 at Pact 2 (Arsenal + Sorcery): damage per room, hits per room, boss damage, dashes per minute vs the 0.97.53 baseline (`python tools/meleesum.py playtests/*.json`). 1 of 6 so far (P0 win, 2026-10-17).
 - [ ] Elite Brute: does the combo still carry you into the slam?
 - [ ] Hit 3 still closes in on a target one step away.
 
@@ -290,6 +289,7 @@ Tested in parallel with the work on the mage's staff (Maciej's decision); conclu
 
 ## Checked
 
+- 0.97.54 Kiln / Thornmother bands (Maciej, 2026-10-17, 1 run at P0: "it's OK"): no vent and no ring damage taken (8 vent and 3 ring wind-ups, so he still stepped in at times); the Warden cost 78 (stomp 38) in that run. More runs pending.
 - 0.97.52 Blade, armour and reach (Maciej, 2026-10-17, 2 wins at P0 / P2): damage per room 10.0 / 7.8 (old Blade 12.3 / 11.4; Bow 1.9 / 2.5, Staff 4.0 / 1.7), clear 22.7 / 20.6 s (now the fastest), boss fights 0–84; "better than it was". Only 2 runs (≥ 3 asked). The armour rim was not noticed (21 of 45 hits landed during a swing). Hit 3's lunge walks the player into hug-blasts (Kiln vent, Elite slam): decision 011 addendum.
 - 0.97.46 run snapshot (Maciej, 2026-10-15: "works"): 1 resume in the Blade Pact 2 win, logged as `resumes: 1`; no stutter after entering rooms on his PC.
 - Michał's bench in fullscreen 2560×1440, integrated Radeon: JS p95 32.5–44 ms in every scene, at 1920×911 9–15.5 ms. Cause of #61 for him: the integrated GPU at 1440p (Chrome does not use the RTX 3070).
