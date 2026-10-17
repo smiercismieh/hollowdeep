@@ -110,6 +110,8 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 123 | Cards | Sizes on cards are in metres at a guessed 1 m = 40 px (`CONFIG.ui.pxPerMeter`); the Codex tables still list CONFIG numbers in px. | 0.97.55 | L |
 | 124 | Cards | The owned boon shown behind a REPLACES card lists its augments by name only, not what they do. | 0.97.55 | L |
 | 122 | Melee | The swing-armour rim (×0.6 damage during a swing) went unnoticed in Maciej's two runs (21 of 45 hits landed armoured); the log has no armoured damage amount. | 0.97.52 | L |
+| 125 | Run log | `resultCopied` is never recorded: Copy result runs on the post-run screen, after `RunLog.end` has filed the run and closed the room, so `RunLog.ev` has no room to write to. Whether anyone uses the result card cannot be read from the logs (found in the test backlog review, 2026-10-18). | 0.97.33 | L |
+| 126 | Balance | Updraft (Special: refills a dash charge + speed) taken 0 of 37 offers in all human runs since 0.97.24 (Maciej and Michał); Reaping 6 / 35, Hoarfrost 4 / 40, Soul Drain 4 / 24. A dead card for these players; balance 0.98 or a rework. | 0.97.08 | M |
 
 ## Fixed
 

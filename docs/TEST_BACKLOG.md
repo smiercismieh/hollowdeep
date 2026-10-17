@@ -2,296 +2,107 @@
 
 Things for Maciej to check in a playtest. Each build adds its items at the top of the "Open" section (with the version). After a playtest: a checked item moves to "Checked" with a one-sentence conclusion, and the run details go to `PLAYTESTS.md`.
 
+Review 2026-10-18 (Maciej asked: many items were checked in play but never reported): 168 open items went through the logs in `playtests/`, `PLAYTESTS.md` and the code. 28 remain below (several old items merged into one), grouped by what they wait for; the rest is closed in the first section of "Checked". Closing tags: **[log]** = the logs answer it, **[moot]** = the feature was removed, replaced or rebuilt, **[no remarks]** = played many times with it and nothing reported; weak evidence, reopen any of them by saying so.
+
 ## Open
 
-### 0.97.55 – UI fixes: damage numbers, the card behind REPLACES, augment texts
-- [ ] An elite with Warded (Pact: Anointed): the numbers after the shield show at most one decimal.
-- [ ] A REPLACES card: click the orange band behind it; your boon shows in full; click it (or the band) again to go back. Does it ever pick by accident?
-- [ ] Shockwave (and other augments with a size): does "1.8 m" read well, or would you rather have no number (only "around the target")?
+### Latest builds
+- [ ] 0.97.55: an elite with Warded (Pact: Anointed): the numbers after the shield show at most one decimal.
+- [ ] 0.97.55: a REPLACES card: click the orange band behind it; your boon shows in full; click it (or the band) again to go back. Does it ever pick by accident?
+- [ ] 0.97.55: Shockwave (and other augments with a size): does "1.8 m" read well, or would you rather have no number (only "around the target")?
+- [ ] 0.97.54: Blade at Pact 2: only 1 run so far (King 255 damage, riposte 132); more P2 Blade runs when you feel like it (board HD-013).
+- [ ] 0.97.54: Elite Brute: does the combo still carry you into the slam? (not reported)
 
-### 0.97.54 – melee: lunge to reach, hug-blast bands, Bastion withdrawn (decision 011)
-- [ ] Pact 2: only 1 run so far (King 255 damage, riposte 132); more P2 Blade runs when Maciej feels like it.
-- [ ] Elite Brute: does the combo still carry you into the slam? (not reported)
+### Waiting for a Pact you have not played (your highest is Pact 2; only Michał has played Pact 8)
+- [ ] 0.97.23 / 0.97.40 Deadline (no run with it since the description was rewritten): is it clear the limit is for the whole biome ("3:20 left in biome" on the HUD)? Is the 2 HP/s penalty noticeable but not absurd?
+- [ ] 0.97.23 Pact 3–6 (e.g. Relentless I + Horde I + Anointed I + Deadline I): which modifiers change decisions and movement, and which are just "more numbers"? Horde II–III: are room Embers about the same as without it (0.97.40)?
+- [ ] 0.97.23 Wrathful Lords II with the Blade: a wall, or fine?
+- [ ] 0.97.32 / 0.97.35 Wrathful Lords III (never played outside the Lab bench): is the echo readable (ring in the donor's colour, "Echo of …" under the HP bar, the donor's telegraph +0.15 s)? Any overlap with the host's telegraph with no way out (King: guard during the roots)? King F2: root lines visible behind the court columns? Harder than II, or easier (the boss only walks during an echo)?
+- [ ] 0.97.50 Feats at Pact ≥ 8: does "Feat: clean kill" appear and the cell light on Pact → Goals → Feats? Are the caps fair (Blade ≤ 45, Bow ≤ 10, Staff ≤ 15; `logsum.py` shows `featNear`)? Do they give you a reason for another run at Pact 9+?
+- [ ] After Michał's log (0.97.39): Pact 8 with the Blade, or with Deadline 2+, to see where the Pact starts to hurt (Michał or you).
 
-### 0.97.53 – Blade · Bastion (decision 010) (withdrawn in 0.97.54; the items below are moot unless it returns)
-- [ ] Bastion at Pact 2, 2+ runs: damage taken per room vs the base Blade (target: clearly lower), clear time, deaths. `logsum.py` night line: guard / block / blockShot / parry.
-- [ ] In a crowd: does holding the shield toward the pack keep you alive, and does the 25% chip plus no attacking stop it from being a turtle mode?
-- [ ] Perfect guard (first 0.2 s after raising): how often does it land, and is it worth lowering and re-raising (0.4 s wait) to fish for it?
-- [ ] Readability: the raised shield, the cone on the floor, the glow in the perfect window, the red crossed circle over attacks the shield cannot stop.
-
-### 0.97.51 – night: Codex in English
-- [ ] Open `dist/hollowdeep-wiki.html`: anything still Polish, cut off, or a name that should match the game better (Rend, Root reply, Slam march, Bolt ring, Dying exhaust, Furnace breath)?
-
-### 0.97.50 – night: Feats page (decision 009)
-- [ ] Pact ≥ 8: beat a boss with little damage (Blade ≤ 45, Bow ≤ 10, Staff ≤ 15 in the fight): does the toast "Feat: clean kill" appear and the cell light on Pact → Goals → Feats?
-- [ ] Are the caps fair per weapon? (`logsum.py` shows `featNear` with the damage when you miss by up to 50%.)
-- [ ] Does the Feats page give you a reason for another run at Pact 9+? Which feat would you chase first?
-- [ ] The mastery line (runs, wins, bosses beaten, best Pact) counts from this build on (older runs are not back-filled).
-
-### 0.97.49 – night: Riposte fix (decision 008)
-- [ ] Blade · Riposte, 2 runs: parry success rate (target ≥ 45%; `logsum.py` night line: parry / parryMiss), deaths caused by the miss lock (should be none now that the dash works).
-- [ ] Does the burst on a parry (the old spin) and the reflected shot feel like a reward worth the risk? Is 0.30 s fair on the Warden's sweep and the King's combo?
-- [ ] The red crossed circle over stomp / leap / slam / exhaust / vent / thorn ring / spin / Brute slam: visible in time, readable, never on an attack that can be parried?
-- [ ] Damage taken per room with Riposte vs the base Blade (target: not more).
-
-### 0.97.48 – night: Blade leech, lighter knockback (decision 007)
-- [ ] Blade at Pact 2 (≥ 3 runs; Michał ≥ 2): damage taken per room vs your Bow / Staff (target ≤ 2×), clear time (target ≤ the ranged weapons), deaths. `python tools/logsum.py` shows `leech` per room.
-- [ ] Do you notice the green "+1" while fighting, and does it make you stay in the fight instead of backing off?
-- [ ] Hits 1–2 no longer push foes out of reach: does the combo feel stickier, or do foes now hit back during it?
-- [ ] Does the Blade become the safest weapon (net damage per room below the Bow)? Then the cap of 10 is too high.
-
-### 0.97.47 – post-run screen
-- [ ] Win on the Pact with a record (and a variant unlock, if it happens): does nothing overlap, are the boss times readable on their own line?
-- [ ] Death: does the layout also look good with fewer lines?
-- [ ] Copy result on the bottom strip (and the C key): do you need it at all (for the Weekly with friends), or do we drop it?
-
-### 0.97.39 – round 2: Riposte without parrying blasts
-- [ ] Riposte: is the rule "you parry weapon blows and projectiles, not blasts around the body or marks on the ground" readable in combat (Warden, Kiln, King)?
-
-### 0.97.38 – round 2: bot in the Forge (tool)
-- [ ] Nothing to play: the change only affects the bot in measurements. If your logs show that the Forge or Volley / Glyphs are much stronger or weaker than for the bot, we will compare with the table in the annex of decision 004.
-
-### 0.97.37 – round 2: Forge tip, next goal in the hub
-- [ ] First Threshold after the update: "The Forge" panel (once). Does it explain enough?
-- [ ] Hub: the "Next goal" line under Descend – does it help or get in the way?
-
-### 0.97.44 – Esc from fullscreen pauses
-- [ ] MacBook: in a run, Esc in fullscreen – the game leaves fullscreen and pauses. F in a run leaves without pausing.
-
-### 0.97.43 – fullscreen
-- [ ] Safari (if you can): F and the toggle in Settings.
-
-### 0.97.42 – Pact Ember multiplier 0.05
-- [ ] Hub and Pact screen: "Embers ×1.4" at Pact 8, "×1.05" at Pact 1. With the lower multiplier, do you still want to raise the Pact (are the record / goals enough of a reason)?
-
-### 0.97.41 – weapon record with a variant
-- [ ] Hub (Pact frame) and Pact screen: "Staff best: Pact 8 · 17:38 · Glyphs" when a variant win is higher than a base one. Summary: "New record for the Staff · Glyphs!".
-
-### 0.97.40 – Embers, Horde, Forge fixes, Deadline description
-- [ ] Embers: how many you get per run (win / late death) and whether Ember doors (40 + 8 per room, e.g. 120 in room 10) started beating a boon or max HP. How many runs to buy out the hub?
-- [ ] Horde: at Horde II–III, are the Embers from rooms roughly the same as without it (and not higher).
-- [ ] Forge: the Augment card shows what it does (description + quote), Temper the numbers after and "Now:"; does the "No longer fits" item still appear (it should not).
-- [ ] In biome 4 the Shard counter stops (the text in the Forge says so). Is that clear?
-- [ ] Deadline: the description on the Pact screen and "3:20 left in biome" on the HUD – is it now clear that it is a limit for the whole biome?
-
-### After Michał's log (0.97.39, 2026-10-15)
+### Waiting for other people or other hardware
+- [ ] Michał: Chrome on the RTX 3070 (Windows Settings → System → Display → Graphics → Chrome → High performance, full Chrome restart, `chrome://gpu` shows NVIDIA), on mains power, then Full bench in fullscreen 2560×1440 like the previous one (board HD-015). Optionally on the integrated GPU: bench with Frame cap 72.
 - [ ] Michał: why did he abandon the Weekly after 20 s?
-- [ ] Michał: Chrome switched to the RTX 3070 (Windows Settings → System → Display → Graphics → Chrome → High performance, full Chrome restart, `chrome://gpu` shows NVIDIA), on mains power. Then Full bench in fullscreen 2560×1440, like the previous one. Optionally on the integrated GPU: bench with Frame cap 72, to see whether frames are more even.
-- [ ] Michał (or you): Pact 8 with the Blade or with Deadline 2+, to see where the Pact starts to hurt.
-- [ ] You: how many runs to buy out the hub without gates (Michał: 5, 3 of them past the Warden).
+- [ ] Friend 2 (RTX 4070, stutters on the King #62): one King fight to the end with a log export, plus Lab Full bench and Tint A/B (0.97.21, 0.97.26, 0.97.28).
+- [ ] Friend with the Radeon R9 200 (0.97.17): did he feel stutters at the Kiln and the Thornmother (log: 106 frames > 50 ms)?
+- [ ] A new person on a clean browser (0.97.19): after the tips, do they understand the doors, the shrine, the swap and augments? (Everyone so far had played before.)
+- [ ] Weekly with a friend on the same build (0.97.36): same week code, same rooms and offers? Is the week's Pact (6–10 pts) a good level, or too hard for him? Is the panel readable?
+- [ ] Safari (0.97.43, optional): F and the fullscreen toggle in Settings.
+- [ ] MacBook (0.97.44): Esc in fullscreen during a run leaves fullscreen and pauses; F leaves without pausing. (The fix was asked for; no MacBook run since.)
 
-### 0.97.36 – round 2: Weekly Descent
-- [ ] Hub > Weekly: is the panel readable (weapon, Pact, rules, first / best attempt)? Play 2 attempts: are the first rooms, doors and boon offers the same?
-- [ ] A friend on the same build: does he have the same week (code), the same rooms and offers? Compare result cards (Copy result).
-- [ ] Is the week's Pact (6–10 pts) a good level for comparisons, or too hard for the friend?
+### Systems nobody has used yet
+- [ ] Exile (0.97.29, win at Pact 4 to unlock, then buy it): Banish button / B on the boon pick. Does banishing change your builds? Nobody has bought it (Michał bought Augury, not Exile).
+- [ ] Augury (0.97.29): can you feel the more frequent augments? Only 1 run with it (Michał, level 2).
+- [ ] Lab, start from a stage (0.97.26 / 0.97.35): King with the "Generated" build and with a variant (Volley / Glyphs, also locked ones). Does the build look like what you tend to have at that point? (Michał did one "from a logged run" start: the variant was not carried over, #111.)
+- [ ] Lab Tint A/B on your PC (0.97.28, ~7 min, Frame cap Off, hands off) and a look at the 4 modes on a frozen Kiln. Only matters if a cheaper tint is needed for weaker GPUs (#83).
+- [ ] Hub buyout pace (0.97.40): how many runs to buy everything without gates after the ×0.6 Ember change? You play with Arsenal + Sorcery only on purpose, so this needs someone who buys (Michał needed 5 runs before 0.97.40).
 
-### 0.97.35 – round 2: Lab with variants, Volley bench
-- [ ] Lab > Start from stage > Variant: Riposte / Volley / Glyphs without unlocking (quick test of variants on the King and in the court).
-- [ ] Lab > Full bench: new scene "Vault, Volley" (6 stuck arrows and recalls in a crowd) – performance on your GPU.
-- [ ] Lords III on the King: does the roots echo no longer overlap the guard / riposte; do the columns not hide the lines.
-
-### 0.97.34 – round 2: goal grid
-- [ ] Hub > Pact frame > "Goals ›": does the table give you a reason for the next run (e.g. "Bow · Volley at Pact 4")? Do the thresholds 0 / 4 / 8 / … / 30 make sense at your levels?
-- [ ] Should "Next goal" also be in the hub (one line in the Pact frame)? The council was split.
-
-### 0.97.33 – round 2: result card
-- [ ] After a run "Copy result" (or C) and paste to friends: does the text fit and is anything missing (your boons, augments, damage on bosses)? Does the clipboard work from a file on disk (if not, a field with the selected text appears)?
-- [ ] Do friends actually compare cards? That is the condition for building the weekly seed (design in decision 004).
-
-### 0.97.32 – night session: Wrathful Lords III (D.2)
-- [ ] Pact: Wrathful Lords III (6 pts). Is the echo readable: a ring in the donor's colour under the boss, the text "Echo of …" under the HP bar, a telegraph like the donor's (+0.15 s)?
-- [ ] Does the echo ever overlap the host's telegraph (e.g. King: guard during the roots)? Report every situation with no way out.
-- [ ] Is III harder than II, or easier (during an echo the boss only walks = a damage window)? Log: `echo:*`, fight times.
-- [ ] King F2: root lines behind the court columns – is the telegraph visible?
-- [ ] Lab: bench `lords3w` / `lords3k` before and after (performance, #62).
-
-### 0.97.31 – night session: weapon variants (F)
-- [ ] Unlock: win with a weapon at Pact ≥ 2 → the summary says "Riposte unlocked", the weapon card has a Base / variant toggle.
-- [ ] Riposte: is the 0.22 s window fair (court, King: combo, Oathknight's riposte; Bonecaller's arrows)? Is it clear what can be parried (blows, projectiles) and what cannot (rings, zones, lines on the ground)? Is the miss penalty (0.4 s) too harsh / too light? Log: `parry` / `parryMiss`.
-- [ ] Volley: do stuck arrows stand out from enemy projectiles? Is the recall through a crowd not too strong (12 × 6 arrows)? Does the lack of a charged shot hurt on bosses?
-- [ ] Glyphs: do traps change how you play the Staff (placing a field before a wave, on the boss's path)? On the Kiln (it stands still), is it not camping?
-- [ ] Special boons: with Riposte they fire on a successful parry and on the counter blow; with Volley on the recall; with Glyphs on placing and on the blast. Is that readable?
-
-### 0.97.30 – night session: Shards and the Forge (E2)
-- [ ] The Forge in every Threshold: is it clear without reading that it is a shop (anvil, text, Shard counter in the HUD next to the Embers)? Is opening it by standing on the anvil comfortable rather than accidental?
-- [ ] Is any item always the best (e.g. Boon, Mend at low HP)? Then the price or weight needs changing.
-
-### 0.97.29 – night session: run-changing hub (E1), save reset
-- [ ] Save reset (version 5): the message on the title is readable, 3 lines fit in the frame; Pact records (frame in the hub) remained.
-- [ ] Hub 3 × 4: are the tiles readable (smaller than before), does "Win at Pact N to unlock" clearly say what to do?
-- [ ] Exile (after a win at Pact 4): Banish button / B key on the boon pick, click on a new boon's card. Does banishing change your builds (e.g. removing a passive you never take)?
-- [ ] Augury: can you feel the more frequent augments (30–35%) in a run?
-
-### 0.97.28 – tint modes (Tint A/B)
-- [ ] Lab > **Tint A/B** (about 7 min, Frame cap Off, hands off), then export. Table: Kiln and court in 4 modes; the most important columns are JS95, p99 and FPS.
-- [ ] Look: Lab > Boss Kiln (or Start of Court), in the Tint row choose "60 Hz", then "Half res", then "60 Hz + half"; freeze the Kiln with a frost nova (Staff / Glacial Step or any frost). Does any mode look worse than "exact"? 60 Hz: the colour may lag slightly behind movement; half res: a softer edge.
-- [ ] Bench at friend 2's, when there is a chance (full and Tint A/B).
-
-### 0.97.26 – Lab (open `hollowdeep.html?lab=1`)
-- [ ] Start from stage: boss King with the "Generated" build and with the "From a logged run" build. Does the build look plausible (similar to what you tend to have at that point)? Restart from pause / Enter after death repeats the stage.
-- [ ] Isolation: after a few runs in the Lab, the Embers in the hub, stats, Pact records and "Export log" (playtest) unchanged.
-- [ ] The LAB pill at the top of the screen and the bench line at the bottom: readable, do not cover anything important?
-- [ ] Bench at friend 2's (weaker card, stutters on the King #62): full and Tint A/B, when there is a chance.
-
-### 0.97.24 – swaps with rest, Rare → Epic 15%, frame log, frame cap
-- [ ] Swaps: is the swap card there when you need it (a bad boon in the slot), and gone when you are happy with the slot (2 rejections = 4 offers of rest)? Do you still hold off on the first pick for a slot?
-- [ ] Epic: the Rare → Epic upgrade appears rarely (15% of offers, when there is no Common → Rare). Does Epic feel good again, and does the run feel like it grows? Simulation: about 3.7 Epic per run (0.97.23: 2.2, 0.97.21: 6.2).
-- [ ] King: one fight without a frame cap and a log export; the log will show every frame > 20 ms with the boss attack and the tick share.
-- [ ] Frame cap 120 on your 240 Hz: do the drops on the King and Kiln stop being visible? Does an even 120 look worse than 240 with stutters?
-
-### 0.97.23 – the Pact (build D)
-- [ ] Pact 0 = 0.97.22: keep playing as before (Pact 0) to measure rarity; in the log `pact` has `lv: 0`. If anything at Pact 0 looks different than in 0.97.22, report it.
-- [ ] Hub: Pact frame instead of Runs / Victories / Best (after the first win), Pact screen: a click on a diamond sets the rank, a click on the current one steps back; hover shows all ranks. Is it clear what each rank does?
-- [ ] Records: after wins from before 0.97.23, does the hub show Pact 0 records for the weapons (from the run log)? After a win at Pact > 0, a "New record" line in the summary.
-- [ ] To start, Pact 3–6, e.g. Relentless I + Horde I + Anointed I + Deadline I. Which modifiers change the game (decisions, movement), and which are just "more numbers"?
-- [ ] Anointed: are the affixes readable in a crowd (ring at the feet, icon above the HP bar)? Mortar: is the flash before the shot visible and is the shot fair? Volatile: is the circle after death readable?
-- [ ] Deadline: limits from your times in 0.97.20 (I 4:00 touches none of the 12 biomes, II 3:20 one, III 2:45 about half). Is the torch in the corner visible and is the 2 HP/s penalty noticeable but not absurd?
-- [ ] Horde: at Horde III the bot takes 2× more damage per room. Is that not too cheap for 1 point (#67)?
-- [ ] Wrathful Lords: phase thresholds 75% / 45%, II: bosses recover faster after an attack. The Blade already finishes bosses with a few HP left: is Lords II with the Blade a wall?
-- [ ] Ember multiplier: the shrine and the end of the run show the bonus. In D, Embers matter little anyway (the real economy comes in E).
-- [ ] After runs, log export (logsum will show the `pact` line).
-
-### 0.97.22 – rarity (option E) and rarer swap cards
-- [ ] End of the run: instead of "X: Rare → Epic" more augments (simulation: about 6 per run instead of 3). Are these more interesting decisions, or "take the augment because there is nothing else"?
-- [ ] Augments: at about 6 per run, is any combination clearly too strong (#19)? Write down the names.
-
-### 0.97.21 – stutters on the King (#62)
-- [ ] Friend 2 (same computer, Chrome): one fight with the King to the end, then a log export. The log will show at which attack and phase the long frames happen and whether on the first use of an attack.
-- [ ] You: if you (RTX 4080) also feel something in biome 4, export; for you in 0.97.20 there were practically no stutters.
-
-### 0.97.20 – tip panel after fixes
-- [ ] The panel at the first doors: describes only the rewards of those doors, each on its own line; if you finish a room at the top of the arena, it opens at the bottom and is not greyed out right away.
-- [ ] Signs closer to the doors: readable, do not blend into the doors? A message (e.g. the name of a taken boon) at the middle door moves below the sign.
-
-### 0.97.19 – tips for new players
-- [ ] You (you will see them once): do they not get in the way; the panel above the doors fades when you walk under it. Do the labels under the doors (now always) not clutter the top of the arena, especially with 3 doors.
-- [ ] First boon swap: a confirmation panel, readable? Is the "?" on the cards noticeable and is the text clear on hover.
-- [ ] Most important, but not by you: a new person on a clean browser (the friend from 0.97.20 does not count: he had played before). After the tips, do they understand the doors, the shrine, the swap and augments.
-
-### 0.97.17 – frame measurement in the log
-- [ ] Friend (Radeon R9 200, Firefox, 3440×1440): did he feel stutters at the Kiln and Thornmother (log: 106 frames > 50 ms)? Maciej will ask at the next game.
-- [ ] For comparison with the numbers: did you *feel* a stutter anywhere (which room / boss / moment)? Did you play fullscreen or in a window? What monitor do you have (Hz)?
-
-### 0.97.16 – build C: passives, swap with augments, thin pool
-- [ ] Is the line "Keeps 2 augments: …" on the swap card readable (in the log 1 swap with an augment).
-- [ ] Feel: do passives after the cut still give a sense of building power? (log: 9 of 11 boons at Epic, so numerically they barely weakened)
-- [ ] Did you notice that a rejected boon disappears for a few offers, and did you ever miss it at a bad moment.
-
-### 0.97.15 – quality name on the card
-- [ ] Quality name under the title (e.g. "Rare · Rime · Passive", colour like the frame): readable? Common hardly differs from the grey caption (same colour as the white frame): does it bother you?
-
-### 0.97.14 – boon descriptions
-- [ ] Are the descriptions clear without the word "hit" (e.g. Hoarfrost "Special slows foes by 40% for 4 s", Surge, Thermal Shock, Frozen Heart)? Does any still confuse?
-- [ ] Featherlight in seconds (+0.1 s untouchable) instead of percentages: understandable?
-
-### 0.97.13 – cards after the cleanup
-- [ ] Quality only on the frame (thick, with glow and shadow): readable at first glance? Icon in the family colour: helps or confuses?
-- [ ] Bold numbers and keywords in descriptions: easier to read?
-- [ ] At most one REPLACES card per offer: are offers more interesting now.
-
-### 0.97.12 – icons on cards
-- [ ] Mouse with a highlighted button (attack / special) and space (dash) in the top-left corner: readable? Double arrow (upgrade) and link (combo pair) on the right: noticeable?
-- [ ] New combo icon (chain links) instead of two circles.
-- [ ] The HUD box with Bloodrush no longer jumps.
-
-### 0.97.11 – swap card
-- [ ] Does the REPLACES card (a stack with the old boon's card behind it) differ right away from an augment and an upgrade; can it still be picked "on autopilot".
-
-### 0.97.08 – boon slots
-- [ ] REPLACES card: is it immediately visible what goes out and at what rarity; is the swap a real choice rather than a no-brainer.
-- [ ] After 2–3 biomes, do you have a sense of "my build" (3 slots + passives), or rather a handful of random passives.
-- [ ] New boons: Hoarfrost (special slows), Updraft (special returns a dash + speed), Reaping (finishing with the special heals), Soul Drain (dash drains). Which is dead, which too strong?
-- [ ] Difficulty: the bot plays 25–35% longer; has the game become clearly harder for you (bosses 3–4, King), or still too easy.
-- [ ] Fire: still in every run, or do you now have to give up slots for it.
-
-### 0.97.05 – top root moved away
-- [ ] Top root in both layouts (top-left, top-right) visible next to the Thornmother's head, regardless of which way she leans.
-
-### 0.97.04 – Thornmother rebuilt
-- [ ] Cut root response (a fan of lines to the wall): fair for the Blade and for the Bow/Staff? (in 2 runs of 0.97.04 it did not hit even once)
-- [ ] Uprooted (6 s ×2): is that a good window; do you finish F1 in the first window (I expect so), or do you see the second root layout.
-- [ ] F2: Pods – is the growth shield readable, is the choice "pods or boss" real, has anyone thought of using her roots to break pods. Lash: is the wedge enough of a warning.
-- [ ] F3: are 4 petals in 8 s a good DPS test (the bot usually breaks them); pollen wave: is dashing into the wave readable and fair (window about 0.10–0.15 s), or is a single wave too small a penalty.
-- [ ] Side look: walking on roots, the lash (arm up by the head), the toppled Thornmother, the golden heart while charging, the anchor root, the pod, the petals.
-
-### 0.97.03 – Kiln after the playtest
-- [ ] Back: is it now visible where to hit (blue sector on the floor, blue hit numbers, PRESSURE bar + VALVES: ITS BACK) and is circling around deliberate.
-- [ ] Stokers (fixed): are they visible, are they a priority, is F2 not too long.
-- [ ] Lava in F3 proportional to the room.
-
-### 0.97.02 – still open
-- [ ] Exhaust (penalty for standing behind its back after 1.4 s): readable? not too frequent? (with the Bow it hit once for 24)
-- [ ] Furnace breath: is the wedge with the sweep direction enough.
-- [ ] F3: are ranged weapons not punished too hard (after the change in lava proportions).
-- [ ] Look: the wheel with a pressure gauge on the shoulder, the Stoker.
-
-### 0.97.01 – still open
-- [ ] Readability in F2–F3: is there not too much red at once (no remarks in 0.97.01, to be confirmed in later runs).
-- [ ] The King's side look (knight skeleton): no remarks, not rated directly.
-
-### 0.96 – Staff (mage's staff), weapon illustrations in the hub
-- [ ] Charge (12 hits to full) and the rune: does the 0.75 s delay let you hit moving targets, or do enemies get out too easily; is a full rune (68, radius 102, interrupts swings) worth waiting for, or is it better to cast right away.
-- [ ] Readability: the purple rune is not confused with the enemies' red / orange circles; the rune placement preview at the cursor (dashed circle): helps or gets in the way.
-- [ ] Bulwark: the rune passes through the shield from every side, a full one breaks the cover. Too easy?
-- [ ] Boons with the Staff: Searing Edge / Static Strike / Frostbite work on every projectile (3 per burst), Cinder Burst / Surge / Overcharge on the rune. Shockwave is not offered (the Staff has no heavy attack).
-- [ ] Staff side look (at rest, while shooting, while casting a rune).
-- [ ] New Blade / Bow / Staff illustrations on the cards in the hub.
-
-### 0.95 – augments for all families, separate burn ticks
-Tested in parallel with the work on the mage's staff (Maciej's decision); conclusions from log exports.
-- [ ] Separate burn stack numbers (source colour, spread to the sides): readable in a crowd, or too many digits.
-- [ ] Which augments you take, and which never (41; log: `boon/augment:A`). Suspected of being "too strong": Glacier Skin, Chill Aura, Phase Step, Sunder (on the Kiln), Spark Gap + Static Strike.
-- [ ] Effects without their own graphics: is it clear when Windrunner (green sparks when ready), Lightfoot, Rhythm, Tailwind, Adrenaline, Mend are active.
-- [ ] Is 25% for an augment a good frequency.
-
-### 0.94 – still open
-- [ ] Augments: are they a real choice instead of a new boon (tentatively yes, the logs will decide).
-- [ ] Which Ember augments you take, and which never (the logs will decide).
-
-### 0.90 – still open
-- [ ] New side models (Thrall, Bulwark, Sporecap, Vinelasher): Maciej postponed the assessment (fixes e.g. with biome 4).
-
-### 0.87 – still open
-- [ ] 2 profiles or more directions.
-
-### 0.83 – side view (prototype)
-- [ ] Readability in combat: can you see which way you aim and when the Husk/Stalker attacks (heads stick out above the hitbox, hitboxes unchanged).
-- [ ] Does anything flip strangely (left/right) when aiming straight up/down.
-
-### 0.82 – economy, boon upgrades, enemy variants
-- [ ] The save resets (version 3). Purchase pace: upgrades total 3710, boss ×1.35 on carried ones.
-- [ ] Boon upgrades (UPGRADE card, 30% per pick): are they an interesting choice, or do they push out new boons.
-- [ ] New combo boon tip ("Pairs with your … · … can appear in later offers"): is it clear.
-- [ ] Combo boons rarer (25%): do they still appear (goal: about 2–3 per run).
-- [ ] Buffed: Searing Edge (9/s), Kindled Spirit (+25%), Last Stand (<35% HP, +40%), Vitality (+40): do you start taking them.
-- [ ] Crypt enemy variants in Cinderworks/Rootbound: are the colours and details enough, or are different behaviours needed.
-
-### 0.81 – The Thornmother + fixes
-- [ ] Vinelasher after the nerf (range 270, pull about 135 px).
-- [ ] Is biome 3 still "everything jumps at once" (lower budget, max 2 Stalkers attack at once, max 2 shooters in rooms 1–2), especially on a slower build.
-- [ ] Obstacles in Rootbound: are they well visible now.
-
-### 0.80 – Rootbound Vault (biome 3, no boss)
-- [ ] Biome 3 difficulty (HP ×1.6, damage ×1.35) on a build without speed/dash.
-
-### 0.72 – economy
-- [ ] Are the shrine in the Threshold and its rules readable without explanation?
-- [ ] The save reset message on first launch.
-
-### 0.70–0.71 – combo boons, UI
-- [ ] Is any of them too strong (suspects: Funeral Pyre, Thermal Shock with the Bow).
-- [ ] Are the "Unlocks combo" tip and the golden ribbon readable.
-- [ ] Torches in the alcoves (crypt): do they now look like part of the wall.
-
-### 0.66 – Kiln
-- [ ] Is it still hard to beat without taking damage, and what hits you (log).
-- [ ] Is the ×0.5 armour (grey numbers) not "spongy", is the core window (3 s, ×2) readable.
-
-### General
-- [ ] The opinion "boons too strong in the crypts" (on a fresh save the crypt did not look easy; more logs needed).
-- [ ] Warden: the leap (34 damage) is the biggest hit in the crypt; is it fair.
+### Questions only you can answer (no data in the logs)
+- [ ] Copy result (0.97.33 / 0.97.47, bottom strip and C): do you or your friends use it? It cannot be read from the logs: the copy happens after the run is filed, so `resultCopied` is never recorded (#125). If nobody uses it, drop it?
+- [ ] Codex in English (0.97.51): open `dist/hollowdeep-wiki.html`; anything still Polish, cut off, or a name that should match the game better (Rend, Root reply, Slam march, Bolt ring, Dying exhaust, Furnace breath)?
+- [ ] Volley and Glyphs beyond "Volley: very strong on single targets, but fun": do Glyphs change how you play the Staff (a field before a wave, on the boss's path; camping the Kiln)? Do Special boons on a recall / glyph read well?
+- [ ] Meta goals (0.97.34 / 0.97.37 / 0.97.42): do the goal grid and the "Next goal" line under Descend give you a reason for the next run, or just sit there? With Embers ×1.05 per Pact point, is anything (record, goals, feats) pulling you above Pact 2? (Board HD-006, HD-007.)
 
 ## Checked
+
+### Review 2026-10-18 (closed without an explicit report)
+
+Maciej's logs since 0.97.24 rules: 11 full wins (0.97.46–0.97.54, P0–P2), plus Michał's 0.97.39 runs. Numbers below come from these unless stated.
+
+- [log] 0.97.24 Rare → Epic 15%: Epic at the end 1–7 per win, average 4.3 (simulation 3.7). Rarity grows again without the 9-of-11 Epic of 0.97.20.
+- [log] 0.97.22 augments: 3–12 per win, average 7.3 (simulation ~6), about half from fills. "Too strong combinations" stays with #19 / #63 (balance 0.98).
+- [log] 0.97.24 swaps: REPLACES taken 10 of 155 shown (6.5%), slot rests (`slotRest`) fire. No complaint since 0.97.24, so it works as a rare emergency swap; whether it comes "when you need it" was not reported.
+- [log] 0.97.24 King frame log: done in 0.97.45–0.97.46 (long frames 20–33 ms only at boss intros and the King's crescent, compositor, JS < 1.5 ms); 0 frames > 50 ms on the RTX 4080 in every run since.
+- [moot] 0.97.24 Frame cap 120 on 240 Hz: never used (cap Off in all 31 runs logged since 0.97.39) and not needed on your PC (0 frames > 50 ms).
+- [log] 0.97.21 "you: stutters in biome 4 on the RTX 4080": none in the numbers (above); 0.97.23 drops on the King were the tint cost, fixed in 0.97.27.
+- [log] 0.97.17 "did you feel a stutter, fullscreen or window, monitor Hz": 238 Hz (env), drops felt on the King in 0.97.23 (PLAYTESTS), none reported since 0.97.27.
+- [log] 0.97.31 variant unlock: Riposte, Volley and Glyphs unlocked and played after Pact 2 wins (Michał: Glyphs at Pact 8).
+- [log] 0.97.31 Volley: 1 win, 126 recalls, lowest damage of that evening, King 1:43 vs 1:22 plain Bow; Maciej: "very strong on single targets but fun, rewards positioning". Recall through crowds not reported as too strong.
+- [log] 0.97.35 Volley bench scene: run on the MacBook (115–120 FPS) and on Michał's PC (JS p95 14.5–15.5 ms at 1080p); fine.
+- [log] 0.97.32 Lab `lords3w` / `lords3k` bench: MacBook 0 frames > 25 ms from lords3w on; Michał in line with his other scenes. Gameplay items of Lords III stay open (never played).
+- [log] 0.97.30 Forge is a shop and opening it is comfortable: opened in every Threshold (3 per run) by both players since 0.97.39, no complaint.
+- [log] 0.97.30 "is any item always the best": purchases since 0.97.39 boon 20, augment 12, reroll 10, temper 9, whetstone 5, mend 3; no single winner (boon most often).
+- [no remarks] 0.97.37 Forge tip panel; 0.97.40 augment / temper cards with descriptions and no "No longer fits"; biome 4 Shard counter stops. Bought augment / temper many times since.
+- [log] 0.97.40 Embers per win now 1076–1800 (P0–P2). Ember doors taken 11 of 169 offered, but you buy nothing in the hub, so Embers are worth nothing to you: no conclusion about the doors (#107, board HD-007).
+- [no remarks] 0.97.41 weapon record with a variant (your Staff · Glyphs P2 win beat the base Staff P2); 0.97.42 "Embers ×…" on the hub and Pact screen.
+- [no remarks] 0.97.47 post-run screen: record wins (0.97.53) and deaths (0.97.53 Bastion) seen since, nothing reported overlapping.
+- [no remarks] 0.97.29 save reset v5 message and Pact records kept; hub 3 × 4 tiles.
+- [no remarks] 0.97.26 Lab isolation (also a regression check) and the LAB pill / bench line (3 benches run).
+- [log] 0.97.23 Pact 0 = 0.97.22: replayed by the regression suite against the archive; nothing different reported at Pact 0.
+- [log] 0.97.23 records: "New record" lines in the log (pact.record) after Pact 2 wins.
+- [no remarks] 0.97.23 hub Pact frame and ranks screen (you set Anointed I every run since 0.97.45); Anointed affixes in a crowd and the Mortar flash (every Pact 2 run since 0.97.45, about 18; the only report was the Warded decimals, fixed in 0.97.55); Ember multiplier at the shrine / end of the run; log export with the `pact` line.
+- [moot] 0.97.23 Horde III too cheap for 1 point: tracked as #104 / #67 and board HD-008 (decision, not a test).
+- [moot] 0.97.53 Bastion (4 items): withdrawn in 0.97.54 after 2 deaths at the Warden ("unplayable in this form", PLAYTESTS).
+- [log] / [moot] 0.97.49 Riposte fix (4 items) and 0.97.39 "no parrying blasts": 0.97.51 run parried 32 of 51 (63%, target ≥ 45% met), but damage 27 per room in biome 2 and "still unplayable" in crowds; Riposte replaced by Bastion in 0.97.53, now no Blade variant. The red crossed circle was not rated.
+- [moot] 0.97.31 Riposte window and special boons on parry: same as above.
+- [log] / [moot] 0.97.48 leech (4 items): leech "changes nothing" (0.97.51), removed in 0.97.52; the Blade is not the safest weapon (0.97.54 P0: 8.7 per room vs Staff 4.0, Bow 1.9); the lighter knockback was folded into the 0.97.52 / 0.97.54 Blade ("better than it was").
+- [moot] 0.97.38 bot in the Forge: nothing to play.
+- [moot] 0.97.34 "should Next goal also be in the hub": built in 0.97.37 (its usefulness is in the questions above).
+- [moot] 0.97.33 "do friends compare cards, the condition for the weekly seed": the Weekly was built in 0.97.36 anyway; whether the card is used is in the questions above.
+- [no remarks] 0.97.20 tip panel and signs by the doors; 0.97.19 tips don't get in the way, swap confirmation panel, "?" on cards.
+- [no remarks] 0.97.16 "Keeps 2 augments" line; a rejected boon sitting out (`sitOut` events in every run, no complaint). [moot] passive feel: superseded by the 0.97.22 rarity rework.
+- [no remarks] 0.97.15 quality name; 0.97.14 card texts (you read them closely: the 0.97.55 report was about numbers, not words); 0.97.13 frames, bold numbers, one REPLACES per offer; 0.97.12 icons, combo icon, HUD box; 0.97.11 REPLACES stack (now also clickable, 0.97.55).
+- [log] 0.97.08 new boons since 0.97.24, taken / offered: Reaping 6 / 35, Hoarfrost 4 / 40, Soul Drain 4 / 24, **Updraft 0 / 37** (dead card, #126). Difficulty: answered in 0.97.22 ("much harder, but beatable"). Fire no longer in every run: burn 3–16% of damage (0.97.10–0.97.13 findings).
+- [no remarks] 0.97.08 REPLACES shows what goes out; "a sense of my build" was not reported (slots are now the core of every run).
+- [no remarks] 0.97.05 top root in both layouts; 0.97.04 root fan, Uprooted window, pods, lash wedge, F3 petals, side look (20+ Thornmother fights since; length and damage stay with #44, balance 0.98).
+- [no remarks] 0.97.03 Kiln back, Stokers (`fed:stoker` events), lava; 0.97.02 exhaust, furnace breath, F3 for ranged weapons, wheel and Stoker look. Kiln numbers stay with #39 (0.98).
+- [no remarks] 0.97.01 too much red in F2–F3 (about 20 King fights; #37 stays as a note) and the King's side look (#36 stays).
+- [no remarks] 0.96 Staff: charge and rune, readability, Bulwark, boons with the Staff, side look, hub illustrations (about 9 Staff wins of yours, "mega fun"); numbers stay with #22.
+- [no remarks] 0.95 burn stack numbers; [moot] 25% augment chance (superseded by fills and option E: ~7 augments per win); which augments are taken is in the logs (`boon/augment:A`) and goes to #19 (balance 0.98). Effects without art stay as #20.
+- [log] 0.94 augments are a real choice: 3–12 per win, taken alongside new boons; which Ember augments win: see #19.
+- [no remarks] 0.90 Thrall, Bulwark, Sporecap, Vinelasher side models (you postponed the rating; dozens of runs since). Say if you still want a redraw pass.
+- [moot] 0.87 "2 profiles or more directions": a design question, not a test; moved to the board (HD-037).
+- [moot] 0.83 side-view prototype items: side view only since 0.97.07.
+- [moot] 0.82 save reset v3, boon upgrades at 30%, buffed passives (all reworked since: saves v4 / v5, option E, passive cut 0.97.16). [log] combos: 1–6 per win, taken 62% of the time (R-001-D2). [no remarks] combo tip, crypt variants in biomes 2–3.
+- [no remarks] 0.81 Vinelasher after the nerf, biome 3 "everything at once", Rootbound obstacles; [moot] 0.80 biome 3 difficulty (bosses, slots and the Pact since; balance 0.98).
+- [no remarks] 0.72 shrine readable (and a tip since 0.97.19); [moot] save reset message (seen at several resets since).
+- [no remarks] 0.70–0.71 "Unlocks combo" tip, golden ribbon, crypt torches; combos too strong goes to #19 (0.98).
+- [moot] 0.66 Kiln (×0.5 armour, core window): rebuilt in 0.97.02.
+- [moot] General: "boons too strong in the crypts" (slots, passive cut, option E since; balance 0.98); Warden leap fairness: no complaint, but the Warden is the Blade's weak spot (decision 011: 31 vs Staff 12 per fight).
+- [moot] 0.97.50 mastery line counts from 0.97.50: a note, not a test.
+
+### Earlier
 
 - 0.97.54 Blade (Maciej, 2026-10-17, 4 wins: 3× P0, 1× P2): P0 rooms 8.7 damage / 0.60 hits per room (old Blade 12.3 / 0.86; Staff 4.0), blow damage 3.2, clear 22.5 s (as the ranged weapons); Kiln vent damage 0 in all 4 runs (old: 24 at P0, 92 at P2 per 4 runs); thorn ring 24 in 3 P0 runs (old 117 in 4). Decision 011 gates met at P0 except dashes (73% of the cap) and the Warden (31 vs Staff 12 per fight). P2: 1 run, 10.7 per room, King 255.
 - 0.97.54 Kiln / Thornmother bands (Maciej, 2026-10-17, 1 run at P0: "it's OK"): no vent and no ring damage taken (8 vent and 3 ring wind-ups, so he still stepped in at times); the Warden cost 78 (stomp 38) in that run. More runs pending.
