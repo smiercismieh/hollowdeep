@@ -213,3 +213,11 @@ the reach and the armour shipped together, so their effects cannot be separated.
   damage per second **met**, dashes 73% of the cap (≤ 60% **not met**).
 - P2, one run: 10.7 per room (Staff 1.7), King 255 damage in 249 s (his riposte 132: hits into the King's guard). Not enough to judge P2.
 - Maciej: enough Blade runs for now. Open for the next melee step: the King's guard / riposte against melee, the Sporecap cloud (the largest body-class source in the Vault), dash budget.
+
+## Pact 2 on 0.97.54+ (Maciej, 3 wins: 0.97.54 and 2× 0.97.55, 2026-10-17/18; computed)
+
+- Rooms: **8.4 damage / 0.67 hits per room** (old Blade P2 11.4 / 0.83; Staff P2 1.7 / 0.15, Bow 2.5 / 0.23), blow 4.0, body + flare 3.6, clear 24.0 s (Staff 23.6),
+  dealt 53.3 per second (Staff 57.1), dashes 39.9 per minute (80% of the cap). Damage per room is 4.9× the Staff's: the P0 gate (≤ 2.5×) is not met at P2.
+- Bosses per fight: Warden 46 (the sweep landed 2×30 in both 0.97.55 runs), Kiln 20 (vent 14 in one run), Thornmother 34 (Staff 36), **King 141**.
+  At the King **his riposte dealt 208 of the 423 damage** in the three fights (combo 97, rend 76, pillars 26); Staff's King riposte in 5 P2 runs: 31.
+  The King's guard + riposte is now the largest Blade-specific boss source, followed by the Warden's sweep.

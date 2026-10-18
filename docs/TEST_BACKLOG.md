@@ -46,6 +46,7 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 
 ## Checked
 
+- 0.97.54+ Blade at Pact 2 (Maciej, 3 wins: 0.97.54, 2× 0.97.55): rooms 8.4 damage / 0.67 hits per room (old Blade P2 11.4 / 0.83; Staff 1.7), clear 24.0 s (Staff 23.6); bosses per fight Warden 46 (sweep), Kiln 20, Thornmother 34 (Staff 36), **King 141, of it the King's riposte 208 of 423** (decision 011). Elite Brute question still not reported.
 ### Review 2026-10-18 (closed without an explicit report)
 
 Maciej's logs since 0.97.24 rules: 11 full wins (0.97.46–0.97.54, P0–P2), plus Michał's 0.97.39 runs. Numbers below come from these unless stated.
