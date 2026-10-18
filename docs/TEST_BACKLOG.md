@@ -10,7 +10,6 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 - [ ] 0.97.55: an elite with Warded (Pact: Anointed): the numbers after the shield show at most one decimal.
 - [ ] 0.97.55: a REPLACES card: click the orange band behind it; your boon shows in full; click it (or the band) again to go back. Does it ever pick by accident?
 - [ ] 0.97.55: Shockwave (and other augments with a size): does "1.8 m" read well, or would you rather have no number (only "around the target")?
-- [ ] 0.97.54: Blade at Pact 2: only 1 run so far (King 255 damage, riposte 132); more P2 Blade runs when you feel like it (board HD-013).
 - [ ] 0.97.54: Elite Brute: does the combo still carry you into the slam? (not reported)
 
 ### Waiting for a Pact you have not played (your highest is Pact 2; only Michał has played Pact 8)
