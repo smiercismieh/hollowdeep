@@ -64,3 +64,8 @@ B K10 swap: combos −0.31 ± 0.04, mass −0.61 ± 0.07. The sampling error is 
 - Whether a capacity rule is worth a prototype at all, given point 1 (combos are already a choice 4 times in 10) and point 4 (it mostly cuts power).
 - If yes: which K (8 binds, 10 barely does), whether combos count, and how the player chooses what to drop (that UI is the real cost, M).
 - An alternative R-001 listed, "combo as a transformation" (a combo consumes its prerequisites), was not simulated.
+
+## Decision (Maciej, 2026-10-21)
+
+- **No capacity rule for now.** If the bot tests after D3 (in later versions) show a need, the topic returns; the K 8 / 10 and swap / same results above are the starting point.
+- "Combo as a transformation" stays unsimulated.

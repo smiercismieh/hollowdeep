@@ -140,6 +140,8 @@ clean-kill caps 45 / 10 / 15). The council rejected it implicitly; it is Maciej'
 
 - 2026-10-16 14:47: question 1, **yes**: he plays 2–3 runs with the plain Blade (0.97.53, variant Base = the 0.97.52 Blade) and sends the logs before anything is built.
   The other questions stay open until those runs are read (`python tools/meleesum.py playtests/*.json`).
+- 2026-10-21: question 8, **yes, with the next build**: the log-only fields (damage class per hit, damage absorbed by the swing armour, #122) go into the D3 build
+  (steps 1–2 of the bot personas, board card HD-011), not into a separate one. The fields must not change gameplay or draw from `G.rng` (the Pact 0 replay stays valid).
 
 ## Baseline: the plain 0.97.52 Blade (Maciej, 2026-10-17, 2 runs; `playtests/2026-10-17-maciej.json`)
 

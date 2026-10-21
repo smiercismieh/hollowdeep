@@ -110,7 +110,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 5. `node tests/regression.js` must say ALL PASSED. Add a check when you fix a bug or add a system.
 6. For visual changes, render a screenshot with Playwright (`HD.setManual(true)`,
    `HD.step(n)`, `HD.renderOnce()`) and look at it before you deliver.
-7. Bump `VERSION` in `src/00_header.js`. Always `0.XX.YY` with a two-digit patch (Maciej, 2026-10-15: `0.97.05`, `0.98.00`; files and tags then sort in order; `build.py` refuses anything else; archives and patchnotes 0.97.0–0.97.9 were renamed to `0.97.00`–`0.97.09`). Three-part from 0.97 (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build; the loop builds (`docs/LOOP_PLAN.md`, C onwards) stay on 0.97.x (Maciej, 2026-10-11). Add a short
+7. Bump `VERSION` in `src/00_header.js`. Always `0.XX.YY` with a two-digit patch (Maciej, 2026-10-15: `0.97.05`, `0.98.00`; files and tags then sort in order; `build.py` refuses anything else; archives and patchnotes 0.97.0–0.97.9 were renamed to `0.97.00`–`0.97.09`). Three-part from 0.97 (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build; Maciej, 2026-10-21: stay on 0.97.x for now (a higher number would suggest 1.0 is close), the 0.98.x / 0.99.x steps are on hold until he names the balance phase; the loop builds (`docs/LOOP_PLAN.md`, C onwards) stay on 0.97.x (Maciej, 2026-10-11). Add a short
    entry to `docs/CHANGELOG.md`, update `docs/STATUS.md`, and add the build's "what to test" to
    `docs/TEST_BACKLOG.md` (Maciej's test backlog). When he reports a run, update `docs/PLAYTESTS.md`
    and move checked items in TEST_BACKLOG to "Checked" with a one-line conclusion.
