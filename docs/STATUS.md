@@ -108,6 +108,8 @@ Mistakes from earlier maps that we avoid (from PLAYTESTS / KNOWN_ISSUES): poorly
 
 **Next step: the balance phase (still 0.97.x, see Numbering; formerly "0.98.x") (redesign of bosses 2–3 closed; Maciej after 0.97.04: design "really cool", balance is a broader topic); the friend's Kiln logs when they arrive. Log version 2 (0.97.06) collects balance data: a few runs on 0.97.06 before the 0.98 decisions; read exports with `python tools/logsum.py`** (items 2 and 3: boon power curve, number / HP of court foes, Champion, boss times, economy: a win gives 1500–1700 Embers today against prices of 3845, hub upgrade rebuild). Touch the King carefully: his design is accepted, numbers at most.
 
+**Melee after 0.97.54 (decision 011, Maciej 2026-10-22):** target A (the Blade may stay riskier, not dominated: deaths, clear time, HP at boss entry); no melee build before the D3 per-hit data and 2 Blade runs with Drought II (TEST_BACKLOG); then one lever in one build. Dash refund never, no floor marker for the band (#121 closed), cost for range decided after D3 step 3, third variants frozen until then. One more log-only field asked of D3: dash charges at each hit taken.
+
 ### 5a. Redesign of the biome 2–3 bosses (done in 0.97.02–0.97.05)
 
 Problem (Maciej, after 0.97.01): Kiln and Thornmother are "turrets": they stand, the player pours in damage and steps out of the red; phases only change numbers; damage windows run on a clock and realistically fit one special. The point is mainly variety, not just complexity.

@@ -43,7 +43,8 @@ dist/           build output, never edit by hand: hollowdeep.html = latest build
                 plays), hollowdeep-wiki.html = the Codex for that build (not archived),
                 versions/ = one archived copy per VERSION (old builds stay playable)
 docs/           ARCHITECTURE.md, STATUS.md, CHANGELOG.md, PLAYTESTS.md, TEST_BACKLOG.md, KNOWN_ISSUES.md, LOOP_PLAN.md
-  decisions/    NNN-topic.md design decisions (English from 007) + briefs/; council/ = advisory personas (README has the procedure)
+  decisions/    NNN-topic.md design decisions (English from 007) + briefs/
+  council/      advisory personas for contested decisions (README has the procedure)
   night/        one report per unattended night session (YYYY-MM-DD.md; REPORT.md = the first night, Polish)
   research/     R-NNN-topic.md: outside research (Perplexity prompts, results, the session's verification); index and rules in docs/RESEARCH.md
 patchnotes/     one file per delivered version (v<VERSION>.md, English from v0.97.48; older ones Polish) + README.md index

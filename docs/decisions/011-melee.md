@@ -142,6 +142,20 @@ clean-kill caps 45 / 10 / 15). The council rejected it implicitly; it is Maciej'
   The other questions stay open until those runs are read (`python tools/meleesum.py playtests/*.json`).
 - 2026-10-21: question 8, **yes, with the next build**: the log-only fields (damage class per hit, damage absorbed by the swing armour, #122) go into the D3 build
   (steps 1–2 of the bot personas, board card HD-011), not into a separate one. The fields must not change gameplay or draw from `G.rng` (the Pact 0 replay stays valid).
+- 2026-10-22 (decision session, numbers in "Decision session 2026-10-22" below):
+  - question 3, **target A**: the Blade may stay riskier as long as it is **not dominated**: it does not die more, is not slower, HP at boss entry stays
+    ≥ 90% (median); damage per room against ranged only as a soft signal (≤ 3×). **Before any further melee build: 2 Blade runs with Drought II**
+    (healing ×0.5), to see whether the room tax still heals away when healing is cut. The ≤ 2.5× gate of direction 1 is dropped as a hard gate.
+  - King's riposte: **wait for D3** (no number change now); ask the D3 thread for one more log-only field per hit taken: dash charges left at that moment.
+  - question 4: **one lever, one build, chosen after D3** (per-hit damage class: Brute slam vs contact, court riposte vs cut) and the Drought runs.
+    Light-hit flinch goes to the end of the queue (it now targets 19% of room damage).
+  - question 5: King spin tell **no** (closed; reopens only if D3 shows short tell-to-hit times on the spin); visible poise bar **only together with a stagger**
+    (a tell on the foe first, a bar on elites only if that is not enough); dash refund **never**.
+  - question 6 (HD-004): **decide after D3 step 3** (Pact modifier weights per weapon); never in the same build as a melee change.
+  - question 7: third variants and weapon boons **frozen until the melee decision after D3** (the condition "until direction 1 passes" is replaced, since target A
+    replaced those gates). Style names, variant looks and renaming Volley stay independent.
+  - HD-002: **#121 no floor marker** (closed: the band works without it, vent 14 / ring 39 damage in 6 fights each); **#122 after D3**: a clearer armour tell
+    if the armour absorbs a meaningful amount (guessed threshold > 20 HP per run), otherwise rather remove the armour than show it.
 
 ## Baseline: the plain 0.97.52 Blade (Maciej, 2026-10-17, 2 runs; `playtests/2026-10-17-maciej.json`)
 
@@ -223,3 +237,50 @@ the reach and the armour shipped together, so their effects cannot be separated.
 - Bosses per fight: Warden 46 (the sweep landed 2×30 in both 0.97.55 runs), Kiln 20 (vent 14 in one run), Thornmother 34 (Staff 36), **King 141**.
   At the King **his riposte dealt 208 of the 423 damage** in the three fights (combo 97, rend 76, pillars 26); Staff's King riposte in 5 P2 runs: 31.
   The King's guard + riposte is now the largest Blade-specific boss source, followed by the Warden's sweep.
+
+## Decision session 2026-10-22 (computed from `playtests/*.json` with `tools/meleesum.py` and per-run / per-attack cuts; no build)
+
+Maciej's runs only unless marked. "Blade 54+" = plain Blade on 0.97.54–0.97.55: 6 wins (3 at P0, 3 at P2), 144 combat rooms, 6 fights per boss.
+"Ranged" = Maciej's full Bow / Staff runs since 0.97.20 (with variants): 8 wins, 199 combat rooms.
+
+**Corrections to the sections above**
+- Every P2 run of these batches is **Anointed I only** (elite affixes). For the bosses P0 and P2 are the same game, so the P0 / P2 split is noise, not a Pact effect.
+- "Rooms 4.9× the Staff at P2" rests on **one** full Staff P2 run (0.9 per room). Pooled instead: Blade 54+ **8.6 per room** (per-run 5.0–10.7 at the same Pact),
+  ranged 2.5; ratio **3.5×, 90% interval ~2.5–5.0×** (bootstrap over runs; vs Staff alone 3.2×, 2.1–5.7×).
+- "Staff's King riposte in 5 P2 runs: 31": 3 King fights at P2 (31 in one of them).
+- The King's riposte did not grow: old Blade ~40 per fight (n 7), Blade 54+ ~50 (n 6). What fell is the rest (his combo 65 → 27 per fight).
+
+**Bosses (damage per fight, Blade 54+ vs Staff, all players' Staff)**: Warden 38 vs 12 (sweep 138 of 230), Kiln 28 vs 23, Thornmother 36 vs 49, King 102 vs 52.
+King without his riposte: 52 vs 45, so the whole King gap is the riposte. Vent 14 damage in 6 fights, thorn ring 39 (old Blade 228 in 7): the 0.97.54 band works
+without a floor marker.
+
+**Rooms by source (Blade 54+, share of 1 237 damage)**: court guard foes (Oathknight, Champion, Lancer, Adept) **31%** (2.65 per room, though the court is a
+quarter of the rooms); Brutes and Elites 28% (2.44); small fast foes (Husk, Thrall, Swarmer, Stalker) **19%** (1.65); Sporecap / Vinelasher 14% (1.20).
+Blade : ranged per biome: crypt 4.5×, Cinderworks 2.1×, Vault 2.8×, **Court 5.3×**. A perfect light-hit flinch would cap at about −1.65 per room (to ~6.9, 2.8×).
+
+**King's riposte, mechanism (code: `16r_boss_king.js` hitMult, `CONFIG.king.guard`)**: any front hit into the raised guard within 280 px starts it, with any weapon;
+the thrust covers 170 px after a 0.30 s wind-up (shorter from phase 3, `bossT`). Riposte states per fight: Blade ~8, Staff P0 ~7, Bow ~2.5, so the Staff provokes it
+almost as often; the difference is the landing: Blade **9 hits of 47** riposte states (19%), Staff 2 of ~30, Bow 0. One hit ~35–38 damage. Only the Blade's Special
+breaks the guard; the Bow's charged shot (heavy) does too, the Blade's hit 3 (heavy) does not, although the CONFIG comment says "heavy hits break the stance"
+(KNOWN_ISSUES #127). The court's Oathknight and Champion share the mechanism (`courtGuardBlocks`); the log cannot yet split their damage into riposte vs cut.
+Number options kept for later, inside the accepted King design: R2 riposte wind-up 0.30 → 0.40 s (fairer reaction window for anyone close), R3 riposte damage
+26 → 18 (smaller penalty, same readability).
+
+**Dash use (per minute of clear, cap ~50)**: old Blade 32.5, Blade 54+ P0 36.6, P2 39.6 (73% / 79%), ranged ~15–22. Dash use rose as damage fell: the Blade now pays
+for safety in dashes, not HP. Whether an empty dash ever cost a hit is not in the log (the requested D3 field). The "≤ 60% of the cap" gate is guessed and is not
+used under target A; a dash refund is off the table (Maciej: never).
+
+**Target A against the data today**: deaths 0 in 8 Blade runs on 0.97.52+, clear 22.5–24 s per room (ranged 22–24), HP at boss entry 97–99% median (32 fights): met.
+Not known: anything above Pact 2 with the changed Blade (hence the Drought check), and Maciej's ranged weapons above P2 (one Michał Glyphs run at P8: 4.9 per room).
+
+**What waits for which data**
+
+| Question | Waits for |
+|---|---|
+| melee lever (stagger Brutes / court guard numbers / flinch) | D3 per-hit class + 2 Blade runs with Drought II |
+| King's riposte (R1 now; R2 / R3 as number options) | D3 fields: time since tell, dash charges at the hit |
+| armour tell or removal (#122) | D3 armoured damage amount |
+| cost for range (HD-004) | D3 step 3 (Pact weights per weapon; the bot under-reads Pact cost because it dodges almost perfectly) |
+| third variants | the melee decision after D3 |
+
+Council: not used; no question in this session was contested enough to need it. No brief was written: nothing is ready to build before D3.

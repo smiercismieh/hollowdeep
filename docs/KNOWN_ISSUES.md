@@ -106,15 +106,16 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 118 | Bastion | Stagger only for normal foes; bosses never reel from a perfect guard (guessed: a boss stun would trivialise the duel). The stagger stops the foe's AI but its state timer keeps running, so a reeling foe may skip part of its recovery. | 0.97.49 | L |
 | 119 | Bastion | The no-parry / no-block tell covers boss states and Brutes by a fixed list (`NO_PARRY_STATES`); an echo (Lords III) or a new attack that uses `hurtGround` needs a line there, or Bastion players get no tell. | 0.97.49 | M |
 | 120 | Feats | Caps (45 / 10 / 15 damage) and the swift time (15:00) guessed; mastery counts start at 0.97.50 (not back-filled from the run log). An older build that rewrites the Pact key drops `feats` and `mastery`. | 0.97.50 | L |
-| 121 | Melee | The Kiln vent / Thornmother ring are now chosen only inside the Blade's reach (0.97.54), but nothing on the floor shows that distance; it is learned by feel. | 0.97.54 | M |
 | 123 | Cards | Sizes on cards are in metres at a guessed 1 m = 40 px (`CONFIG.ui.pxPerMeter`); the Codex tables still list CONFIG numbers in px. | 0.97.55 | L |
 | 124 | Cards | The owned boon shown behind a REPLACES card lists its augments by name only, not what they do. | 0.97.55 | L |
-| 122 | Melee | The swing-armour rim (×0.6 damage during a swing) went unnoticed in Maciej's two runs (21 of 45 hits landed armoured); the log has no armoured damage amount (fields planned in the D3 build, Maciej 2026-10-21). | 0.97.52 | L |
+| 122 | Melee | The swing-armour rim (×0.6 damage during a swing) went unnoticed in Maciej's two runs (21 of 45 hits landed armoured); the log has no armoured damage amount (fields planned in the D3 build, Maciej 2026-10-21). Maciej, 2026-10-22: after D3, a clearer tell if the armour absorbs a meaningful amount (guessed > 20 HP per run), otherwise rather remove the armour. | 0.97.52 | L |
 | 125 | Run log | `resultCopied` is never recorded: Copy result runs on the post-run screen, after `RunLog.end` has filed the run and closed the room, so `RunLog.ev` has no room to write to. Whether anyone uses the result card cannot be read from the logs (found in the test backlog review, 2026-10-18). | 0.97.33 | L |
 | 126 | Balance | Updraft (Special: refills a dash charge + speed) taken 0 of 37 offers in all human runs since 0.97.24 (Maciej and Michał); Reaping 6 / 35, Hoarfrost 4 / 40, Soul Drain 4 / 24. A dead card for these players; balance 0.98 or a rework. | 0.97.08 | M |
+| 127 | Melee | Guard break is inconsistent: a heavy Bow shot breaks a court / King guard, the Blade's hit 3 (also heavy) does not; only the Blade's Special does (`courtGuardBlocks`, King `hitMult`), although the CONFIG comment says "heavy hits break the stance". Not changed: part of the melee lever chosen after D3 (decision 011, 2026-10-22). | 0.97.01 | L |
 
 ## Fixed
 
+- 2026-10-22 (decision, no build): #121 closed as "no floor marker": the 0.97.54 band is learned by feel (vent 14 / thorn ring 39 damage in 6 Blade fights each; decision 011).
 - 0.97.55: damage numbers with long decimals against a Warded elite; Shockwave offered with Bow · Volley, which never charges (a dead card).
 - 0.97.52: #116 the Blade leech numbers: the leech is removed (decision 010)
 - 0.97.49: #90 a parried shot vanished (now it flies back, decision 008; the reflect was marked FOR MACIEJ TO DECIDE in decision 002, the council took it on the night branch) and the guard was a front arc (now a full ring); also: a miss no longer blocks the dash, unparryable wind-ups have a red tell
