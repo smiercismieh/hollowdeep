@@ -112,6 +112,8 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 125 | Run log | `resultCopied` is never recorded: Copy result runs on the post-run screen, after `RunLog.end` has filed the run and closed the room, so `RunLog.ev` has no room to write to. Whether anyone uses the result card cannot be read from the logs (found in the test backlog review, 2026-10-18). | 0.97.33 | L |
 | 126 | Balance | Updraft (Special: refills a dash charge + speed) taken 0 of 37 offers in all human runs since 0.97.24 (Maciej and Michał); Reaping 6 / 35, Hoarfrost 4 / 40, Soul Drain 4 / 24. A dead card for these players; balance 0.98 or a rework. | 0.97.08 | M |
 | 127 | Melee | Guard break is inconsistent: a heavy Bow shot breaks a court / King guard, the Blade's hit 3 (also heavy) does not; only the Blade's Special does (`courtGuardBlocks`, King `hitMult`), although the CONFIG comment says "heavy hits break the stance". Not changed: part of the melee lever chosen after D3 (decision 011, 2026-10-22). | 0.97.01 | L |
+| 128 | Run log | Telegraph counts (0.97.56, `07g_calib.js`) are approximate: "in range" is a centre distance, not the attack's shape; leaving reach on foot counts as a dodge; aimed attacks (shots, marks, lanes, roots, pillars) always count as in range; shots and marks are matched to a telegraph by source name only (two foes of one kind share hits). Definitions in decision 012. | 0.97.56 | L |
+| 129 | Tools | The bot's attack uptime (D3) is a fixed on/off cycle of 2 s, not a human's rhythm; a persona with low uptime also stops attacking mid-combo. | 0.97.56 | L |
 
 ## Fixed
 

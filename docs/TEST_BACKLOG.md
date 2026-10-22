@@ -7,6 +7,7 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.56 (no gameplay change): play any run as usual and export the log; plain Blade at Pact 0 helps the bot comparison most (D3), the 2 Drought II Blade runs below count too. Bow / Staff runs give the first ranged numbers since 0.97.23. Does the export feel bigger or slower?
 - [ ] Decision 011 (2026-10-22), before any further melee build: **2 Blade runs with Drought II** (healing ×0.5; other ranks free, note them). Does the room tax still heal away before the bosses, and does the Blade die where ranged would not? Export the log after both.
 - [ ] 0.97.55: an elite with Warded (Pact: Anointed): the numbers after the shield show at most one decimal.
 - [ ] 0.97.55: a REPLACES card: click the orange band behind it; your boon shows in full; click it (or the band) again to go back. Does it ever pick by accident?

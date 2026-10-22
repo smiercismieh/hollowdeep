@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Melee vs ranged summary of exported Hollowdeep run logs (decision 011, 2026-10-16).
-Usage: python tools/meleesum.py [--since 0.97.20] [--all] playtests/*.json
+Usage: python tools/meleesum.py [--since 0.97.20] [--all] [--bot export.json ...] [--pact N] playtests/*.json
 
 Reads every export, de-duplicates runs by `date`, skips bot and Lab runs, keeps log 2 runs from --since on
 (default 0.97.20, as brief 007). The player comes from the file name (maciej / michal / kolega = friend /
@@ -9,7 +9,13 @@ kolega2 = friend2). Prints:
   2. boss fights per weapon: damage taken and fight time;
   3. where the damage comes from (classes below), per weapon / variant;
   4. damage per foe type, normalised by kills of that type (exposure), per weapon;
-  5. damage per room against the peak number of foes in the room (perf.ent), per weapon.
+  5. damage per room against the peak number of foes in the room (perf.ent), per weapon;
+  6. (0.97.56, D3 / HD-003) the calibration fields of newer runs, human and bot alike: damage by path (blow / shot / ground) and
+     by the foe's own state at the hit (riposte vs cut, slam vs contact), HP absorbed by the swing armour, dash charges left at
+     each hit, attack uptime, telegraphs in range / dodged / hit with the mean tell-to-hit time, and the tell-to-hit histogram;
+  7. fit table, one row per player (or bot persona) x weapon x biome x Pact: per run-biome means of damage and hits per combat
+     room, clear s per combat room, boss fight s, uptime and the dodged share of telegraphs in range; mean, SD, min-max, n.
+     Human runs and bot runs (--bot: tools/botbatch.js exports) go through the same function (biome_metrics).
 
 Damage classes (from the game code, 0.97.53; `hurtGround` = a guard can never meet it):
   blow   a directed blow from a foe or boss (hurtPlayer): a front guard meets it
@@ -89,6 +95,20 @@ def group(r):
     if v >= (0, 97, 48): return 'base-48'
     return 'base'
 
+def load_bot(files):
+    """tools/botbatch.js exports: one run log per bot run, tagged with its persona (and the logged run a biome run replays)"""
+    out = []
+    for f in files:
+        d = json.load(open(f))
+        for x in d.get('runs', []):
+            r = x.get('log')
+            if not r: continue
+            r['_who'] = 'bot:' + (x.get('persona') or {}).get('name', '?')
+            r['_biome'] = x.get('biome')   # biome mode: only that biome was played
+            r['_res'] = x.get('res')
+            out.append(r)
+    return out
+
 def load(files, since):
     seen = {}
     for f in files:
@@ -107,8 +127,15 @@ def main():
     since = (0, 97, 20)
     if '--since' in args:
         i = args.index('--since'); since = vkey(args[i + 1]); del args[i:i + 2]
+    bots = []
+    while '--bot' in args:
+        i = args.index('--bot'); bots.append(args[i + 1]); del args[i:i + 2]
+    pact = None
+    if '--pact' in args:
+        i = args.index('--pact'); pact = int(args[i + 1]); del args[i:i + 2]
     files = sorted(set(sum((glob.glob(a) for a in args), []))) or sorted(glob.glob('playtests/*.json'))
     runs = load(files, since)
+    bot_runs = load_bot(bots)
     print(f"{len(runs)} runs (log 2, from {'.'.join(map(str, since))}, no bot / Lab), files: {len(files)}")
 
     # 1. combat rooms
@@ -205,6 +232,79 @@ def main():
     print('\n5. Combat rooms by peak foes alive (perf.ent): damage per room (n rooms)')
     for w in sorted(P):
         print(f"   {w:6} " + '  '.join(f"{b:>4}: {sum(P[w][b]) / len(P[w][b]):5.1f} ({len(P[w][b])})" for b in ('<=8', '9-12', '13+') if P[w][b]))
+
+    calib(runs + bot_runs, pact)
+
+# --- 0.97.56: calibration fields (07g_calib.js) and the bot vs human fit -----------------------------
+BUCKETS = ['<0.3', '<0.5', '<0.8', '<1.2', '>=1.2']
+BIOMES = {0: 'crypt', 1: 'cinder', 2: 'vault', 3: 'court'}
+
+def biome_metrics(rooms):
+    """one run's rooms in one biome -> the fit metrics (the same code for a human and the bot)"""
+    cb = [x for x in rooms if x.get('kind') == 'combat' and x.get('clearT') is not None]
+    bs = [x for x in rooms if x.get('kind') == 'boss' and x.get('fight')]
+    m = lambda a: sum(a) / len(a) if a else None
+    up = [sum(x['up'][i] for x in cb if x.get('up')) for i in (0, 1)]
+    tgs = [a for x in cb + bs for a in (x.get('tg') or {}).values()]
+    inr, dod = sum(a[1] for a in tgs), sum(a[2] for a in tgs)
+    return {
+        'dmg': m([x.get('dmg', 0) for x in cb]), 'hits': m([sum(h[0] for h in (x.get('hits') or {}).values()) for x in cb]),
+        'clear': m([x['clearT'] for x in cb]),
+        'boss': m([sum(x['fight'].get('phases') or [0]) for x in bs if x.get('bossHpPct') == 0 and x['fight'].get('phases')]),   # intro end to kill
+        'up': up[0] / up[1] if up[1] else None, 'dodge': dod / inr if inr else None,
+    }
+
+def calib(runs, pact):
+    new = [r for r in runs if any('hx' in x or 'up' in x or 'tg' in x for x in r['rooms'])]
+    print(f"\n6. Calibration fields (runs that carry them: {len(new)}; human runs from 0.97.56 on)")
+    if new:
+        G = defaultdict(lambda: {'path': Counter(), 'state': Counter(), 'arm': 0, 'rooms': 0, 'dc': [0, 0, 0, 0], 'up': [0, 0], 'tg': defaultdict(lambda: [0] * 5), 'tth': [0] * 5})
+        for r in new:
+            g = G[(r['_who'], r['weapon'])]
+            for x in r['rooms']:
+                g['rooms'] += 1; g['arm'] += x.get('arm', 0)
+                for k, (n, d, a) in (x.get('hx') or {}).items():
+                    src, st, path = k.split('|')
+                    g['path'][path] += d
+                    if st: g['state'][src.partition(': ')[0] + ' ' + st] += d
+                for i, n in enumerate(x.get('dc') or []): g['dc'][i] += n
+                if x.get('up'): g['up'][0] += x['up'][0]; g['up'][1] += x['up'][1]
+                for k, a in (x.get('tg') or {}).items():
+                    for i in range(5): g['tg'][k][i] += a[i]
+                for i, n in enumerate(x.get('tth') or []): g['tth'][i] += n
+        for (who, w), g in sorted(G.items()):
+            t = sum(g['path'].values())
+            print(f"   {who} / {w}: {len(set(r['date'] for r in new if r['_who'] == who and r['weapon'] == w))} runs, {g['rooms']} rooms")
+            print(f"     damage by path: " + ', '.join(f"{p} {pct(g['path'][p], t)}" for p in ('blow', 'shot', 'ground')) + f" (of {t});  swing armour absorbed {g['arm']} HP ({g['arm'] / max(1, g['rooms']):.1f} per room)")
+            if g['state']:
+                print('     by the foe\'s state at the hit: ' + ', '.join(f"{k} {d}" for k, d in g['state'].most_common(10)))
+            hs = sum(g['dc'])
+            print(f"     dash charges left at a hit (0/1/2/3+): {g['dc']}" + (f" ({pct(g['dc'][0], hs)} with none)" if hs else '') + (f";  uptime {g['up'][0] / g['up'][1]:.2f} of {g['up'][1]:.0f} fight s" if g['up'][1] else ''))
+            tg = g['tg']; tot = [sum(a[i] for a in tg.values()) for i in range(5)]
+            if tot[0]:
+                print(f"     telegraphs {tot[0]}, in range {tot[1]}, dodged {tot[2]} ({pct(tot[2], tot[1])}), hit {tot[3]};  tell-to-hit: " + ', '.join(f"{b} {n}" for b, n in zip(BUCKETS, g['tth'])))
+                for k, a in sorted(tg.items(), key=lambda kv: -kv[1][3])[:8]:
+                    if a[3]: print(f"       {k:42} in range {a[1]:4}  hit {a[3]:3} ({pct(a[3], a[1])})  tell-to-hit {a[4] / a[3]:.2f} s")
+    # 7. fit table
+    rows = defaultdict(list)
+    for r in runs:
+        lv = (r.get('pact') or {}).get('lv', 0)
+        if pact is not None and lv != pact: continue
+        for b in sorted({x.get('b') for x in r['rooms'] if x.get('b') is not None}):
+            if r.get('_biome') and b != r['_biome'] - 1: continue
+            rs = [x for x in r['rooms'] if x.get('b') == b]
+            if not any(x.get('kind') == 'combat' for x in rs): continue
+            rows[(r['_who'], r['weapon'], b, lv)].append(biome_metrics(rs))
+    print(f"\n7. Fit table per biome (one value per run-biome; mean / SD / min-max over them)" + (f", Pact {pact}" if pact is not None else ''))
+    cols = [('dmg', 'dmg/room', 1), ('hits', 'hits/room', 2), ('clear', 'clear s', 1), ('boss', 'boss s', 0), ('up', 'uptime', 2), ('dodge', 'dodged', 2)]
+    for k in sorted(rows, key=lambda k: (k[1], k[2], k[3], not k[0].startswith('bot'), k[0])):
+        ms = rows[k]; cells = []
+        for c, _, d in cols:
+            v = [m[c] for m in ms if m[c] is not None]
+            if not v: cells.append(f"{c} -"); continue
+            mu = sum(v) / len(v); sd = (sum((x - mu) ** 2 for x in v) / (len(v) - 1)) ** 0.5 if len(v) > 1 else 0
+            cells.append(f"{c} {mu:.{d}f}±{sd:.{d}f} ({min(v):.{d}f}-{max(v):.{d}f})")
+        print(f"   {k[0]:14} {k[1]:6} {BIOMES.get(k[2], k[2]):6} P{k[3]} n {len(ms):3}  " + '  '.join(cells))
 
 if __name__ == '__main__':
     main()

@@ -41,7 +41,8 @@ function update(dt) {
     for (const e of G.enemies) { e.px = e.x; e.py = e.y; }
     updatePlayer(dt, inp); flushClears();
     if (G.state === 'play') {
-      for (const e of G.enemies) if (!e.dead) { G.hurtSrc = hurtSrcOf(e); updateEnemy(e, dt); }
+      for (const e of G.enemies) if (!e.dead) { G.hurtSrc = hurtSrcOf(e); Calib.foe = e; updateEnemy(e, dt); }
+      Calib.foe = null;   // 0.97.56: shots, marks and pools hurt without a foe (07g matches them by source name)
       flushClears();
       separateBodies();
       collideWorld(p, p.r);
@@ -63,6 +64,7 @@ function update(dt) {
     G.enemies.length = w;
     if (G.state === 'play') { updateSpawns(dt); updatePickups(dt); flushClears(); }
     if (G.state === 'play') updateRoom(dt);
+    if (G.state === 'play') Calib.tick(dt);   // 0.97.56: log only (07g)
     flushClears();
   } else if (G.state === 'dead' || G.state === 'complete') {
     G.time += dt; G.deathT += dt;

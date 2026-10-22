@@ -49,6 +49,7 @@ const RunLog = {
       r.bossHpPct = b && !b.dead ? Math.round(100 * b.hp / b.maxHp) : 0;
     }
     this.tidy(r, t0);
+    Calib.close(r);   // 0.97.56 (07g)
     this.room = null;
   },
   // 0.97.06: round the running sums and drop empty records, so the export stays readable
@@ -71,6 +72,7 @@ const RunLog = {
     this.room = { b: G.biome, ch: k === 'combat' ? G.chamber : 0, kind: k, reward: G.room.reward,
       t0: G.runTime, k0: G.kills, hpIn: p ? Math.round(p.hp) : 0, maxHp: p ? p.maxHp : 0, dmg: 0, hits: {} };
     this.cur.rooms.push(this.room);
+    Calib.reset();
     this.perfReset();
     this.checkpoint();
   },

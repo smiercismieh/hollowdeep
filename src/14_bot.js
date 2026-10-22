@@ -7,6 +7,27 @@ const Bot = {
   src: { mx: 0, my: 0, aimX: 640, aimY: 360, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 },
   strafe: 1, strafeT: 0, rng: new RNG(99),
   reaction: 0.25,   // seconds before the bot reacts to a threat (a human-ish delay)
+  // 0.97.56 (D3, HD-011): skill persona. The default ('expert') is today's bot to the bit: `sees` returns at once and the
+  // uptime gate is off, so no draw from Bot.rng or G.rng is added (the Pact 0 replay plays with it).
+  persona: null, missRng: null, seenMap: new WeakMap(),
+  setPersona(o) {
+    const P = this.persona = Object.assign({}, BOT_PERSONAS.expert, o || {});
+    this.reaction = P.reaction;
+    this.missRng = P.miss > 0 ? new RNG(P.seed) : null;   // its own stream: never G.rng, never Bot.rng
+    this.seenMap = new WeakMap();
+    return P;
+  },
+  // Miss a telegraph: one roll per attack instance (object o + its state), made the first time the bot would act on it.
+  // `_w` / `_a` suffixes are folded, so a wind-up and its active part are one telegraph; the same state starting again
+  // (its clock ran back) is a new one.
+  sees(o) {
+    const P = this.persona; if (!P || !(P.miss > 0)) return true;
+    const raw = o.state, st = typeof raw === 'string' ? raw.replace(/_[wa]$/, '') : '', t = typeof o.t === 'number' ? o.t : 0;
+    let r = this.seenMap.get(o);
+    if (!r || r.st !== st || (r.raw === raw && t < r.t)) { r = { st, raw, t, missed: this.missRng.f() < P.miss }; this.seenMap.set(o, r); }
+    r.raw = raw; r.t = t;
+    return !r.missed;
+  },
   nav: { arena: null, cell: 20, cols: 0, rows: 0, free: null, goal: -1, field: null },
   // Coarse grid + BFS distance field so the bot can walk around obstacles to doors/pickups.
   navDir(tx, ty) {
@@ -62,6 +83,7 @@ const Bot = {
     const s = this.src, p = G.player;
     s.mx = 0; s.my = 0; s.lmb = false;
     if (!p || p.dead) return s;
+    const see = o => this.sees(o);
     this.strafeT -= dt;
     if (this.strafeT <= 0) { this.strafe *= -1; this.strafeT = this.rng.range(0.8, 2.0); }
     let mx = 0, my = 0;
@@ -157,35 +179,35 @@ const Bot = {
       const along = (rx * pr.vx + ry * pr.vy) / sp;
       if (along < 0 || along > sp * 0.3 || pr.age < this.reaction - 0.15) continue; // aim line gives a head start
       const cross = (rx * pr.vy - ry * pr.vx) / sp;
-      if (Math.abs(cross) < p.r + pr.hitR + 10) { th = perpAway(Math.atan2(pr.vy, pr.vx), pr.x, pr.y); wantDash = true; }
+      if (Math.abs(cross) < p.r + pr.hitR + 10 && see(pr)) { th = perpAway(Math.atan2(pr.vy, pr.vx), pr.x, pr.y); wantDash = true; }
     }
     for (const e of G.enemies) {
       const c = e.def.cfg, d = dist(p.x, p.y, e.x, e.y);
-      if ((e.type === 'husk' || e.type === 'thrall') && e.state === 'windup' && e.t >= Math.min(this.reaction, c.windup - 0.02) && d < c.lungeDist + 60) { th = perpAway(e.dir, e.x, e.y); wantDash = true; }
-      if (e.type === 'bulwark' && e.state === 'windup' && e.t >= Math.min(this.reaction, c.windup - 0.05) && d < c.bashDist + e.r + 50) { th = perpAway(e.dir, e.x, e.y); wantDash = e.t > c.windup - 0.25; }
-      if (e.type === 'swarmer' && e.state === 'crouch' && e.t >= Math.min(this.reaction, c.crouch - 0.02) && d < c.pounceDist + 40) { th = perpAway(e.dir, e.x, e.y); wantDash = true; }
-      if (e.type === 'stalker' && e.state === 'reveal' && e.t >= Math.min(this.reaction, c.revealTime - 0.02) && d < c.pounceDist + 40) { th = perpAway(e.dir, e.x, e.y); wantDash = e.t > c.revealTime - 0.22; }
-      if (e.type === 'sporecap' && e.state === 'swell' && e.t >= this.reaction && d < c.cloudRadius + 30) { th = { x: (p.x - e.x) / (d || 1), y: (p.y - e.y) / (d || 1) }; wantDash = e.t > c.swell - 0.25; }
+      if ((e.type === 'husk' || e.type === 'thrall') && e.state === 'windup' && e.t >= Math.min(this.reaction, c.windup - 0.02) && d < c.lungeDist + 60 && see(e)) { th = perpAway(e.dir, e.x, e.y); wantDash = true; }
+      if (e.type === 'bulwark' && e.state === 'windup' && e.t >= Math.min(this.reaction, c.windup - 0.05) && d < c.bashDist + e.r + 50 && see(e)) { th = perpAway(e.dir, e.x, e.y); wantDash = e.t > c.windup - 0.25; }
+      if (e.type === 'swarmer' && e.state === 'crouch' && e.t >= Math.min(this.reaction, c.crouch - 0.02) && d < c.pounceDist + 40 && see(e)) { th = perpAway(e.dir, e.x, e.y); wantDash = true; }
+      if (e.type === 'stalker' && e.state === 'reveal' && e.t >= Math.min(this.reaction, c.revealTime - 0.02) && d < c.pounceDist + 40 && see(e)) { th = perpAway(e.dir, e.x, e.y); wantDash = e.t > c.revealTime - 0.22; }
+      if (e.type === 'sporecap' && e.state === 'swell' && e.t >= this.reaction && d < c.cloudRadius + 30 && see(e)) { th = { x: (p.x - e.x) / (d || 1), y: (p.y - e.y) / (d || 1) }; wantDash = e.t > c.swell - 0.25; }
       if (e.type === 'lasher' && e.state === 'aim' && e.t >= Math.max(this.reaction, c.aimTime - c.aimLockTime) && d < c.range + 20) {
         const rx = p.x - e.x, ry = p.y - e.y, perp = Math.abs(-rx * Math.sin(e.aimDir) + ry * Math.cos(e.aimDir));
-        if (perp < c.vineWidth + p.r + 26) { th = perpAway(e.aimDir, e.x, e.y); wantDash = e.t > c.aimTime - 0.15; }
+        if (perp < c.vineWidth + p.r + 26 && see(e)) { th = perpAway(e.aimDir, e.x, e.y); wantDash = e.t > c.aimTime - 0.15; }
       }
-      if (e.type === 'lasher' && e.state === 'bite_w' && e.t >= this.reaction) { th = { x: (p.x - e.x) / (d || 1), y: (p.y - e.y) / (d || 1) }; }
+      if (e.type === 'lasher' && e.state === 'bite_w' && e.t >= this.reaction && see(e)) { th = { x: (p.x - e.x) / (d || 1), y: (p.y - e.y) / (d || 1) }; }
       // 0.97: the Gloaming Court
       if ((e.type === 'oathknight' || e.type === 'champion') && e.state === 'cut_w' && e.t >= Math.min(this.reaction, 0.2)) {
         const cut = c.cuts[e.cut] || c.cuts[0], over = e.type === 'champion' && e.cut === c.cuts.length - 1;
         if (over) { const rx = p.x - e.x, ry = p.y - e.y, along = rx * Math.cos(e.dir) + ry * Math.sin(e.dir), perp = Math.abs(-rx * Math.sin(e.dir) + ry * Math.cos(e.dir));
-          if (along > -20 && along < e.r + c.overhead.waveLen && (perp < c.overhead.radius + 30)) { th = perpAway(e.dir, e.x, e.y); wantDash = e.t > cut.windup - 0.22; } }
-        else if (d < e.r + c.reach + 34) { th = { x: (p.x - e.x) / (d || 1), y: (p.y - e.y) / (d || 1) }; wantDash = e.t > cut.windup - 0.18; }
+          if (along > -20 && along < e.r + c.overhead.waveLen && (perp < c.overhead.radius + 30) && see(e)) { th = perpAway(e.dir, e.x, e.y); wantDash = e.t > cut.windup - 0.22; } }
+        else if (d < e.r + c.reach + 34 && see(e)) { th = { x: (p.x - e.x) / (d || 1), y: (p.y - e.y) / (d || 1) }; wantDash = e.t > cut.windup - 0.18; }
       }
-      if ((e.type === 'oathknight' || e.type === 'champion') && e.state === 'riposte_w' && e.t >= Math.min(this.reaction, c.riposteWindup - 0.15)) { th = perpAway(e.dir, e.x, e.y); wantDash = e.t > c.riposteWindup - 0.15; }
-      if (e.type === 'champion' && e.state === 'lunge_w' && e.t >= c.lunge.windup - c.lunge.lockTime) { th = perpAway(e.dir, e.x, e.y); wantDash = e.t > c.lunge.windup - 0.15; }
+      if ((e.type === 'oathknight' || e.type === 'champion') && e.state === 'riposte_w' && e.t >= Math.min(this.reaction, c.riposteWindup - 0.15) && see(e)) { th = perpAway(e.dir, e.x, e.y); wantDash = e.t > c.riposteWindup - 0.15; }
+      if (e.type === 'champion' && e.state === 'lunge_w' && e.t >= c.lunge.windup - c.lunge.lockTime && see(e)) { th = perpAway(e.dir, e.x, e.y); wantDash = e.t > c.lunge.windup - 0.15; }
       if (e.type === 'lancer' && e.state === 'aim' && e.t >= Math.max(this.reaction, c.aimTime - c.aimLockTime)) {
         const rx = p.x - e.x, ry = p.y - e.y, along = rx * Math.cos(e.dir) + ry * Math.sin(e.dir), perp = Math.abs(-rx * Math.sin(e.dir) + ry * Math.cos(e.dir));
-        if (along > -20 && along < (e.thrustMax || c.thrustDist) + 30 && perp < e.r + c.width / 2 + p.r + 24) { th = perpAway(e.dir, e.x, e.y); wantDash = e.t > c.aimTime - 0.15; }
+        if (along > -20 && along < (e.thrustMax || c.thrustDist) + 30 && perp < e.r + c.width / 2 + p.r + 24 && see(e)) { th = perpAway(e.dir, e.x, e.y); wantDash = e.t > c.aimTime - 0.15; }
       }
-      if (e.type === 'lancer' && e.state === 'sweep_w' && e.t >= this.reaction && d < c.sweepRadius + 30) { th = { x: (p.x - e.x) / (d || 1), y: (p.y - e.y) / (d || 1) }; wantDash = e.t > c.sweepWindup - 0.2; }
-      if ((e.type === 'brute' || e.type === 'elite') && e.state === 'windup' && e.t >= this.reaction && d < c.slamRadius + 40) {
+      if (e.type === 'lancer' && e.state === 'sweep_w' && e.t >= this.reaction && d < c.sweepRadius + 30 && see(e)) { th = { x: (p.x - e.x) / (d || 1), y: (p.y - e.y) / (d || 1) }; wantDash = e.t > c.sweepWindup - 0.2; }
+      if ((e.type === 'brute' || e.type === 'elite') && e.state === 'windup' && e.t >= this.reaction && d < c.slamRadius + 40 && see(e)) {
         th = { x: (p.x - e.x) / (d || 1), y: (p.y - e.y) / (d || 1) }; wantDash = e.t > c.windup - 0.3;
       }
     }
@@ -195,32 +217,32 @@ const Bot = {
       if ((boss.state === 'beams_w' && boss.t >= this.reaction) || boss.state === 'beams_a') {
         for (const a of boss.beams) {   // a beam sweeping towards you: step to its trailing side or dash through
           const rx = p.x - boss.x, ry = p.y - boss.y, along = rx * Math.cos(a) + ry * Math.sin(a), perp = -rx * Math.sin(a) + ry * Math.cos(a);
-          if (along > 0 && Math.abs(perp) < K.beams.width + 46) {
+          if (along > 0 && Math.abs(perp) < K.beams.width + 46 && see(boss)) {
             const side = boss.state === 'beams_a' ? -boss.spinDir : (perp >= 0 ? 1 : -1);
             th = { x: -Math.sin(a) * side, y: Math.cos(a) * side }; wantDash = Math.abs(perp) < K.beams.width + 14;
           }
         }
       }
-      if (boss.state === 'vent_w' && boss.t >= this.reaction && d < K.vent.radius + 30) { th = away; wantDash = boss.t > bossT(boss, K.vent.windup) - 0.25; }
-      if (boss.state === 'overheat_w' && boss.t >= this.reaction * 0.5 && d < K.overheat.radius + 30) { th = away; wantDash = boss.t > K.overheat.windup - 0.25; }
+      if (boss.state === 'vent_w' && boss.t >= this.reaction && d < K.vent.radius + 30 && see(boss)) { th = away; wantDash = boss.t > bossT(boss, K.vent.windup) - 0.25; }
+      if (boss.state === 'overheat_w' && boss.t >= this.reaction * 0.5 && d < K.overheat.radius + 30 && see(boss)) { th = away; wantDash = boss.t > K.overheat.windup - 0.25; }
       const pa = Math.atan2(p.y - boss.y, p.x - boss.x), tan = sgn => ({ x: -Math.sin(pa) * sgn, y: Math.cos(pa) * sgn });
       if (boss.state === 'breath_w' && boss.t >= this.reaction) {   // outrun the sweep to its far end
         const sw = K.breath.sweepDeg * Math.PI / 180, mid = boss.bA0 + boss.bDir * sw / 2;
-        if (d < K.breath.range + 30 && Math.abs(angDiff(mid, pa)) < sw / 2 + 0.4) th = tan(boss.bDir);
+        if (d < K.breath.range + 30 && Math.abs(angDiff(mid, pa)) < sw / 2 + 0.4 && see(boss)) th = tan(boss.bDir);
       }
-      if (boss.state === 'breath' && kilnInBreath(boss, boss.bA + boss.bDir * 0.3, p.x, p.y, p.r + 24)) { th = tan(-boss.bDir); wantDash = kilnInBreath(boss, boss.bA + boss.bDir * 0.12, p.x, p.y, p.r + 8); }   // through it, into the swept part
-      if (boss.state === 'exhaust_w' && boss.t >= this.reaction && d < K.exhaust.range + 34 && kilnBehind(boss, p.x, p.y, K.exhaust.arcDeg + 30)) { th = tan(angDiff(boss.face, pa) > 0 ? 1 : -1); wantDash = boss.t > bossT(boss, K.exhaust.windup) - 0.25; }
+      if (boss.state === 'breath' && kilnInBreath(boss, boss.bA + boss.bDir * 0.3, p.x, p.y, p.r + 24) && see(boss)) { th = tan(-boss.bDir); wantDash = kilnInBreath(boss, boss.bA + boss.bDir * 0.12, p.x, p.y, p.r + 8); }   // through it, into the swept part
+      if (boss.state === 'exhaust_w' && boss.t >= this.reaction && d < K.exhaust.range + 34 && kilnBehind(boss, p.x, p.y, K.exhaust.arcDeg + 30) && see(boss)) { th = tan(angDiff(boss.face, pa) > 0 ? 1 : -1); wantDash = boss.t > bossT(boss, K.exhaust.windup) - 0.25; }
       if (boss.state === 'slam_w' && boss.t >= this.reaction) {
         const S = K.slam, ix = boss.x + Math.cos(boss.face) * S.reach, iy = boss.y + Math.sin(boss.face) * S.reach, di = dist(p.x, p.y, ix, iy) || 1;
-        if (di < S.radius + 30) { th = { x: (p.x - ix) / di, y: (p.y - iy) / di }; wantDash = boss.t > bossT(boss, S.windup) - 0.25; }
-        else if (Math.abs(angDiff(boss.face, Math.atan2(p.y - iy, p.x - ix))) < (S.fissures / 2) * S.spreadDeg * Math.PI / 180 + 0.25) th = perpAway(boss.face, ix, iy);
+        if (di < S.radius + 30 && see(boss)) { th = { x: (p.x - ix) / di, y: (p.y - iy) / di }; wantDash = boss.t > bossT(boss, S.windup) - 0.25; }
+        else if (Math.abs(angDiff(boss.face, Math.atan2(p.y - iy, p.x - ix))) < (S.fissures / 2) * S.spreadDeg * Math.PI / 180 + 0.25 && see(boss)) th = perpAway(boss.face, ix, iy);
       }
-      if (boss.fis && boss.fis.t < K.slam.delay + K.slam.active) for (const ln of boss.fis.lines) if (kilnInFissure(boss.fis, ln, p.x, p.y, p.r + 18)) { th = perpAway(ln.a, boss.fis.x, boss.fis.y); wantDash = boss.fis.t > K.slam.delay - 0.25 && kilnInFissure(boss.fis, ln, p.x, p.y, p.r + 4); }
+      if (boss.fis && boss.fis.t < K.slam.delay + K.slam.active) for (const ln of boss.fis.lines) if (kilnInFissure(boss.fis, ln, p.x, p.y, p.r + 18) && see(boss.fis)) { th = perpAway(ln.a, boss.fis.x, boss.fis.y); wantDash = boss.fis.t > K.slam.delay - 0.25 && kilnInFissure(boss.fis, ln, p.x, p.y, p.r + 4); }
       if (boss.melt) {   // stay inside the crust, a step ahead of the next one
         const M = K.meltdown, nf = boss.melt.t >= M.stepEvery - M.warn ? Math.min(M.maxFrac, boss.melt.frac + M.stepFrac) : boss.melt.frac;
-        if (kilnInLava(boss, p.x, p.y, -30, nf)) { const cx = 640 - p.x, cy = 360 - p.y, cl = Math.hypot(cx, cy) || 1; th = { x: cx / cl, y: cy / cl }; wantDash = kilnInLava(boss, p.x, p.y, 0); }
+        if (kilnInLava(boss, p.x, p.y, -30, nf) && see(boss.melt)) { const cx = 640 - p.x, cy = 360 - p.y, cl = Math.hypot(cx, cy) || 1; th = { x: cx / cl, y: cy / cl }; wantDash = kilnInLava(boss, p.x, p.y, 0); }
       }
-      for (const z of G.zones) if (z.t >= this.reaction && inZone(z, p.x, p.y, 30)) {   // leave the wedge sideways
+      for (const z of G.zones) if (z.t >= this.reaction && inZone(z, p.x, p.y, 30) && see(z)) {   // leave the wedge sideways
         const ang = Math.atan2(p.y - z.y, p.x - z.x), side = angDiff(z.a, ang) >= 0 ? 1 : -1;
         th = { x: -Math.sin(ang) * side, y: Math.cos(ang) * side }; wantDash = z.t > z.delay - 0.3;
       }
@@ -228,27 +250,27 @@ const Bot = {
     if (boss && boss.type === 'thorn') {
       const T = CONFIG.thorn, d = dist(p.x, p.y, boss.x, boss.y) || 1, away = { x: (p.x - boss.x) / d, y: (p.y - boss.y) / d };
       if (boss.state === 'roots_w' && boss.t >= this.reaction) {
-        for (const ln of boss.lines) if (inRootLine(boss, ln, p.x, p.y, p.r + 18)) { th = perpAway(ln.a, boss.x, boss.y); wantDash = boss.t > bossT(boss, T.roots.windup) - 0.22; }
+        for (const ln of boss.lines) if (inRootLine(boss, ln, p.x, p.y, p.r + 18) && see(boss)) { th = perpAway(ln.a, boss.x, boss.y); wantDash = boss.t > bossT(boss, T.roots.windup) - 0.22; }
       }
-      if (boss.state === 'ring_w' && boss.t >= this.reaction && d < T.ring.radius + 30) { th = away; wantDash = boss.t > bossT(boss, T.ring.windup) - 0.25; }
-      if (boss.state === 'lash_w' && boss.t >= this.reaction && inLash(boss, p.x, p.y, p.r + 26)) { th = away; wantDash = boss.t > bossT(boss, T.lash.windup) - 0.22; }
+      if (boss.state === 'ring_w' && boss.t >= this.reaction && d < T.ring.radius + 30 && see(boss)) { th = away; wantDash = boss.t > bossT(boss, T.ring.windup) - 0.25; }
+      if (boss.state === 'lash_w' && boss.t >= this.reaction && inLash(boss, p.x, p.y, p.r + 26) && see(boss)) { th = away; wantDash = boss.t > bossT(boss, T.lash.windup) - 0.22; }
       for (const a of G.enemies) if (a.type === 'thornroot' && a.reply && a.reply.lines) {   // the root you cut answers
         const R = a.def.cfg.reply, rt = a.reply.t - R.delay, W = bossT(boss, R.windup);
         if (rt < this.reaction - R.delay || rt > W + R.active) continue;
-        for (const ln of a.reply.lines) if (inLane(a.x, a.y, ln.a, a.r * 0.6, ln.len, T.roots.width, p.x, p.y, p.r + 18)) { th = perpAway(ln.a, a.x, a.y); wantDash = rt > W - 0.22; }
+        for (const ln of a.reply.lines) if (inLane(a.x, a.y, ln.a, a.r * 0.6, ln.len, T.roots.width, p.x, p.y, p.r + 18) && see(a.reply)) { th = perpAway(ln.a, a.x, a.y); wantDash = rt > W - 0.22; }
       }
     }
     if (boss && boss.type === 'warden') {
       const B = CONFIG.boss, d = dist(p.x, p.y, boss.x, boss.y) || 1, away = { x: (p.x - boss.x) / d, y: (p.y - boss.y) / d };
-      if (boss.state === 'sweep_w' && boss.t >= this.reaction && d < B.sweep.range + 40) { th = away; wantDash = boss.t > bossT(boss, B.sweep.windup) * (boss.backswing ? 0.6 : 1) - 0.25; }
-      if (boss.state === 'stomp_w' && boss.t >= this.reaction && d < boss.r + B.stomp.radiusPad + 20) { th = away; wantDash = boss.t > bossT(boss, B.stomp.windup) - 0.2; }
-      if (boss.state === 'charge_w' && boss.t >= bossT(boss, B.charge.windup) - B.charge.lockTime) {
+      if (boss.state === 'sweep_w' && boss.t >= this.reaction && d < B.sweep.range + 40 && see(boss)) { th = away; wantDash = boss.t > bossT(boss, B.sweep.windup) * (boss.backswing ? 0.6 : 1) - 0.25; }
+      if (boss.state === 'stomp_w' && boss.t >= this.reaction && d < boss.r + B.stomp.radiusPad + 20 && see(boss)) { th = away; wantDash = boss.t > bossT(boss, B.stomp.windup) - 0.2; }
+      if (boss.state === 'charge_w' && boss.t >= bossT(boss, B.charge.windup) - B.charge.lockTime && see(boss)) {
         const nx = -Math.sin(boss.dir), ny = Math.cos(boss.dir), side = ((p.x - boss.x) * nx + (p.y - boss.y) * ny) >= 0 ? 1 : -1;
         th = { x: nx * side, y: ny * side }; wantDash = boss.t > bossT(boss, B.charge.windup) - 0.15;
       }
       if (boss.state === 'leap_air' && boss.t >= this.reaction) {
         const dl = dist(p.x, p.y, boss.tx, boss.ty) || 1;
-        if (dl < B.leap.radius + 30) { th = { x: (p.x - boss.tx) / dl, y: (p.y - boss.ty) / dl }; wantDash = boss.t > bossT(boss, B.leap.air) - 0.3; }
+        if (dl < B.leap.radius + 30 && see(boss)) { th = { x: (p.x - boss.tx) / dl, y: (p.y - boss.ty) / dl }; wantDash = boss.t > bossT(boss, B.leap.air) - 0.3; }
       }
     }
     if (boss && boss.type === 'king') {   // 0.97.01
@@ -256,13 +278,13 @@ const Bot = {
       if (boss.state === 'combo_w' && boss.t >= Math.min(this.reaction, 0.15)) {
         const C = K.combo, W = bossT(boss, C.windups[boss.cut % C.windups.length]), over = boss.cut === boss.cuts - 1 && boss.phase >= C.finisher.fromPhase;
         if (over) { const rx = p.x - boss.x, ry = p.y - boss.y, along = rx * Math.cos(boss.dir) + ry * Math.sin(boss.dir), perp = Math.abs(-rx * Math.sin(boss.dir) + ry * Math.cos(boss.dir));
-          if (along > -20 && along < boss.r + C.finisher.waveLen && perp < C.finisher.radius + 30) { th = perpAway(boss.dir, boss.x, boss.y); wantDash = boss.t > W - 0.22; } }
-        else if (d < boss.r + C.reach + 36) { th = away; wantDash = boss.t > W - 0.18; }
+          if (along > -20 && along < boss.r + C.finisher.waveLen && perp < C.finisher.radius + 30 && see(boss)) { th = perpAway(boss.dir, boss.x, boss.y); wantDash = boss.t > W - 0.22; } }
+        else if (d < boss.r + C.reach + 36 && see(boss)) { th = away; wantDash = boss.t > W - 0.18; }
       }
-      if (boss.state === 'riposte_w' && boss.t >= bossT(boss, K.guard.riposteWindup) - 0.16) { th = perpAway(boss.dir, boss.x, boss.y); wantDash = true; }
-      if (boss.state === 'lunge_w' && boss.t >= bossT(boss, K.lunge.windup) - K.lunge.lockTime) { th = perpAway(boss.dir, boss.x, boss.y); wantDash = boss.t > bossT(boss, K.lunge.windup) - 0.15; }
-      if (boss.state === 'spin_w' && d < K.lunge.spinRadius + 30) { th = away; wantDash = boss.t > bossT(boss, K.lunge.spinWindup) - 0.2; }
-      if (boss.state === 'rend_w' && boss.t >= this.reaction * 0.6 && inRend(boss, p.x, p.y, p.r + 16)) {
+      if (boss.state === 'riposte_w' && boss.t >= bossT(boss, K.guard.riposteWindup) - 0.16 && see(boss)) { th = perpAway(boss.dir, boss.x, boss.y); wantDash = true; }
+      if (boss.state === 'lunge_w' && boss.t >= bossT(boss, K.lunge.windup) - K.lunge.lockTime && see(boss)) { th = perpAway(boss.dir, boss.x, boss.y); wantDash = boss.t > bossT(boss, K.lunge.windup) - 0.15; }
+      if (boss.state === 'spin_w' && d < K.lunge.spinRadius + 30 && see(boss)) { th = away; wantDash = boss.t > bossT(boss, K.lunge.spinWindup) - 0.2; }
+      if (boss.state === 'rend_w' && boss.t >= this.reaction * 0.6 && inRend(boss, p.x, p.y, p.r + 16) && see(boss)) {
         const rx = p.x - boss.rendX, ry = p.y - boss.rendY, l = Math.hypot(rx, ry) || 1;   // off the X: away from its centre, between the arms
         const a = boss.rendA + Math.PI / 4 + Math.round((Math.atan2(ry, rx) - boss.rendA - Math.PI / 4) / (Math.PI / 2)) * Math.PI / 2;
         th = { x: Math.cos(a), y: Math.sin(a) }; wantDash = boss.t > bossT(boss, K.rend.windup) - 0.25;
@@ -270,7 +292,7 @@ const Bot = {
       if (boss.state === 'guard' && d < 200) { s.lmb = false; th = th || { x: -Math.sin(Math.atan2(p.y - boss.y, p.x - boss.x)) * this.strafe, y: Math.cos(Math.atan2(p.y - boss.y, p.x - boss.x)) * this.strafe }; }
     }
     for (const h of G.hazards) {
-      if (!h.done && h.t >= this.reaction && dist(p.x, p.y, h.x, h.y) < h.r + 16) {
+      if (!h.done && h.t >= this.reaction && dist(p.x, p.y, h.x, h.y) < h.r + 16 && see(h)) {
         const d = dist(p.x, p.y, h.x, h.y) || 1; th = { x: (p.x - h.x) / d, y: (p.y - h.y) / d }; wantDash = h.t > h.delay - 0.3;
       }
     }
@@ -281,22 +303,32 @@ const Bot = {
     for (const r of G.rings) {
       const gap = dist(p.x, p.y, r.x, r.y) - r.r;
       if (r.kind === 'pollen') {   // 0.97.04: it fills the hall; dash into it at the last moment
-        if (gap > 0 && gap < 70 && !r.hit) { const l = dist(p.x, p.y, r.x, r.y) || 1; th = { x: (r.x - p.x) / l, y: (r.y - p.y) / l }; wantDash = gap < 38; }
+        if (gap > 0 && gap < 70 && !r.hit && see(r)) { const l = dist(p.x, p.y, r.x, r.y) || 1; th = { x: (r.x - p.x) / l, y: (r.y - p.y) / l }; wantDash = gap < 38; }
         continue;
       }
-      if (gap > 0 && gap < 40 && !r.hit) { th = th || { x: mx, y: my }; wantDash = true; }
+      if (gap > 0 && gap < 40 && !r.hit && see(r)) { th = th || { x: mx, y: my }; wantDash = true; }
     }
     if (th) { mx = th.x; my = th.y; if (wantDash && p.dashCharges > 0 && !p.dash) s.dashAt = G.clock; }
     const l = Math.hypot(mx, my);
     if (l > 1e-6) { s.mx = mx / l; s.my = my / l; }
     // 0.97.38: weapon variants (10b). The bot cannot time a parry, so Riposte never presses RMB (it plays the plain
     // combo); Volley calls its arrows back once enough are planted.
+    // 0.97.56: damage uptime below 1: attack only in the first `uptime` part of each `upPeriod` (by run time, no RNG)
+    const P = this.persona;
+    if (P && P.uptime < 1 && (G.runTime % P.upPeriod) >= P.uptime * P.upPeriod) { s.lmb = false; s.specialAt = -1e9; }
     if (G.variant === 'bastion') s.specialAt = -1e9;
     else if (G.variant === 'volley') s.specialAt = G.planted && G.planted.length >= this.volleyRecall && p.specialCd <= 0 ? G.clock : -1e9;
     return s;
   },
 };
 
+
+// 0.97.56 (D3): skill personas. miss = chance to miss a telegraph (per attack instance), reaction = s before reacting,
+// uptime = share of each upPeriod spent attacking, seed = the miss stream. Bot tooling, not gameplay: kept here, not in CONFIG.
+const BOT_PERSONAS = {
+  expert: { name: 'expert', miss: 0, reaction: 0.25, uptime: 1, upPeriod: 2, seed: 7 },   // today's bot
+};
+Bot.setPersona();
 
 // Boon pick for the autopilot: the first card, unless it would replace a slot boon and another card does not
 // (0.97.08: otherwise the bot keeps swapping its Attack / Special / Dash boons).

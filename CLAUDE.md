@@ -38,6 +38,7 @@ tools/logsum.py also reads Lab exports (hollowdeep-lab-*.json): bench sessions a
 tools/meleesum.py melee analysis of the exported logs per weapon (room / boss damage, damage classes a guard can or cannot meet; decision 011)
 tools/offersim.js offer simulation with the real offer code + a pick model fitted to the logs (node tools/offersim.js 900 '[{"name":"now"}]');
                 a variant's "sim" block adds a harness-only Passive / combo capacity rule; a second variant prints a paired table (R-001-D2)
+tools/botbatch.js bot batch runs (0.97.56, D3): persona x weapon x Pact ranks x seeds, or one biome from a logged run (--stage-from maciej); fresh page per run, --check, --out (meleesum.py --bot)
 tests/regression.js   headless regression suite (--balance adds bot balance table)
 dist/           build output, never edit by hand: hollowdeep.html = latest build (what Maciej
                 plays), hollowdeep-wiki.html = the Codex for that build (not archived),
@@ -159,6 +160,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Never put a `//` comment in the middle of a CONFIG line: everything after it is silently dropped
   (0.81: it disabled the Stalker's pounce). Comments go at the end of the line.
 - Anything that can hurt the player carries a `src` (or runs with `G.hurtSrc` set); otherwise the run log shows `?`.
+- Calibration log (0.97.56, `07g_calib.js`, decision 012): log only, its state lives in WeakMaps (never on G or foes: the resume check and the Pact 0 replay). A new foe attack with a wind-up gets a `CALIB_REACH` line (else it counts as aimed, always in range); a new bot dodge rule ends with `see(o)` (D3 personas).
 - Side view only (0.97.07, Maciej): the top view, its art and the view setting are gone from the game and the Codex.
   Draw new things from the side only; there is no `profileOn()` any more. A new ground telegraph or blast should also call
   `depthCircle` / `depthRim` / `depthBurst` (16l_art_profile_big.js) after the flat circle, or it reads as a sticker on the floor.

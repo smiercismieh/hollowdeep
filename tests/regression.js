@@ -1946,6 +1946,55 @@ const check = (name, ok, info) => {
       { ...lab, plain, lerr: lerr.slice(0, 2) });
   }
 
+  // --- 0.97.56 (D3, HD-011 / HD-003): bot personas, the calibration log (07g), the batch runner -----------------
+  {
+    const d3 = await page.evaluate(() => {
+      const G = HD.G, B = HD.Bot; HD.setManual(true);
+      // the default persona never draws; a persona's miss rolls come from its own stream (not G.rng, not Bot.rng)
+      const def = HD.setPersona(); const g0 = G.rng && G.rng.s, b0 = B.rng.s;
+      const fake = { state: 'windup', t: 0.3 }; let seenDef = true; for (let i = 0; i < 50; i++) seenDef = seenDef && B.sees({ state: 'windup', t: i });
+      const noDraw = seenDef && B.missRng === null && B.rng.s === b0 && (!G.rng || G.rng.s === g0) && def.name === 'expert' && def.miss === 0 && def.uptime === 1;
+      HD.setPersona({ name: 'm50', miss: 0.5, seed: 3 }); const m0 = B.missRng.s;
+      let missed = 0; const objs = Array.from({ length: 200 }, (_, i) => ({ state: 'windup', t: 0.1 }));
+      for (const o of objs) missed += !B.sees(o);
+      const again = objs.every(o => B.sees(o) === B.sees(o));   // one roll per telegraph: asking again gives the same answer
+      fake.state = 'windup_a'; const fold = B.sees(fake) === B.sees(Object.assign(fake, { state: 'windup_w' }));   // wind-up and its active part: one telegraph
+      const ownStream = B.missRng.s !== m0 && B.rng.s === b0 && (!G.rng || G.rng.s === g0);
+      // a short mortal Blade run with a clumsy persona: the log fields add up
+      HD.Save.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1; HD.clearPact();
+      HD.setPersona({ name: 'clumsy', miss: 0.3, uptime: 0.6, seed: 5 }); HD.setWeapon('blade'); HD.newRun(321); G.state = 'play'; HD.setGod(false); HD.setBot(true);
+      let off = 0, offLmb = 0;
+      for (let i = 0; i < 60 * 240 && G.state !== 'dead' && G.state !== 'complete'; i++) {
+        HD.step(1);
+        if (G.state === 'play' && (G.runTime % 2) >= 1.25) { off++; if (B.src.lmb) offLmb++; }
+      }
+      HD.RunLog.closeRoom && HD.RunLog.cur && HD.RunLog.closeRoom();
+      const rooms = (HD.RunLog.cur || HD.RunLog.load().slice(-1)[0]).rooms.filter(r => r.dur !== undefined);
+      const bad = []; let hits = 0, arm = 0, tgHits = 0, tth = 0, up = 0, tgn = 0;
+      for (const r of rooms) {
+        const hx = Object.values(r.hx || {}), h = Object.values(r.hits || {}).reduce((s, x) => s + x[0], 0);
+        hits += h; arm += r.arm || 0;
+        if (hx.reduce((s, x) => s + x[1], 0) !== r.dmg) bad.push('hx dmg ' + r.dmg);
+        if (hx.reduce((s, x) => s + x[0], 0) !== h || (r.dc || [0, 0, 0, 0]).reduce((s, x) => s + x, 0) !== h) bad.push('hit counts');
+        if ((r.arm || 0) !== hx.reduce((s, x) => s + x[2], 0)) bad.push('armour');
+        if (r.up) { up++; if (!(r.up[0] <= r.up[1])) bad.push('uptime'); }
+        for (const a of Object.values(r.tg || {})) { tgn += a[0]; tgHits += a[3]; if (a[1] < a[2] + a[3] || a[0] < a[1]) bad.push('tg'); }
+        tth += (r.tth || []).reduce((s, x) => s + x, 0);
+      }
+      const out = { noDraw, missed, again, fold, ownStream, rooms: rooms.length, hits, arm, tgn, tgHits, tth, up, off, offLmb, bad: bad.slice(0, 4), state: G.state };
+      HD.setPersona(); HD.setBot(false); HD.setGod(false); HD.goHub && HD.goHub();
+      return out;
+    });
+    check('D3 personas: the default persona draws nothing (no G.rng / Bot.rng / own stream); a miss persona rolls once per telegraph from its own stream, a wind-up and its active part are one telegraph',
+      d3.noDraw && d3.missed > 60 && d3.missed < 140 && d3.again && d3.fold && d3.ownStream, d3);
+    check('D3 personas: uptime 0.6 never attacks in the off part of its cycle', d3.off > 100 && d3.offLmb === 0, { off: d3.off, offLmb: d3.offLmb });
+    check('calibration log (07g): per room the path / state rows add up to the damage and hits, dash charges to the hits, armour to its rows; uptime <= fight time; telegraph counts consistent, every telegraph hit has a tell-to-hit time',
+      d3.rooms > 3 && !d3.bad.length && d3.hits > 0 && d3.arm > 0 && d3.up > 0 && d3.tgn > 20 && d3.tth === d3.tgHits, d3);
+    let det = '';
+    try { det = require('child_process').execFileSync(process.execPath, [path.resolve(__dirname, '..', 'tools', 'botbatch.js'), '--check', '--seeds', '202', '--personas', '[{"name":"m20u70","miss":0.2,"uptime":0.7}]'], { encoding: 'utf8', timeout: 180000 }); } catch (e) { det = String(e.stdout || e.message); }
+    check('botbatch: the same seed and persona twice in fresh pages give the same run log', /SAME/.test(det), det.trim().split('\n').pop());
+  }
+
   // --- optional: balance table (mortal bot, perfect-ish dodging; optimistic vs. humans) -----
   if (BALANCE) {
     console.log('\nBALANCE (bot with 0.25 s reaction; "no-dodge" never dodges)');

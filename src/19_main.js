@@ -143,7 +143,7 @@ if (!WIKI_MODE) {
 window.HD = {
   G, CONFIG, DT, ENEMY_DEFS,
   start: startGame, newRun, killAll, quitToTitle, pause: pauseGame, resume: resumeGame,
-  setBot(b, reaction) { G.bot = !!b; if (reaction !== undefined) Bot.reaction = reaction; }, setGod(b) { G.god = !!b; },
+  setBot(b, reaction) { G.bot = !!b; if (reaction !== undefined) Bot.reaction = reaction; }, setPersona(o) { return Bot.setPersona(o); }, BOT_PERSONAS, setGod(b) { G.god = !!b; },
   setManual(b) { manualMode = !!b; }, screenHz, capDivisor, rafIv, resetHz() { hzCache = 0; },        // stop rAF from advancing the simulation
   step(n = 1) { for (let i = 0; i < n; i++) update(DT); },
   spawn(type) { if (type === 'swarmer') queuePack(0); else queueSpawn(type, 0); },
