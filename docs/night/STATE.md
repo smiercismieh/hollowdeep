@@ -1,6 +1,6 @@
 # Night 2026-10-23 working state
 
-**NIGHT DONE (2026-10-24 ~00:05 UTC).** Report: docs/night/2026-10-23.md. Delete this file at the merge.
+**NIGHT DONE (2026-10-23 ~23:58 UTC).** Report: docs/night/2026-10-23.md. Delete this file at the merge.
 
 - Branch: `night/2026-10-23` from `origin/main` 8c68170 (v0.97.56). Nothing on `main`.
 - Start: 2026-10-23T22:54Z (00:54 Warsaw). Budget 8 h wall clock -> end 2026-10-24T06:54Z. ~90% = 06:06Z.
