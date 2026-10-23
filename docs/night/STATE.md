@@ -4,7 +4,9 @@
 - Start: 2026-10-23T22:54Z (00:54 Warsaw). Budget 8 h wall clock -> end 2026-10-24T06:54Z. ~90% = 06:06Z.
 - Council: not used (Maciej: both topics are analysis and clear bugs).
 - heartbeat_handled: 0
-- Heartbeat ids: (filled after scheduling)
+- Heartbeat ids (send_later, due 23:55Z + k-1 h): 1 trig_01BUEz9sc5qpX8kBNhkJcBmS, 2 trig_015DQbNcWzwGEoZC2aNMDSjq,
+  3 trig_01PEX6untqtWXDQ3u8fUsnRY, 4 trig_0133ESXMnkhnL897AvGg3ah7, 5 trig_01TXL7j1WQD5xQ9PSfq3AiPU, 6 trig_01UVGFWW3hnj1tzh42hhfFmu,
+  7 trig_01FXVYcrTwMqr5ShZQsTko1s, 8 trig_01Fv1WJKrTs9rAR1xkb5NYgd, 9 trig_01Q3xdi8zGjGGdkZM4WX8w34
 
 ## Plan (Maciej's prompt, in order)
 
@@ -43,12 +45,24 @@ docs/night/2026-10-23.md (EN) + Polish chat: fit verdict and short table, step-3
 what to test first, heartbeat log, last commit, ff-only merge commands, then aktualizuj.bat.
 
 ## Done
-- Step 0: branch, STATE.md
+- Step 0: branch, STATE.md, heartbeats (9), board HD-012 -> doing (v4)
+- Baseline regression: run 1 FAILED the "calibration log (07g)" check (arm 0), run 2 ALL PASSED -> order-dependent flake in the
+  shared page; test moved to a fresh page (tests/regression.js, part of 0.97.57).
+- 1.3 spread recomputed with meleesum.biome_metrics: RMS over biomes of the per-biome SD of 6 runs (P0+P2 pooled) =
+  dmg 3.88, hits 0.31, clear 3.38 s, boss 26.15 s -> matches the approved 3.9 / 0.31 / 3.4 / 26. Script: scratchpad sd.py.
+  Maciej's per-biome means (6 runs): crypt dmg 6.69 hits 0.61 clear 21.41 boss 56.5; cinder 4.03 / 0.44 / 23.91 / 68.4;
+  vault 12.5 / 0.94 / 26.3 / 76.1; court 11.14 / 0.53 / 21.48 / 156.6.
+- tools/botbatch.js: biome 1 mode (plain run from start with the run's upgrades + Pact, stop after the Warden). UNCOMMITTED, untested.
+- Topic 2 code written (UNCOMMITTED in the working tree): #125 (RunLog.evDone), #111 (Lab varFor), #2 (bow at the drawing hand,
+  PLAYER_MUZZLE in 16k), #23 (bolts from the crystal), #3 rain only (chimL/chimR muzzles; beams -> FOR MACIEJ TO DECIDE: they are
+  floor lanes from the vents), #47 (rings clipped to the floor), #11 (GOD at 1236,8), HD-025 (DOOR_ICON_DY + shared bob phase).
+  Before/after screenshots in scratchpad (cmp-*.png). New regression check "bug pack 0.97.57". Regression run 3 in progress.
 
 ## Next
-- Heartbeats, task list, npm install, baseline regression
-- Read STATUS, decision 012, botbatch.js, meleesum.py biome_metrics
-- Topic 1.3 recompute spread -> 1.1 runs -> 1.2 personas ...
+- Regression run 3 result -> then topic 1 batch runs (CPU: 2 cores; the suite and batches must not overlap)
+- Topic 1: botbatch --check for biome 1; persona sweep miss 0/0.1/0.2/0.3, 6 runs x biomes 1-4 x 5 seeds; meleesum --bot fit table
+- Topic 2: docs + VERSION 0.97.57 + release + commit (after topic-1 tools commit)
+- Report, board, chat
 
 ## Heartbeats
 | k | due (UTC) | arrived | action |
