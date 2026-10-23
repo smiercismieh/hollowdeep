@@ -52,17 +52,17 @@ what to test first, heartbeat log, last commit, ff-only merge commands, then akt
   dmg 3.88, hits 0.31, clear 3.38 s, boss 26.15 s -> matches the approved 3.9 / 0.31 / 3.4 / 26. Script: scratchpad sd.py.
   Maciej's per-biome means (6 runs): crypt dmg 6.69 hits 0.61 clear 21.41 boss 56.5; cinder 4.03 / 0.44 / 23.91 / 68.4;
   vault 12.5 / 0.94 / 26.3 / 76.1; court 11.14 / 0.53 / 21.48 / 156.6.
-- tools/botbatch.js: biome 1 mode (plain run from start with the run's upgrades + Pact, stop after the Warden). UNCOMMITTED, untested.
-- Topic 2 code written (UNCOMMITTED in the working tree): #125 (RunLog.evDone), #111 (Lab varFor), #2 (bow at the drawing hand,
-  PLAYER_MUZZLE in 16k), #23 (bolts from the crystal), #3 rain only (chimL/chimR muzzles; beams -> FOR MACIEJ TO DECIDE: they are
-  floor lanes from the vents), #47 (rings clipped to the floor), #11 (GOD at 1236,8), HD-025 (DOOR_ICON_DY + shared bob phase).
-  Before/after screenshots in scratchpad (cmp-*.png). New regression check "bug pack 0.97.57". Regression run 3 in progress.
+- 0.97.57 built, ALL PASSED (Pact 0 replay vs 0.97.54 unchanged), released, committed 41d6daf and pushed: HD-012 pack
+  (#2, #23, #3 rain, #47, #11, #111, #125, HD-025) + tools (botbatch biome 1 + skipped picks, meleesum --fit). Screenshots in docs/night/2026-10-23/.
+  New known issues #130 (Kiln beams, FOR MACIEJ TO DECIDE), #131 (bow covers hood aiming up), #132 (flaky shared-page checks).
+- botbatch biome 1 --check: SAME. A biome run takes ~1 s wall: the whole sweep is minutes, not hours.
 
 ## Next
-- Regression run 3 result -> then topic 1 batch runs (CPU: 2 cores; the suite and batches must not overlap)
-- Topic 1: botbatch --check for biome 1; persona sweep miss 0/0.1/0.2/0.3, 6 runs x biomes 1-4 x 5 seeds; meleesum --bot fit table
-- Topic 2: docs + VERSION 0.97.57 + release + commit (after topic-1 tools commit)
-- Report, board, chat
+- (running) sweep miss 0/0.1/0.2/0.3 x 6 runs x biomes 1-4 x seeds 201-205 -> scratchpad sweep-miss.json / .txt
+- meleesum --since 0.97.54 --bot sweep-miss.json --fit maciej:blade:0.97.54,0.97.55 playtests/*maciej*.json
+- if none fits: uptime 1/0.8/0.6 at the best miss (+ optional reaction 0.4); time check on full seeds (1.4); Bow / Staff 0.97.20-23 (1.5)
+- Write "Step 2 result (night 2026-10-23)" in decision 012; commit "docs: ..."
+- Report, board (HD-012 -> playtest, HD-011 notes), delete heartbeats, chat
 
 ## Heartbeats
 | k | due (UTC) | arrived | action |
