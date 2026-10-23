@@ -171,7 +171,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.56';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
+const VERSION = '0.97.57';   // bump on every delivered build; shown on the title, hub and pause screens. Scheme (0.97): 0.97.x biome 4 + final boss, 0.98.x balance, 0.99.x polish, 1.0 = the final build
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -1719,6 +1719,12 @@ const RunLog = {
   // (attacks started, windows opened), damage to the boss by armoured / normal / exposed, phase lengths.
   tintPaint() { if (this.pf) this.pf.paints++; },
   ev(name, n = 1) { const r = this.room; if (!r) return; const e = r.ev || (r.ev = {}); e[name] = (e[name] || 0) + n; },
+  // 0.97.57 (#125): a counter for the run already filed by end() (the post-run screen's Copy result), on its last room's ev
+  evDone(name, n = 1) {
+    const L = this.last; if (!L) return;
+    const runs = this.load(L.k), r = runs.find(x => x && x.date === L.date), x = r && r.rooms[r.rooms.length - 1]; if (!x) return;
+    const e = x.ev || (x.ev = {}); e[name] = (e[name] || 0) + n; this.store(runs, L.k);
+  },
   kill(e) { const r = this.room; if (!r) return; const k = r.killsBy || (r.killsBy = {}); k[e.type] = (k[e.type] || 0) + 1; },
   healed(n) { const r = this.room; if (!r || !(n > 0)) return; r.heal = (r.heal || 0) + n; },
   fight(e) {
@@ -1774,6 +1780,7 @@ const RunLog = {
     if (c.pact && c.pact.lv) { c.pact.embers = G.embersPact || 0; if (G.pactRecord) c.pact.record = true; }   // 0.97.23: Embers added by the Pact, new record for the weapon
     delete c.lastHit;
     const k = this.keyOf(c), runs = this.load(k); runs.push(c); this.store(runs, k);
+    this.last = { k, date: c.date };   // 0.97.57 (#125): evDone writes to the filed run
     this.cur = null;
     try { localStorage.removeItem(k + '.cur'); } catch (e) { /* blocked */ }
   },
@@ -3781,14 +3788,14 @@ function updateBowInput(p, inp, dt) {
 function spawnArrow(p, ang, dmg, kind, pierce, full, kb) {
   const W = CONFIG.bow, ox = p.x + Math.cos(ang) * (p.r + 8), oy = p.y + Math.sin(ang) * (p.r + 8);
   const sp = W.speed * (full ? 1.15 : 1);
-  G.arrows.push({ x: ox, y: oy, px: ox, py: oy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, dmg, kind, life: W.life, pierce, full, kb, hit: new Set(), age: 0 });
+  G.arrows.push({ x: ox, y: oy, px: ox, py: oy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, dmg, kind, life: W.life, pierce, full, kb, hit: new Set(), age: 0, vo: playerShotVo(p, ox, oy) });   // vo: drawn from the bow (0.97.57, #2)
 }
 function fireArrow(p, k) {
   const W = CONFIG.bow, full = k >= 0.999;
   spawnArrow(p, p.aim, W.damage * (1 + (W.chargeMult - 1) * k) * augAttackStart(p), 'attack', full ? W.chargedPierce : 0, full, full ? W.chargedKnockback : W.knockback);
   p.bowCd = W.interval / atkSpeedNow();
   p.kvx -= Math.cos(p.aim) * (full ? 120 : 40); p.kvy -= Math.sin(p.aim) * (full ? 120 : 40);
-  sparks(p.x + Math.cos(p.aim) * 22, p.y + Math.sin(p.aim) * 22, p.aim, 0.4, full ? 10 : 4, full ? 420 : 260, '#bff8ff', 0.2, 2);
+  { const m = playerMuzzle(); sparks(p.x + (m ? m.x : 0) + Math.cos(p.aim) * 22, p.y + (m ? m.y : 0) + Math.sin(p.aim) * 22, p.aim, 0.4, full ? 10 : 4, full ? 420 : 260, '#bff8ff', 0.2, 2); }   // at the bow (0.97.57)
   if (full) { shake(0.14); hitstop(0.02); }
   Sfx.play(full ? 'bowCharged' : 'bowShot');
 }
@@ -3829,7 +3836,7 @@ function drawArrows(alpha) {
   ctx.save(); ctx.lineCap = 'round';
   for (const a of G.arrows) {
     if (a.bolt) { drawBolt(a, alpha); continue; }
-    const x = ix(a, alpha), y = iy(a, alpha), sp = Math.hypot(a.vx, a.vy) || 1, ux = a.vx / sp, uy = a.vy / sp;
+    const [vx0, vy0] = playerShotOffset(a), x = ix(a, alpha) + vx0, y = iy(a, alpha) + vy0, sp = Math.hypot(a.vx, a.vy) || 1, ux = a.vx / sp, uy = a.vy / sp;
     const L = a.full ? 30 : 22, T = Math.min(a.full ? 60 : 36, a.age * sp);
     ctx.globalCompositeOperation = 'lighter';
     const tg = ctx.createLinearGradient(x, y, x - ux * T, y - uy * T);
@@ -3854,7 +3861,8 @@ function drawBow(p, x, y) {
   const a = p.aim, W = CONFIG.bow, b = p.bow || { charging: false, t: 0 };
   const k = b.charging ? clamp(b.t / W.chargeTime, 0, 1) : 0, full = k >= 1;
   const c = Math.cos(a), s = Math.sin(a), nx = -s, ny = c;
-  const cx = x + c * (p.r + 2), cy = y + s * (p.r + 2), R = 17, sw = 1.05;
+  const m = playerMuzzle(), R = 17, sw = 1.05, rest0 = R * Math.cos(sw);   // 0.97.57 (#2): the string at rest sits in the drawn hand (it follows the arm in side view); without it, out from the body centre as before
+  const cx = m ? x + m.x - c * rest0 : x + c * (p.r + 2), cy = m ? y + m.y - s * rest0 : y + s * (p.r + 2);
   ctx.save(); ctx.lineCap = 'round';
   // charge ring around the wraith
   if (b.charging) {
@@ -3907,10 +3915,10 @@ function fireBolt(p, i) {
   const W = CONFIG.staff, B = W.bolt, f = staffState(p), ang = p.aim + (W.spread[i] || 0);
   const ox = p.x + Math.cos(ang) * (p.r + 10), oy = p.y + Math.sin(ang) * (p.r + 10);
   G.arrows.push({ x: ox, y: oy, px: ox, py: oy, vx: Math.cos(ang) * B.speed, vy: Math.sin(ang) * B.speed, dmg: B.damage * f.mult, kind: 'attack',
-    life: B.life, pierce: 0, full: false, kb: B.knockback, hit: new Set(), age: 0, bolt: true, hitR: B.hitR, seed: fxRand(0, TAU) });
+    life: B.life, pierce: 0, full: false, kb: B.knockback, hit: new Set(), age: 0, bolt: true, hitR: B.hitR, seed: fxRand(0, TAU), vo: playerShotVo(p, ox, oy) });   // vo: drawn from the crystal (0.97.57, #23)
   f.flash = 0.09;
   p.kvx -= Math.cos(ang) * 18; p.kvy -= Math.sin(ang) * 18;
-  sparks(ox, oy, ang, 0.5, 3, 220, '#e4ccff', 0.16, 1.6);
+  { const v = G.arrows[G.arrows.length - 1].vo; sparks(ox + (v ? v.x : 0), oy + (v ? v.y : 0), ang, 0.5, 3, 220, '#e4ccff', 0.16, 1.6); }   // at the crystal (0.97.57)
   Sfx.play('staffBolt');
 }
 // A bolt reached a foe. landed = the hit did damage (a Bulwark's shield gives no Charge).
@@ -8309,8 +8317,9 @@ ENEMY_DEFS.kiln = {
                 if (!pointInRects(tx, ty) && dist(tx, ty, e.x, e.y) > e.r + 30) break;
               }
             }
-            const ca = e.face + Math.PI + (e.rainLeft % 2 ? 0.55 : -0.55);
-            G.hazards.push({ src: 'The Kiln Colossus: rain', x: tx, y: ty, r: K.rain.radius, t: 0, delay: K.rain.flight, dmg: K.rain.damage, done: false, kind: 'lob', sx: e.x + Math.cos(ca) * e.r * 0.62, sy: e.y + Math.sin(ca) * e.r * 0.62, arc: K.rain.arc });
+            const ca = e.face + Math.PI + (e.rainLeft % 2 ? 0.55 : -0.55), cm = freshMuzzle(e, e.rainLeft % 2 ? 'chimR' : 'chimL');   // 0.97.57 (#3): drawn from a chimney top (sx / sy / h0 are drawing only)
+            G.hazards.push({ src: 'The Kiln Colossus: rain', x: tx, y: ty, r: K.rain.radius, t: 0, delay: K.rain.flight, dmg: K.rain.damage, done: false, kind: 'lob',
+              sx: cm ? e.x + cm.x : e.x + Math.cos(ca) * e.r * 0.62, sy: cm ? e.y : e.y + Math.sin(ca) * e.r * 0.62, h0: cm ? Math.max(0, -cm.y) : 0, arc: K.rain.arc });
             Sfx.play('lob');
           }
           if (e.rainLeft <= 0) { e.state = 'idle'; e.t = 0; e.idleT = bossT(e, G.rng.range(K.idleTime[0], K.idleTime[1])); }
@@ -8579,12 +8588,12 @@ const ART_SCALE = { thorn: 1.2, swarmer: 1.15, bonecaller: 1.1, warden: 1.1, kil
 // Drawing code calls markMuzzle at the bow tip / ladle pot; shots and their aim lines start
 // there visually (gameplay still uses the ground point). Stale after 0.25 s.
 let PROFILE_BASE = null;
-function markMuzzle(e, lx, ly) {
+function markMuzzle(e, lx, ly, key = 'muzzle') {   // 0.97.57: key names a second point (the Kiln's chimneys: chimL / chimR)
   if (!PROFILE_BASE || typeof DOMPoint === 'undefined') return;
   const pt = PROFILE_BASE.inverse().multiply(ctx.getTransform()).transformPoint(new DOMPoint(lx, ly));
-  e.muzzle = { x: pt.x, y: pt.y, at: G.time };
+  e[key] = { x: pt.x, y: pt.y, at: G.time };
 }
-const freshMuzzle = e => e.muzzle && G.time - e.muzzle.at < 0.25 ? e.muzzle : null;
+const freshMuzzle = (e, key = 'muzzle') => e[key] && G.time - e[key].at < 0.25 ? e[key] : null;
 function drawEnemyBody(e) {
   PROFILE_BASE = ctx.getTransform();
   const sc = ART_SCALE[e.type];
@@ -8893,6 +8902,9 @@ let doorAT = 0;
 // Doors are built into the top wall: a recessed alcove, an arch of wedge stones with a
 // keystone, stone jambs, a sill that steps onto the floor and a portcullis that rises
 // when the chamber is cleared. The reward glows inside the alcove.
+// 0.97.57 (HD-025): the visual centre of each reward icon below its drawing origin, in icon sizes (measured from the drawn pixels);
+// the doors subtract it so every icon sits optically centred in its arch
+const DOOR_ICON_DY = { maxhp: 0.1, heal: 0.1, embers: -0.15, ember: -0.15, fountain: 0.125, interlude: -0.125 };
 function drawDoors() {
   const open = G.room.phase === 'open' || !!G.exit;
   const rdt = clamp(AT - doorAT, 0, 0.1); doorAT = AT;
@@ -8933,13 +8945,13 @@ function drawDoors() {
     ctx.restore();
     // reward emblem
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(x, SY + 2, 30, rgb, 0.3 + 0.4 * lift); ctx.restore();
-    const bob = Math.sin(AT * 3 + x) * 1.5 * lift;
+    const bob = Math.sin(AT * 3) * 1.5 * lift;   // 0.97.57 (HD-025): every door bobs in step (the phase was per door, so the icons stood at different heights)
     if (kind === 'boss') {
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       glow(x, SY + 2, 44, '255,30,50', 0.4 + 0.25 * Math.sin(AT * 7) * Math.sin(AT * 3.1));
       ctx.restore();
       drawRewardIcon(kind, x, SY + 4 + bob, 13);
-    } else { ctx.globalAlpha = 0.7 + 0.3 * lift; drawRewardIcon(kind, x, SY + 2 + bob, 11); ctx.globalAlpha = 1; }
+    } else { ctx.globalAlpha = 0.7 + 0.3 * lift; drawRewardIcon(kind, x, SY + 2 + bob - (DOOR_ICON_DY[kind] || 0) * 11, 11); ctx.globalAlpha = 1; }
     // --- portcullis (slides up into the wall) ---
     if (lift < 1) {
       ctx.save(); inner(); ctx.clip();
@@ -9345,6 +9357,7 @@ function drawHazardsAndRings(alpha) {
   }
   for (const r of G.rings) {
     ctx.save();
+    ctx.beginPath(); ctx.rect(FLOOR.x0, FLOOR.y0, FLOOR.x1 - FLOOR.x0, FLOOR.y1 - FLOOR.y0); ctx.clip();   // 0.97.57 (#47): a ring runs along the floor, never over the walls (the boss bar sits on the top wall)
     const k = r.kind === 'pollen' ? 1 : 1 - r.r / r.maxR, pol = r.kind === 'pollen';   // 0.97.04: the pollen burst keeps full strength to the walls
     const c0 = pol ? '214,236,90' : '255,120,60', c1 = pol ? '255,252,190' : '255,210,140', c2 = pol ? '230,240,120' : '255,170,100';
     ctx.globalCompositeOperation = 'lighter';
@@ -9353,7 +9366,7 @@ function drawHazardsAndRings(alpha) {
     ctx.strokeStyle = `rgba(${c1},${0.7 * k + 0.25})`; ctx.lineWidth = r.thick * 0.6;
     circlePath(ctx, r.x, r.y, r.r); ctx.stroke();
     for (let j = 1; j <= 4; j++) { ctx.strokeStyle = `rgba(${c2},${(0.5 * k + 0.2) * (1 - j / 5)})`; ctx.lineWidth = 2.5; circlePath(ctx, r.x, r.y - j * r.thick * 0.55, r.r); ctx.stroke(); }   // the wave has height (side view)
-    if (pol && ART_DETAIL) for (let i = 0; i < 24; i++) { const a = i / 24 * TAU + r.r * 0.002; addP({ type: 'dot', x: r.x + Math.cos(a) * r.r, y: r.y + Math.sin(a) * r.r, vx: 0, vy: -30, life: 0.3, size: 2, color: '#f4e27a', drag: 1 }); }
+    if (pol && ART_DETAIL) for (let i = 0; i < 24; i++) { const a = i / 24 * TAU + r.r * 0.002, qx = r.x + Math.cos(a) * r.r, qy = r.y + Math.sin(a) * r.r; if (qx < FLOOR.x0 || qx > FLOOR.x1 || qy < FLOOR.y0 || qy > FLOOR.y1) continue; addP({ type: 'dot', x: r.x + Math.cos(a) * r.r, y: r.y + Math.sin(a) * r.r, vx: 0, vy: -30, life: 0.3, size: 2, color: '#f4e27a', drag: 1 }); }
     ctx.restore();
   }
 }
@@ -10157,6 +10170,20 @@ function vGrad(y0, y1, stops) {
   return g;
 }
 
+// 0.97.57 (#2, #23): where the bow is held / the staff's crystal is drawn, in world px from the player's ground point (like markMuzzle for foes);
+// arrows and bolts start there visually (a.vo), the gameplay point stays on the ground. Kept off G and the player (resume check).
+let PLAYER_BASE = null;
+const PLAYER_MUZZLE = { x: 0, y: 0, at: -1e9 };
+function markPlayerMuzzle(lx, ly) {
+  if (!PLAYER_BASE || typeof DOMPoint === 'undefined') return;
+  const pt = PLAYER_BASE.inverse().multiply(ctx.getTransform()).transformPoint(new DOMPoint(lx, ly));
+  PLAYER_MUZZLE.x = pt.x; PLAYER_MUZZLE.y = pt.y; PLAYER_MUZZLE.at = G.time;
+}
+const playerMuzzle = () => G.time - PLAYER_MUZZLE.at >= 0 && G.time - PLAYER_MUZZLE.at < 0.25 ? PLAYER_MUZZLE : null;
+function playerShotVo(p, ox, oy) { const m = playerMuzzle(); return m ? { x: p.x + m.x - ox, y: p.y + m.y - oy } : null; }
+// the drawn offset of an arrow / bolt from its ground path: from the hand / crystal down to the ground path over SHOT_MERGE px (none without a muzzle)
+function playerShotOffset(a) { if (!a.vo) return [0, 0]; const f = clamp(a.age * Math.hypot(a.vx, a.vy) / SHOT_MERGE, 0, 1); return [a.vo.x * (1 - f), a.vo.y * (1 - f)]; }
+
 // --- the wraith: floating hooded figure, cloak streaming behind it -----------------------------
 function drawWraithProfile(p, x, y, vx, vy, sp) {
   const r = p.r, t = AT, a = p.aim, S = PROFILE_SCALE.player;
@@ -10167,7 +10194,7 @@ function drawWraithProfile(p, x, y, vx, vy, sp) {
   if (p.atk || p.spec || !p.sideFx) p.sideFx = want < 0 ? -1 : 1;
   else if (want * p.sideFx < -0.25) p.sideFx = -p.sideFx;
   const fx = p.sideFx;
-  ctx.save(); ctx.translate(x, y);
+  ctx.save(); ctx.translate(x, y); PLAYER_BASE = ctx.getTransform();
   ctx.save(); ctx.scale(S, S); profileShadow(r, 0.8); ctx.restore();
   ctx.scale(fx * S, S);
   const fwd = vx * fx, bob = Math.sin(t * 3.2) * 1.6 - (p.dash ? 2 : 0);
@@ -10216,12 +10243,13 @@ function drawWraithProfile(p, x, y, vx, vy, sp) {
   // blade (0.89): the sword is held in the near hand and swung in the body's plane
   if (BP) { drawBladeSide(BP, BG, r); ctx.restore(); return; }
   if (G.weapon === 'staff') { drawStaffSide(p, r); ctx.restore(); return; }   // 0.96 (16o)
-  // near arm reaching toward the aim (the bow is drawn over it, from the body centre)
+  // near arm reaching toward the aim (the bow is drawn over it, its grip in this hand since 0.97.57)
   const ca = Math.abs(Math.cos(a)), sa = Math.sin(a);
   const sh = [r * 0.12, -r * 0.36], hand = [ca * r * 0.92, -r * 0.1 + sa * r * 0.8];
   const el = [(sh[0] + hand[0]) / 2 - r * 0.08, (sh[1] + hand[1]) / 2 + r * 0.14];
   limbStroke(ctx, [sh, el, hand], 5, '#3aa6cc');
   circlePath(ctx, hand[0], hand[1], 2.6); ctx.fillStyle = '#c8f6ff'; ctx.fill(); outline(1);
+  markPlayerMuzzle(hand[0], hand[1]);   // 0.97.57 (#2): the drawing hand; drawBow puts the string here
   ctx.restore();
 }
 
@@ -11243,6 +11271,7 @@ function drawKilnProfile(e) {
     ctx.save(); ctx.translate(sx * r * 0.58, -r * 0.95); ctx.rotate(sx * 0.12);
     roundRectPath(ctx, -r * 0.16, -r * 0.85, r * 0.32, r * 0.9, r * 0.05); ctx.fillStyle = vGrad(-r * 0.85, 0, [[0, brickL], [1, brickD]]); ctx.fill(); outline(2);
     roundRectPath(ctx, -r * 0.22, -r * 0.92, r * 0.44, r * 0.14, r * 0.04); ctx.fillStyle = iron; ctx.fill(); outline(1.8);
+    markMuzzle(e, 0, -r * 0.95, sx < 0 ? 'chimL' : 'chimR');   // 0.97.57 (#3): the ember rain leaves the chimney tops
     const cf = Math.max(P.chim, 0.25 * heat);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(0, -r * 0.95, r * (0.4 + 0.5 * P.chim), '255,140,50', cf * (1 - P.cold)); ctx.restore();
     if (P.puff) { ctx.fillStyle = 'rgba(200,190,190,0.35)'; for (let i = 0; i < 3; i++) { const q = (AT * 0.8 + i / 3) % 1; circlePath(ctx, Math.sin(q * 6 + i) * r * 0.1, -r * (1.05 + q * 0.7), r * (0.1 + q * 0.2)); ctx.fill(); } }
@@ -12209,6 +12238,7 @@ function drawStaffSide(p, r) {
   const L = r * 2.55, grip = 0.4;
   ctx.save(); ctx.translate(hand[0] - Math.cos(th) * L * grip, hand[1] - Math.sin(th) * L * grip); ctx.rotate(th);
   drawStaffShape(L, Math.max(B.flash, B.cast * 0.8), B.full);
+  markPlayerMuzzle(L * 0.89, 0);   // 0.97.57 (#23): bolts leave the crystal
   ctx.restore();
   limbStroke(ctx, [sh, el, hand], 5, '#3aa6cc');
   circlePath(ctx, hand[0], hand[1], 2.8); ctx.fillStyle = '#c8f6ff'; ctx.fill(); outline(1);
@@ -12216,7 +12246,7 @@ function drawStaffSide(p, r) {
 
 // --- bolts ------------------------------------------------------------------------------------
 function drawBolt(a, alpha) {
-  const x = ix(a, alpha), y = iy(a, alpha), sp = Math.hypot(a.vx, a.vy) || 1, ux = a.vx / sp, uy = a.vy / sp;
+  const [vx0, vy0] = playerShotOffset(a), x = ix(a, alpha) + vx0, y = iy(a, alpha) + vy0, sp = Math.hypot(a.vx, a.vy) || 1, ux = a.vx / sp, uy = a.vy / sp;
   const T = Math.min(26, a.age * sp);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const tg = ctx.createLinearGradient(x, y, x - ux * T, y - uy * T);
@@ -14089,7 +14119,7 @@ function drawHUD() {
   if (G.embersShrine > 0) text(`+${G.embersShrine} safe`, 1112, 48, 10, COLORS.uiDim, 'left', '700');   // banked at the shrine this run
   text(`Kills ${G.kills}`, 1236, 24, 13, COLORS.uiDim, 'right', '700');
   text(fmtTime(G.runTime), 1236, 46, 13, COLORS.uiDim, 'right', '600');
-  if (G.god) text('GOD', 1078, 48, 12, '#ffd84d', 'right', '800');
+  if (G.god) text('GOD', 1236, 8, 10, '#ffd84d', 'right', '800');   // 0.97.57 (#11): above Kills, clear of the torch at x 1058 and the Embers
   if (G.lab) drawLabHud();   // 0.97.26 (18b)
   if (G.state !== 'boon' && G.state !== 'pause') drawBoonBar();   // the boon pick redraws it above its overlay; pause hides it (the version sits there)
   drawBossBar();
@@ -15336,7 +15366,7 @@ function resultCard(sm) {
 // copy to the clipboard; a page opened from a file may refuse it, then a text box with the card selected (Esc / click to close)
 function copyResult() {
   const t = resultCard(); if (!t) return;
-  RunLog.ev && RunLog.ev('resultCopied');
+  if (RunLog.cur) RunLog.ev('resultCopied'); else RunLog.evDone('resultCopied');   // 0.97.57 (#125): the run is usually filed already
   const say = m => { G.resultMsg = { m, t: G.clock }; };   // the summary screen shows no toasts: a line under the button
   const done = () => { say('Copied: paste it to your friends'); Sfx.play('ui'); };
   const box = () => {
@@ -15529,7 +15559,7 @@ const LAB_STAGES = [
 ];
 const labStageName = s => s.at === 'boss' ? CONFIG.biomes[s.b].bossName : 'Start of ' + CONFIG.biomes[s.b].name;
 const Lab = {
-  ui: { stage: 6, src: 'gen', run: 0, hp: 0, tint: 0, variant: 0, clearArm: -1 },   // the Lab screen's choices (this page only); 0.97.35: variant 0 = base, 1 = the weapon's variant
+  ui: { stage: 6, src: 'gen', run: 0, hp: 0, tint: 0, variant: 0, varFor: '', clearArm: -1 },   // the Lab screen's choices (this page only); 0.97.35: variant 0 = base, 1 = the weapon's variant
   bench: null,       // the bench in progress: { kind: 'quick' | 'full' | 'tint', list (scenes), i, results, started, env }
   lastBench: null,   // the last one finished (or stopped) on this page
 };
@@ -15768,6 +15798,10 @@ function drawLabScreen() {
   text('HP', rx, y + 201, 12, COLORS.uiDim, 'left', '700');
   CONFIG.lab.hp.forEach((h, i) => labChip(bx + i * (bw + 8) / 3, y + 184, (bw + 8) / 3 - 8, 32, `${Math.round(h * 100)}% on arrival`, S.hp === i, () => { S.hp = i; }));
   const LV = variantOf(weapon);   // 0.97.35: try a weapon variant in a Lab stage, locked or not (night decision 002)
+  if (S.src === 'run' && runs.length) {   // 0.97.57 (#111): a build from a run starts with that run's variant (the toggle can still change it)
+    const r = runs[S.run];
+    if (S.varFor !== r.date) { S.varFor = r.date; S.variant = LV && r.variant === LV.id ? 1 : 0; }
+  } else S.varFor = '';
   if (LV) {
     text('Variant', rx, y + 238, 12, COLORS.uiDim, 'left', '700');
     labChip(bx, y + 224, bw / 2 - 4, 28, 'Base', !S.variant, () => { S.variant = 0; });

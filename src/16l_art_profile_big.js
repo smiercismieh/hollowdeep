@@ -764,6 +764,7 @@ function drawKilnProfile(e) {
     ctx.save(); ctx.translate(sx * r * 0.58, -r * 0.95); ctx.rotate(sx * 0.12);
     roundRectPath(ctx, -r * 0.16, -r * 0.85, r * 0.32, r * 0.9, r * 0.05); ctx.fillStyle = vGrad(-r * 0.85, 0, [[0, brickL], [1, brickD]]); ctx.fill(); outline(2);
     roundRectPath(ctx, -r * 0.22, -r * 0.92, r * 0.44, r * 0.14, r * 0.04); ctx.fillStyle = iron; ctx.fill(); outline(1.8);
+    markMuzzle(e, 0, -r * 0.95, sx < 0 ? 'chimL' : 'chimR');   // 0.97.57 (#3): the ember rain leaves the chimney tops
     const cf = Math.max(P.chim, 0.25 * heat);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(0, -r * 0.95, r * (0.4 + 0.5 * P.chim), '255,140,50', cf * (1 - P.cold)); ctx.restore();
     if (P.puff) { ctx.fillStyle = 'rgba(200,190,190,0.35)'; for (let i = 0; i < 3; i++) { const q = (AT * 0.8 + i / 3) % 1; circlePath(ctx, Math.sin(q * 6 + i) * r * 0.1, -r * (1.05 + q * 0.7), r * (0.1 + q * 0.2)); ctx.fill(); } }

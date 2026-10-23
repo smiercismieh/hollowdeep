@@ -2,6 +2,19 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.57 (night branch 2026-10-23: HD-012 bug pack, drawing and logging only; no gameplay change)
+- No gameplay change: no number, no `G.rng` draw; the Pact 0 replay against 0.97.54 passes without moving `PACT0_BASE`.
+- #2 Bow: `drawBow` puts the string at rest in the drawn hand (`markPlayerMuzzle` in `drawWraithProfile`, `PLAYER_MUZZLE` / `playerMuzzle()` in 16k, kept off `G` and the player for the resume check), so the bow follows the arm in side view instead of the body centre + the top-down aim. Arrows carry `vo` (`playerShotVo`) and are drawn from the hand, easing onto the ground path over `SHOT_MERGE` (`playerShotOffset`); the release sparks start there too.
+- #23 Staff: bolts are drawn from the crystal (`markPlayerMuzzle(L * 0.89, 0)` in `drawStaffSide`), same `vo` / `playerShotOffset` path in `drawBolt`; the cast sparks start at the crystal.
+- #3 (part) Kiln ember rain: the chimney tops are marked (`markMuzzle(e, x, y, key)`, new optional key, `freshMuzzle(e, key)`); each lob starts at the left / right chimney (`sx` / `sy` / `h0`, drawing only). The beams are not moved (they are floor lanes from the vents; FOR MACIEJ TO DECIDE, KNOWN_ISSUES #130).
+- #47 Rings (pollen wave and the rest of `G.rings`) are clipped to the floor (40–1240 × 64–656); their pollen motes spawn only on the floor.
+- #11 The GOD label moved to the top-right corner above Kills (1236, 8, 10 px), clear of the torch at x 1058.
+- HD-025 Door reward icons: every door bobs in the same phase (was `sin(AT * 3 + x)`, a different height per door) and each icon is shifted by its measured visual centre (`DOOR_ICON_DY`: hearts +0.1, flame −0.15, fountain +0.125, stair −0.125 icon sizes).
+- #111 Lab: with "From a logged run" the Variant toggle follows the chosen run (`Lab.ui.varFor`): a Glyphs / Volley run starts with that variant, a base run with the base weapon; the toggle still overrides.
+- #125 Run log: Copy result on the post-run screen is counted (`RunLog.evDone`: after `RunLog.end` the counter goes to the filed run's last room `ev.resultCopied`; `logsum.py` already prints it).
+- Regression: "bug pack 0.97.57" (#125, #111, #2, #23, #3); the D3 "calibration log" check runs in a fresh page (it failed once in the shared page with `arm` 0, order-dependent).
+- Tools (D3 step 2, decision 012): `tools/botbatch.js` biome 1 (`--biomes 1,2,3,4`: a plain run from the start with the logged run's upgrades and Pact, stopped after the Warden) and the count of logged picks the build cannot replay (`skipped`); `tools/meleesum.py --fit WHO:WEAPON:VERSIONS` (section 8: bot vs human per biome against the approved 1-SD threshold).
+
 ## 0.97.56 (D3 steps 1–2: bot personas and a batch runner; log per hit and calibration fields (HD-011, HD-003, decision 012))
 - No gameplay change: the Pact 0 replay against 0.97.54 passes, no new `G.rng` draw, no field on `G` or on foes.
 - Bot personas (`14_bot.js`): `BOT_PERSONAS.expert` (today's bot) and `Bot.setPersona(o)` / `HD.setPersona`: `miss` (chance to miss a telegraph, one roll per attack instance from the persona's own `RNG(seed)`; every dodge rule ends with `see(o)`), `reaction`, `uptime` (attack only in the first `uptime` part of each 2 s, by run time). The default persona returns from `sees` before any draw.

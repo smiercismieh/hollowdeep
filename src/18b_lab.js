@@ -14,7 +14,7 @@ const LAB_STAGES = [
 ];
 const labStageName = s => s.at === 'boss' ? CONFIG.biomes[s.b].bossName : 'Start of ' + CONFIG.biomes[s.b].name;
 const Lab = {
-  ui: { stage: 6, src: 'gen', run: 0, hp: 0, tint: 0, variant: 0, clearArm: -1 },   // the Lab screen's choices (this page only); 0.97.35: variant 0 = base, 1 = the weapon's variant
+  ui: { stage: 6, src: 'gen', run: 0, hp: 0, tint: 0, variant: 0, varFor: '', clearArm: -1 },   // the Lab screen's choices (this page only); 0.97.35: variant 0 = base, 1 = the weapon's variant
   bench: null,       // the bench in progress: { kind: 'quick' | 'full' | 'tint', list (scenes), i, results, started, env }
   lastBench: null,   // the last one finished (or stopped) on this page
 };
@@ -253,6 +253,10 @@ function drawLabScreen() {
   text('HP', rx, y + 201, 12, COLORS.uiDim, 'left', '700');
   CONFIG.lab.hp.forEach((h, i) => labChip(bx + i * (bw + 8) / 3, y + 184, (bw + 8) / 3 - 8, 32, `${Math.round(h * 100)}% on arrival`, S.hp === i, () => { S.hp = i; }));
   const LV = variantOf(weapon);   // 0.97.35: try a weapon variant in a Lab stage, locked or not (night decision 002)
+  if (S.src === 'run' && runs.length) {   // 0.97.57 (#111): a build from a run starts with that run's variant (the toggle can still change it)
+    const r = runs[S.run];
+    if (S.varFor !== r.date) { S.varFor = r.date; S.variant = LV && r.variant === LV.id ? 1 : 0; }
+  } else S.varFor = '';
   if (LV) {
     text('Variant', rx, y + 238, 12, COLORS.uiDim, 'left', '700');
     labChip(bx, y + 224, bw / 2 - 4, 28, 'Base', !S.variant, () => { S.variant = 0; });

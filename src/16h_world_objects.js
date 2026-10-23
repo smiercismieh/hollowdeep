@@ -153,6 +153,9 @@ let doorAT = 0;
 // Doors are built into the top wall: a recessed alcove, an arch of wedge stones with a
 // keystone, stone jambs, a sill that steps onto the floor and a portcullis that rises
 // when the chamber is cleared. The reward glows inside the alcove.
+// 0.97.57 (HD-025): the visual centre of each reward icon below its drawing origin, in icon sizes (measured from the drawn pixels);
+// the doors subtract it so every icon sits optically centred in its arch
+const DOOR_ICON_DY = { maxhp: 0.1, heal: 0.1, embers: -0.15, ember: -0.15, fountain: 0.125, interlude: -0.125 };
 function drawDoors() {
   const open = G.room.phase === 'open' || !!G.exit;
   const rdt = clamp(AT - doorAT, 0, 0.1); doorAT = AT;
@@ -193,13 +196,13 @@ function drawDoors() {
     ctx.restore();
     // reward emblem
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(x, SY + 2, 30, rgb, 0.3 + 0.4 * lift); ctx.restore();
-    const bob = Math.sin(AT * 3 + x) * 1.5 * lift;
+    const bob = Math.sin(AT * 3) * 1.5 * lift;   // 0.97.57 (HD-025): every door bobs in step (the phase was per door, so the icons stood at different heights)
     if (kind === 'boss') {
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       glow(x, SY + 2, 44, '255,30,50', 0.4 + 0.25 * Math.sin(AT * 7) * Math.sin(AT * 3.1));
       ctx.restore();
       drawRewardIcon(kind, x, SY + 4 + bob, 13);
-    } else { ctx.globalAlpha = 0.7 + 0.3 * lift; drawRewardIcon(kind, x, SY + 2 + bob, 11); ctx.globalAlpha = 1; }
+    } else { ctx.globalAlpha = 0.7 + 0.3 * lift; drawRewardIcon(kind, x, SY + 2 + bob - (DOOR_ICON_DY[kind] || 0) * 11, 11); ctx.globalAlpha = 1; }
     // --- portcullis (slides up into the wall) ---
     if (lift < 1) {
       ctx.save(); inner(); ctx.clip();
@@ -605,6 +608,7 @@ function drawHazardsAndRings(alpha) {
   }
   for (const r of G.rings) {
     ctx.save();
+    ctx.beginPath(); ctx.rect(FLOOR.x0, FLOOR.y0, FLOOR.x1 - FLOOR.x0, FLOOR.y1 - FLOOR.y0); ctx.clip();   // 0.97.57 (#47): a ring runs along the floor, never over the walls (the boss bar sits on the top wall)
     const k = r.kind === 'pollen' ? 1 : 1 - r.r / r.maxR, pol = r.kind === 'pollen';   // 0.97.04: the pollen burst keeps full strength to the walls
     const c0 = pol ? '214,236,90' : '255,120,60', c1 = pol ? '255,252,190' : '255,210,140', c2 = pol ? '230,240,120' : '255,170,100';
     ctx.globalCompositeOperation = 'lighter';
@@ -613,7 +617,7 @@ function drawHazardsAndRings(alpha) {
     ctx.strokeStyle = `rgba(${c1},${0.7 * k + 0.25})`; ctx.lineWidth = r.thick * 0.6;
     circlePath(ctx, r.x, r.y, r.r); ctx.stroke();
     for (let j = 1; j <= 4; j++) { ctx.strokeStyle = `rgba(${c2},${(0.5 * k + 0.2) * (1 - j / 5)})`; ctx.lineWidth = 2.5; circlePath(ctx, r.x, r.y - j * r.thick * 0.55, r.r); ctx.stroke(); }   // the wave has height (side view)
-    if (pol && ART_DETAIL) for (let i = 0; i < 24; i++) { const a = i / 24 * TAU + r.r * 0.002; addP({ type: 'dot', x: r.x + Math.cos(a) * r.r, y: r.y + Math.sin(a) * r.r, vx: 0, vy: -30, life: 0.3, size: 2, color: '#f4e27a', drag: 1 }); }
+    if (pol && ART_DETAIL) for (let i = 0; i < 24; i++) { const a = i / 24 * TAU + r.r * 0.002, qx = r.x + Math.cos(a) * r.r, qy = r.y + Math.sin(a) * r.r; if (qx < FLOOR.x0 || qx > FLOOR.x1 || qy < FLOOR.y0 || qy > FLOOR.y1) continue; addP({ type: 'dot', x: r.x + Math.cos(a) * r.r, y: r.y + Math.sin(a) * r.r, vx: 0, vy: -30, life: 0.3, size: 2, color: '#f4e27a', drag: 1 }); }
     ctx.restore();
   }
 }

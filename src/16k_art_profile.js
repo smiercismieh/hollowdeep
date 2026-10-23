@@ -18,6 +18,20 @@ function vGrad(y0, y1, stops) {
   return g;
 }
 
+// 0.97.57 (#2, #23): where the bow is held / the staff's crystal is drawn, in world px from the player's ground point (like markMuzzle for foes);
+// arrows and bolts start there visually (a.vo), the gameplay point stays on the ground. Kept off G and the player (resume check).
+let PLAYER_BASE = null;
+const PLAYER_MUZZLE = { x: 0, y: 0, at: -1e9 };
+function markPlayerMuzzle(lx, ly) {
+  if (!PLAYER_BASE || typeof DOMPoint === 'undefined') return;
+  const pt = PLAYER_BASE.inverse().multiply(ctx.getTransform()).transformPoint(new DOMPoint(lx, ly));
+  PLAYER_MUZZLE.x = pt.x; PLAYER_MUZZLE.y = pt.y; PLAYER_MUZZLE.at = G.time;
+}
+const playerMuzzle = () => G.time - PLAYER_MUZZLE.at >= 0 && G.time - PLAYER_MUZZLE.at < 0.25 ? PLAYER_MUZZLE : null;
+function playerShotVo(p, ox, oy) { const m = playerMuzzle(); return m ? { x: p.x + m.x - ox, y: p.y + m.y - oy } : null; }
+// the drawn offset of an arrow / bolt from its ground path: from the hand / crystal down to the ground path over SHOT_MERGE px (none without a muzzle)
+function playerShotOffset(a) { if (!a.vo) return [0, 0]; const f = clamp(a.age * Math.hypot(a.vx, a.vy) / SHOT_MERGE, 0, 1); return [a.vo.x * (1 - f), a.vo.y * (1 - f)]; }
+
 // --- the wraith: floating hooded figure, cloak streaming behind it -----------------------------
 function drawWraithProfile(p, x, y, vx, vy, sp) {
   const r = p.r, t = AT, a = p.aim, S = PROFILE_SCALE.player;
@@ -28,7 +42,7 @@ function drawWraithProfile(p, x, y, vx, vy, sp) {
   if (p.atk || p.spec || !p.sideFx) p.sideFx = want < 0 ? -1 : 1;
   else if (want * p.sideFx < -0.25) p.sideFx = -p.sideFx;
   const fx = p.sideFx;
-  ctx.save(); ctx.translate(x, y);
+  ctx.save(); ctx.translate(x, y); PLAYER_BASE = ctx.getTransform();
   ctx.save(); ctx.scale(S, S); profileShadow(r, 0.8); ctx.restore();
   ctx.scale(fx * S, S);
   const fwd = vx * fx, bob = Math.sin(t * 3.2) * 1.6 - (p.dash ? 2 : 0);
@@ -77,12 +91,13 @@ function drawWraithProfile(p, x, y, vx, vy, sp) {
   // blade (0.89): the sword is held in the near hand and swung in the body's plane
   if (BP) { drawBladeSide(BP, BG, r); ctx.restore(); return; }
   if (G.weapon === 'staff') { drawStaffSide(p, r); ctx.restore(); return; }   // 0.96 (16o)
-  // near arm reaching toward the aim (the bow is drawn over it, from the body centre)
+  // near arm reaching toward the aim (the bow is drawn over it, its grip in this hand since 0.97.57)
   const ca = Math.abs(Math.cos(a)), sa = Math.sin(a);
   const sh = [r * 0.12, -r * 0.36], hand = [ca * r * 0.92, -r * 0.1 + sa * r * 0.8];
   const el = [(sh[0] + hand[0]) / 2 - r * 0.08, (sh[1] + hand[1]) / 2 + r * 0.14];
   limbStroke(ctx, [sh, el, hand], 5, '#3aa6cc');
   circlePath(ctx, hand[0], hand[1], 2.6); ctx.fillStyle = '#c8f6ff'; ctx.fill(); outline(1);
+  markPlayerMuzzle(hand[0], hand[1]);   // 0.97.57 (#2): the drawing hand; drawBow puts the string here
   ctx.restore();
 }
 

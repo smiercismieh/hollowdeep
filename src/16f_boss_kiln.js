@@ -284,8 +284,9 @@ ENEMY_DEFS.kiln = {
                 if (!pointInRects(tx, ty) && dist(tx, ty, e.x, e.y) > e.r + 30) break;
               }
             }
-            const ca = e.face + Math.PI + (e.rainLeft % 2 ? 0.55 : -0.55);
-            G.hazards.push({ src: 'The Kiln Colossus: rain', x: tx, y: ty, r: K.rain.radius, t: 0, delay: K.rain.flight, dmg: K.rain.damage, done: false, kind: 'lob', sx: e.x + Math.cos(ca) * e.r * 0.62, sy: e.y + Math.sin(ca) * e.r * 0.62, arc: K.rain.arc });
+            const ca = e.face + Math.PI + (e.rainLeft % 2 ? 0.55 : -0.55), cm = freshMuzzle(e, e.rainLeft % 2 ? 'chimR' : 'chimL');   // 0.97.57 (#3): drawn from a chimney top (sx / sy / h0 are drawing only)
+            G.hazards.push({ src: 'The Kiln Colossus: rain', x: tx, y: ty, r: K.rain.radius, t: 0, delay: K.rain.flight, dmg: K.rain.damage, done: false, kind: 'lob',
+              sx: cm ? e.x + cm.x : e.x + Math.cos(ca) * e.r * 0.62, sy: cm ? e.y : e.y + Math.sin(ca) * e.r * 0.62, h0: cm ? Math.max(0, -cm.y) : 0, arc: K.rain.arc });
             Sfx.play('lob');
           }
           if (e.rainLeft <= 0) { e.state = 'idle'; e.t = 0; e.idleT = bossT(e, G.rng.range(K.idleTime[0], K.idleTime[1])); }

@@ -1948,7 +1948,9 @@ const check = (name, ok, info) => {
 
   // --- 0.97.56 (D3, HD-011 / HD-003): bot personas, the calibration log (07g), the batch runner -----------------
   {
-    const d3 = await page.evaluate(() => {
+    // 0.97.57: in a fresh page (night 2026-10-23: in the shared page the clumsy run once came out without a swing-armour hit, state left by earlier checks)
+    const dp = await ctx.newPage(); await dp.goto(FILE + '?seed=5'); await dp.evaluate(() => localStorage.clear()); await dp.reload(); await dp.waitForTimeout(200);
+    const d3 = await dp.evaluate(() => {
       const G = HD.G, B = HD.Bot; HD.setManual(true);
       // the default persona never draws; a persona's miss rolls come from its own stream (not G.rng, not Bot.rng)
       const def = HD.setPersona(); const g0 = G.rng && G.rng.s, b0 = B.rng.s;
@@ -1985,6 +1987,7 @@ const check = (name, ok, info) => {
       HD.setPersona(); HD.setBot(false); HD.setGod(false); HD.goHub && HD.goHub();
       return out;
     });
+    await dp.close();
     check('D3 personas: the default persona draws nothing (no G.rng / Bot.rng / own stream); a miss persona rolls once per telegraph from its own stream, a wind-up and its active part are one telegraph',
       d3.noDraw && d3.missed > 60 && d3.missed < 140 && d3.again && d3.fold && d3.ownStream, d3);
     check('D3 personas: uptime 0.6 never attacks in the off part of its cycle', d3.off > 100 && d3.offLmb === 0, { off: d3.off, offLmb: d3.offLmb });
@@ -1993,6 +1996,46 @@ const check = (name, ok, info) => {
     let det = '';
     try { det = require('child_process').execFileSync(process.execPath, [path.resolve(__dirname, '..', 'tools', 'botbatch.js'), '--check', '--seeds', '202', '--personas', '[{"name":"m20u70","miss":0.2,"uptime":0.7}]'], { encoding: 'utf8', timeout: 180000 }); } catch (e) { det = String(e.stdout || e.message); }
     check('botbatch: the same seed and persona twice in fresh pages give the same run log', /SAME/.test(det), det.trim().split('\n').pop());
+  }
+
+  // --- 0.97.57 (HD-012 bug pack): Copy result reaches the log (#125), a Lab stage from a variant run starts with that variant (#111),
+  // player shots are drawn from the bow / crystal (#2, #23), the Kiln's ember rain from its chimneys (#3) ------------------------------
+  {
+    const bp = await page.evaluate(() => {
+      const G = HD.G, r = {}; HD.setManual(true);
+      // #125: copy after the run is filed
+      HD.Save.reset(); HD.clearPact(); HD.setWeapon('blade'); HD.newRun(71); G.state = 'play'; HD.setGod(false); HD.setBot(false);
+      HD.step(30); const p = G.player; p.hp = 1; p.hurtT = 0; p.invulnT = 0; hurtPlayer(50, p.x + 10, p.y); HD.step(60);
+      r.dead = G.state === 'dead' && !HD.RunLog.cur;
+      copyResult(); const ta = document.getElementById('hdResult'); if (ta) ta.remove();
+      const last = HD.RunLog.load().slice(-1)[0], lr = last && last.rooms[last.rooms.length - 1];
+      r.copied = !!(lr && lr.ev && lr.ev.resultCopied === 1);
+      // #111: the Lab's run source picks the run's variant
+      const keep = HD.RunLog.load(), L = HD.Lab.ui;
+      const fake = (date, variant) => ({ v: VERSION, log: 2, date, weapon: 'staff', variant, result: 'win', picks: [], rooms: [{ b: 1, kind: 'interlude', hpIn: 80, maxHp: 100 }] });
+      HD.RunLog.store([fake('2026-01-01T00:00:00.000Z', undefined), fake('2026-01-02T00:00:00.000Z', 'glyphs')]);
+      HD.Save.data.weapon = 'staff'; Object.assign(L, { stage: 0, src: 'run', run: 0, variant: 0, varFor: '' }); labCache.key = '';
+      drawLabScreen(); r.varRun = L.variant === 1;   // newest first: the Glyphs run
+      L.run = 1; drawLabScreen(); r.baseRun = L.variant === 0;
+      L.variant = 1; drawLabScreen(); r.keepsChoice = L.variant === 1;   // the toggle still overrides
+      HD.RunLog.store(keep); labCache.key = ''; Object.assign(L, { stage: 6, src: 'gen', run: 0, variant: 0, varFor: '' }); HD.Save.data.weapon = 'blade';
+      // #2 / #23: arrows and bolts carry the drawn offset once the player has been drawn
+      for (const w of ['bow', 'staff']) {
+        HD.Save.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1; HD.setWeapon(w); HD.newRun(5); G.state = 'play'; HD.setGod(true); HD.killAll(); HD.step(20);
+        const q = G.player; G.arrows.length = 0; HD.renderOnce();
+        if (w === 'bow') fireArrow(q, 0); else fireBolt(q, 0);
+        const a = G.arrows[G.arrows.length - 1]; r[w] = !!(a && a.vo && a.vo.y < 0);
+      }
+      // #3: the Kiln's rain starts at a chimney top (h0 > 0) when the boss has been drawn
+      HD.Save.reset(); HD.labStart({ mode: 'play', stage: { b: 1, at: 'boss' }, weapon: 'blade', seed: 3, hp: 1 }); HD.setGod(true); HD.step(400);
+      const k = G.enemies.find(x => x.def && x.def.boss); G.banner = null; k.state = 'rain_w'; k.t = 5; k.rainLeft = 4; k.rainT = 0;
+      for (let i = 0; i < 30; i++) { HD.renderOnce(); HD.step(1); }   // drawn before each step, as in play
+      const lobs = G.hazards.filter(h => h.kind === 'lob' && /Kiln/.test(h.src || ''));
+      r.kiln = lobs.length > 0 && lobs.every(h => h.h0 > 40);
+      HD.setGod(false); HD.goHub && HD.goHub(); G.lab = null; HD.Save.reset();
+      return r;
+    });
+    check('bug pack 0.97.57: Copy result counts in the filed run (#125); a Lab stage from a Glyphs run defaults to Glyphs, a base run to base, the toggle still overrides (#111); arrows / bolts drawn from the bow / crystal (#2, #23); Kiln rain from the chimneys (#3)', Object.values(bp).every(v => v === true), bp);
   }
 
   // --- optional: balance table (mortal bot, perfect-ish dodging; optimistic vs. humans) -----

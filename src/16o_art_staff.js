@@ -67,6 +67,7 @@ function drawStaffSide(p, r) {
   const L = r * 2.55, grip = 0.4;
   ctx.save(); ctx.translate(hand[0] - Math.cos(th) * L * grip, hand[1] - Math.sin(th) * L * grip); ctx.rotate(th);
   drawStaffShape(L, Math.max(B.flash, B.cast * 0.8), B.full);
+  markPlayerMuzzle(L * 0.89, 0);   // 0.97.57 (#23): bolts leave the crystal
   ctx.restore();
   limbStroke(ctx, [sh, el, hand], 5, '#3aa6cc');
   circlePath(ctx, hand[0], hand[1], 2.8); ctx.fillStyle = '#c8f6ff'; ctx.fill(); outline(1);
@@ -74,7 +75,7 @@ function drawStaffSide(p, r) {
 
 // --- bolts ------------------------------------------------------------------------------------
 function drawBolt(a, alpha) {
-  const x = ix(a, alpha), y = iy(a, alpha), sp = Math.hypot(a.vx, a.vy) || 1, ux = a.vx / sp, uy = a.vy / sp;
+  const [vx0, vy0] = playerShotOffset(a), x = ix(a, alpha) + vx0, y = iy(a, alpha) + vy0, sp = Math.hypot(a.vx, a.vy) || 1, ux = a.vx / sp, uy = a.vy / sp;
   const T = Math.min(26, a.age * sp);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const tg = ctx.createLinearGradient(x, y, x - ux * T, y - uy * T);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Melee vs ranged summary of exported Hollowdeep run logs (decision 011, 2026-10-16).
-Usage: python tools/meleesum.py [--since 0.97.20] [--all] [--bot export.json ...] [--pact N] playtests/*.json
+Usage: python tools/meleesum.py [--since 0.97.20] [--all] [--bot export.json ...] [--pact N] [--fit maciej:blade:0.97.54,0.97.55] playtests/*.json
 
 Reads every export, de-duplicates runs by `date`, skips bot and Lab runs, keeps log 2 runs from --since on
 (default 0.97.20, as brief 007). The player comes from the file name (maciej / michal / kolega = friend /
@@ -133,6 +133,9 @@ def main():
     pact = None
     if '--pact' in args:
         i = args.index('--pact'); pact = int(args[i + 1]); del args[i:i + 2]
+    fit = None   # night 2026-10-23 (D3 step 2): --fit WHO:WEAPON:V1,V2 adds the bot vs human verdict (section 8)
+    if '--fit' in args:
+        i = args.index('--fit'); fit = args[i + 1]; del args[i:i + 2]
     files = sorted(set(sum((glob.glob(a) for a in args), []))) or sorted(glob.glob('playtests/*.json'))
     runs = load(files, since)
     bot_runs = load_bot(bots)
@@ -234,6 +237,7 @@ def main():
         print(f"   {w:6} " + '  '.join(f"{b:>4}: {sum(P[w][b]) / len(P[w][b]):5.1f} ({len(P[w][b])})" for b in ('<=8', '9-12', '13+') if P[w][b]))
 
     calib(runs + bot_runs, pact)
+    if fit: fit_table(runs, bot_runs, fit)
 
 # --- 0.97.56: calibration fields (07g_calib.js) and the bot vs human fit -----------------------------
 BUCKETS = ['<0.3', '<0.5', '<0.8', '<1.2', '>=1.2']
@@ -305,6 +309,57 @@ def calib(runs, pact):
             mu = sum(v) / len(v); sd = (sum((x - mu) ** 2 for x in v) / (len(v) - 1)) ** 0.5 if len(v) > 1 else 0
             cells.append(f"{c} {mu:.{d}f}±{sd:.{d}f} ({min(v):.{d}f}-{max(v):.{d}f})")
         print(f"   {k[0]:14} {k[1]:6} {BIOMES.get(k[2], k[2]):6} P{k[3]} n {len(ms):3}  " + '  '.join(cells))
+
+# 8. bot vs human verdict (night 2026-10-23, D3 step 2; threshold approved by Maciej 2026-10-23)
+FIT_COLS = [('dmg', 'dmg/room', 1), ('hits', 'hits/room', 2), ('clear', 'clear s', 1), ('boss', 'boss s', 0)]
+def fit_table(runs, bot_runs, spec):
+    """Per biome: the human mean over his run-biomes (all Pact levels in the set pooled) against each bot persona's mean over its
+    run-biomes. Threshold per metric = 1 SD of the human runs: the root mean square over biomes of the per-biome SD (P0 + P2 pooled).
+    A persona "fits" a biome on a metric when |bot - human| <= that SD; "fits overall" = damage AND hits fit in >= 3 of 4 biomes.
+    Time (clear, boss) is shown and flagged but is not part of the verdict."""
+    who, weapon, vs = spec.split(':'); vs = vs.split(',')
+    H = defaultdict(list)
+    for r in runs:
+        if r['_who'] != who or r['weapon'] != weapon or r['v'] not in vs or r.get('variant') or r.get('week'): continue
+        for b in range(4):
+            rs = [x for x in r['rooms'] if x.get('b') == b]
+            if any(x.get('kind') == 'combat' for x in rs): H[b].append(biome_metrics(rs))
+    B = defaultdict(lambda: defaultdict(list)); WIN = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    for r in bot_runs:
+        if r['weapon'] != weapon or not r.get('_biome'): continue
+        b = r['_biome'] - 1; rs = [x for x in r['rooms'] if x.get('b') == b]
+        w = WIN[r['_who']][b]; w[1] += 1; w[0] += r.get('_res') in ('cleared', 'win')
+        if any(x.get('kind') == 'combat' for x in rs): B[r['_who']][b].append(biome_metrics(rs))
+    mean = lambda v: sum(v) / len(v) if v else None
+    def sd(v):
+        if len(v) < 2: return None
+        m = mean(v); return (sum((x - m) ** 2 for x in v) / (len(v) - 1)) ** 0.5
+    thr = {}
+    for c, _, _ in FIT_COLS:
+        sds = [sd([m[c] for m in H[b] if m[c] is not None]) for b in sorted(H)]
+        sds = [x for x in sds if x is not None]
+        thr[c] = (sum(x * x for x in sds) / len(sds)) ** 0.5 if sds else None
+    print(f"\n8. Fit verdict: {who} {weapon} {'/'.join(vs)} (n run-biomes per biome: " + ', '.join(f"{BIOMES[b]} {len(H[b])}" for b in sorted(H)) + ')')
+    print('   threshold = 1 SD of the human runs (RMS over biomes of the per-biome SD): ' + ', '.join(f"{c} ±{thr[c]:.{d}f}" for c, _, d in FIT_COLS if thr[c] is not None))
+    hm = {b: {c: mean([m[c] for m in H[b] if m[c] is not None]) for c, _, _ in FIT_COLS} for b in H}
+    print('   ' + f"{'':14} {'biome':6} {'n':>4} {'cleared':>8}  " + '  '.join(f"{l:>17}" for _, l, _ in FIT_COLS))
+    for b in sorted(H):
+        print('   ' + f"{who:14} {BIOMES[b]:6} {len(H[b]):4} {'':>8}  " + '  '.join(f"{hm[b][c]:17.{d}f}" if hm[b][c] is not None else f"{'-':>17}" for c, _, d in FIT_COLS))
+    for p in sorted(B):
+        ok = defaultdict(int)
+        for b in sorted(H):
+            ms = B[p][b]; cells = []
+            for c, _, d in FIT_COLS:
+                v = mean([m[c] for m in ms if m[c] is not None])
+                if v is None or hm[b][c] is None: cells.append(f"{'-':>17}"); continue
+                diff = v - hm[b][c]; good = abs(diff) <= thr[c]
+                if good and c in ('dmg', 'hits'): ok[c] += 1
+                cells.append(f"{v:7.{d}f} ({diff:+6.{d}f}){'*' if good else ' '}")
+            w = WIN[p][b]
+            print('   ' + f"{p:14} {BIOMES[b]:6} {len(ms):4} {f'{w[0]}/{w[1]}':>8}  " + '  '.join(cells))
+        nb = len(H); verdict = ok['dmg'] >= 3 and ok['hits'] >= 3
+        print(f"   {'':14} -> damage fits {ok['dmg']}/{nb} biomes, hits {ok['hits']}/{nb}: {'FITS overall' if verdict else 'does not fit'}")
+    print('   * = within 1 SD of the human mean; time (clear, boss) is flagged but not part of the verdict')
 
 if __name__ == '__main__':
     main()

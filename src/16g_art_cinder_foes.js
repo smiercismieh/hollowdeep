@@ -5,12 +5,12 @@ const ART_SCALE = { thorn: 1.2, swarmer: 1.15, bonecaller: 1.1, warden: 1.1, kil
 // Drawing code calls markMuzzle at the bow tip / ladle pot; shots and their aim lines start
 // there visually (gameplay still uses the ground point). Stale after 0.25 s.
 let PROFILE_BASE = null;
-function markMuzzle(e, lx, ly) {
+function markMuzzle(e, lx, ly, key = 'muzzle') {   // 0.97.57: key names a second point (the Kiln's chimneys: chimL / chimR)
   if (!PROFILE_BASE || typeof DOMPoint === 'undefined') return;
   const pt = PROFILE_BASE.inverse().multiply(ctx.getTransform()).transformPoint(new DOMPoint(lx, ly));
-  e.muzzle = { x: pt.x, y: pt.y, at: G.time };
+  e[key] = { x: pt.x, y: pt.y, at: G.time };
 }
-const freshMuzzle = e => e.muzzle && G.time - e.muzzle.at < 0.25 ? e.muzzle : null;
+const freshMuzzle = (e, key = 'muzzle') => e[key] && G.time - e[key].at < 0.25 ? e[key] : null;
 function drawEnemyBody(e) {
   PROFILE_BASE = ctx.getTransform();
   const sc = ART_SCALE[e.type];

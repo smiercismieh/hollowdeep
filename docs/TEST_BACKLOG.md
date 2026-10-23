@@ -7,6 +7,13 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.57 (night branch, drawing only): **Bow**: the bow sits in your hand and moves with the arm when you aim up / down the map; arrows leave from the bow, not from under the body. Anything odd aiming straight up (the bow can cover the hood)?
+- [ ] 0.97.57: **Staff**: bolts leave the crystal.
+- [ ] 0.97.57: **Kiln Colossus**: the ember rain flies out of its two chimneys (alternating). The beams still start at the body (question in the night report).
+- [ ] 0.97.57: **Thornmother**: the pollen wave no longer crosses the top wall and the boss bar.
+- [ ] 0.97.57: **Doors** at the end of a room: the reward icons sit level and bob together.
+- [ ] 0.97.57 (Lab, `?lab=1`): Play from a stage → From a logged run with a Glyphs / Volley run: the Variant toggle shows that variant.
+- [ ] 0.97.57: after a run, press Copy result, then export the log: the run shows `resultCopied 1` (logsum `night:` line).
 - [ ] 0.97.56 (no gameplay change): play any run as usual and export the log; plain Blade at Pact 0 helps the bot comparison most (D3), the 2 Drought II Blade runs below count too. Bow / Staff runs give the first ranged numbers since 0.97.23. Does the export feel bigger or slower?
 - [ ] Decision 011 (2026-10-22), before any further melee build: **2 Blade runs with Drought II** (healing ×0.5; other ranks free, note them). Does the room tax still heal away before the bosses, and does the Blade die where ranged would not? Export the log after both.
 - [ ] 0.97.55: an elite with Warded (Pact: Anointed): the numbers after the shield show at most one decimal.

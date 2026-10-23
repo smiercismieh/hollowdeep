@@ -182,14 +182,14 @@ function updateBowInput(p, inp, dt) {
 function spawnArrow(p, ang, dmg, kind, pierce, full, kb) {
   const W = CONFIG.bow, ox = p.x + Math.cos(ang) * (p.r + 8), oy = p.y + Math.sin(ang) * (p.r + 8);
   const sp = W.speed * (full ? 1.15 : 1);
-  G.arrows.push({ x: ox, y: oy, px: ox, py: oy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, dmg, kind, life: W.life, pierce, full, kb, hit: new Set(), age: 0 });
+  G.arrows.push({ x: ox, y: oy, px: ox, py: oy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, dmg, kind, life: W.life, pierce, full, kb, hit: new Set(), age: 0, vo: playerShotVo(p, ox, oy) });   // vo: drawn from the bow (0.97.57, #2)
 }
 function fireArrow(p, k) {
   const W = CONFIG.bow, full = k >= 0.999;
   spawnArrow(p, p.aim, W.damage * (1 + (W.chargeMult - 1) * k) * augAttackStart(p), 'attack', full ? W.chargedPierce : 0, full, full ? W.chargedKnockback : W.knockback);
   p.bowCd = W.interval / atkSpeedNow();
   p.kvx -= Math.cos(p.aim) * (full ? 120 : 40); p.kvy -= Math.sin(p.aim) * (full ? 120 : 40);
-  sparks(p.x + Math.cos(p.aim) * 22, p.y + Math.sin(p.aim) * 22, p.aim, 0.4, full ? 10 : 4, full ? 420 : 260, '#bff8ff', 0.2, 2);
+  { const m = playerMuzzle(); sparks(p.x + (m ? m.x : 0) + Math.cos(p.aim) * 22, p.y + (m ? m.y : 0) + Math.sin(p.aim) * 22, p.aim, 0.4, full ? 10 : 4, full ? 420 : 260, '#bff8ff', 0.2, 2); }   // at the bow (0.97.57)
   if (full) { shake(0.14); hitstop(0.02); }
   Sfx.play(full ? 'bowCharged' : 'bowShot');
 }
@@ -230,7 +230,7 @@ function drawArrows(alpha) {
   ctx.save(); ctx.lineCap = 'round';
   for (const a of G.arrows) {
     if (a.bolt) { drawBolt(a, alpha); continue; }
-    const x = ix(a, alpha), y = iy(a, alpha), sp = Math.hypot(a.vx, a.vy) || 1, ux = a.vx / sp, uy = a.vy / sp;
+    const [vx0, vy0] = playerShotOffset(a), x = ix(a, alpha) + vx0, y = iy(a, alpha) + vy0, sp = Math.hypot(a.vx, a.vy) || 1, ux = a.vx / sp, uy = a.vy / sp;
     const L = a.full ? 30 : 22, T = Math.min(a.full ? 60 : 36, a.age * sp);
     ctx.globalCompositeOperation = 'lighter';
     const tg = ctx.createLinearGradient(x, y, x - ux * T, y - uy * T);
@@ -255,7 +255,8 @@ function drawBow(p, x, y) {
   const a = p.aim, W = CONFIG.bow, b = p.bow || { charging: false, t: 0 };
   const k = b.charging ? clamp(b.t / W.chargeTime, 0, 1) : 0, full = k >= 1;
   const c = Math.cos(a), s = Math.sin(a), nx = -s, ny = c;
-  const cx = x + c * (p.r + 2), cy = y + s * (p.r + 2), R = 17, sw = 1.05;
+  const m = playerMuzzle(), R = 17, sw = 1.05, rest0 = R * Math.cos(sw);   // 0.97.57 (#2): the string at rest sits in the drawn hand (it follows the arm in side view); without it, out from the body centre as before
+  const cx = m ? x + m.x - c * rest0 : x + c * (p.r + 2), cy = m ? y + m.y - s * rest0 : y + s * (p.r + 2);
   ctx.save(); ctx.lineCap = 'round';
   // charge ring around the wraith
   if (b.charging) {
@@ -308,10 +309,10 @@ function fireBolt(p, i) {
   const W = CONFIG.staff, B = W.bolt, f = staffState(p), ang = p.aim + (W.spread[i] || 0);
   const ox = p.x + Math.cos(ang) * (p.r + 10), oy = p.y + Math.sin(ang) * (p.r + 10);
   G.arrows.push({ x: ox, y: oy, px: ox, py: oy, vx: Math.cos(ang) * B.speed, vy: Math.sin(ang) * B.speed, dmg: B.damage * f.mult, kind: 'attack',
-    life: B.life, pierce: 0, full: false, kb: B.knockback, hit: new Set(), age: 0, bolt: true, hitR: B.hitR, seed: fxRand(0, TAU) });
+    life: B.life, pierce: 0, full: false, kb: B.knockback, hit: new Set(), age: 0, bolt: true, hitR: B.hitR, seed: fxRand(0, TAU), vo: playerShotVo(p, ox, oy) });   // vo: drawn from the crystal (0.97.57, #23)
   f.flash = 0.09;
   p.kvx -= Math.cos(ang) * 18; p.kvy -= Math.sin(ang) * 18;
-  sparks(ox, oy, ang, 0.5, 3, 220, '#e4ccff', 0.16, 1.6);
+  { const v = G.arrows[G.arrows.length - 1].vo; sparks(ox + (v ? v.x : 0), oy + (v ? v.y : 0), ang, 0.5, 3, 220, '#e4ccff', 0.16, 1.6); }   // at the crystal (0.97.57)
   Sfx.play('staffBolt');
 }
 // A bolt reached a foe. landed = the hit did damage (a Bulwark's shield gives no Charge).

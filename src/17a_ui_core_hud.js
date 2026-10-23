@@ -337,7 +337,7 @@ function drawHUD() {
   if (G.embersShrine > 0) text(`+${G.embersShrine} safe`, 1112, 48, 10, COLORS.uiDim, 'left', '700');   // banked at the shrine this run
   text(`Kills ${G.kills}`, 1236, 24, 13, COLORS.uiDim, 'right', '700');
   text(fmtTime(G.runTime), 1236, 46, 13, COLORS.uiDim, 'right', '600');
-  if (G.god) text('GOD', 1078, 48, 12, '#ffd84d', 'right', '800');
+  if (G.god) text('GOD', 1236, 8, 10, '#ffd84d', 'right', '800');   // 0.97.57 (#11): above Kills, clear of the torch at x 1058 and the Embers
   if (G.lab) drawLabHud();   // 0.97.26 (18b)
   if (G.state !== 'boon' && G.state !== 'pause') drawBoonBar();   // the boon pick redraws it above its overlay; pause hides it (the version sits there)
   drawBossBar();

@@ -12,7 +12,9 @@
 //     --stage-from WHO  biome mode: replay WHO's logged runs (playtests/*WHO*.json, not bot / Lab) from the start of each
 //                       biome in --biomes with the run's own build, HP, upgrades and Pact (the Lab's path, 18b labStart);
 //                       the bot plays that biome only (to its boss) and stops when the run leaves it
-//     --biomes LIST     biome numbers 2,3,4 (default 2,3,4); --versions LIST filters the logged runs (default 0.97.54,0.97.55)
+//                       biome 1 (night 2026-10-23): a plain run from the start (no Lab path: nothing to replay before it) with the
+//                       logged run's hub upgrades and Pact, stopped when it leaves the crypt (after the Warden)
+//     --biomes LIST     biome numbers 1,2,3,4 (default 2,3,4); --versions LIST filters the logged runs (default 0.97.54,0.97.55)
 //     --jobs N          parallel pages (default 4); --limit S game seconds per run (default 1500)
 //     --out FILE        JSON export (runs with their full run logs; read it with tools/meleesum.py --bot FILE)
 //     --check           determinism: the first job twice, logs compared without date / env / perf; exits 1 on a mismatch
@@ -52,9 +54,9 @@ if (stageFrom) {
     for (const r of runs) if (r && !r.bot && !r.lab && r.log >= 2 && versions.includes(r.v) && !r.variant && !r.week) seen.set(r.date, r);
   }
   for (const r of [...seen.values()].sort((a, b) => a.date < b.date ? -1 : 1)) for (const B of biomes) {
-    const b = B - 1, i = r.rooms.findIndex(x => x && x.b === b && x.kind === 'interlude');   // the Threshold that opens biome B
+    const b = B - 1, i = B === 1 ? r.rooms.findIndex(x => x && x.b === 0) : r.rooms.findIndex(x => x && x.b === b && x.kind === 'interlude');   // the Threshold that opens biome B (biome 1: the run's first room)
     if (i < 0 || !weapons.includes(r.weapon)) continue;
-    const room = r.rooms[i], hp = room.maxHp ? room.hpIn / room.maxHp : 1;
+    const room = r.rooms[i], hp = B === 1 ? 1 : room.maxHp ? room.hpIn / room.maxHp : 1;
     for (const persona of personas) for (const seed of seeds) jobs.push({ mode: 'stage', persona, weapon: r.weapon, pact: (r.pact && r.pact.ranks) || {}, seed, biome: B, src: r.date, run: r, hp });
   }
 } else for (const persona of personas) for (const weapon of weapons) for (const pact of pacts) for (const seed of seeds) jobs.push({ mode: 'full', persona, weapon, pact, seed });
@@ -69,9 +71,18 @@ async function play(browser, job) {
     const G = HD.G; HD.setManual(true);
     HD.Save.reset(); HD.clearPact();
     const persona = HD.setPersona(job.persona);
-    let b0 = 0;
-    if (job.mode === 'stage') {
+    let b0 = 0, skipped = null;
+    if (job.mode === 'stage' && job.biome === 1) {   // night 2026-10-23: biome 1 = a plain run from the start with the logged run's upgrades and Pact, stopped after the Warden
+      Object.assign(HD.Save.data.upgrades, job.run.upgrades && typeof job.run.upgrades === 'object' ? job.run.upgrades : {});
+      HD.Save.data.stats.wins = Object.keys(job.pact).length ? 1 : 0;
+      for (const k in job.pact) HD.setPactRank(k, job.pact[k]);
+      HD.setWeapon(job.weapon); HD.newRun(job.seed); G.state = 'play';
+    } else if (job.mode === 'stage') {
       const b = job.biome - 1;
+      {   // night 2026-10-23 (1.5): picks of the logged run that this build cannot replay (a boon or augment it no longer has); labReplayBuild skips them
+        const end = HD.labStageRoom(job.run, { b, at: 'start' }), re = /^\*?([a-z_]+)(?:\/([a-z_]+))?:([CREXA])/;
+        skipped = []; for (const pk of job.run.picks || []) { if (!(pk.room < end) || !(pk.took >= 0) || !Array.isArray(pk.offered)) continue; const m = re.exec(pk.offered[pk.took] || ''); if (m && (!HD.BOON_BY_ID[m[1]] || (m[2] && !HD.AUG_BY_ID[m[2]]))) skipped.push(pk.offered[pk.took]); }
+      }
       HD.labStart({ mode: 'play', stage: { b, at: 'start' }, weapon: job.weapon, seed: job.seed, hp: job.hp, run: job.run, pact: job.pact,
         upgrades: job.run.upgrades && typeof job.run.upgrades === 'object' ? Object.assign({}, job.run.upgrades) : {} });
       b0 = b;
@@ -87,7 +98,7 @@ async function play(browser, job) {
     const at = `${G.biome + 1}:${G.room.kind}${G.room.kind === 'combat' ? G.chamber : ''}`;
     const key = G.lab ? HD.CONFIG.lab.logKey : HD.RunLog.key;
     const log = HD.RunLog.cur ? JSON.parse(JSON.stringify(HD.RunLog.cur)) : (HD.RunLog.load(key).slice(-1)[0] || null);
-    return { res, at, time: +G.runTime.toFixed(1), persona, bossTimes: G.bossTimes, log };
+    return { res, at, time: +G.runTime.toFixed(1), persona, bossTimes: G.bossTimes, log, skipped };
   }, [{ ...job, run: job.run ? { ...job.run } : undefined }, upgrades, LIMIT]);
   await ctx.close();
   if (errs.length) out.errors = errs.slice(0, 3);

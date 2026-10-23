@@ -30,7 +30,7 @@ function resultCard(sm) {
 // copy to the clipboard; a page opened from a file may refuse it, then a text box with the card selected (Esc / click to close)
 function copyResult() {
   const t = resultCard(); if (!t) return;
-  RunLog.ev && RunLog.ev('resultCopied');
+  if (RunLog.cur) RunLog.ev('resultCopied'); else RunLog.evDone('resultCopied');   // 0.97.57 (#125): the run is usually filed already
   const say = m => { G.resultMsg = { m, t: G.clock }; };   // the summary screen shows no toasts: a line under the button
   const done = () => { say('Copied: paste it to your friends'); Sfx.play('ui'); };
   const box = () => {
