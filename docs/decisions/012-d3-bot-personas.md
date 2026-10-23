@@ -81,3 +81,141 @@ wind-up has ended plus 0.8 s (1.4 s for aimed attacks):
 - Maciej's own runs on 0.97.54–0.97.55 are Blade only (3 at P0, 3 at P2 = Anointed I); Bow / Staff P0 only on 0.97.20–0.97.23 (2 runs each).
   The new fields exist only from 0.97.56 runs on, so bot vs human on uptime, telegraphs and dash charges waits for his next runs.
 - The threshold for "fits" is proposed in the 0.97.56 report and approved by Maciej before the fit table runs.
+
+## Step 2 result (night 2026-10-23)
+
+Unattended night session, branch `night/2026-10-23`, build 0.97.56 game code (0.97.57 changes only drawing and the log). All numbers below are
+**computed** (bot runs in headless Chromium, Maciej's exported logs); none are guessed. Exports and scripts stayed in the session's scratchpad;
+the tools that produced them are in the repo (`tools/botbatch.js`, `tools/meleesum.py --fit`).
+
+### Data and method
+
+- Human: Maciej's Blade runs on 0.97.54–0.97.55, no variant: 6 runs (3 at P0, 3 at P2 = Anointed I), all 6 won. One value per run and biome
+  (`biome_metrics`): mean damage and hits per combat room, mean clear time per combat room, boss fight time (intro end to kill).
+- Bot: `tools/botbatch.js --stage-from maciej --biomes 1,2,3,4`. Biomes 2–4 replay each logged run from that biome's Threshold with the run's
+  build, max HP, HP share, upgrades and Pact (the Lab's path, as in 0.97.56). **Biome 1 (new, cheap):** a plain run from the start with the logged
+  run's hub upgrades and Pact, stopped when it leaves the crypt (after the Warden); nothing to replay before it, so no Lab path is needed.
+  Seeds 201–205 per logged run and biome = 30 bot run-biomes per persona and biome (P0 and P2 pooled, as the human side).
+  Rooms and waves roll from `G.rng` and differ from Maciej's (known noise, not changed).
+- **Threshold, recomputed with the same code** (`meleesum.py`, `biome_metrics`): the root mean square over the 4 biomes of the per-biome SD of
+  the 6 runs = damage 3.88, hits 0.31, clear 3.38 s, boss 26.15 s, i.e. the approved ±3.9 / ±0.31 / ±3.4 s / ±26 s. The numbers match.
+- Verdict per persona: damage and hits within 1 SD of Maciej's biome mean in ≥ 3 of 4 biomes each. Time is shown, not judged.
+  `python tools/meleesum.py --since 0.97.54 --bot <export> --fit maciej:blade:0.97.54,0.97.55 playtests/*maciej*.json` prints it.
+
+### Table: persona × biome (P0 + P2 pooled), seeds 201–205
+
+dmg / hits per combat room, clear s per combat room, boss s; biome cleared out of 30; **bold** = within 1 SD of Maciej (dmg, hits only).
+
+| Persona | Crypt | Cinder | Vault | Court | dmg fits | hits fits | Verdict |
+|---|---|---|---|---|---|---|---|
+| **Maciej** (6 runs) | 6.7 / 0.61 / 21.4 / 56 · 6/6 | 4.0 / 0.44 / 23.9 / 68 · 6/6 | 12.5 / 0.94 / 26.3 / 76 · 6/6 | 11.1 / 0.53 / 21.5 / 157 · 6/6 | | | |
+| miss 0 (today's bot) | 2.7 / 0.25 / 16.6 / 47 · 30 | **4.3** / **0.39** / 19.7 / 81 · 30 | 6.6 / **0.65** / 23.1 / 92 · 29 | 2.8 / 0.20 / 18.2 / 117 · 30 | 1/4 | 2/4 | no |
+| miss 0.1 | **6.0** / **0.57** / 16.3 / 45 · 27 | 11.8 / 1.01 / 19.7 / 73 · 24 | **15.8** / 1.34 / 22.7 / 85 · 28 | **14.9** / 0.99 / 17.9 / 89 · 15 | 3/4 | 1/4 | no |
+| miss 0.2 | **9.1** / **0.77** / 16.2 / 46 · 9 | 14.4 / 1.17 / 19.3 / 75 · 18 | 20.9 / 1.79 / 22.5 / 78 · 26 | 20.3 / 1.36 / 17.5 / 67 · 5 | 1/4 | 1/4 | no |
+| miss 0.3 | **10.5** / **0.90** / 15.5 / 41 · 12 | 19.2 / 1.49 / 18.3 / 65 · 7 | 26.3 / 2.21 / 22.0 / 74 · 21 | 27.8 / 1.85 / 17.1 / – · 0 | 1/4 | 1/4 | no |
+
+None of the four prescribed personas fits. The best of them on the count of fits is miss 0.1 (4 of 8), so the knob review ran around it
+(uptime 1 / 0.8 / 0.6, reaction 0.25 / 0.4). The grid showed the fit lying between miss 0 and 0.1 (miss 0 too clean, miss 0.1 too many hits),
+so **miss 0.05 was added** (not in Maciej's list; flagged as such):
+
+| Persona | Crypt | Cinder | Vault | Court | dmg | hits | Verdict |
+|---|---|---|---|---|---|---|---|
+| **miss 0.05** (reaction 0.25, uptime 1) | **5.9** / **0.53** / 16.4 / 47 · 30 | 9.4 / **0.73** / 19.4 / 77 · 26 | **13.3** / **1.10** / 22.9 / 94 · 27 | **11.0** / **0.74** / 17.8 / 99 · 25 | 3/4 | 4/4 | **fits** |
+| miss 0.05, uptime 0.8 | **7.6** / **0.68** / 16.9 / 50 · 30 | 10.0 / 0.78 / 20.4 / 87 · 25 | **15.6** / 1.33 / 24.5 / 103 · 23 | **14.0** / 0.90 / 19.2 / 102 · 18 | 3/4 | 1/4 | no |
+| miss 0.05, uptime 0.6 | **7.3** / **0.60** / 19.2 / 67 · 24 | 13.0 / 0.95 / 22.6 / 100 · 21 | 19.9 / 1.53 / 27.2 / 115 · 14 | 18.6 / 1.12 / 21.8 / 122 · 11 | 1/4 | 1/4 | no |
+| miss 0.05, reaction 0.4 | **7.2** / **0.70** / 15.6 / 40 · 24 | 10.0 / 0.76 / 19.1 / 68 · 28 | 19.3 / 1.69 / 22.1 / 86 · 26 | **12.7** / **0.82** / 17.9 / 104 · 24 | 2/4 | 2/4 | no |
+| miss 0.1, uptime 0.8 | **7.4** / **0.68** / 16.6 / 50 · 27 | 11.3 / 0.89 / 20.3 / 79 · 22 | 21.4 / 1.69 / 23.8 / 97 · 21 | 17.7 / 1.13 / 19.2 / 83 · 8 | 1/4 | 1/4 | no |
+| miss 0.1, uptime 0.6 | 10.6 / **0.82** / 19.8 / 70 · 15 | 16.7 / 1.16 / 22.2 / 100 · 14 | 24.8 / 1.79 / 27.2 / 113 · 11 | 24.3 / 1.35 / 21.9 / 94 · 2 | 0/4 | 1/4 | no |
+| miss 0.1, reaction 0.4 | **8.3** / **0.72** / 15.7 / 37 · 21 | 10.9 / 0.87 / 18.9 / 69 · 23 | 23.0 / 2.02 / 21.9 / 81 · 23 | 15.8 / 1.06 / 17.6 / 81 · 13 | 1/4 | 1/4 | no |
+
+**Holdout** (new seeds 206–215, 60 run-biomes per biome): miss 0.05 = crypt **4.6** / **0.41**, cinder 8.6 / 0.76, vault **14.3** / **1.19**,
+court **11.3** / **0.77** → damage 3/4, hits 3/4: **fits again** (the cinder hits miss the band by 0.01: 0.76 vs 0.44 + 0.31). miss 0 on the holdout:
+1/4 and 2/4, as on the first seeds. Cleared: 60, 51, 58, 41 of 60.
+
+By Pact (miss 0.05, seeds 201–205, 15 run-biomes per cell; Maciej n = 3 per cell): P0 crypt 5.6 / 0.50 (Maciej 8.6 / 0.78), cinder 8.1 / 0.66
+(3.4 / 0.39), vault 12.9 / 1.08 (11.3 / 0.67), court 10.2 / 0.71 (11.7 / 0.56); Anointed I crypt 6.2 / 0.57 (4.8 / 0.44), cinder 10.8 / 0.80
+(4.7 / 0.50), vault 13.8 / 1.12 (13.7 / 1.22), court 11.8 / 0.77 (10.6 / 0.50). Three runs per cell cannot separate the Pact levels on the human side
+(his P2 crypt is *cleaner* than his P0 crypt), so the verdict uses the pooled rows.
+
+### Difficulty curve: biomes cleared against miss (P0 + P2, seeds 201–205, 30 per cell)
+
+| miss | Crypt | Cinder | Vault | Court | All |
+|---|---|---|---|---|---|
+| 0 | 30 | 30 | 29 | 30 | 119/120 (99%) |
+| 0.05 | 30 | 26 | 27 | 25 | 108/120 (90%) |
+| 0.1 | 27 | 24 | 28 | 15 | 94/120 (78%) |
+| 0.2 | 9 | 18 | 26 | 5 | 58/120 (48%) |
+| 0.3 | 12 | 7 | 21 | 0 | 40/120 (33%) |
+| Maciej | 6/6 | 6/6 | 6/6 | 6/6 | 24/24 |
+
+The court (King) falls fastest (30 → 25 → 15 → 5 → 0); nearly every court loss is at the boss. The crypt at miss 0.2 below 0.3 (9 vs 12) is
+noise at n = 30 (biome 1 starts with no build, so the Warden decides it). Full runs (own picks, P0, seeds 201–210): miss 0 won 10/10,
+miss 0.05 won 6/10 (died 3× at the King, 1× at the Thornmother).
+
+### Time (1.4)
+
+- Biome mode, every persona: the bot clears combat rooms **3–6 s faster** than Maciej in every biome (−15 to −25%); miss barely moves it
+  (more misses = fewer dodges = slightly faster). Boss fights: crypt −10 s, cinder +4 to +13 s, vault +2 to +18 s, court −40 to −89 s
+  (only won fights count, so weaker personas show the King fights they survived).
+- Full runs (P0, seeds 201–210, the bot's own picks): 20.0 s per combat room (miss 0) and 20.1 s (miss 0.05) against Maciej's 23.3 s
+  (his 4-biome mean): about 14% faster.
+- So **"the bot plays 1.5–2× slower than Maciej" is out of date**, for biome mode and for full runs, at least for the Blade on 0.97.54+
+  (the longer hits of 0.97.52 are the likely reason; not measured). The limits line in STATUS (D3) and the `botbatch.js` header should drop it
+  when this is merged (the header is updated in this night's tools commit).
+- Can time enter the fit? **Not yet.** The clear-time gap is a near-constant −4 s that miss does not move; only uptime moves it (uptime 0.6
+  lands inside ±3.4 s in every biome), but every persona with uptime < 1 loses the damage / hits fit. Time needs its own knob that slows
+  clearing without adding exposure (for example a pause before switching targets); with today's knobs, adding time to the verdict leaves no
+  persona that fits.
+
+### Where the fit is thin (why it is not yet a calibrated persona)
+
+1. **Search, not a test:** 11 personas were tried and the one that fits uses a value (0.05) chosen after seeing the grid. The holdout seeds
+   confirm it on new seeds, not on new human data.
+2. **The band is wide:** 1 SD of 6 runs, while the standard error of Maciej's mean is about SD / √6 (≈ 1.6 damage, 0.13 hits per room). Personas
+   between roughly miss 0.03 and 0.07 would probably all pass (not run).
+3. **Different errors, same total:** per source (miss 0.05 vs Maciej, damage per combat room) the bot eats far more Brute slams (crypt 1.9 vs 1.1,
+   cinder Slag Brute 1.7 vs 0.0 and Elite Slag Brute 3.3 vs 1.0, vault Barkhide Brute 2.2 vs 0.9) and Cinder Thrall death flares (1.2 vs 0.5);
+   Maciej takes more Husk contact in the crypt (1.9 vs 0.7). The bot's misses are uniform over telegraphs; his are not. The cinder damage
+   (+5 every time) is this mismatch.
+4. **Survival differs:** the persona that matches his damage clears 90% of biomes (court 68–83%) and wins 6/10 full runs; Maciej won 6/6.
+5. **Attack uptime** (share of fight time attacking) is 0.46–0.57 for every persona even at uptime 1; Maciej's is unknown until his 0.97.56+ runs.
+
+### Bow and Staff (indicative, no verdict; rows approximate)
+
+Maciej's P0 runs on 0.97.20–0.97.23, two per weapon (both won), replayed in biome mode with `--versions 0.97.20,0.97.21,0.97.22,0.97.23`,
+seeds 201–205 (10 bot run-biomes per persona and biome). **Picks `labReplayBuild` skipped: 0 of all picks before every stage** (no boon or
+augment id of those runs is missing today; counted per run and biome by `botbatch.js`, field `skipped`). The rows are still **approximate**:
+the same ids carry other numbers since 0.97.24 (offer rules, passives), the bosses changed in 0.97.54, and the human side is 2 runs per weapon,
+so its "1 SD" (bow damage ±1.2, hits ±0.08) is a spread of two values.
+
+| Bow | Crypt | Cinder | Vault | Court |
+|---|---|---|---|---|
+| Maciej (2 runs) | 0.0 / 0.00 / 24.7 / 75 | 0.6 / 0.08 / 19.9 / 47 | 7.1 / 0.58 / 29.6 / 85 | 0.0 / 0.00 / 17.6 / 109 |
+| miss 0 | 3.0 / 0.37 / 22.9 / 75 · 10/10 | 5.6 / 0.47 / 33.2 / 110 · 10/10 | 2.4 / 0.15 / 27.8 / 124 · 10/10 | 1.4 / 0.07 / 19.4 / 106 · 10/10 |
+| miss 0.05 | 2.8 / 0.33 / 23.0 / 78 · 10/10 | 9.4 / 0.73 / 33.6 / 108 · 8/10 | 4.3 / 0.32 / 28.0 / 133 · 7/10 | 1.8 / 0.08 / 19.7 / 98 · 9/10 |
+| miss 0.1 | 5.2 / 0.53 / 24.3 / 68 · 8/10 | 10.2 / 0.68 / 34.1 / 124 · 6/10 | 5.4 / 0.37 / 28.5 / 123 · 4/10 | 3.5 / 0.15 / 19.1 / 100 · 9/10 |
+
+| Staff | Crypt | Cinder | Vault | Court |
+|---|---|---|---|---|
+| Maciej (2 runs) | 3.1 / 0.42 / 21.8 / 62 | 3.8 / 0.33 / 23.4 / 60 | 5.0 / 0.33 / 23.7 / 70 | 4.2 / 0.17 / 18.9 / 120 |
+| miss 0 | 1.2 / 0.10 / 17.3 / 54 · 10/10 | 0.8 / 0.05 / 22.4 / 75 · 10/10 | 1.1 / 0.10 / 21.1 / 69 · 7/10 | 1.7 / 0.08 / 15.8 / 89 · 10/10 |
+| miss 0.05 | 0.7 / 0.07 / 17.3 / 58 · 10/10 | 2.9 / 0.20 / 22.4 / 74 · 9/10 | 1.8 / 0.13 / 20.9 / 66 · 5/10 | 1.7 / 0.08 / 16.0 / 87 · 9/10 |
+| miss 0.1 | 1.7 / 0.13 / 17.5 / 53 · 10/10 | 5.4 / 0.33 / 22.7 / 75 · 10/10 | 3.2 / 0.22 / 21.1 / 75 · 3/10 | 4.5 / 0.20 / 16.1 / 87 · 9/10 |
+
+What the rows suggest (not a verdict): with the Bow Maciej took almost nothing outside the vault (0 damage in crypt and court) and the bot
+takes more in every biome but the vault, so the bot's Bow kiting is worse than his; it also clears cinder rooms 13 s *slower* (33 vs 20 s),
+the one place where the bot is slower than him. With the Staff the bot takes less than he did. Both weapons lose most bot runs at the Thornmother
+(vault), not at the King. Measured attack uptime: Bow 0.74–0.95, Staff 0.25–0.29 (the Staff's burst cadence), Blade 0.46–0.57.
+
+### Assessment
+
+A bot with errors **can** match Maciej's damage and hits per biome: miss 0.05 (reaction 0.25, uptime 1) passes the approved test on two seed
+sets, and nothing in the prescribed list (miss 0 / 0.1 / 0.2 / 0.3) does. It is a match of averages, not of play: the bot gets hit by other
+things than he does, clears rooms faster and dies at the King where he does not.
+
+**Biggest risk for step 3:** step 3 measures *win rate* per Pact point, but the persona is fitted on *damage and hits* and Maciej's win rate is
+6/6 (a floor: nothing to calibrate the win side against). The bot's losses come almost all from one place (the King, the steepest column of the
+curve) and from its own error mix (Brute slams, death flares). Pact modifiers that change exactly those (Hard Hits on slams, Horde with more
+Brutes, Anointed affixes on elites, Wrathful Lords on bosses) would get weights that describe the bot's weak spots, not his. Before step 3:
+his next 0.97.56+ runs (uptime, telegraphs dodged, tell-to-hit) to check the persona on fields it was not fitted on, and at least a few human
+runs at higher Pact ranks (where he can lose) to check the win side.

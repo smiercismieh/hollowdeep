@@ -3,7 +3,7 @@
 - Branch: `night/2026-10-23` from `origin/main` 8c68170 (v0.97.56). Nothing on `main`.
 - Start: 2026-10-23T22:54Z (00:54 Warsaw). Budget 8 h wall clock -> end 2026-10-24T06:54Z. ~90% = 06:06Z.
 - Council: not used (Maciej: both topics are analysis and clear bugs).
-- heartbeat_handled: 0
+- heartbeat_handled: 1
 - Heartbeat ids (send_later, due 23:55Z + k-1 h): 1 trig_01BUEz9sc5qpX8kBNhkJcBmS, 2 trig_015DQbNcWzwGEoZC2aNMDSjq,
   3 trig_01PEX6untqtWXDQ3u8fUsnRY, 4 trig_0133ESXMnkhnL897AvGg3ah7, 5 trig_01TXL7j1WQD5xQ9PSfq3AiPU, 6 trig_01UVGFWW3hnj1tzh42hhfFmu,
   7 trig_01FXVYcrTwMqr5ShZQsTko1s, 8 trig_01Fv1WJKrTs9rAR1xkb5NYgd, 9 trig_01Q3xdi8zGjGGdkZM4WX8w34
@@ -57,13 +57,19 @@ what to test first, heartbeat log, last commit, ff-only merge commands, then akt
   New known issues #130 (Kiln beams, FOR MACIEJ TO DECIDE), #131 (bow covers hood aiming up), #132 (flaky shared-page checks).
 - botbatch biome 1 --check: SAME. A biome run takes ~1 s wall: the whole sweep is minutes, not hours.
 
+- All topic-1 batches DONE (scratchpad: sweep-miss.json, sweep2.json, holdout.json, full.json, ranged.json + .txt tables).
+  Verdict: none of miss 0/0.1/0.2/0.3 fits; miss 0.05 (added) fits 3/4 dmg 4/4 hits, holdout 3/4 3/4. Bot ~15-25% faster.
+- Decision 012 "Step 2 result" section WRITTEN (uncommitted) except the ranged paragraph (RANGED_PLACEHOLDER).
+  STATUS D3 lines, botbatch / meleesum headers edited (uncommitted). Report docs/night/2026-10-23.md drafted (placeholders:
+  TIMELINE_PLACEHOLDER, DOCS_COMMIT, RANGED_SUMMARY, HEARTBEAT_NOTE, HEARTBEAT_TABLE).
+- From ~01:00 UTC the permission classifier refuses Bash ("no verdict") for long stretches; reads / edits work.
+
 ## Next
-- (running) sweep miss 0/0.1/0.2/0.3 x 6 runs x biomes 1-4 x seeds 201-205 -> scratchpad sweep-miss.json / .txt
-- meleesum --since 0.97.54 --bot sweep-miss.json --fit maciej:blade:0.97.54,0.97.55 playtests/*maciej*.json
-- if none fits: uptime 1/0.8/0.6 at the best miss (+ optional reaction 0.4); time check on full seeds (1.4); Bow / Staff 0.97.20-23 (1.5)
-- Write "Step 2 result (night 2026-10-23)" in decision 012; commit "docs: ..."
-- Report, board (HD-012 -> playtest, HD-011 notes), delete heartbeats, chat
+- (done 23:58) ranged rows in decision 012 and report; 0 skipped picks.
+- Commit "docs: ..." (decision 012, STATUS, tools headers, report draft, STATE); push
+- Board: HD-012 -> playtest + note; HD-011 one notes line; then fill the report placeholders, commit, delete heartbeats, send files, chat
 
 ## Heartbeats
 | k | due (UTC) | arrived | action |
 |---|---|---|---|
+| 1 | 23:55 | 23:55 (read 23:55:55) | resumed after the classifier stall ended the turn (Bash worked again); continued the Next list |

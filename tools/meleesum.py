@@ -16,6 +16,8 @@ kolega2 = friend2). Prints:
   7. fit table, one row per player (or bot persona) x weapon x biome x Pact: per run-biome means of damage and hits per combat
      room, clear s per combat room, boss fight s, uptime and the dodged share of telegraphs in range; mean, SD, min-max, n.
      Human runs and bot runs (--bot: tools/botbatch.js exports) go through the same function (biome_metrics).
+  8. (night 2026-10-23, --fit WHO:WEAPON:V1,V2) the verdict of decision 012 step 2: per biome the human mean against each bot persona's
+     biome-mode runs, threshold 1 SD of the human runs (RMS over biomes of the per-biome SD); "fits" = damage and hits in >= 3 of 4 biomes.
 
 Damage classes (from the game code, 0.97.53; `hurtGround` = a guard can never meet it):
   blow   a directed blow from a foe or boss (hurtPlayer): a front guard meets it

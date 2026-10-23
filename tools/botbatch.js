@@ -21,8 +21,10 @@
 //
 // The table: per persona x weapon x Pact (x biome): runs, wins (biome mode: biome cleared) with a Wilson 95% interval,
 // death places, and the mean with a 95% t interval of damage per combat room, hits per combat room, clear time per combat
-// room and boss fight time. The comparison with human logs (same metrics, same code for both) is tools/meleesum.py --bot.
-// Limits: the bot dodges with near-perfect timing at miss 0, never parries, plays 1.5-2x slower than Maciej; biome mode
+// room and boss fight time. The comparison with human logs (same metrics, same code for both) is tools/meleesum.py --bot
+// (and --fit WHO:WEAPON:VERSIONS for the per-biome verdict, decision 012 step 2).
+// Limits: the bot dodges with near-perfect timing at miss 0, never parries; it clears Blade rooms ~15-25% FASTER than Maciej
+// (night 2026-10-23, biome mode and full runs; the old "1.5-2x slower" is out of date); biome mode
 // rolls its own rooms and waves (G.rng), so the rooms differ from the logged run's: compare biome to biome, not room to room.
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
