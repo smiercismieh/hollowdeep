@@ -7,6 +7,7 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.62: crowded rooms and bosses without hit-stop: any freezes left? Do hits still feel heavy enough (shake, flash, sound), or is something missing?
 - [ ] 0.97.61: the bottom bar without boxes and the top corners with the side shade: readable in every biome (bright rooms, torches behind the text)? Skills far enough from the screen edge?
 - [ ] 0.97.61: the new boon glyphs on the cards, in the HUD and the Codex: can you tell boons apart at a glance? Any that still read badly?
 - [ ] 0.97.61: Settings › Show tips again, then a new run: the hint above the bar with the pulsing icon, the first wave waiting until all four steps are done; does it feel forced?

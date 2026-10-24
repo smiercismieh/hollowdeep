@@ -2,6 +2,15 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.62 (HD-043: small hit-stops off; the "freezes" Maciej felt in crowds)
+- Feel, not rendering: `CONFIG.feel.hitstopBudget` 0.07 → 0, so every small hit-stop (< 0.1 s: light hits 16 ms, kills 35 ms, crits 45 ms, taking a hit 70 ms,
+  a Bastion block 80 ms, bow / staff hits) no longer holds the world. Big moments (>= 0.1 s: a boss's or the player's death) still play. The code stays for later tuning.
+- Why: Maciej felt freezes during hits, worse with more foes, and screen shake off changed nothing; his perf logs (RTX 4080) had no long frames. Measured headless
+  (bot, Blade, biomes 1-3, 240 Hz frames through the real `tick`): the world was held for 5.6-6.2% of fight time, 110-120 stops a minute, 25-30 a minute of 50 ms
+  or more; two budget windows could chain into 121 ms. Maciej tested the budget at 0 from the console: "elegancko".
+- No change to the simulation: hit-stop lives in `tick` (19), not `update`; the Pact 0 replay (HD.step) passes against 0.97.54.
+- Regression: "hit-stop (0.97.62)": small stops do nothing, a death still holds the world.
+
 ## 0.97.61 (HD-042 step 2: a glyph per boon, the bottom bar without boxes, a shade behind the top corners, hints in a fixed place; prototypes 2-4)
 - Gameplay: one change, first run only: in the first room of the first run (`G.tutorial` set, not the bot, the Lab or a Weekly) the first wave waits until the four
   hints are done (`tutorialHolds`, 17i, read in `updateRoom` 13). `G.tutorial` is only set by `startGame` while the `controls` tip is unseen, so later runs, the bot,

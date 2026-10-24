@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.62](v0.97.62.md) | Small hit-stops off: no more freezes on hits in crowds |
 | [0.97.61](v0.97.61.md) | A symbol per boon, the bottom bar without boxes, a shade behind the top corners, hints above the bar (first wave waits) |
 | [0.97.60](v0.97.60.md) | New skill bar (obsidian look, statuses beside HP, dash mark under the feet, HP motion), first-run hints |
 | [0.97.59](v0.97.59.md) | Restart / Abandon ask first; even bottom margins in Settings and Controls |

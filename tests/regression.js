@@ -2039,6 +2039,16 @@ const check = (name, ok, info) => {
     check('bug pack 0.97.57: Copy result counts in the filed run (#125); a Lab stage from a Glyphs run defaults to Glyphs, a base run to base, the toggle still overrides (#111); arrows / bolts drawn from the bow / crystal (#2, #23); Kiln rain from the chimneys (#3)', Object.values(bp).every(v => v === true), bp);
   }
 
+  // --- 0.97.62 (Maciej, HD-043): small hit-stops are off; the big moments (>= 0.1 s) still play ---
+  {
+    const r = await page.evaluate(() => { const G = HD.G, o = {};
+      G.hitstop = 0; G.hsSpent = 0; G.hsWindow = -1e9;
+      hitstop(HD.CONFIG.feel.hitstopHurt); hitstop(HD.CONFIG.feel.hitstopKill); hitstop(0.045); o.small = G.hitstop === 0;
+      hitstop(0.22); o.big = G.hitstop === 0.22; G.hitstop = 0;
+      return o; });
+    check('hit-stop (0.97.62): taking a hit, a kill or a crit no longer holds the world; a player or boss death still does', r.small && r.big, r);
+  }
+
   // --- 0.97.58 (Maciej, HD-042): rebindable controls, the Controls screen, the skill bar, pause = the build, the boss bar's multiplier ---
   {
     const cp = await ctx.newPage(); const cerr = [];

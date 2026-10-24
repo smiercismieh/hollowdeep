@@ -373,7 +373,7 @@ const CONFIG = {
     shakeMax: 13, shakeDecay: 1.9,
     hitstopLight: 0.016,   // light combo hits that connect
     hitstopKill: 0.035, hitstopHurt: 0.07,
-    hitstopBudget: 0.07, hitstopWindow: 0.35,   // small hit-stops: at most 70 ms of pause per 0.35 s
+    hitstopBudget: 0, hitstopWindow: 0.35,   // small hit-stops (< 0.1 s) at most this much pause per window. 0.97.62 (Maciej, HD-043): 0 = off; 0.07 held the world 6% of a fight, felt as freezes
     enemyFlash: 0.1,
   },
 

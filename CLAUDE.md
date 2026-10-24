@@ -146,7 +146,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   directly from gameplay code. Call `clearHostiles()`; `flushClears()` applies it between
   update passes. Direct truncation inside an update loop crashes (holes in the array).
 - Gameplay randomness uses `G.rng` (seeded). Visual-only randomness uses `fxRand`.
-- Small hit-stops share a budget (`CONFIG.feel.hitstopBudget`). Only big moments (≥ 0.1 s) bypass it.
+- Small hit-stops share a budget (`CONFIG.feel.hitstopBudget`), 0 since 0.97.62 (Maciej, HD-043: they were the "freezes" in crowds), so only big moments (≥ 0.1 s) hold the world.
 - Text on screen must never overflow its box. `fitText()` shrinks the font, then ellipsizes.
 - `titleText()` draws digits in the UI font, because Georgia's old-style numerals look uneven.
 - The floor is 40–1240 × 64–656 (`CONFIG.arena.floor`, thinned in 0.88). The strip 656–720 is wall and
