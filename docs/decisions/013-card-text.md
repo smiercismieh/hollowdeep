@@ -57,6 +57,7 @@ Values per rarity Common / Rare / Epic; "today" is the game's real value.
 | Ice Ward | damage taken | −7.5 / −12 / −16.5% | −8 / −12 / −17% | Common +0.5 pp |
 | Live Wire | crit chance | +7.5 / +12 / +16.5% | +8 / +12 / +17% | Common +0.5 pp |
 | Fleet Foot | move speed | +9 / +14.4 / +19.8% | +9 / +14 / +20% | Rare −0.4 pp |
+| Second Wind | dash recharge (Rare and Epic only) | − / −7.5 / −15% | − / −8 / −15% | Rare +0.5 pp |
 
 Ice Ward and Live Wire change at Common, so the plain game changes and the build moves `PACT0_BASE` to its own version.
 Augments and combos have no rarity scaling; their values stay (distances like 2.3 m come from pixel radii and are exact).
