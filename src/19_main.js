@@ -12,7 +12,7 @@ function startGame() {
   G.state = 'play'; acc = 0;
   Input.attackAt = -1e9; Input.specialAt = -1e9; Input.dashAt = -1e9; Input.lmb = false;
 }
-function pauseGame() { if (G.state !== 'play') return; G.state = 'pause'; Input.clear(); }
+function pauseGame() { if (G.state !== 'play') return; G.state = 'pause'; G.pauseAsk = null; Input.clear(); }
 function resumeGame() {
   if (G.state !== 'pause') return;
   G.state = 'play'; acc = 0;

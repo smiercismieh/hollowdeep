@@ -140,7 +140,7 @@ function drawSettings() {
   titleText('Settings', 640, y + 46, 30, '#e9fdff', 'center');
   const lx = x + 44;
   // master volume slider
-  const vy = y + 112, bx = lx + 150, bw = 220, vol = opt('volume');
+  const vy = y + 106, bx = lx + 150, bw = 220, vol = opt('volume');
   text('Master volume', lx, vy, 15, COLORS.ui, 'left', '600');
   if (G.sliderDrag) { const v = clamp((Input.mouseX - bx) / bw, 0, 1); if (Math.abs(v - opt('volume')) > 0.001) setOpt('volume', Math.round(v * 100) / 100); }
   UI.buttons.push({ x: bx - 10, y: vy - 16, w: bw + 20, h: 32, onClick: () => { G.sliderDrag = true; setOpt('volume', Math.round(clamp((Input.mouseX - bx) / bw, 0, 1) * 100) / 100); } });
@@ -148,18 +148,18 @@ function drawSettings() {
   if (vol > 0) { roundRectPath(ctx, bx, vy - 4, bw * vol, 8, 4); ctx.fillStyle = COLORS.cyan; ctx.fill(); }
   circlePath(ctx, bx + bw * vol, vy, 9); ctx.fillStyle = '#dffcff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = COLORS.outline; ctx.stroke();
   text(`${Math.round(vol * 100)}%`, bx + bw + 20, vy + 1, 13, COLORS.uiDim, 'left', '700');
-  drawToggle('mute', lx, y + 166, `Sound (${bindName('mute')})`, !opt('muted'), v => setOpt('muted', !v));
-  drawToggle('shake', lx, y + 216, 'Screen shake', opt('shake'), v => setOpt('shake', v));
-  drawToggle('dmg', lx, y + 266, 'Damage numbers', opt('damageNumbers'), v => setOpt('damageNumbers', v));
-  drawFrameCap(lx, y + 316);   // 0.97.24
-  drawToggle('tips', lx, y + 376, 'Tips for new players', opt('tips') !== false, v => setOpt('tips', v));   // 0.97.19
+  drawToggle('mute', lx, y + 156, `Sound (${bindName('mute')})`, !opt('muted'), v => setOpt('muted', !v));
+  drawToggle('shake', lx, y + 202, 'Screen shake', opt('shake'), v => setOpt('shake', v));
+  drawToggle('dmg', lx, y + 248, 'Damage numbers', opt('damageNumbers'), v => setOpt('damageNumbers', v));
+  drawFrameCap(lx, y + 294);   // 0.97.24
+  drawToggle('tips', lx, y + 350, 'Tips for new players', opt('tips') !== false, v => setOpt('tips', v));   // 0.97.19
   const nSeen = Object.keys((Save.data && Save.data.settings.seen) || {}).length;
-  if (nSeen) UI.button('resetTips', lx, y + 402, 210, 32, 'Show tips again', () => { resetTips(); toast('Tips will show again'); });
-  else text('No tip shown yet', lx, y + 418, 12, COLORS.uiDim, 'left', '500');
-  drawToggle('fullscreen', lx, y + 470, `Fullscreen (${bindName('fullscreen')})`, isFullscreen(), () => toggleFullscreen());   // 0.97.43: Esc leaves it
-  UI.button('controls1', 440, y + h - 64, 190, 46, 'Controls', () => openControls('settings'));   // 0.97.58: the hub reaches it from here
-  UI.button('closeSettings', 650, y + h - 64, 190, 46, 'Done', () => { G.settingsOpen = false; }, true);
-  text(Save.persistent ? 'Saved automatically' : 'Storage is blocked: settings last until the tab closes', 640, y + h - 12, 11, COLORS.uiDim, 'center', '500');
+  if (nSeen) UI.button('resetTips', lx, y + 376, 210, 32, 'Show tips again', () => { resetTips(); toast('Tips will show again'); });
+  else text('No tip shown yet', lx, y + 392, 12, COLORS.uiDim, 'left', '500');
+  drawToggle('fullscreen', lx, y + 440, `Fullscreen (${bindName('fullscreen')})`, isFullscreen(), () => toggleFullscreen());   // 0.97.43: Esc leaves it
+  UI.button('controls1', 440, y + h - 80, 190, 46, 'Controls', () => openControls('settings'));   // 0.97.58: the hub reaches it from here
+  UI.button('closeSettings', 650, y + h - 80, 190, 46, 'Done', () => { G.settingsOpen = false; }, true);
+  text(Save.persistent ? 'Saved automatically' : 'Storage is blocked: settings last until the tab closes', 640, y + h - 22, 11, COLORS.uiDim, 'center', '500');
 }
 
 // 0.97.58 (Maciej, HD-042): the menu on the left, the build on the right (17i); the keys moved to the Controls screen.
@@ -169,10 +169,10 @@ function drawPause() {
   text('PAUSED', cx, 112, 46, COLORS.ui, 'center', '700', FONT_TITLE);
   fitText(`${biomeDef().name}  ·  Chamber ${G.chamber}  ·  ${G.kills} kills  ·  ${fmtTime(G.runTime)}`, cx, 152, 360, 14, COLORS.uiDim, 'center', '500');
   UI.button('resume', cx - 100, 190, 200, 46, 'Resume', resumeGame, true);
-  UI.button('restart', cx - 100, 246, 200, 46, 'Restart', startGame);
+  UI.button('restart', cx - 100, 246, 200, 46, 'Restart', () => { G.pauseAsk = 'restart'; });   // 0.97.59 (Maciej): both ask first
   UI.button('controls2', cx - 100, 302, 200, 46, 'Controls', () => openControls());
   UI.button('settings2', cx - 100, 358, 200, 46, 'Settings', openSettings);
-  UI.button('quit', cx - 100, 414, 200, 46, 'Abandon Run', abandonRun);
+  UI.button('quit', cx - 100, 414, 200, 46, 'Abandon Run', () => { G.pauseAsk = 'quit'; });
   ctx.font = `500 12px ${FONT_UI}`;
   let y = 486;
   for (const l of wrapLines('Abandoning costs half of the Embers you carry, like falling.', 360)) { text(l, cx, y, 12, COLORS.uiDim, 'center', '500'); y += 17; }
@@ -182,6 +182,25 @@ function drawPause() {
   }
   text('v' + VERSION, 1236, 688, 12, COLORS.uiDim, 'right', '700');   // same spot as the title and hub (the boon bar is hidden while paused)
   drawBuildView(460, 76, 780, 572);   // 17i
+  if (G.pauseAsk) drawPauseAsk();
+}
+// 0.97.59 (Maciej: a misclick on Restart / Abandon ended runs): a modal question; Enter confirms, Esc goes back to the pause menu.
+function pauseAskKeep() { return G.week || G.lab ? 0 : Math.round(Math.floor(Math.max(0, G.runEmbers || 0) * CONFIG.run.deathKeep) * pactEmberMultOf(G.pactLevel || 0)); }
+function confirmPauseAsk() { const a = G.pauseAsk; G.pauseAsk = null; Sfx.play('ui'); if (a === 'restart') startGame(); else if (a === 'quit') abandonRun(); }
+function drawPauseAsk() {
+  UI.buttons.length = 0;
+  ctx.fillStyle = 'rgba(4,2,10,0.75)'; ctx.fillRect(0, 0, 1280, 720);
+  const restart = G.pauseAsk === 'restart', x = 380, y = 236, w = 520, h = 236;
+  roundRectPath(ctx, x, y, w, h, 16); ctx.fillStyle = 'rgba(24,12,30,0.98)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,90,110,0.6)'; ctx.stroke();
+  titleText(restart ? 'Restart the run?' : 'Abandon the run?', 640, y + 48, 26, '#ffd6dc', 'center');
+  const keep = pauseAskKeep(), carried = Math.max(0, G.runEmbers || 0);
+  const line = G.lab ? 'This Lab stage starts again.' : G.week ? 'This Weekly attempt ends and counts as given up.'
+    : `It ends this run: you keep ${keep} of the ${carried} Embers you carry, like falling.`;
+  fitText(line, 640, y + 92, w - 60, 14, COLORS.ui, 'center', '500');
+  if (restart && !G.lab) fitText('Then a new run starts from the first chamber.', 640, y + 116, w - 60, 13, COLORS.uiDim, 'center', '500');
+  UI.button('askYes', x + 40, y + h - 80, 210, 48, restart ? 'Restart' : 'Abandon', confirmPauseAsk);
+  UI.button('askNo', x + w - 250, y + h - 80, 210, 48, 'Keep playing', () => { G.pauseAsk = null; }, true);
+  text('Enter confirms  \u00b7  Esc goes back', 640, y + h - 16, 11, COLORS.uiDim, 'center', '600');
 }
 
 // 0.97.47 (Maciej): one column top-down, each line its own row (the Pact and unlock lines overlapped), the boss times on

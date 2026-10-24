@@ -62,9 +62,9 @@ function drawControls() {
   ry += 8;
   text('FIXED KEYS', rx, ry, 11, COLORS.cyan, 'left', '800'); ry += 26;
   for (const [k, a] of FIXED_KEYS) { const kw = keycap(k, rx, ry); fitText(a, rx + kw + 10, ry + 1, rw - kw - 10, 12, COLORS.uiDim, 'left', '500'); ry += 25; }
-  UI.button('bindReset', x + 40, y + h - 64, 220, 46, 'Reset to defaults', () => { G.rebind = null; resetBinds(); toast('Controls reset to the defaults'); });
-  UI.button('bindDone', 640 - 100, y + h - 64, 200, 46, 'Done', closeControls, true);
-  text(Save.persistent ? 'Saved with your settings' : 'Storage is blocked: the keys last until the tab closes', 640, y + h - 9, 11, COLORS.uiDim, 'center', '500');
+  UI.button('bindReset', x + 40, y + h - 80, 220, 46, 'Reset to defaults', () => { G.rebind = null; resetBinds(); toast('Controls reset to the defaults'); });
+  UI.button('bindDone', 640 - 100, y + h - 80, 200, 46, 'Done', closeControls, true);
+  text(Save.persistent ? 'Saved with your settings' : 'Storage is blocked: the keys last until the tab closes', 640, y + h - 22, 11, COLORS.uiDim, 'center', '500');
 }
 
 // --- pause: the build -------------------------------------------------------------------------------

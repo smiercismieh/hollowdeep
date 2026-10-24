@@ -150,7 +150,7 @@ const check = (name, ok, info) => {
   const fs2 = await page.evaluate(() => !!document.fullscreenElement);
   const fsUi = await page.evaluate(() => {
     HD.G.settingsOpen = true; HD.renderOnce();
-    const b = HD.UI.buttons.filter(q => q.y > 520 && q.y < 560 && q.w === 64);   // the toggle row under the tips
+    const b = HD.UI.buttons.filter(q => q.y > 480 && q.y < 540 && q.w === 64);   // the toggle row under the tips (0.97.59: rows 24 px higher)
     const ok = b.length === 1 && b[0].y >= 64 && b[0].y + b[0].h <= 656 && HD.UI.buttons.every(q => q.y >= 64 && q.y + q.h <= 656);
     HD.G.settingsOpen = false; return ok;
   });
@@ -1694,7 +1694,7 @@ const check = (name, ok, info) => {
   {
     // the live run: a hook after every enterRoom records the snapshot and a dump of G (everything JSON-able) and the player
     const FP = () => {
-      const G = HD.G, skip = new Set(['clock', 'toasts', 'resumes', 'particles', 'texts', 'ambient', 'fade', 'hsWindow', 'hsSpent', 'boonUi', 'hubFlash', 'state',
+      const G = HD.G, skip = new Set(['pauseAsk', 'clock', 'toasts', 'resumes', 'particles', 'texts', 'ambient', 'fade', 'hsWindow', 'hsSpent', 'boonUi', 'hubFlash', 'state',
         'suspendAsk', 'suspendConfirm', 'player', 'stats', 'rng', 'ws', 'hover', 'sliderDrag', 'settingsOpen', 'resultMsg', 'shardFlash', 'bot', 'god', 'timeScale', 'labOpen',
         'boonsExpanded', 'goalsOpen', 'noParry', 'hurtSrc', 'variantFirst', 'variantNew', 'hitstop', 'trauma', 'lastKillX', 'lastKillY', 'hubConfirm', 'weekOpen', 'pactOpen', 'pactRecord', 'pactHover', 'weekBest', 'weekTry']);   // UI, feel, end-of-run and one-call flags
       const g = {};
@@ -2118,8 +2118,20 @@ const check = (name, ok, info) => {
       } catch (e) { ex = String(e); }
       o.bossBar = !ex;
       return o; }));
+    // 0.97.59 (Maciej): Restart / Abandon in the pause menu ask first; Esc goes back, Enter confirms; Settings / Controls keep an even bottom margin
+    await cp.evaluate(() => { const G = HD.G; HD.goHub(); HD.newRun(12); G.state = 'play'; HD.setGod(true); HD.step(30); G.runEmbers = 40; HD.pause(); HD.renderOnce();
+      UI.buttons.find(b => b.y === 246).onClick(); HD.renderOnce(); });
+    Object.assign(r, await cp.evaluate(() => ({ asks: HD.G.pauseAsk === 'restart' && HD.G.state === 'pause' && HD.G.runTime > 0 && UI.buttons.length === 2 })));
+    await cp.keyboard.press('Escape'); r.escBackToPause = await cp.evaluate(() => HD.G.state === 'pause' && !HD.G.pauseAsk);
+    await cp.evaluate(() => { HD.renderOnce(); UI.buttons.find(b => b.y === 414).onClick(); HD.renderOnce(); });
+    r.quitAsks = await cp.evaluate(() => HD.G.pauseAsk === 'quit' && HD.G.state === 'pause');
+    await cp.keyboard.press('Enter'); r.quitDone = await cp.evaluate(() => HD.G.state === 'hub' && !HD.G.pauseAsk);
+    Object.assign(r, await cp.evaluate(() => { const G = HD.G, o = {};
+      G.settingsOpen = true; HD.renderOnce(); const d = UI.buttons.find(b => b.w === 190 && b.x === 650); o.setPad = !!d && 648 - (d.y + d.h) >= 30; G.settingsOpen = false;
+      openControls(); HD.renderOnce(); const c = UI.buttons.find(b => b.w === 200 && b.h === 46); o.ctlPad = !!c && 648 - (c.y + c.h) >= 30; closeControls();
+      return o; }));
     r.errors = cerr.length ? cerr.slice(0, 2) : 0;
-    check('0.97.58 controls: defaults, the first Begin and the screens, rebinding by key / mouse (moves, fixed keys, clears), a run reads the bindings, cards / storage / sanitize / reset; skill bar, pause build, boss-bar multiplier',
+    check('0.97.58 controls (+ 0.97.59 pause confirmations, modal margins): defaults, the first Begin and the screens, rebinding by key / mouse (moves, fixed keys, clears), a run reads the bindings, cards / storage / sanitize / reset; skill bar, pause build, boss-bar multiplier',
       Object.entries(r).every(([k, v]) => k === 'errors' ? v === 0 : v === true), r);
     await cp.close();
   }

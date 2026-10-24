@@ -142,6 +142,10 @@ window.addEventListener('keydown', e => {
     if (c === 'Enter') { Sfx.play('ui'); startGame(); return; }
     if (c === 'Escape') { Sfx.play('ui'); goHub(); return; }
   }
+  if (G.state === 'pause' && G.pauseAsk && !G.settingsOpen && !G.controlsOpen) {   // 0.97.59: Restart / Abandon ask first
+    if (c === 'Escape') { G.pauseAsk = null; Sfx.play('ui'); return; }
+    if (c === 'Enter' || c === 'NumpadEnter') { confirmPauseAsk(); return; }
+  }
   if (c === 'Escape') togglePause();
   if (bindHits('mute', nc)) { Sfx.setMuted(!opt('muted')); toast(opt('muted') ? 'Sound muted' : 'Sound on'); }
   if (bindHits('fullscreen', nc) && !e.metaKey && !e.ctrlKey) toggleFullscreen();   // 0.97.43

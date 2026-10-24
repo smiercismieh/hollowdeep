@@ -2,7 +2,14 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
-## 0.97.57 (night branch## 0.97.58 (Maciej, 2026-10-24, HD-042 stage 1: UI rebuild; no gameplay change)
+## 0.97.57 (night branch## 0.97.59 (Maciej's 0.97.58 feedback, HD-042: two fixes; the skill bar waits for the prototype pick; no gameplay change)
+- Pause: Restart and Abandon Run ask first (`G.pauseAsk`, `drawPauseAsk`, `confirmPauseAsk` in 17d): the panel says what is kept (half the carried Embers × the Pact
+  multiplier; Weekly / Lab lines of their own); Enter confirms, Esc returns to the pause menu (03_input), `pauseGame` clears the question. `pauseAsk` is in the resume check's skip list.
+- Settings and Controls modals: the buttons sit 80 px above the panel's bottom (were 64) and the "Saved…" line 22 px (was 9 / 12), so the bottom margin matches the top;
+  the Settings rows moved up 6–30 px to make room.
+- Regression: the 0.97.58 controls check also covers the pause questions (click, Esc, Enter) and both bottom margins; the fullscreen-row filter follows the new Settings rows.
+
+## 0.97.58 (Maciej, 2026-10-24, HD-042 stage 1: UI rebuild; no gameplay change)
 - No gameplay change: no number, no `G.rng` draw; the Pact 0 replay against 0.97.54 passes. The bot never reads `Input`, so it plays as before.
 - **Rebindable controls** (03_input): `BIND_ACTIONS` (move ×4, attack, special, dash, mute, fullscreen; two keys each), `binds(id)` / `bindHits` / `bindHeld`,
   `setBind` (a key taken from another action moves, toast), `resetBinds`, `sanitizeBinds` (settings `binds`, survives a progress reset), `keyName` / `bindName` /

@@ -87,6 +87,15 @@ Raw log exports (from 0.97.20): the `playtests/` folder in the project folder. R
 | 0.5 | Bow with upgrades | win (old 8-room run) | 4:30 | Warden 0:48 | After a few upgrades biome 1 was too easy, hence biome 2. |
 | 0.5 | Blade | win (8 rooms) | 8–9 min | Warden ~1:00–1:37 | Most picked boons: damage, dash damage, burn, HP on kill. |
 
+## UI feedback 2026-10-24 (0.97.58, Maciej, no log)
+
+- The one-time Controls modal on the first Begin is not a good way to teach a new player; he suggests first-run hints in the first room, like the tips.
+- Settings and Controls: the bottom margin under the buttons was too small (fixed in 0.97.59).
+- Skill bar rejected as built: the key label should sit on or under the bottom edge, part of the slot (ARPG style); icons centred; the passive box anchored right;
+  dash charge pips invisible during a fight; the rarity gem on a skill icon is not worth the space; augment pips almost invisible. Next: prototypes of the bar alone
+  (artifact "Hollowdeep Skill Bar", variants A / B / C against 0.97.58) before any rebuild.
+- Restart and Abandon Run need a confirmation (several misclicks ended runs; fixed in 0.97.59).
+
 ## Findings 2026-10-24 (0.97.57, Bow + Staff · Glyphs at P2; n = 1 per weapon: hypotheses)
 
 - The first human runs with the D3 calibration fields. **Dodged share of telegraphs in range: Bow 98%, Staff 100%.** The bot in biome mode

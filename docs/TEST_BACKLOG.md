@@ -7,9 +7,9 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
-- [ ] 0.97.58: the first Begin on a fresh save opens the Controls screen once: right moment, or never unasked?
+- [ ] 0.97.59: pause, Restart / Abandon: the question appears; Esc back to the pause menu, Enter does it.
+- [ ] 0.97.59: Settings / Controls: bottom margin even?
 - [ ] 0.97.58: rebind a few keys (also a mouse side button) and play a room; anything not responding, or a moved key doing something unexpected?
-- [ ] 0.97.58: skill bar in a fight: Special cooldown and the "ready" flash readable without looking away; the recoloured slot icon clear enough without the boon's own icon?
 - [ ] 0.97.58: pause in a long run: build readable, 10+ passives fit?
 - [ ] 0.97.58: bosses: do the armour / window badges and the gold bar tell you when to hit? Bigger window numbers too loud?
 - [ ] 0.97.58: anything on the HUD clashing with the bottom edge of the floor.
@@ -55,6 +55,8 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 
 ## Checked
 
+- [checked] 0.97.58 first Begin opens Controls once: Maciej, 2026-10-24: not a good answer for new players; replace it with first-run hints in the first room, like the tips (HD-042, next bar build).
+- [checked] 0.97.58 skill bar: Maciej, 2026-10-24: does not like it. Key label should sit on or under the bottom edge (ARPG style), icons centred, passives anchored right, dash charges invisible in a fight, rarity gem not worth the space, augment pips almost invisible; work on bar prototypes first (artifact "Hollowdeep Skill Bar"). Confirmations for Restart / Abandon and modal margins: fixed in 0.97.59.
 - 0.97.57 drawing fixes (Maciej, 2026-10-24, Bow and Staff · Glyphs at P2, both won: "everything seemed fine"): bow in the hand and arrows from it, staff bolts from the crystal, Kiln ember rain from the chimneys (6 and 7 rain casts seen), the Thornmother's pollen wave (2 bursts in the Bow run), door icons. **[no remarks]**; reopen any of them by saying so. Copy result was not pressed, so #125 stays open in the list above.
 - 0.97.54+ Blade at Pact 2 (Maciej, 3 wins: 0.97.54, 2× 0.97.55): rooms 8.4 damage / 0.67 hits per room (old Blade P2 11.4 / 0.83; Staff 1.7), clear 24.0 s (Staff 23.6); bosses per fight Warden 46 (sweep), Kiln 20, Thornmother 34 (Staff 36), **King 141, of it the King's riposte 208 of 423** (decision 011). Elite Brute question still not reported.
 ### Review 2026-10-18 (closed without an explicit report)
