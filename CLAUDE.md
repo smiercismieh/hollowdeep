@@ -101,6 +101,14 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - A session that starts, finishes or changes the state of a topic moves its card and adds one line to `notes`; a new decision question or a new
   "Later" item gets a card; a build updates `meta/board.gameVersion`. Without `ArtifactData` in the session, say so in the report and list the card changes for him.
 
+## UI prototypes (Maciej, 2026-10-24)
+
+- Every UI or visual change (HUD, screens, icons, cards, later the look of new weapon variants or classes) starts as a prototype of just
+  that piece, iterated with Maciej before any build (HD-042: four skill-bar prototypes, then one build). Method and templates: `prototypes/README.md`.
+- The prototype is one self-contained HTML file sent with `SendUserFile` (he plays at 2560×1440): the game's own 1280×720 letterbox and
+  `devicePixelRatio`, so sizes are 1:1 with the game; real frames captured from the game as the background; drawing code copied from `src/`.
+  An artifact page shrinks the canvas to the page width, so it never decides a size (the skill bar looked smaller there and the "2× zoom" was about 1×).
+
 ## Workflow (keeps every change cheap)
 
 1. Read `docs/STATUS.md` for the current state and backlog.

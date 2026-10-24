@@ -1,0 +1,28 @@
+# UI prototypes
+
+Maciej, 2026-10-24: every UI or visual change (HUD, screens, icons, cards, and later the look of new weapon variants or classes)
+starts as a prototype of just that piece, iterated with him before anything is built. HD-042 went through four skill-bar prototypes,
+then one build (0.97.60).
+
+## How a prototype is made
+
+- **One self-contained HTML file**, sent with `SendUserFile` so he opens it in his own browser (he plays at 2560×1440).
+  It is not committed with its data (frames make it large); the template and the script that fills it are.
+- **True scale.** The canvas fills the window with the game's own 1280×720 letterbox and `devicePixelRatio`
+  (copy `resize()` from `boon-glyphs.template.html` or `src/05_view.js`), so every size is 1:1 with the game.
+  A zoom view must magnify the game scale for real (draw at 2× in logical units), never a CSS-shrunk canvas.
+  An artifact page shrinks the canvas to the page width: lesson of the skill-bar prototypes, where the bar looked
+  smaller and the "2× zoom" was about 1×. Use an artifact only for side-by-side option sheets, never to judge size.
+- **Real backgrounds.** Capture frames from the game (`node prototypes/capture-frame.js <dir>`: Playwright at
+  `deviceScaleFactor: 2`, HUD on and off; paste the bare bottom strip under the HUD frame). For motion, record a short
+  bot sequence the same way (one frame per 2 steps) and keep it small (JPEG, a few seconds).
+- **Game code, not memory.** Copy the drawing code from `src/` (e.g. `17j_hud_bar.js`) into the template so what he
+  approves is what gets built; when a prototype is approved, its code moves back into `src/` with only the needed changes.
+- Fill a template: `python prototypes/build.py <template.html> <out.html> KEY=file ...` (an image becomes a data URI,
+  a `.json` file is inserted as is, for `__KEY__` placeholders).
+
+## Templates
+
+| File | What | Data |
+|---|---|---|
+| `boon-glyphs.template.html` | A glyph per boon and combo (HD-042 step 2): the sheet (56 / 32 px) and the HUD at true scale; `O` shows today's shared glyphs | `BG` = a 2× frame |

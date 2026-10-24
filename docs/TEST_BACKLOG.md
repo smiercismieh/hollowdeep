@@ -7,10 +7,7 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
-- [ ] 0.97.60: a fight or two: dash mark under the feet readable at your speed, not in the way? Special cooldown readable?
-- [ ] 0.97.60: the obsidian look on your monitor; hits / heals on the HP bar smooth, shake / flash not too much?
-- [ ] 0.97.60: Settings › Show tips again, new run: the four hints come at a good moment and go as expected?
-- [ ] 0.97.60: statuses beside HP (Bloodrush, Updraft, Last Stand when owned); Bow / Staff / variants: new symbols and the special's counters.
+- [ ] 0.97.60: hits / heals on the HP bar smooth, shake / flash not too much? Bow / Staff / variants: new symbols and the special's counters.
 - [ ] 0.97.59: pause, Restart / Abandon: the question appears; Esc back to the pause menu, Enter does it.
 - [ ] 0.97.59: Settings / Controls: bottom margin even?
 - [ ] 0.97.58: rebind a few keys (also a mouse side button) and play a room; anything not responding, or a moved key doing something unexpected?
@@ -58,6 +55,9 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 - [ ] Meta goals (0.97.34 / 0.97.37 / 0.97.42): do the goal grid and the "Next goal" line under Descend give you a reason for the next run, or just sit there? With Embers ×1.05 per Pact point, is anything (record, goals, feats) pulling you above Pact 2? (Board HD-006, HD-007.)
 
 ## Checked
+
+- [checked] 0.97.60 dash mark under the feet and statuses beside HP: Maciej, 2026-10-24: OK. Obsidian: OK (felt smaller in the prototype: the artifact drew at about half size).
+- [checked] 0.97.60 first-run hints: Maciej unsure about hints that follow the character; options (a fixed place, holding the first wave) proposed in chat, his decision.
 
 - [checked] 0.97.58 first Begin opens Controls once: Maciej, 2026-10-24: not a good answer for new players; replace it with first-run hints in the first room, like the tips (HD-042, next bar build).
 - [checked] 0.97.58 skill bar: Maciej, 2026-10-24: does not like it. Key label should sit on or under the bottom edge (ARPG style), icons centred, passives anchored right, dash charges invisible in a fight, rarity gem not worth the space, augment pips almost invisible; work on bar prototypes first (artifact "Hollowdeep Skill Bar"). Confirmations for Restart / Abandon and modal margins: fixed in 0.97.59.

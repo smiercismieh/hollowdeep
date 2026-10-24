@@ -87,6 +87,14 @@ Raw log exports (from 0.97.20): the `playtests/` folder in the project folder. R
 | 0.5 | Bow with upgrades | win (old 8-room run) | 4:30 | Warden 0:48 | After a few upgrades biome 1 was too easy, hence biome 2. |
 | 0.5 | Blade | win (8 rooms) | 8–9 min | Warden ~1:00–1:37 | Most picked boons: damage, dash damage, burn, HP on kill. |
 
+## UI feedback 2026-10-24 (0.97.60, Maciej, no log)
+
+- Dash mark under the feet: OK. Statuses beside HP: OK.
+- Obsidian: OK, but the frames felt smaller and nicer in the prototype. Cause: the artifact page drew the 1280×720 canvas at about half his screen
+  size (2560×1440), and its "2× zoom" was about 1×; the game draws the same bar twice as large. From now on prototypes are files at true scale (CLAUDE.md, prototypes/).
+- First-run hints: unsure whether hints that follow the character are right; maybe one fixed place, or hints that pause the game (WASD before moving).
+- Asked: UI changes always through a prototype first (CLAUDE.md "UI prototypes"); next: the remaining icons (a glyph per boon).
+
 ## UI feedback 2026-10-24 (0.97.58, Maciej, no log)
 
 - The one-time Controls modal on the first Begin is not a good way to teach a new player; he suggests first-run hints in the first room, like the tips.
