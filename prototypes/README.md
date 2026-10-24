@@ -29,3 +29,4 @@ then one build (0.97.60).
 |---|---|---|
 | `hud-glyphs.template.html` | HD-042 step 2: a glyph per boon and combo (options for Gale Force / Second Wind), the bottom bar with or without boxes, backings for the top corners, the first-run hint in a fixed place; `O` shows today's shared glyphs | `BG` = a 2× frame without any HUD |
 | `cards-icons.inject.js` (game-proto) | #137: the boon icon on the pick cards in the obsidian look (A plain, B + family ring, C + glow) vs today's | none: the game itself |
+| `cards-text.inject.js` + `cards-text.py` | HD-024: card text variants (today / shorter prose / headline + value rows / rows + keyword colours), icon B; `python prototypes/cards-text.py <out.html>` | none: the game itself |
