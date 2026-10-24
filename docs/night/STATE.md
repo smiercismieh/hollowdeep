@@ -6,6 +6,10 @@
   then SendUserMessage (Polish): what is in it, how to play the new variants, commit hash, `git merge --ff-only` command.
   If a/b are not ready: say what is ready and what is missing.
 - heartbeat_handled: 0
+- Heartbeat ids (send_later, k = 1..13, due start + k h, 23:38Z ... 11:38Z): trig_01GLwFRNpBUk1Gwm3Vggwxwj, trig_013NP9DgmSBqeCzknSBWBtJz, trig_01M5gg689DVLoQkPBuhNuszB,
+  trig_01Gu86njxmFTeC4WHmMjVbnS, trig_013Ca2UEsAFytiFZK3J9ZSFR, trig_0189pJq5rGneeGWzH7TcRAq1, trig_01ESi7GAwWo3KtvecKEh4QHF, trig_01VMJDVTHyvDi3P5bNfzf8aQ,
+  trig_01TMjFSmLoigJbgDDrLeKE65, trig_01JVvsVbAagj43iEqSYfyMVk, trig_01WAiNaAxv1xEJSsgZ1v3Nnr (11), trig_01FBGGgAKdTtZCArF5N1Pzm8 (12), trig_01AxHnGExh5j63wmutHqt7QS (13).
+  (11-13 hit a creation rate limit first and were retried a minute later.)
 
 ## Plan (Maciej's prompt, 2026-10-25)
 
@@ -45,13 +49,12 @@ Send dist/hollowdeep.html and dist/hollowdeep-wiki.html (at the checkpoint and a
 
 ## Done
 
-- Step 0: branch, STATE.md.
+- Step 0: branch, STATE.md, heartbeats, tasks, npm install, baseline regression ALL PASSED (87 checks, ~6 min).
+- Brief 014 written (`docs/decisions/briefs/014-classes-and-variants.md`); council round 1 launched 22:50Z.
 
 ## Next
 
-1. Heartbeats, task list, npm install, baseline regression.
-2. Read STATUS, council, decisions 008/010/011, last night report; grep variants code.
-3. Brief 014 + council rounds 1/2 + decision 014.
+3. Council round 1 summary -> round 2 -> decision 014 (`docs/decisions/014-classes-and-variants.md`).
 4. Build 0.97.64: class layer + hub + unlocks + test switch.
 5. Build 0.97.65: a) rogue.  6. Build 0.97.66: b) second melee variant.  7. Checkpoint note 07:30Z.
 8. c) summoner, d) arrow rain, class stats (last), report.
