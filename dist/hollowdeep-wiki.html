@@ -178,7 +178,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.65';
+const VERSION = '0.97.66';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -353,7 +353,7 @@ const CONFIG = {
     // then costs `price` Embers once (council medians; guessed, linked to HD-007). Variants in `free` keep the old rule (the win alone opens them): Volley and Glyphs stay as they were.
     unlock: { 2: { pact: 2, price: 600 }, 3: { pact: 3, price: 1000 } },
     free: ['volley', 'glyphs', 'bastion'],   // Bastion (hidden) keeps the old rule too
-    names: { bastion: 'Bastion', volley: 'Volley', glyphs: 'Glyphs', rogue: 'Shade' },   // display names (working; Maciej picks), ids stay
+    names: { bastion: 'Bastion', volley: 'Volley', glyphs: 'Glyphs', rogue: 'Shade', maul: 'Maul' },   // display names (working; Maciej picks), ids stay
     // 0.97.65 (decision 014, HD-020): melee II, the rogue. Two daggers (no swing armour), a backstab from behind a foe, Vanish = a decoy the crowd acts on. All guessed (council finals).
     rogue: {
       combo: [
@@ -365,6 +365,14 @@ const CONFIG = {
       vanish: { dur: 1.4, cooldown: 6, radius: 220, moveMult: 1.15, notice: 0.3, ambushWindow: 0.5, hitPad: 10, coneDeg: 60 },   // radius: non-boss foes that lose you; notice: the first foe hit finds you after this; ambush: the first swing within the vanish or this long after crits; hitPad / coneDeg: when an attack on the decoy also reaches you (decision 014, implementation note)
     },   // display names (working; Maciej picks), ids stay
     bastion: { arcDeg: 150, chip: 0.25, perfect: 0.2, reraise: 0.4, moveMult: 0.5, kbMult: 0.4, okInvuln: 0.25, strikeT: 1.5, burst: true, stagger: 0.6, reflect: 12, reflectSpeed: 900 },   // 0.97.53 (decision 010, Maciej): Blade · Bastion replaces Riposte. Hold RMB: a shield in front (arcDeg around the aim): blows deal chip x0.25, shots stop; a hit within `perfect` s of raising = a perfect guard (spin burst, stagger, reflect, the next swing crits); re-raise after `reraise` s (all guessed)
+    // 0.97.66 (decision 014): melee III, the Maul. Tap = a jab; hold = wind a slam (auto at full) that staggers non-boss foes, then they are immune for a while. All guessed (council finals).
+    maul: {
+      jab: [{ dmg: 14, windup: 0.05, active: 0.05, recovery: 0.16, arcDeg: 90, range: 82, knockback: 140, lunge: 0, hitstop: 0, shake: 0.08 }],
+      tapMax: 0.15, wind: 0.5, windArmor: 0.5, windMove: 0.4, weaponLen: 1.25,   // released before tapMax = a jab; the slam fires itself at full wind; damage taken x0.5 and move x0.4 while winding
+      slam: { dmg: 48, radius: 100, ahead: 40, knockback: 520, halfMult: 0.6, halfKnockback: 220, recovery: 0.32, recoveryMove: 0.35, shake: 0.4, hitstop: 0.1 },   // released between tapMax and full: a half slam (x0.6, not heavy)
+      stagger: 0.8, immune: 2.5,   // a full slam: a non-boss foe reels (a wind-up starts over), then cannot be staggered again for immune s (a pale ring under it)
+      quake: { count: 3, gap: 70, first: 60, delay: 0.15, dmg: 22, radius: 55, cooldown: 5 },   // Special: bursts in a line ahead; only the last is heavy
+    },
     volley: { damage: 14, interval: 0.3, maxPlanted: 6, life: 6, recallDamage: 12, recallSpeed: 1300, lift: 0.15, cooldown: 4, hitR: 12, knockback: 150 },   // 14 / 0.3 s = 47 DPS (base 45, calculated)
     glyphs: { max: 3, arm: 0.6, life: 10, cooldown: 2.5, trigger: 0.75 },   // trigger = share of the blast radius; guessed
   },
@@ -2832,7 +2840,7 @@ function hurtPlayer(dmg, sx, sy) {
   let guard = 1;
   if (G.variant) { const g = variantGuard(p, sx, sy); if (g === true) return true; guard = g; }   // 0.97.53: Bastion (10b): a perfect guard / a blocked shot, or chip damage
   if (augBlockHit(p)) return true;   // Glacier Skin
-  const armor = G.weapon === 'blade' && p.atk && G.variant !== 'rogue' ? CONFIG.blade.swingArmor : 1;   // 0.97.52 (decision 010): the Blade's swing armour; 0.97.65: not the rogue's daggers
+  const armor = G.variant === 'maul' ? (p.maul ? CONFIG.variants.maul.windArmor : 1) : G.weapon === 'blade' && p.atk && G.variant !== 'rogue' ? CONFIG.blade.swingArmor : 1;   // 0.97.66: the Maul's armour while winding   // 0.97.52 (decision 010): the Blade's swing armour; 0.97.65: not the rogue's daggers
   if (armor < 1) RunLog.ev('armored');
   const raw = dmg;
   dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * armor * guard));   // 0.97.23: Hard Hits
@@ -3505,7 +3513,7 @@ const AUGMENTS = [
     apply: s => { s.sunder = 1; } },
   { id: 'shockwave', boon: 'heavy_hand', name: 'Shockwave', flavor: 'The ground carries the blow.', weapons: ['blade', 'bow'], noVariants: ['volley', 'rogue'],   // the Staff has no heavy attack, Volley never charges (0.97.55); 0.97.65: the rogue's daggers have no heavy swing
     desc: () => { const tail = ` also deal ${pct(AG().shockwave.share)} of their damage to foes within ${meters(AG().shockwave.radius)} of each foe they strike.`;   // 0.97.55 (Maciej): only the weapon you hold
-      return WIKI_MODE ? 'Heavy attacks (third combo swing, fully charged shot)' + tail : G.weapon === 'bow' ? 'Fully charged shots' + tail : G.weapon === 'blade' ? 'Third combo swings' + tail : 'Heavy attacks' + tail; },
+      return WIKI_MODE ? 'Heavy attacks (third combo swing, fully charged shot)' + tail : G.weapon === 'bow' ? 'Fully charged shots' + tail : G.variant === 'maul' ? 'Full slams' + tail : G.weapon === 'blade' ? 'Third combo swings' + tail : 'Heavy attacks' + tail; },
     apply: s => { s.shockwave = 1; } },
   { id: 'defiance', boon: 'last_stand', name: 'Defiance', flavor: 'Not like this.',
     desc: () => `Once per room, damage that drops you below ${pct(CONFIG.boons.lastStandHp)} HP makes you untouchable for ${AG().defiance.invuln} s.`,
@@ -3744,8 +3752,8 @@ function hitTiming(h) {
 }
 function dashDistance() { return CONFIG.dash.distance * G.stats.dashDistMult; }
 // 0.97.65 (decision 014): the melee variants bring their own combo table (the rogue's daggers); null variant = CONFIG.blade, so the plain game is untouched
-const bladeCombo = () => G.variant === 'rogue' ? CONFIG.variants.rogue.combo : CONFIG.blade.combo;
-const bladeComboWindow = () => G.variant === 'rogue' ? CONFIG.variants.rogue.comboWindow : CONFIG.blade.comboWindow;
+const bladeCombo = () => G.variant === 'rogue' ? CONFIG.variants.rogue.combo : G.variant === 'maul' ? CONFIG.variants.maul.jab : CONFIG.blade.combo;
+const bladeComboWindow = () => G.variant === 'rogue' ? CONFIG.variants.rogue.comboWindow : G.variant === 'maul' ? 0.01 : CONFIG.blade.comboWindow;
 
 function updatePlayer(dt, inp) {
   const p = G.player, P = CONFIG.player, D = CONFIG.dash, B = CONFIG.blade, S = B.special, st = G.stats;
@@ -3769,6 +3777,7 @@ function updatePlayer(dt, inp) {
   if (!p.dash && !p.spec && p.specialCd <= 0 && !(G.variant && parryBusy(p)) && G.clock - inp.specialAt <= B.inputBuffer) { startSpecial(p, inp); inp.specialAt = -1e9; RunLog.ev('special'); }
   if (G.weapon === 'bow') { if (G.variant === 'volley') updateVolleyInput(p, inp, dt); else updateBowInput(p, inp, dt); }   // 0.97.31: Volley (10b)
   else if (G.weapon === 'staff') updateStaffInput(p, inp, dt);
+  else if (G.variant === 'maul') updateMaulInput(p, inp, dt);   // 0.97.66: tap = jab, hold = slam (10b)
   else if (!p.dash && !p.spec && !p.atk && !(G.variant && parryBusy(p))) {
     const want = inp.lmb || (G.clock - inp.attackAt <= B.inputBuffer);
     if (want) { startAttack(p, p.comboT > 0 ? (p.lastHit + 1) % bladeCombo().length : 0); inp.attackAt = -1e9; }
@@ -3808,7 +3817,8 @@ function updatePlayer(dt, inp) {
     if (pl.t <= 0) p.pull = null;
   } else {
     let tvx = inp.mx * speed, tvy = inp.my * speed;
-    if (p.atk) { const mm = G.variant === 'rogue' ? CONFIG.variants.rogue.moveMult : B.moveMultWhileAttacking; tvx *= mm; tvy *= mm; } else if (p.parry) { tvx *= CONFIG.variants.bastion.moveMult; tvy *= CONFIG.variants.bastion.moveMult; }   // 0.97.53: the raised shield
+    if (p.atk) { const mm = G.variant === 'rogue' ? CONFIG.variants.rogue.moveMult : B.moveMultWhileAttacking; tvx *= mm; tvy *= mm; }
+    else if (p.maul) { tvx *= CONFIG.variants.maul.windMove; tvy *= CONFIG.variants.maul.windMove; } else if (p.maulRec > 0) { tvx *= CONFIG.variants.maul.slam.recoveryMove; tvy *= CONFIG.variants.maul.slam.recoveryMove; }   // 0.97.66 else if (p.parry) { tvx *= CONFIG.variants.bastion.moveMult; tvy *= CONFIG.variants.bastion.moveMult; }   // 0.97.53: the raised shield
     if (p.bow && p.bow.charging) { tvx *= CONFIG.bow.moveMultCharging; tvy *= CONFIG.bow.moveMultCharging; }
     if (p.staff && p.staff.n > 0) { tvx *= CONFIG.staff.moveMultFiring; tvy *= CONFIG.staff.moveMultFiring; }
     const k = 1 - Math.exp(-P.accel * dt);
@@ -4225,6 +4235,7 @@ function spinBurst(p) {
 //   Staff · Glyphs: RMB sets a trap rune (max 3) that erupts when a foe steps in.
 const VARIANTS = [   // slot 2 / 3 (decision 014): a class has a base (slot 1, G.variant null) and up to two variants
   { id: 'bastion', weapon: 'blade', slot: 2, def: 'shield', name: CONFIG.variants.names.bastion, line: 'Hold RMB: shield. Raise it just in time: riposte.', long: 'Hold RMB to raise a shield in front: blows deal a quarter, shots stop; not from behind, not ground marks or blasts (red crossed circle). A blow in the first moment of raising is a perfect guard: a burst, the foe reels, shots fly back, the next swing crits.' },
+  { id: 'maul', weapon: 'blade', slot: 3, def: 'heavy', name: CONFIG.variants.names.maul, line: 'Tap: jab. Hold: slam that staggers. RMB: quake.', long: 'Tap LMB for a quick jab. Hold LMB to wind a slam (you take half damage while winding); at full wind it lands by itself: a heavy blow in front that makes Brutes and other foes reel (then they shrug off staggers for a while). RMB: three ground bursts in a line.' },
   { id: 'volley', weapon: 'bow', slot: 2, def: 'range', name: CONFIG.variants.names.volley, line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
   { id: 'rogue', weapon: 'blade', slot: 2, def: 'decoy', name: CONFIG.variants.names.rogue, line: 'Two daggers. RMB: vanish, foes go for your decoy.', long: 'Two fast daggers, no swing armour; hits from behind a foe deal x1.5. RMB: vanish into smoke. Nearby foes go for the decoy you leave; shots, blasts and ground marks still hit you. Your first swing out of the shadow is a crit and counts as your Special (Special boons apply to it).' },
   { id: 'glyphs', weapon: 'staff', slot: 2, def: 'traps', name: CONFIG.variants.names.glyphs, line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
@@ -4294,6 +4305,7 @@ function recordVariantProg(victory) {   // normal runs only (not Lab / Weekly / 
 function variantSpecial(p, inp) {
   if (G.variant === 'bastion') { raiseGuard(p); return true; }
   if (G.variant === 'rogue') { startVanish(p); return true; }   // 0.97.65
+  if (G.variant === 'maul') { startQuake(p); return true; }   // 0.97.66
   if (G.variant === 'volley') { startRecall(p); return true; }
   if (G.variant === 'glyphs') { castGlyph(p, inp); return true; }
   return false;
@@ -4308,6 +4320,7 @@ function raiseGuard(p) {
 function lowerGuard(p) { p.parry = null; p.specialCd = VC().bastion.reraise * G.stats.specCdMult; }
 function updateVariantPlayer(p, dt, inp) {
   if (G.variant === 'rogue') { updateRogue(p, dt); return; }   // 0.97.65
+  if (G.variant === 'maul') { updateMaul(p, dt); return; }   // 0.97.66
   if (G.variant !== 'bastion') return;
   if (p.riposteT > 0) p.riposteT = Math.max(0, p.riposteT - dt);
   if (!p.parry) return;
@@ -4366,6 +4379,7 @@ function noParryTell(e) {
 }
 function drawNoParryMarks(alpha) {
   if (G.variant === 'rogue') { drawRogueMarks(alpha); return; }   // 0.97.65: "?" / "!" / the backstab notch
+  if (G.variant === 'maul') { drawMaulMarks(alpha); return; }   // 0.97.66: stagger immunity rings, the slam area while winding
   if (G.variant !== 'bastion') return;
   drawShield(alpha);
   ctx.save();
@@ -4631,6 +4645,87 @@ function drawRogueMarks(alpha) {   // "?" over a foe that acts on the decoy, "!"
     if (!e.def.boss && dist(p.x, p.y, e.x, e.y) < RG().combo[0].range + e.r + 30 && rogueBehind(e, p)) {
       ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fillStyle = '#ffd36b'; ctx.fill();
     }
+  }
+  ctx.restore();
+}
+
+// --- the Maul (0.97.66, decision 014: melee III, the council's B2) --------------------------------------------------------
+// Tap LMB: a jab (the jab table rides the Blade's attack code). Hold: p.maul winds; at full wind the slam lands by itself (heavy: interrupts
+// wind-ups like hit 3) and a non-boss foe reels `stagger` s (e.parryStun, a wind-up starts over), then is immune `immune` s (e.maulImm, a ring).
+// Released before full: a half slam (x0.6, not heavy). Damage taken x0.5 while winding (hurtPlayer). Special: Quake, bursts in a line ahead.
+const MC = () => CONFIG.variants.maul;
+function updateMaulInput(p, inp, dt) {
+  const M = MC();
+  if (p.maulRec > 0) return;
+  if (p.dash || p.spec || p.atk) { if (p.maul && p.dash) p.maul = null; return; }   // a dash cancels the wind
+  if (p.maul) {
+    p.maul.t += dt * atkSpeedNow();   // attack speed boons shorten the wind
+    if (p.maul.t >= M.wind) { maulSlam(p, true); return; }
+    if (!inp.lmb) { if (p.maul.t < M.tapMax) { p.maul = null; startAttack(p, 0); } else maulSlam(p, false); }
+    return;
+  }
+  if (inp.lmb || G.clock - inp.attackAt <= CONFIG.blade.inputBuffer) { p.maul = { t: 0 }; inp.attackAt = -1e9; Sfx.play('windup'); }
+}
+function maulSlam(p, full) {
+  const M = MC(), S = M.slam, dir = p.aim, cx = p.x + Math.cos(dir) * S.ahead, cy = p.y + Math.sin(dir) * S.ahead;
+  let any = false;
+  for (const e of G.enemies.slice()) {
+    if (e.dead) continue;
+    const d = dist(cx, cy, e.x, e.y);
+    if (d > S.radius + e.r || !hasLoS(p.x, p.y, e.x, e.y)) continue;
+    const a = Math.atan2(e.y - cy, e.x - cx);
+    hitEnemy(e, S.dmg * (full ? 1 : S.halfMult), { kind: 'attack', kx: Math.cos(a), ky: Math.sin(a), kb: full ? S.knockback : S.halfKnockback, shake: full ? S.shake : 0.15, hitstop: full ? S.hitstop : 0, heavy: full });
+    any = true;
+    if (full && !e.dead && !e.def.boss && !e.def.part && !(e.maulImm > G.clock)) {
+      e.parryStun = M.stagger; e.vx = e.vy = 0; if (e.state === 'windup') e.t = 0;
+      e.maulImm = G.clock + M.stagger + M.immune; RunLog.ev('stagger');
+    }
+  }
+  ringFx(cx, cy, 12, S.radius, 0.3, full ? '#ffe6b0' : '#bfefff', full ? 9 : 5);
+  if (full) depthBurst(cx, cy, S.radius * 0.8, '255,230,176');
+  dots(cx, cy, full ? 22 : 10, 260, '#d8c8a8', 0.5, 3, 300);
+  shake(full ? S.shake : 0.15); Sfx.play('swingHeavy');
+  RunLog.ev(full ? 'slam' : 'halfSlam');
+  p.maul = null; p.maulRec = S.recovery;
+  if (any && full) hitstop(S.hitstop);
+}
+function startQuake(p) {
+  const Q = MC().quake;
+  augOnSpecial(p); boonOnSpecial(p);
+  p.maul = null;
+  p.quake = { t: 0, x: p.x, y: p.y, dir: p.aim, n: 0 };
+  p.specialCd = Q.cooldown * G.stats.specCdMult;
+  RunLog.ev('quake'); Sfx.play('swingHeavy');
+}
+function updateMaul(p, dt) {
+  if (p.maulRec > 0) p.maulRec = Math.max(0, p.maulRec - dt);
+  const q = p.quake; if (!q) return;
+  const Q = MC().quake;
+  q.t += dt;
+  while (q.n < Q.count && q.t >= q.n * Q.delay) {
+    const k = Q.first + q.n * Q.gap, x = q.x + Math.cos(q.dir) * k, y = q.y + Math.sin(q.dir) * k, heavy = q.n === Q.count - 1;
+    for (const e of G.enemies.slice()) {
+      if (e.dead || dist(x, y, e.x, e.y) > Q.radius + e.r) continue;
+      const a = Math.atan2(e.y - y, e.x - x);
+      hitEnemy(e, Q.dmg, { kind: 'special', kx: Math.cos(a), ky: Math.sin(a), kb: heavy ? 520 : 160, shake: 0.06, heavy });
+    }
+    ringFx(x, y, 8, Q.radius, 0.26, heavy ? '#ffe6b0' : '#d8c8a8', heavy ? 7 : 4); depthBurst(x, y, Q.radius * 0.7, '230,210,170', '#cdb48a'); shake(0.12);
+    q.n++;
+  }
+  if (q.n >= Q.count) p.quake = null;
+}
+function drawMaulMarks(alpha) {
+  const p = G.player; if (!p) return;
+  ctx.save();
+  for (const e of G.enemies) {   // a pale ring under a foe that shrugs off staggers for now
+    if (e.dead || !(e.maulImm > G.clock)) continue;
+    const x = ix(e, alpha), y = iy(e, alpha), k = clamp((e.maulImm - G.clock) / MC().immune, 0, 1);
+    ctx.beginPath(); ctx.ellipse(x, y + 2, e.r + 8, (e.r + 8) * 0.42, 0, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(230,236,255,${0.25 + 0.45 * k})`; ctx.stroke();
+  }
+  if (p.maul && !p.dead) {   // the slam's area fills as the wind grows; white when it is about to land
+    const M = MC(), S = M.slam, u = clamp(p.maul.t / M.wind, 0, 1), x = ix(p, alpha) + Math.cos(p.aim) * S.ahead, y = iy(p, alpha) + Math.sin(p.aim) * S.ahead;
+    ctx.beginPath(); ctx.ellipse(x, y, S.radius, S.radius * 0.42, 0, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = u >= 0.85 ? 'rgba(255,255,255,0.9)' : 'rgba(255,230,176,0.55)'; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x, y, S.radius * u, S.radius * 0.42 * u, 0, 0, TAU); ctx.fillStyle = `rgba(255,230,176,${0.10 + 0.18 * u})`; ctx.fill();
   }
   ctx.restore();
 }
@@ -6410,6 +6505,7 @@ function enterRoom(door, resumed) {
   if (!resumed) Suspend.save(door);   // 0.97.46: the run snapshot, before the room draws anything (07f)
   clearRoomEntities(); G.duel = false;
   if (G.decoy) G.decoy = null; if (p && p.hidden) p.hidden = 0; if (p && p.ambushT) p.ambushT = 0;   // 0.97.65: the rogue's decoy and shadow end with the room
+  if (p && (p.maul || p.quake || p.maulRec)) { p.maul = null; p.quake = null; p.maulRec = 0; }   // 0.97.66: the Maul's wind and quake end with the room
   if (door.kind === 'interlude') { G.biome++; G.biomeCleared = 0; G.fountainsUsed = 0; initAmbient(); }
   G.exit = null; G.fade = 1;
   G.room = { kind: door.kind, reward: door.reward || null, phase: 'intro', t: 0 };
@@ -8070,7 +8166,7 @@ function drawPlayer(p, x, y) {
   ctx.globalCompositeOperation = 'lighter';
   glow(x, y, 56, '90,230,255', p.invulnT > 0 ? 0.42 : 0.22);
   if (p.hidden > 0) { ctx.globalAlpha *= 0.5; ctx.filter = 'brightness(0.35)'; }   // 0.97.65: the rogue's shadow (dark, see-through)
-  if (G.weapon === 'blade' && p.atk && CONFIG.blade.swingArmor < 1 && G.variant !== 'rogue') {   // 0.97.52: the swing armour reads as a pale rim at the feet and a white glow
+  if (G.weapon === 'blade' && ((p.atk && CONFIG.blade.swingArmor < 1 && G.variant !== 'rogue' && G.variant !== 'maul') || (G.variant === 'maul' && p.maul))) {   // 0.97.66: the Maul's rim shows its armour while winding   // 0.97.52: the swing armour reads as a pale rim at the feet and a white glow
     glow(x, y - 16, 34, '235,245,255', 0.28);
     ctx.beginPath(); ctx.ellipse(x, y + 2, r + 10, (r + 10) * 0.42, 0, 0, TAU); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(235,245,255,0.75)'; ctx.stroke();
   }
@@ -10622,6 +10718,11 @@ function bladeSidePose(p) {
     else { const u = seg(t, S.lungeTime, S.lungeTime + S.recovery); P.spin = (t - S.lungeTime) * 40; P.lean = lerp(0.3, 0, easeOut2(u)); P.fade = 1 - easeIn2(u); }
     return P;
   }
+  if (G.variant === 'maul' && (p.maul || p.maulRec > 0)) {   // 0.97.66: the Maul cocked back over the shoulder while winding, driven down after the slam
+    if (p.maul) { const u = easeOut2(clamp(p.maul.t / CONFIG.variants.maul.wind, 0, 1)); P.th = lerp(idle, -2.5, u); P.lean = -0.18 * u; P.reach = lerp(1, 0.85, u); }
+    else { const u = 1 - p.maulRec / CONFIG.variants.maul.slam.recovery; P.th = lerp(1.15, idle, easeInOut(seg(u, 0.4, 1))); P.lean = lerp(0.3, 0, u); P.smear = u < 0.4 ? [-2.5, 1.15, 0.9 * (1 - u / 0.4)] : null; }
+    return P;
+  }
   if (p.atk) {
     const i = p.atk.i, tm = hitTiming(bladeCombo()[i]), t = p.atk.t, W = tm.windup, A = tm.active, R = tm.recovery;
     const from = i === 0 ? idle : SW[i - 1][1] + tilt;      // a combo hit starts where the last one ended
@@ -10653,7 +10754,7 @@ function bladeSidePose(p) {
 }
 // Where the hand and blade are for a pose (body frame), and whether the blade goes behind the body.
 function bladeSideGeom(P, r) {
-  const sh = [r * 0.2, -r * 0.28], L = r * BLADE_SIDE.len * (G.variant === 'rogue' ? CONFIG.variants.rogue.bladeLen : 1), G2 = { sh, L, th: P.th, k: 1, behind: false, arm: true };
+  const sh = [r * 0.2, -r * 0.28], L = r * BLADE_SIDE.len * (G.variant === 'rogue' ? CONFIG.variants.rogue.bladeLen : G.variant === 'maul' ? CONFIG.variants.maul.weaponLen : 1), G2 = { sh, L, th: P.th, k: 1, behind: false, arm: true };
   if (P.spin !== null) {   // spinning burst: a flat horizontal wheel around the body, seen a little from above
     const c = Math.cos(P.spin), s = Math.sin(P.spin), fl = 0.36;
     G2.hand = [c * r * 0.42, -r * 0.12 + s * r * 0.42 * fl]; G2.th = Math.atan2(s * fl, c); G2.k = Math.hypot(c, s * fl);
@@ -15921,6 +16022,8 @@ const GLYPHS = (() => {
   G2.trap = { p: B(p => { p.moveTo(15, 0); p.arc(0, 0, 15, 0, TAU); p.moveTo(12, 0); p.arc(0, 0, 12, TAU, 0, true); for (const a of [45, -45]) { const q = new Path2D(); q.rect(-9, -1.3, 18, 2.6); p.addPath(q, MT(a)); } p.moveTo(2.6, 0); p.arc(0, 0, 2.6, 0, TAU); }) };
   // 0.97.65 Shade: a hooded head in smoke (the vanish)
   G2.vanish = { p: P('M0,-15 C8,-15 12,-8 12,-1 C12,4 9,7 6,8 L6,4 C6,1 3,-1 0,-1 C-3,-1 -6,1 -6,4 L-6,8 C-9,7 -12,4 -12,-1 C-12,-8 -8,-15 0,-15 Z M-15,11 C-10,9 -5,13 0,11 C5,9 10,13 15,11 L15,14 C10,16 5,12 0,14 C-5,16 -10,12 -15,14 Z') };
+  // 0.97.66 Maul: three cracks bursting up from a ground line (the quake)
+  G2.quake = { p: P('M-16,12 L16,12 L16,15 L-16,15 Z M-12,10 L-9,-2 L-6,10 Z M-3,10 L1,-12 L5,10 Z M8,10 L11,-4 L14,10 Z') };
   // statuses
   G2.drop = { p: P('M0,-15 C5,-7 11,-1 11,5 C11,11.5 6,15 0,15 C-6,15 -11,11.5 -11,5 C-11,-1 -5,-7 0,-15 Z') };
   G2.wing = { p: P('M-14,9 C-8,-6 3,-13 15,-13 C10,-9 10,-7 14,-5.5 C8,-3 8,-1 11.5,0.5 C5.5,2.5 4.5,5 7,6.5 C0,8.5 -7,10 -14,9 Z') };
@@ -15934,6 +16037,7 @@ function skillGlyphId(slot) {
   if (G.variant === 'volley') return 'volley';
   if (G.variant === 'glyphs') return 'trap';
   if (G.variant === 'rogue') return 'vanish';   // 0.97.65
+  if (G.variant === 'maul') return 'quake';   // 0.97.66
   return G.weapon === 'bow' ? 'fan' : G.weapon === 'staff' ? 'rune' : 'spin';
 }
 function paintGlyph(g, style) {
@@ -16378,7 +16482,7 @@ const CARD_TEXT = {
   feast: { head: 'Kill [healing|heal] doubles while you are low', rows: [['Below', '50% HP']] },
   leech: { head: '[Crits|crit] [heal|heal] you', rows: [['Per crit', '1 HP']] },
   sunder: { head: 'Attacks go through shields and armour', rows: [['Armour stops', '50% less']] },
-  shockwave: { head: () => WIKI_MODE ? 'Heavy attacks send out a shockwave' : G.weapon === 'bow' ? 'Fully charged shots send out a shockwave' : 'Third combo swings send out a shockwave',
+  shockwave: { head: () => WIKI_MODE ? 'Heavy attacks send out a shockwave' : G.weapon === 'bow' ? 'Fully charged shots send out a shockwave' : G.variant === 'maul' ? 'Full slams send out a shockwave' : 'Third combo swings send out a shockwave',   // 0.97.66: the Maul's heavy hit is the full slam
     rows: [['Damage', () => WIKI_MODE ? '50% of the heavy attack' : G.weapon === 'bow' ? '50% of the shot' : '50% of the swing'], ['Radius', '1.8 m around each foe']] },
   defiance: { head: 'Dropping low makes you [untouchable|untouchable]', rows: [['When you drop below', '35% HP'], ['[Untouchable|untouchable]', '1.5 s'], ['Per room', 'once']] },
   adrenaline: { head: 'Move and attack faster while low on HP', rows: [['Speed', '+25%'], ['Below', '35% HP']] },

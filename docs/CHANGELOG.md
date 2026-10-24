@@ -2,6 +2,14 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.66 (decision 014, council B2: melee variant III, the Maul; branch `night/2026-10-25`, plain game unchanged)
+- New variant `maul` (Duelist slot III, `CONFIG.variants.maul`, all numbers guessed): `updateMaulInput` replaces the Blade combo input. Tap LMB (< 0.15 s) = a jab (14, reach 82, arc 90; the jab table rides `bladeCombo()`). Hold = `p.maul` winds (0.5 s, shortened by attack speed); damage taken x0.5 and move x0.4 while winding (`hurtPlayer`, the armour rim shows); at full wind `maulSlam(p, true)` lands by itself: 48 damage, radius 100 around a point 40 px ahead, heavy (knockback 520); a non-boss foe it hits reels 0.8 s (`e.parryStun`, a wind-up starts over) and is then immune for 2.5 s (`e.maulImm`, a pale ring). Released between: a half slam (x0.6, not heavy). Recovery 0.32 s (move x0.35).
+- Special: Quake (`startQuake` / `updateMaul`): three bursts 70 px apart from 60 px ahead, 0.15 s apart, 22 damage, radius 55, Special hits; only the last is heavy. Cooldown 5 s. HUD glyph `quake`.
+- Drawing: the weapon is 1.25x long, cocked back while winding and driven down after the slam; the slam area fills on the floor while winding (`drawMaulMarks`).
+- Shockwave (Heavy Hand augment) reads "Full slams" for the Maul (card and desc).
+- Log: `slam`, `halfSlam`, `stagger`, `quake`.
+- Regression: new check "Maul 0.97.66".
+
 ## 0.97.65 (HD-020, decision 014: melee variant II, Shade; branch `night/2026-10-25`, plain game unchanged)
 - New variant `rogue` (Duelist slot II, working name Shade, `CONFIG.variants.rogue`, all numbers guessed): two daggers (`bladeCombo()` / `bladeComboWindow()` in 10_player: 2 alternating slashes, 12 damage, ~0.2 s, reach 64, arc 110, move x0.7 while slashing; no swing armour).
 - Backstab x1.5 on a foe whose facing is more than 110° off the direction to you (`rogueBehind`, `rogueHitMult`).

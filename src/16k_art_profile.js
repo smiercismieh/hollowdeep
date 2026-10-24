@@ -120,6 +120,11 @@ function bladeSidePose(p) {
     else { const u = seg(t, S.lungeTime, S.lungeTime + S.recovery); P.spin = (t - S.lungeTime) * 40; P.lean = lerp(0.3, 0, easeOut2(u)); P.fade = 1 - easeIn2(u); }
     return P;
   }
+  if (G.variant === 'maul' && (p.maul || p.maulRec > 0)) {   // 0.97.66: the Maul cocked back over the shoulder while winding, driven down after the slam
+    if (p.maul) { const u = easeOut2(clamp(p.maul.t / CONFIG.variants.maul.wind, 0, 1)); P.th = lerp(idle, -2.5, u); P.lean = -0.18 * u; P.reach = lerp(1, 0.85, u); }
+    else { const u = 1 - p.maulRec / CONFIG.variants.maul.slam.recovery; P.th = lerp(1.15, idle, easeInOut(seg(u, 0.4, 1))); P.lean = lerp(0.3, 0, u); P.smear = u < 0.4 ? [-2.5, 1.15, 0.9 * (1 - u / 0.4)] : null; }
+    return P;
+  }
   if (p.atk) {
     const i = p.atk.i, tm = hitTiming(bladeCombo()[i]), t = p.atk.t, W = tm.windup, A = tm.active, R = tm.recovery;
     const from = i === 0 ? idle : SW[i - 1][1] + tilt;      // a combo hit starts where the last one ended
@@ -151,7 +156,7 @@ function bladeSidePose(p) {
 }
 // Where the hand and blade are for a pose (body frame), and whether the blade goes behind the body.
 function bladeSideGeom(P, r) {
-  const sh = [r * 0.2, -r * 0.28], L = r * BLADE_SIDE.len * (G.variant === 'rogue' ? CONFIG.variants.rogue.bladeLen : 1), G2 = { sh, L, th: P.th, k: 1, behind: false, arm: true };
+  const sh = [r * 0.2, -r * 0.28], L = r * BLADE_SIDE.len * (G.variant === 'rogue' ? CONFIG.variants.rogue.bladeLen : G.variant === 'maul' ? CONFIG.variants.maul.weaponLen : 1), G2 = { sh, L, th: P.th, k: 1, behind: false, arm: true };
   if (P.spin !== null) {   // spinning burst: a flat horizontal wheel around the body, seen a little from above
     const c = Math.cos(P.spin), s = Math.sin(P.spin), fl = 0.36;
     G2.hand = [c * r * 0.42, -r * 0.12 + s * r * 0.42 * fl]; G2.th = Math.atan2(s * fl, c); G2.k = Math.hypot(c, s * fl);

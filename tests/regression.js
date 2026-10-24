@@ -1676,6 +1676,43 @@ const check = (name, ok, info) => {
   });
   check('Shade 0.97.65 (decision 014): daggers without swing armour; vanish leaves a decoy that foes in the radius act on (blows land on it); standing on the decoy still gets you hit and ends the shadow; the first swing out is an ambush crit; backstab x1.5 on a foe facing away; the base Blade untouched', Object.values(rogue).every(v => v === true || typeof v === 'number'), rogue);
 
+  // --- 0.97.66 (decision 014): melee III, the Maul: tap jab, held slam (armour while winding, stagger + immunity), half slam, Quake ---
+  const maul = await page.evaluate(() => {
+  const G = HD.G, C = HD.CONFIG, M = C.variants.maul, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false);
+  HD.Pact.data.best.blade = { lv: 3, time: 900, ranks: {}, v: 't', date: '' }; HD.Save.data.vbought = { maul: true };
+  HD.setWeapon('blade'); setVariant('blade', 'maul'); HD.newRun(66); G.state = 'play'; r.on = G.variant === 'maul';
+  const room = () => { HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5); }; room();
+  const p = G.player; const inp0 = 0; const inp = { mx: 0, my: 0, aimX: 1100, aimY: 360, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+  const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+  const put = (t, x, y) => { const e = makeEnemy(t, x, y); e.age = 1; G.enemies.push(e); return e; };
+  const place = (x, y) => { p.x = p.px = x; p.y = p.py = y; p.vx = p.vy = 0; p.hurtT = 0; p.invulnT = 0; };
+  G.stats.critChance = 0;
+  const Y = [360, 300, 420, 240, 480, 560, 180].find(y => hasLoS(300, y, 700, y)), X = 400; inp.aimY = Y;
+  // tap: a jab
+  place(X, Y); const a = put('brute', X + 80, Y); a.def = Object.assign({}, a.def, { update() {} }); const ha = a.hp;
+  inp.lmb = true; HD.step(2); inp.lmb = false; HD.step(20); r.jab = ha - a.hp === M.jab[0].dmg; r.jabNoStagger = !(a.parryStun > 0);
+  // hold: armour while winding, then the slam lands by itself; it staggers a Brute in its wind-up (wind-up restarts), then immunity
+  room(); place(X, Y); const b = put('brute', X + 80, Y); b.state = 'windup'; b.t = 0.3; const hb = b.hp;
+  inp.lmb = true; HD.step(10); const hp0 = p.hp; hurtPlayer(20, p.x + 20, p.y); r.armour = hp0 - p.hp === Math.max(1, Math.round(20 * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * M.windArmor)); p.hurtT = 0;
+  HD.step(30); inp.lmb = false;
+  r.slam = (RunLog.room.ev.slam || 0) === 1 && hb - b.hp >= M.slam.dmg * 0.99;
+  r.stagger = (RunLog.room.ev.stagger || 0) === 1 && b.maulImm > G.clock;
+  HD.step(30); const imm = b.maulImm; inp.lmb = true; HD.step(40); inp.lmb = false; HD.step(5);
+  r.immune = (RunLog.room.ev.slam || 0) === 2 && (RunLog.room.ev.stagger || 0) === 1;
+  // half slam
+  room(); place(X, Y); const c = put('brute', X + 80, Y); c.def = Object.assign({}, c.def, { update() {} }); const hc = c.hp;
+  inp.lmb = true; HD.step(15); inp.lmb = false; HD.step(30); r.half = (RunLog.room.ev.halfSlam || 0) === 1 && Math.abs((hc - c.hp) - M.slam.dmg * M.slam.halfMult) < 1.5 && !(c.maulImm > 0);
+  // quake: three bursts in a line, Special hits
+  room(); place(X - 80, Y); p.specialCd = 0; const q1 = put('husk', X - 80 + M.quake.first, Y), q3 = put('brute', X - 80 + M.quake.first + 2 * M.quake.gap, Y);
+  q1.def = Object.assign({}, q1.def, { update() {} }); q3.def = Object.assign({}, q3.def, { update() {} });
+  const h1 = q1.hp, h3 = q3.hp; inp.specialAt = G.clock; HD.step(40);
+  r.quake = (RunLog.room.ev.quake || 0) === 1 && h1 - q1.hp >= M.quake.dmg * 0.99 && h3 - q3.hp >= M.quake.dmg * 0.99 && p.specialCd > 0;
+  HD.Bot.think = real; HD.setBot(false); setVariant('blade', null); HD.Save.reset(); HD.Pact.reset(); room();
+  r.plainGame = (HD.newRun(67), G.variant === null && bladeCombo() === C.blade.combo);
+  return r;
+});
+  check('Maul 0.97.66 (decision 014): a tap jabs; holding winds with armour x0.5 and the slam lands by itself, staggering a Brute in its wind-up once (then immune); an early release is a half slam; Quake hits in a line; the base Blade untouched', Object.values(maul).every(v => v === true), maul);
+
   // --- menus: every button on the floor, or (utilities) inside the bottom wall strip -----------
   const menus = await page.evaluate(() => {
     const G = HD.G, F = HD.CONFIG.arena.floor, out = {};

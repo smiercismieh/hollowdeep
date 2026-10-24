@@ -94,7 +94,7 @@ const CARD_TEXT = {
   feast: { head: 'Kill [healing|heal] doubles while you are low', rows: [['Below', '50% HP']] },
   leech: { head: '[Crits|crit] [heal|heal] you', rows: [['Per crit', '1 HP']] },
   sunder: { head: 'Attacks go through shields and armour', rows: [['Armour stops', '50% less']] },
-  shockwave: { head: () => WIKI_MODE ? 'Heavy attacks send out a shockwave' : G.weapon === 'bow' ? 'Fully charged shots send out a shockwave' : 'Third combo swings send out a shockwave',
+  shockwave: { head: () => WIKI_MODE ? 'Heavy attacks send out a shockwave' : G.weapon === 'bow' ? 'Fully charged shots send out a shockwave' : G.variant === 'maul' ? 'Full slams send out a shockwave' : 'Third combo swings send out a shockwave',   // 0.97.66: the Maul's heavy hit is the full slam
     rows: [['Damage', () => WIKI_MODE ? '50% of the heavy attack' : G.weapon === 'bow' ? '50% of the shot' : '50% of the swing'], ['Radius', '1.8 m around each foe']] },
   defiance: { head: 'Dropping low makes you [untouchable|untouchable]', rows: [['When you drop below', '35% HP'], ['[Untouchable|untouchable]', '1.5 s'], ['Per room', 'once']] },
   adrenaline: { head: 'Move and attack faster while low on HP', rows: [['Speed', '+25%'], ['Below', '35% HP']] },

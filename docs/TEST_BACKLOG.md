@@ -7,6 +7,9 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.66: Maul (`?unlock=all`, Duelist → Maul): does winding into a Brute's or an Elite's slam and staggering it feel like a read, or like a free win? Is the immunity ring visible enough?
+- [ ] 0.97.66: Maul: tap vs hold: does the jab ever come out when you wanted a slam (or the other way)? Does the slam area on the floor tell you where it will land?
+- [ ] 0.97.66: Maul: small fast foes (Husks, Swarmers): too slow to deal with? Quake useful?
 - [ ] 0.97.65: Shade (open the game with `?unlock=all`, Duelist → Shade): is the vanish a real decision, or a button you press on cooldown? Did any hit taken while hidden feel unfair or unexplained?
 - [ ] 0.97.65: Shade: do the `?` / `!` marks and the gold notch behind a foe read in a crowd? Can you find the decoy?
 - [ ] 0.97.65: Shade vs bosses: a boss attack started while the decoy stands goes for the decoy: readable, too strong, too weak?

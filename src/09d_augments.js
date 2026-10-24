@@ -127,7 +127,7 @@ const AUGMENTS = [
     apply: s => { s.sunder = 1; } },
   { id: 'shockwave', boon: 'heavy_hand', name: 'Shockwave', flavor: 'The ground carries the blow.', weapons: ['blade', 'bow'], noVariants: ['volley', 'rogue'],   // the Staff has no heavy attack, Volley never charges (0.97.55); 0.97.65: the rogue's daggers have no heavy swing
     desc: () => { const tail = ` also deal ${pct(AG().shockwave.share)} of their damage to foes within ${meters(AG().shockwave.radius)} of each foe they strike.`;   // 0.97.55 (Maciej): only the weapon you hold
-      return WIKI_MODE ? 'Heavy attacks (third combo swing, fully charged shot)' + tail : G.weapon === 'bow' ? 'Fully charged shots' + tail : G.weapon === 'blade' ? 'Third combo swings' + tail : 'Heavy attacks' + tail; },
+      return WIKI_MODE ? 'Heavy attacks (third combo swing, fully charged shot)' + tail : G.weapon === 'bow' ? 'Fully charged shots' + tail : G.variant === 'maul' ? 'Full slams' + tail : G.weapon === 'blade' ? 'Third combo swings' + tail : 'Heavy attacks' + tail; },
     apply: s => { s.shockwave = 1; } },
   { id: 'defiance', boon: 'last_stand', name: 'Defiance', flavor: 'Not like this.',
     desc: () => `Once per room, damage that drops you below ${pct(CONFIG.boons.lastStandHp)} HP makes you untouchable for ${AG().defiance.invuln} s.`,

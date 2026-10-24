@@ -122,6 +122,9 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 145 | Shade | A grab or shove aimed at the decoy (Vinelasher pull, knockback) is dropped even when the same attack also hurt you through the decoy rule. | 0.97.65 | L |
 | 146 | Shade | The decoy is drawn on the floor layer (under the foes) and is grey; in a crowd it can be hard to see. | 0.97.65 | L |
 | 147 | Balance | Shade (bot, react 0.25, 3 seeds, P0): 1 win of 3 vs the base Blade's 3 of 3, rooms cleared slower; n = 3, the bot spends the vanish on cooldown and never seeks backstabs. Not evidence, a hint that the daggers may be weak. | 0.97.65 | M |
+| 148 | Maul | The slam lands by itself at full wind; there is no way to hold it ready (on purpose in v1: simpler, readable). If Maciej wants to hold it, a `holdMax` is one CONFIG line plus the input branch. | 0.97.66 | L |
+| 149 | Maul | Bosses are never staggered by the slam (only damage and the usual heavy-hit interrupts); decision 014 left boss interrupts for later. | 0.97.66 | L |
+| 150 | Balance | Maul (bot, react 0.25, 3 seeds, P0): 2 wins of 3 vs the base Blade's 3 of 3, runs 17-20 min vs 15; ~110 staggers per run. n = 3: a hint, not evidence. | 0.97.66 | M |
 
 ## Fixed
 

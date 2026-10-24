@@ -56,10 +56,16 @@ Send dist/hollowdeep.html and dist/hollowdeep-wiki.html (at the checkpoint and a
 - Build 0.97.64: classes + class panel + unlocks (Pact + Embers) + `?unlock=all`, ALL PASSED (88 checks).
 - Build 0.97.65: Shade (rogue), ALL PASSED (89 checks). Bot (react 0.25, P0, seeds 101-103): Shade 1/3 wins vs base Blade 3/3, slower (hint only).
 
+- Build 0.97.66: the Maul, ALL PASSED (90 checks). Bot: Maul 2/3 wins, 17-20 min (base Blade 3/3, 15 min).
+
 ## Next
 
-5. Build 0.97.65: a) rogue "Shade" (draft code: scratchpad rogue_10b.js + rogue_part1.patch + rogue_cfg.txt; spec in decision 014).  6. Build 0.97.66: b) Maul (council 7/7 B2; spec in decision 014).  7. Checkpoint note 07:30Z.
-8. c) summoner, d) arrow rain, class stats (last), report.
+1. (done) 0.97.66 committed.
+2. Checkpoint note at 07:30Z (send_later trig_014xoQBeLJ781XhYSgE6RQ5d reminds; heartbeat 9 at 07:38Z as backup). checkpoint_sent: no
+3. c) Occultist III summoner (HD-022), build 0.97.67. Rules from decision 014: kills do not count for on-kill boons; v1 simple.
+4. d) Ranger III rain of arrows (HD-021), build 0.97.68.
+5. Class stats: council 7/7 no -> proposal + Lab switch (small build), not a plain-game change.
+6. Boons x new variants list for HD-023 (Shade: Shockwave excluded; Maul: Shockwave text "Full slams"); board cards; report.
 
 ## Heartbeats
 

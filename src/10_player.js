@@ -8,8 +8,8 @@ function hitTiming(h) {
 }
 function dashDistance() { return CONFIG.dash.distance * G.stats.dashDistMult; }
 // 0.97.65 (decision 014): the melee variants bring their own combo table (the rogue's daggers); null variant = CONFIG.blade, so the plain game is untouched
-const bladeCombo = () => G.variant === 'rogue' ? CONFIG.variants.rogue.combo : CONFIG.blade.combo;
-const bladeComboWindow = () => G.variant === 'rogue' ? CONFIG.variants.rogue.comboWindow : CONFIG.blade.comboWindow;
+const bladeCombo = () => G.variant === 'rogue' ? CONFIG.variants.rogue.combo : G.variant === 'maul' ? CONFIG.variants.maul.jab : CONFIG.blade.combo;
+const bladeComboWindow = () => G.variant === 'rogue' ? CONFIG.variants.rogue.comboWindow : G.variant === 'maul' ? 0.01 : CONFIG.blade.comboWindow;
 
 function updatePlayer(dt, inp) {
   const p = G.player, P = CONFIG.player, D = CONFIG.dash, B = CONFIG.blade, S = B.special, st = G.stats;
@@ -33,6 +33,7 @@ function updatePlayer(dt, inp) {
   if (!p.dash && !p.spec && p.specialCd <= 0 && !(G.variant && parryBusy(p)) && G.clock - inp.specialAt <= B.inputBuffer) { startSpecial(p, inp); inp.specialAt = -1e9; RunLog.ev('special'); }
   if (G.weapon === 'bow') { if (G.variant === 'volley') updateVolleyInput(p, inp, dt); else updateBowInput(p, inp, dt); }   // 0.97.31: Volley (10b)
   else if (G.weapon === 'staff') updateStaffInput(p, inp, dt);
+  else if (G.variant === 'maul') updateMaulInput(p, inp, dt);   // 0.97.66: tap = jab, hold = slam (10b)
   else if (!p.dash && !p.spec && !p.atk && !(G.variant && parryBusy(p))) {
     const want = inp.lmb || (G.clock - inp.attackAt <= B.inputBuffer);
     if (want) { startAttack(p, p.comboT > 0 ? (p.lastHit + 1) % bladeCombo().length : 0); inp.attackAt = -1e9; }
@@ -72,7 +73,8 @@ function updatePlayer(dt, inp) {
     if (pl.t <= 0) p.pull = null;
   } else {
     let tvx = inp.mx * speed, tvy = inp.my * speed;
-    if (p.atk) { const mm = G.variant === 'rogue' ? CONFIG.variants.rogue.moveMult : B.moveMultWhileAttacking; tvx *= mm; tvy *= mm; } else if (p.parry) { tvx *= CONFIG.variants.bastion.moveMult; tvy *= CONFIG.variants.bastion.moveMult; }   // 0.97.53: the raised shield
+    if (p.atk) { const mm = G.variant === 'rogue' ? CONFIG.variants.rogue.moveMult : B.moveMultWhileAttacking; tvx *= mm; tvy *= mm; }
+    else if (p.maul) { tvx *= CONFIG.variants.maul.windMove; tvy *= CONFIG.variants.maul.windMove; } else if (p.maulRec > 0) { tvx *= CONFIG.variants.maul.slam.recoveryMove; tvy *= CONFIG.variants.maul.slam.recoveryMove; }   // 0.97.66 else if (p.parry) { tvx *= CONFIG.variants.bastion.moveMult; tvy *= CONFIG.variants.bastion.moveMult; }   // 0.97.53: the raised shield
     if (p.bow && p.bow.charging) { tvx *= CONFIG.bow.moveMultCharging; tvy *= CONFIG.bow.moveMultCharging; }
     if (p.staff && p.staff.n > 0) { tvx *= CONFIG.staff.moveMultFiring; tvy *= CONFIG.staff.moveMultFiring; }
     const k = 1 - Math.exp(-P.accel * dt);

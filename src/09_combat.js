@@ -249,7 +249,7 @@ function hurtPlayer(dmg, sx, sy) {
   let guard = 1;
   if (G.variant) { const g = variantGuard(p, sx, sy); if (g === true) return true; guard = g; }   // 0.97.53: Bastion (10b): a perfect guard / a blocked shot, or chip damage
   if (augBlockHit(p)) return true;   // Glacier Skin
-  const armor = G.weapon === 'blade' && p.atk && G.variant !== 'rogue' ? CONFIG.blade.swingArmor : 1;   // 0.97.52 (decision 010): the Blade's swing armour; 0.97.65: not the rogue's daggers
+  const armor = G.variant === 'maul' ? (p.maul ? CONFIG.variants.maul.windArmor : 1) : G.weapon === 'blade' && p.atk && G.variant !== 'rogue' ? CONFIG.blade.swingArmor : 1;   // 0.97.66: the Maul's armour while winding   // 0.97.52 (decision 010): the Blade's swing armour; 0.97.65: not the rogue's daggers
   if (armor < 1) RunLog.ev('armored');
   const raw = dmg;
   dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * armor * guard));   // 0.97.23: Hard Hits

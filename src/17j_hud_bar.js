@@ -47,6 +47,8 @@ const GLYPHS = (() => {
   G2.trap = { p: B(p => { p.moveTo(15, 0); p.arc(0, 0, 15, 0, TAU); p.moveTo(12, 0); p.arc(0, 0, 12, TAU, 0, true); for (const a of [45, -45]) { const q = new Path2D(); q.rect(-9, -1.3, 18, 2.6); p.addPath(q, MT(a)); } p.moveTo(2.6, 0); p.arc(0, 0, 2.6, 0, TAU); }) };
   // 0.97.65 Shade: a hooded head in smoke (the vanish)
   G2.vanish = { p: P('M0,-15 C8,-15 12,-8 12,-1 C12,4 9,7 6,8 L6,4 C6,1 3,-1 0,-1 C-3,-1 -6,1 -6,4 L-6,8 C-9,7 -12,4 -12,-1 C-12,-8 -8,-15 0,-15 Z M-15,11 C-10,9 -5,13 0,11 C5,9 10,13 15,11 L15,14 C10,16 5,12 0,14 C-5,16 -10,12 -15,14 Z') };
+  // 0.97.66 Maul: three cracks bursting up from a ground line (the quake)
+  G2.quake = { p: P('M-16,12 L16,12 L16,15 L-16,15 Z M-12,10 L-9,-2 L-6,10 Z M-3,10 L1,-12 L5,10 Z M8,10 L11,-4 L14,10 Z') };
   // statuses
   G2.drop = { p: P('M0,-15 C5,-7 11,-1 11,5 C11,11.5 6,15 0,15 C-6,15 -11,11.5 -11,5 C-11,-1 -5,-7 0,-15 Z') };
   G2.wing = { p: P('M-14,9 C-8,-6 3,-13 15,-13 C10,-9 10,-7 14,-5.5 C8,-3 8,-1 11.5,0.5 C5.5,2.5 4.5,5 7,6.5 C0,8.5 -7,10 -14,9 Z') };
@@ -60,6 +62,7 @@ function skillGlyphId(slot) {
   if (G.variant === 'volley') return 'volley';
   if (G.variant === 'glyphs') return 'trap';
   if (G.variant === 'rogue') return 'vanish';   // 0.97.65
+  if (G.variant === 'maul') return 'quake';   // 0.97.66
   return G.weapon === 'bow' ? 'fan' : G.weapon === 'staff' ? 'rune' : 'spin';
 }
 function paintGlyph(g, style) {
