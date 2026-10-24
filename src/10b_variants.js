@@ -9,6 +9,7 @@ const VARIANTS = [   // slot 2 / 3 (decision 014): a class has a base (slot 1, G
   { id: 'bastion', weapon: 'blade', slot: 2, def: 'shield', name: CONFIG.variants.names.bastion, line: 'Hold RMB: shield. Raise it just in time: riposte.', long: 'Hold RMB to raise a shield in front: blows deal a quarter, shots stop; not from behind, not ground marks or blasts (red crossed circle). A blow in the first moment of raising is a perfect guard: a burst, the foe reels, shots fly back, the next swing crits.' },
   { id: 'maul', weapon: 'blade', slot: 3, def: 'heavy', name: CONFIG.variants.names.maul, line: 'Tap: jab. Hold: slam that staggers. RMB: quake.', long: 'Tap LMB for a quick jab. Hold LMB to wind a slam (you take half damage while winding); at full wind it lands by itself: a heavy blow in front that makes Brutes and other foes reel (then they shrug off staggers for a while). RMB: three ground bursts in a line.' },
   { id: 'summoner', weapon: 'staff', slot: 3, def: 'ally', name: CONFIG.variants.names.summoner, line: 'RMB: spend Charge to call a demon.', long: 'Bolts as the Staff, building Charge. RMB spends all Charge to call a demon that fights beside you for a while: more Charge, a longer and harder-hitting demon. Foes ignore it; its kills drop Embers but trigger no on-kill boon.' },
+  { id: 'rain', weapon: 'bow', slot: 3, def: 'area', name: CONFIG.variants.names.rain, line: 'RMB: arrows rain on a spot after a moment.', long: 'Shoots as the Bow (tap, or hold for a piercing shot). RMB marks a spot near the cursor: after a short delay arrows rain there for a moment, hurting every foe inside the ring.' },
   { id: 'volley', weapon: 'bow', slot: 2, def: 'range', name: CONFIG.variants.names.volley, line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
   { id: 'rogue', weapon: 'blade', slot: 2, def: 'decoy', name: CONFIG.variants.names.rogue, line: 'Two daggers. RMB: vanish, foes go for your decoy.', long: 'Two fast daggers, no swing armour; hits from behind a foe deal x1.5. RMB: vanish into smoke. Nearby foes go for the decoy you leave; shots, blasts and ground marks still hit you. Your first swing out of the shadow is a crit and counts as your Special (Special boons apply to it).' },
   { id: 'glyphs', weapon: 'staff', slot: 2, def: 'traps', name: CONFIG.variants.names.glyphs, line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
@@ -80,6 +81,7 @@ function variantSpecial(p, inp) {
   if (G.variant === 'rogue') { startVanish(p); return true; }   // 0.97.65
   if (G.variant === 'maul') { startQuake(p); return true; }   // 0.97.66
   if (G.variant === 'summoner') { summonDemon(p, inp); return true; }   // 0.97.67
+  if (G.variant === 'rain') { castRain(p, inp); return true; }   // 0.97.68
   if (G.variant === 'volley') { startRecall(p); return true; }
   if (G.variant === 'glyphs') { castGlyph(p, inp); return true; }
   return false;
@@ -243,6 +245,7 @@ function updateVolley(dt) {
 function drawVariantFx(alpha) {   // floor layer: planted arrows, recalls, the Riposte guard
   const p = G.player;
   if (G.decoy) drawDecoy();   // 0.97.65: the rogue's decoy
+  if (G.rains && G.rains.length) drawRains();   // 0.97.68: the rain of arrows
   if (p && !p.dead && (p.parry || p.riposteT > 0)) {   // the shield's cone while guarding; a gold glint on the blade while the strike is ready
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (p.parry) { const h = VC().bastion.arcDeg * Math.PI / 360; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, p.r + 26, p.aim - h, p.aim + h); ctx.closePath(); ctx.fillStyle = 'rgba(255,224,138,0.12)'; ctx.fill(); ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 26, p.aim - h, p.aim + h); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,224,138,0.8)'; ctx.stroke(); }   // 0.97.53: the shield's cone on the floor (facing counts now)
@@ -592,4 +595,52 @@ function drawDemon(a, x, y) {
   if (a.swipe > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a.swipe / 0.18; ctx.beginPath(); ctx.arc(x, y - 18, 30 * s, a.face - 0.8, a.face + 0.8); ctx.lineWidth = 4; ctx.strokeStyle = '#ff9ab0'; ctx.stroke(); ctx.restore(); }
   // its time left, a thin arc at the feet
   ctx.save(); ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.ellipse(x, y + 2, a.r + 6, (a.r + 6) * 0.42, 0, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(left / a.life, 0, 1)); ctx.lineWidth = 2; ctx.strokeStyle = '#ff6a8a'; ctx.stroke(); ctx.restore();
+}
+
+// --- Downpour, the rain of arrows (0.97.68, decision 014, HD-021): ranged III -------------------------------------------------
+// RMB marks a spot (the cursor, capped at `range`); after `delay` arrows rain there for `duration`: every `tick` each foe inside `radius`
+// takes a Special hit (boons and crits as any Special hit). G.rains holds the marks (none outside this variant); no G.rng draw.
+const RC = () => CONFIG.variants.rain;
+function castRain(p, inp) {
+  const R = RC();
+  augOnSpecial(p); boonOnSpecial(p);
+  const a = Math.atan2(inp.aimY - p.y, inp.aimX - p.x), d = Math.min(R.range, dist(p.x, p.y, inp.aimX, inp.aimY)), F = CONFIG.arena.floor;
+  const x = clamp(p.x + Math.cos(a) * d, F.x0 + 10, F.x1 - 10), y = clamp(p.y + Math.sin(a) * d, F.y0 + 10, F.y1 - 10);
+  (G.rains || (G.rains = [])).push({ x, y, t: 0, next: R.delay, n: 0 });
+  p.specialCd = R.cooldown * G.stats.specCdMult;
+  RunLog.ev('rain'); Sfx.play('bowFan');
+}
+function updateRains(dt) {
+  const R = RC();
+  for (let i = G.rains.length - 1; i >= 0; i--) {
+    const q = G.rains[i];
+    q.t += dt;
+    while (q.t >= q.next && q.next < R.delay + R.duration - 1e-6) {
+      for (const e of G.enemies.slice()) {
+        if (e.dead || e.airborne || dist(q.x, q.y, e.x, e.y) > R.radius + e.r) continue;
+        const ang = Math.atan2(e.y - q.y, e.x - q.x);
+        hitEnemy(e, R.damage, { kind: 'special', kx: Math.cos(ang), ky: Math.sin(ang), kb: R.knockback, shake: 0.03 });
+        q.n++;
+      }
+      q.next += R.tick;
+    }
+    if (q.t >= R.delay + R.duration + 0.25) G.rains.splice(i, 1);
+  }
+}
+function drawRains() {
+  const R = RC();
+  ctx.save();
+  for (const q of G.rains) {
+    const pre = q.t < R.delay, u = pre ? q.t / R.delay : 1, k = q.t > R.delay + R.duration ? clamp(1 - (q.t - R.delay - R.duration) / 0.25, 0, 1) : 1;
+    ctx.globalAlpha = k;
+    ctx.beginPath(); ctx.ellipse(q.x, q.y, R.radius, R.radius * 0.42, 0, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = pre ? 'rgba(191,249,255,0.75)' : 'rgba(191,249,255,0.45)'; ctx.setLineDash(pre ? [7, 6] : []); ctx.stroke(); ctx.setLineDash([]);
+    if (pre) { ctx.beginPath(); ctx.ellipse(q.x, q.y, R.radius * u, R.radius * 0.42 * u, 0, 0, TAU); ctx.fillStyle = 'rgba(95,243,255,0.12)'; ctx.fill(); continue; }
+    ctx.fillStyle = 'rgba(95,243,255,0.08)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, R.radius, R.radius * 0.42, 0, 0, TAU); ctx.fill();
+    if (q.t <= R.delay + R.duration) {   // falling shafts (visual only: fxRand)
+      ctx.strokeStyle = 'rgba(230,252,255,0.85)'; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (let j = 0; j < 9; j++) { const a = fxRand(0, TAU), rr = Math.sqrt(fxRand(0, 1)) * R.radius, x = q.x + Math.cos(a) * rr, y = q.y + Math.sin(a) * rr * 0.42, h = fxRand(10, 70); ctx.moveTo(x, y - h - 18); ctx.lineTo(x, y - h); }
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }

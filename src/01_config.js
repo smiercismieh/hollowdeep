@@ -171,7 +171,7 @@ const CONFIG = {
     // then costs `price` Embers once (council medians; guessed, linked to HD-007). Variants in `free` keep the old rule (the win alone opens them): Volley and Glyphs stay as they were.
     unlock: { 2: { pact: 2, price: 600 }, 3: { pact: 3, price: 1000 } },
     free: ['volley', 'glyphs', 'bastion'],   // Bastion (hidden) keeps the old rule too
-    names: { bastion: 'Bastion', volley: 'Volley', glyphs: 'Glyphs', rogue: 'Shade', maul: 'Maul', summoner: 'Binder' },   // display names (working; Maciej picks), ids stay
+    names: { bastion: 'Bastion', volley: 'Volley', glyphs: 'Glyphs', rogue: 'Shade', maul: 'Maul', summoner: 'Binder', rain: 'Downpour' },   // display names (working; Maciej picks), ids stay
     // 0.97.65 (decision 014, HD-020): melee II, the rogue. Two daggers (no swing armour), a backstab from behind a foe, Vanish = a decoy the crowd acts on. All guessed (council finals).
     rogue: {
       combo: [
@@ -198,6 +198,8 @@ const CONFIG = {
       cooldown: 9, place: 140,   // RMB: the demon appears toward the cursor (up to place px)
       demon: { life: 5, lifePerCharge: 0.4, dmg: 14, dmgPerCharge: 0.5, speed: 250, radius: 13, reach: 34, windup: 0.22, rest: 0.45, knockback: 140, seek: 380, follow: 60, bossMult: 0.5 },   // full Charge (12): ~9.8 s, 20 per blow (~30 DPS)
     },
+    // 0.97.68 (decision 014, HD-021): ranged III, the rain of arrows. LMB as the Bow; RMB marks a spot (cursor, up to range) where arrows rain after a delay. Guessed.
+    rain: { range: 380, delay: 0.6, duration: 1.2, tick: 0.15, radius: 85, damage: 8, knockback: 40, cooldown: 6 },   // 8 ticks x 8 = 64 per foe that stays inside (Special hits: Special boons apply)
     volley: { damage: 14, interval: 0.3, maxPlanted: 6, life: 6, recallDamage: 12, recallSpeed: 1300, lift: 0.15, cooldown: 4, hitR: 12, knockback: 150 },   // 14 / 0.3 s = 47 DPS (base 45, calculated)
     glyphs: { max: 3, arm: 0.6, life: 10, cooldown: 2.5, trigger: 0.75 },   // trigger = share of the blast radius; guessed
   },

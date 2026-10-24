@@ -128,6 +128,7 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 151 | Binder | The demon's blows ignore shields and armour multipliers (like the sunshafts' `envDamage`); bosses take x0.5 instead (e.g. the Kiln's shell does not stop it). | 0.97.67 | M |
 | 152 | Binder | The demon can be hidden behind foes it fights (small body); no outline yet. | 0.97.67 | L |
 | 153 | Balance | Binder (bot, react 0.25, 3 seeds, P0): 0 wins of 3 (all three died at the Thornmother) vs the base Staff's 2 of 3; it took less damage per room. n = 3; the bot calls the demon whenever Charge is half full. | 0.97.67 | M |
+| 154 | Balance | Downpour adds safe area damage to the ranged class; decision 011 warned this widens the gap to melee unless range gets a cost (HD-004). Bot (3 seeds, P0): 1 of 3 wins, like the base Bow's 1 of 3 (both lose at the Thornmother). | 0.97.68 | M |
 
 ## Fixed
 

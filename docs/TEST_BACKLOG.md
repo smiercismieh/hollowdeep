@@ -7,6 +7,7 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.68: Downpour (`?unlock=all`, Ranger → Downpour): does the delay make you place it ahead of foes (a read), or does it simply always land? Is the ring readable as yours (cyan), never mistaken for a foe's mark?
 - [ ] 0.97.67: Binder (`?unlock=all`, Occultist → Binder): is building Charge for a demon a real choice against the base rune? Does the demon read in a crowd (its ring, the claw)?
 - [ ] 0.97.67: Binder: the demon is invulnerable and ignored by foes (v1): too safe? too weak (~30 DPS at full Charge)? Should its kills count for on-kill boons?
 - [ ] 0.97.66: Maul (`?unlock=all`, Duelist → Maul): does winding into a Brute's or an Elite's slam and staggering it feel like a read, or like a free win? Is the immunity ring visible enough?

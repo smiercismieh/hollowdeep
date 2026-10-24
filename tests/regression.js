@@ -1745,6 +1745,34 @@ const check = (name, ok, info) => {
 });
   check('Binder 0.97.67 (decision 014): RMB spends all Charge on a demon (life and damage scale with it); it walks to a foe and strikes (logged as ally damage); its kill drops no on-kill heal; bosses take half; it leaves when its time is up and with the room; the base Staff untouched', Object.values(summ).every(v => v === true), summ);
 
+  // --- 0.97.68 (decision 014, HD-021): ranged III, Downpour: a delayed rain of arrows at a marked spot ---
+  const rain = await page.evaluate(() => {
+  const G = HD.G, C = HD.CONFIG, R = C.variants.rain, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false);
+  HD.Save.data.upgrades.arsenal = 1; HD.Pact.data.best.bow = { lv: 3, time: 900, ranks: {}, v: 't', date: '' }; HD.Save.data.vbought = { rain: true };
+  HD.setWeapon('bow'); setVariant('bow', 'rain'); HD.newRun(68); G.state = 'play'; r.on = G.variant === 'rain';
+  const room = () => { HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5); }; room();
+  const p = G.player, inp = { mx: 0, my: 0, aimX: 700, aimY: 360, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+  const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+  const put = (t, x, y) => { const e = makeEnemy(t, x, y); e.age = 1; G.enemies.push(e); e.def = Object.assign({}, e.def, { update() {} }); return e; };
+  p.x = p.px = 400; p.y = p.py = 360; G.stats.critChance = 0;
+  const inside = put('brute', 700, 360), outside = put('brute', 700 + R.radius + 60, 360), hi = inside.hp, ho = outside.hp;
+  inp.specialAt = G.clock; HD.step(2);
+  r.marked = G.rains && G.rains.length === 1 && Math.abs(G.rains[0].x - 700) < 1 && p.specialCd > 0;
+  HD.step(Math.floor(60 * R.delay) - 4); r.delayed = inside.hp === hi;
+  HD.step(Math.ceil(60 * (R.duration + 0.5)));
+  const ticks = Math.round(R.duration / R.tick);
+  r.rained = hi - inside.hp >= R.damage * (ticks - 1) && hi - inside.hp <= R.damage * (ticks + 1) && outside.hp === ho;
+  r.gone = G.rains.length === 0;
+  r.special = (RunLog.room.dealt && RunLog.room.dealt.special) > 0;
+  // far cursor: capped at range
+  p.specialCd = 0; inp.aimX = 1200; inp.specialAt = G.clock; HD.step(2); r.capped = Math.abs(dist(p.x, p.y, G.rains[0].x, G.rains[0].y) - Math.min(R.range, 800)) < 2;
+  HD.enterRoom({ kind: 'combat' }); r.roomClears = G.rains.length === 0;
+  HD.Bot.think = real; HD.setBot(false); setVariant('bow', null); HD.Save.reset(); HD.Pact.reset(); room();
+  r.plainGame = (HD.Save.data.upgrades.arsenal = 1, HD.setWeapon('bow'), HD.newRun(69), G.variant === null && !(G.rains && G.rains.length));
+  return r;
+});
+  check('Downpour 0.97.68 (decision 014): RMB marks a spot (capped at range); nothing lands during the delay; then every tick hits each foe in the ring as a Special hit, nothing outside; the mark ends with its time and with the room; the base Bow untouched', Object.values(rain).every(v => v === true), rain);
+
   // --- menus: every button on the floor, or (utilities) inside the bottom wall strip -----------
   const menus = await page.evaluate(() => {
     const G = HD.G, F = HD.CONFIG.arena.floor, out = {};
@@ -1856,7 +1884,7 @@ const check = (name, ok, info) => {
     const FP = () => {
       const G = HD.G, skip = new Set(['pauseAsk', 'tutorial', 'clock', 'toasts', 'resumes', 'particles', 'texts', 'ambient', 'fade', 'hsWindow', 'hsSpent', 'boonUi', 'hubFlash', 'state',
         'suspendAsk', 'suspendConfirm', 'player', 'stats', 'rng', 'ws', 'hover', 'sliderDrag', 'settingsOpen', 'resultMsg', 'shardFlash', 'bot', 'god', 'timeScale', 'labOpen',
-        'boonsExpanded', 'goalsOpen', 'noParry', 'hurtSrc', 'variantFirst', 'variantNew', 'hitstop', 'trauma', 'lastKillX', 'lastKillY', 'hubConfirm', 'weekOpen', 'pactOpen', 'classOpen', 'decoyPass', 'decoy', 'allies', 'pactRecord', 'pactHover', 'weekBest', 'weekTry']);   // UI, feel, end-of-run and one-call flags
+        'boonsExpanded', 'goalsOpen', 'noParry', 'hurtSrc', 'variantFirst', 'variantNew', 'hitstop', 'trauma', 'lastKillX', 'lastKillY', 'hubConfirm', 'weekOpen', 'pactOpen', 'classOpen', 'decoyPass', 'decoy', 'allies', 'rains', 'pactRecord', 'pactHover', 'weekBest', 'weekTry']);   // UI, feel, end-of-run and one-call flags
       const g = {};
       for (const k of Object.keys(G)) { if (skip.has(k)) continue; try { const s = JSON.stringify(G[k]); if (s !== undefined && s.length < 200000) g[k] = s; } catch (e) { /* not JSON-able */ } }
       const p = {}; for (const k in G.player) { const v = G.player[k]; if (k === 'hpLag' || k === 'hpLagDelay') continue; try { p[k] = JSON.stringify(v); } catch (e) { /* skip */ } }

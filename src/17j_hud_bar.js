@@ -51,6 +51,8 @@ const GLYPHS = (() => {
   G2.quake = { p: P('M-16,12 L16,12 L16,15 L-16,15 Z M-12,10 L-9,-2 L-6,10 Z M-3,10 L1,-12 L5,10 Z M8,10 L11,-4 L14,10 Z') };
   // 0.97.67 Binder: a horned head (the demon)
   G2.demon = { p: P('M-13,-15 C-11,-8 -9,-6 -6,-5 C-3,-7 3,-7 6,-5 C9,-6 11,-8 13,-15 C15,-6 12,0 10,3 C10,10 5,15 0,15 C-5,15 -10,10 -10,3 C-12,0 -15,-6 -13,-15 Z M-6,2 L-2,4 L-6,6 Z M6,2 L2,4 L6,6 Z') };
+  // 0.97.68 Downpour: arrows falling onto a ring
+  G2.rain = { p: B(p => { for (const x of [-9, 0, 9]) { const q = new Path2D(); q.rect(x - 1.1, -15 + (x === 0 ? 3 : 0), 2.2, 13); q.moveTo(x - 4, -3 + (x === 0 ? 3 : 0)); q.lineTo(x, 3 + (x === 0 ? 3 : 0)); q.lineTo(x + 4, -3 + (x === 0 ? 3 : 0)); q.closePath(); p.addPath(q); } p.ellipse(0, 11, 15, 4.5, 0, 0, TAU); p.ellipse(0, 11, 11.5, 2.4, 0, TAU, 0, true); }) };
   // statuses
   G2.drop = { p: P('M0,-15 C5,-7 11,-1 11,5 C11,11.5 6,15 0,15 C-6,15 -11,11.5 -11,5 C-11,-1 -5,-7 0,-15 Z') };
   G2.wing = { p: P('M-14,9 C-8,-6 3,-13 15,-13 C10,-9 10,-7 14,-5.5 C8,-3 8,-1 11.5,0.5 C5.5,2.5 4.5,5 7,6.5 C0,8.5 -7,10 -14,9 Z') };
@@ -66,6 +68,7 @@ function skillGlyphId(slot) {
   if (G.variant === 'rogue') return 'vanish';   // 0.97.65
   if (G.variant === 'maul') return 'quake';   // 0.97.66
   if (G.variant === 'summoner') return 'demon';   // 0.97.67
+  if (G.variant === 'rain') return 'rain';   // 0.97.68
   return G.weapon === 'bow' ? 'fan' : G.weapon === 'staff' ? 'rune' : 'spin';
 }
 function paintGlyph(g, style) {

@@ -2,6 +2,12 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.68 (HD-021, decision 014: ranged variant III, Downpour; branch `night/2026-10-25`, plain game unchanged)
+- New variant `rain` (Ranger slot III, working name Downpour, `CONFIG.variants.rain`, numbers guessed): LMB as the Bow (tap / charged piercing shot); RMB `castRain` marks the cursor spot (capped at 380 px, no line of sight needed); after 0.6 s arrows rain for 1.2 s in a ring of radius 85: every 0.15 s each foe inside takes an 8-damage Special hit (`updateRains`: boons and crits as any Special hit, small knockback). Cooldown 6 s. `G.rains` (none outside this variant) ends with the room.
+- Drawing (floor layer): a dashed ring that fills during the delay, then falling shafts (visual `fxRand` only). HUD glyph `rain`.
+- Log: `rain`; damage as dealt `special`.
+- Regression: new check "Downpour 0.97.68"; the resume check skips `rains`.
+
 ## 0.97.67 (HD-022, decision 014: magic variant III, Binder; branch `night/2026-10-25`, plain game unchanged)
 - New variant `summoner` (Occultist slot III, working name Binder, `CONFIG.variants.summoner`, numbers guessed): bolts as the Staff (Charge builds as usual); RMB `summonDemon` spends all Charge and places a demon toward the cursor (up to 140 px; in line of sight, else at your feet). Life 5 s + 0.4 s per Charge, damage 14 + 0.5 per Charge per blow (full Charge: ~9.8 s, 20 per blow, ~30 DPS). Cooldown 9 s. One demon at a time (a new call replaces it).
 - Ally AI (`G.allies`, `updateAllies`, none outside this variant): nearest foe within 380 px of you (boss parts included, nothing airborne), walk (250 px/s), wind 0.22 s, strike (reach 34), rest 0.45 s; follows you when nothing is in range. No body collision with you or foes; foes ignore it; it takes no damage. No `G.rng` draw.
