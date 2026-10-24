@@ -95,6 +95,11 @@ Raw log exports (from 0.97.20): the `playtests/` folder in the project folder. R
   dash charge pips invisible during a fight; the rarity gem on a skill icon is not worth the space; augment pips almost invisible. Next: prototypes of the bar alone
   (artifact "Hollowdeep Skill Bar", variants A / B / C against 0.97.58) before any rebuild.
 - Restart and Abandon Run need a confirmation (several misclicks ended runs; fixed in 0.97.59).
+- Prototype 1 verdict (2026-10-24): base = variant B (keys printed under the icons); every variant spilled over the top of the wall (the bar must start inside the
+  wall, from y 663); augment looks all unsatisfying, A closest; passives box at most 8 places (7 icons + "+N"); HP aligned left; asked how timed / stacking
+  passive effects (Bloodrush) would show; wants a redesign of the skill and boon icons with more depth and detail; first-run hints as proposed (one at a time
+  by the player, each gone after the action, nothing blocks the game, "Show tips again" brings them back). Prototype 2 (same artifact): B inside the wall,
+  three augment looks, three dash-charge looks, two status placements, five icon styles with a glyph per boon (today every passive shares one diamond, every combo one chain).
 
 ## Findings 2026-10-24 (0.97.57, Bow + Staff · Glyphs at P2; n = 1 per weapon: hypotheses)
 
