@@ -41,7 +41,7 @@ The cards show the same problems without a stream:
 31 boons, 7 combos and 49 augments get a headline, rows and per-rarity values; the card face, tooltips, Codex and the "card texts" regression check change.
 About 2–3 sessions (board HD-024, L).
 
-## Proposed value table (for Maciej's approval before the build)
+## Value table (approved by Maciej 2026-10-24: "no noticeable difference in practice")
 
 Only boons whose values today are fractions, or whose card rounds a value the game uses exactly, change. Everything else keeps its numbers.
 Values per rarity Common / Rare / Epic; "today" is the game's real value.
@@ -61,3 +61,5 @@ Values per rarity Common / Rare / Epic; "today" is the game's real value.
 
 Ice Ward and Live Wire change at Common, so the plain game changes and the build moves `PACT0_BASE` to its own version.
 Augments and combos have no rarity scaling; their values stay (distances like 2.3 m come from pixel radii and are exact).
+
+The card build moves `PACT0_BASE`, so it goes on a branch first (CLAUDE.md: anything hard to undo) and Maciej merges it.
