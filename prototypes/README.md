@@ -18,6 +18,8 @@ then one build (0.97.60).
   bot sequence the same way (one frame per 2 steps) and keep it small (JPEG, a few seconds).
 - **Game code, not memory.** Copy the drawing code from `src/` (e.g. `17j_hud_bar.js`) into the template so what he
   approves is what gets built; when a prototype is approved, its code moves back into `src/` with only the needed changes.
+- **A screen of the game itself:** `python prototypes/game-proto.py <inject.js> <out.html>` injects one script into `dist/hollowdeep.html`
+  (set up the scene with `HD.*`, replace a drawing function with variants, add a toolbar). Cheapest true-scale prototype of a whole screen.
 - Fill a template: `python prototypes/build.py <template.html> <out.html> KEY=file ...` (an image becomes a data URI,
   a `.json` file is inserted as is, for `__KEY__` placeholders).
 
@@ -26,3 +28,4 @@ then one build (0.97.60).
 | File | What | Data |
 |---|---|---|
 | `hud-glyphs.template.html` | HD-042 step 2: a glyph per boon and combo (options for Gale Force / Second Wind), the bottom bar with or without boxes, backings for the top corners, the first-run hint in a fixed place; `O` shows today's shared glyphs | `BG` = a 2× frame without any HUD |
+| `cards-icons.inject.js` (game-proto) | #137: the boon icon on the pick cards in the obsidian look (A plain, B + family ring, C + glow) vs today's | none: the game itself |
