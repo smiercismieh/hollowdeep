@@ -243,18 +243,20 @@ function healPlayer(amount, quiet = false, gain = false) {   // gain: filling ne
 }
 
 function hurtPlayer(dmg, sx, sy) {
+  if (G.decoyPass) return decoyHurt(dmg, sx, sy);   // 0.97.65: a foe acting on the rogue's decoy (10b) hit something
   const p = G.player, P = CONFIG.player;
   if (!p || p.dead || G.god || p.invulnT > 0 || p.hurtT > 0) return false;
   let guard = 1;
   if (G.variant) { const g = variantGuard(p, sx, sy); if (g === true) return true; guard = g; }   // 0.97.53: Bastion (10b): a perfect guard / a blocked shot, or chip damage
   if (augBlockHit(p)) return true;   // Glacier Skin
-  const armor = G.weapon === 'blade' && p.atk ? CONFIG.blade.swingArmor : 1;   // 0.97.52 (decision 010): the Blade's swing armour
+  const armor = G.weapon === 'blade' && p.atk && G.variant !== 'rogue' ? CONFIG.blade.swingArmor : 1;   // 0.97.52 (decision 010): the Blade's swing armour; 0.97.65: not the rogue's daggers
   if (armor < 1) RunLog.ev('armored');
   const raw = dmg;
   dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * armor * guard));   // 0.97.23: Hard Hits
   const hpBefore = p.hp;
   p.hp -= dmg; p.hurtT = P.hurtInvuln; p.hpLagDelay = 0.35;
   RunLog.hit(dmg);
+  if (p.hidden > 0) { RunLog.ev('hurtHidden'); endVanish(p, false); }   // 0.97.65: taking damage ends the vanish (10b)
   Calib.hurt(dmg, armor < 1 ? Math.max(1, Math.round(raw * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * guard)) : dmg, hurtByShot ? 'shot' : G.noParry ? 'ground' : 'blow');   // 0.97.56: log only (07g)
   let kx = p.x - sx, ky = p.y - sy; const l = Math.hypot(kx, ky) || 1; kx /= l; ky /= l;
   const kbk = guard < 1 ? CONFIG.variants.bastion.kbMult : 1;

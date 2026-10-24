@@ -121,7 +121,7 @@ function bladeSidePose(p) {
     return P;
   }
   if (p.atk) {
-    const i = p.atk.i, tm = hitTiming(B.combo[i]), t = p.atk.t, W = tm.windup, A = tm.active, R = tm.recovery;
+    const i = p.atk.i, tm = hitTiming(bladeCombo()[i]), t = p.atk.t, W = tm.windup, A = tm.active, R = tm.recovery;
     const from = i === 0 ? idle : SW[i - 1][1] + tilt;      // a combo hit starts where the last one ended
     if (i < 2) {
       const a0 = SW[i][0], a1 = SW[i][1] + tilt, d = Math.sign(a1 - a0);
@@ -144,14 +144,14 @@ function bladeSidePose(p) {
     return P;
   }
   if (p.comboT > 0 && p.lastHit < 2) {   // hold the end of the swing for a moment, then ease back to guard
-    const u = easeInOut(seg(1 - p.comboT / B.comboWindow, 0.3, 1));
+    const u = easeInOut(seg(1 - p.comboT / bladeComboWindow(), 0.3, 1));
     P.th = lerp(SW[p.lastHit][1] + tilt, idle, u); P.lean = lerp(0.07, 0, u);
   }
   return P;
 }
 // Where the hand and blade are for a pose (body frame), and whether the blade goes behind the body.
 function bladeSideGeom(P, r) {
-  const sh = [r * 0.2, -r * 0.28], L = r * BLADE_SIDE.len, G2 = { sh, L, th: P.th, k: 1, behind: false, arm: true };
+  const sh = [r * 0.2, -r * 0.28], L = r * BLADE_SIDE.len * (G.variant === 'rogue' ? CONFIG.variants.rogue.bladeLen : 1), G2 = { sh, L, th: P.th, k: 1, behind: false, arm: true };
   if (P.spin !== null) {   // spinning burst: a flat horizontal wheel around the body, seen a little from above
     const c = Math.cos(P.spin), s = Math.sin(P.spin), fl = 0.36;
     G2.hand = [c * r * 0.42, -r * 0.12 + s * r * 0.42 * fl]; G2.th = Math.atan2(s * fl, c); G2.k = Math.hypot(c, s * fl);

@@ -205,11 +205,11 @@ const check = (name, ok, info) => {
     r.ventBand = C.kiln.radius + C.kiln.vent.trigger <= C.kiln.radius + reach - 15;
     r.ringBand = C.thorn.radius + C.thorn.ring.trigger <= C.thorn.radius + reach - 15;
     // Bastion withdrawn: no Blade variant in the hub / goals / Lab, a saved choice reads as the plain Blade
-    r.hidden = (C.variants.hidden || []).includes('bastion') && variantOf('blade') === null && variantOf('bow') && variantOf('bow').id === 'volley';
+    r.hidden = (C.variants.hidden || []).includes('bastion') && !variantsOf('blade').some(v => v.id === 'bastion') && variantOf('bow') && variantOf('bow').id === 'volley';   // 0.97.65: the Blade has Shade now
     HD.Pact.data.best.blade = { lv: 4, time: 900, ranks: {}, v: 't', date: '' };
     HD.Save.data.variants = { blade: 'bastion' }; r.noChoice = !variantUnlocked('blade') && chosenVariant('blade') === null;
     HD.setWeapon('blade'); HD.newRun(55); r.plainRun = G.variant === null;
-    r.goals = HD.goalRows().every(x => !(x.w === 'blade' && x.v));
+    r.goals = HD.goalRows().every(x => x.v !== 'bastion');
     HD.goHub(); HD.renderOnce(); r.hub = G.state === 'hub';
     HD.Bot.think = real; HD.setBot(false); HD.Pact.reset(); HD.Save.reset();
     C.variants.hidden = [];   // the Bastion checks below test the withdrawn variant's code; restored after the Lab check
@@ -381,7 +381,7 @@ const check = (name, ok, info) => {
     const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.stats.wins = 2;
     HD.Pact.data.best.blade = { lv: 9, time: 900, ranks: {}, v: 't', date: '' }; HD.Pact.data.bestV = { bastion: { lv: 4, time: 900, ranks: {}, v: 't', date: '' } };
     const rows = HD.goalRows();
-    r.rows = rows.length === 6 && rows.filter(x => x.open).length === 3;   // Blade, Riposte, Bow (Staff locked, Volley needs a Pact 2 bow win)
+    r.rows = rows.length === 3 + ['blade', 'bow', 'staff'].reduce((n, w) => n + variantsOf(w).length, 0) && rows.filter(x => x.open).length === 3;   // Blade, Bastion (free), Bow (Staff locked, Volley needs a Pact 2 bow win; 0.97.65: Shade needs its Embers)
     r.best = HD.goalBest('blade', null) === 9 && HD.goalBest('blade', 'bastion') === 4 && HD.goalBest('bow', null) === -1;
     const ng = HD.nextGoal(); r.next = !!ng && ng.step === 0 && ng.row.w === 'bow' && !ng.row.v;
     HD.goHub(); G.pactOpen = true; G.goalsOpen = true; HD.renderOnce();
@@ -1633,6 +1633,49 @@ const check = (name, ok, info) => {
   });
   check('classes 0.97.64 (decision 014): 3 class ids over the weapons; Volley still opens free with the Pact 2 win; a priced variant needs the class win, then Embers once (saved); per-variant progress; the class panel opens from the card, buttons on the floor, Esc closes; no test switch without ?unlock=all', Object.values(classes).every(v => v === true || (typeof v === 'number' && v > 0)), classes);
 
+  // --- 0.97.65 (decision 014, HD-020): melee II, Shade (the rogue): daggers, backstab, vanish + decoy, ambush ---
+  const rogue = await page.evaluate(() => {
+    const G = HD.G, C = HD.CONFIG, R = C.variants.rogue, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false);
+    HD.Pact.data.best.blade = { lv: R ? 2 : 0, time: 900, ranks: {}, v: 't', date: '' }; HD.Save.data.vbought = { rogue: true };
+    HD.setWeapon('blade'); setVariant('blade', 'rogue'); HD.newRun(65); G.state = 'play';
+    r.on = G.variant === 'rogue' && bladeCombo().length === 2 && bladeCombo()[0].dmg === R.combo[0].dmg;
+    const room = () => { HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5); };
+    room();
+    const p = G.player, inp = { mx: 0, my: 0, aimX: 900, aimY: 360, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+    const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+    const put = (t, x, y) => { const e = makeEnemy(t, x, y); e.age = 1; G.enemies.push(e); return e; };
+    const place = (x, y) => { p.x = p.px = x; p.y = p.py = y; p.vx = p.vy = 0; p.hurtT = 0; p.invulnT = 0; };
+    // no swing armour: a blow during a dagger swing deals full damage
+    place(640, 360); inp.attackAt = G.clock; HD.step(1); const hp0 = p.hp; const sa = !!p.atk; hurtPlayer(10, p.x + 20, p.y); r.noArmour = sa && hp0 - p.hp === Math.max(1, Math.round(10 * G.stats.dmgTakenMult * biomeDef().enemyDmgMult)); HD.step(30); room();
+    // vanish: foes in the radius act on the decoy; a foe outside does not; walking away keeps you safe from their blows
+    place(640, 360); p.hp = p.maxHp; const near = put('husk', 760, 360), far = put('husk', 640 + R.vanish.radius + 120, 600);
+    inp.specialAt = G.clock; HD.step(2);
+    r.vanish = p.hidden > 0 && !!G.decoy && near.decoyT > 0 && !(far.decoyT > 0) && p.specialCd > 0;
+    inp.my = 1; HD.step(25); inp.my = 0; const hpV = p.hp; HD.step(40);
+    r.decoyTaken = (RunLog.room.ev.decoyHit || 0) >= 1 && p.hp === hpV;
+    r.walkedToDecoy = Math.hypot(near.x - G.decoy.x, near.y - G.decoy.y) < Math.hypot(near.x - p.x, near.y - p.y);
+    HD.step(120); room();
+    // standing on the decoy is standing in the blow: an attack that reaches the decoy reaches you
+    place(640, 360); p.hp = p.maxHp; p.specialCd = 0; const h2 = put('husk', 760, 360); inp.specialAt = G.clock; HD.step(2); const hpS = p.hp; HD.step(60);
+    r.onDecoyHurt = p.hp < hpS && (RunLog.room.ev.decoyReach || 0) >= 1 && !(p.hidden > 0);   // and the hit ended the shadow
+    HD.step(120); room();
+    // ambush: the first swing out of the shadow is a Special crit; the vanish ends
+    place(640, 360); p.specialCd = 0; G.stats.critChance = 0; const t1 = put('brute', 700, 360); t1.face = Math.PI;   // facing you
+    inp.specialAt = G.clock; HD.step(2); const hpT = t1.hp; inp.attackAt = G.clock; HD.step(8);
+    r.ambush = (RunLog.room.ev.ambush || 0) === 1 && !(p.hidden > 0) && hpT - t1.hp >= R.combo[0].dmg * 2 * 0.99;
+    HD.step(60); room();
+    // backstab: a foe facing away takes x1.5 (no crit roll here); facing you: x1
+    place(640, 360); p.specialCd = 99; const b1 = put('brute', 700, 360); b1.state = 'stunned'; b1.def = Object.assign({}, b1.def, { update() {} });
+    b1.face = Math.PI; const hb0 = b1.hp; inp.attackAt = G.clock; HD.step(14); const plain = hb0 - b1.hp;
+    b1.face = 0; const hb1 = b1.hp; inp.attackAt = G.clock; HD.step(14); const back = hb1 - b1.hp;
+    r.backstab = plain > 0 && Math.abs(back / plain - R.backstab) < 0.08;
+    r.plain = plain; r.back = back;
+    HD.Bot.think = real; HD.setBot(false); setVariant('blade', null); HD.Save.reset(); HD.Pact.reset(); room();
+    r.plainGame = (HD.newRun(66), G.variant === null && bladeCombo() === C.blade.combo && !G.decoy);
+    return r;
+  });
+  check('Shade 0.97.65 (decision 014): daggers without swing armour; vanish leaves a decoy that foes in the radius act on (blows land on it); standing on the decoy still gets you hit and ends the shadow; the first swing out is an ambush crit; backstab x1.5 on a foe facing away; the base Blade untouched', Object.values(rogue).every(v => v === true || typeof v === 'number'), rogue);
+
   // --- menus: every button on the floor, or (utilities) inside the bottom wall strip -----------
   const menus = await page.evaluate(() => {
     const G = HD.G, F = HD.CONFIG.arena.floor, out = {};
@@ -1744,7 +1787,7 @@ const check = (name, ok, info) => {
     const FP = () => {
       const G = HD.G, skip = new Set(['pauseAsk', 'tutorial', 'clock', 'toasts', 'resumes', 'particles', 'texts', 'ambient', 'fade', 'hsWindow', 'hsSpent', 'boonUi', 'hubFlash', 'state',
         'suspendAsk', 'suspendConfirm', 'player', 'stats', 'rng', 'ws', 'hover', 'sliderDrag', 'settingsOpen', 'resultMsg', 'shardFlash', 'bot', 'god', 'timeScale', 'labOpen',
-        'boonsExpanded', 'goalsOpen', 'noParry', 'hurtSrc', 'variantFirst', 'variantNew', 'hitstop', 'trauma', 'lastKillX', 'lastKillY', 'hubConfirm', 'weekOpen', 'pactOpen', 'classOpen', 'decoyPass', 'pactRecord', 'pactHover', 'weekBest', 'weekTry']);   // UI, feel, end-of-run and one-call flags
+        'boonsExpanded', 'goalsOpen', 'noParry', 'hurtSrc', 'variantFirst', 'variantNew', 'hitstop', 'trauma', 'lastKillX', 'lastKillY', 'hubConfirm', 'weekOpen', 'pactOpen', 'classOpen', 'decoyPass', 'decoy', 'pactRecord', 'pactHover', 'weekBest', 'weekTry']);   // UI, feel, end-of-run and one-call flags
       const g = {};
       for (const k of Object.keys(G)) { if (skip.has(k)) continue; try { const s = JSON.stringify(G[k]); if (s !== undefined && s.length < 200000) g[k] = s; } catch (e) { /* not JSON-able */ } }
       const p = {}; for (const k in G.player) { const v = G.player[k]; if (k === 'hpLag' || k === 'hpLagDelay') continue; try { p[k] = JSON.stringify(v); } catch (e) { /* skip */ } }

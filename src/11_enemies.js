@@ -57,11 +57,8 @@ function updateEnemy(e, dt) {
   if (e.wanderT > 0) e.wanderT -= dt;
   updateStatuses(e, dt);
   if (e.dead) return;
-  if (G.pactLevel) pactQuicken(e, dt);   // 0.97.23: Relentless / Swift / Wrathful Lords (recovery only, never wind-ups)
-  if (G.pactLevel && e.def.boss && echoOn(e)) updateEcho(e, dt);   // 0.97.32: Wrathful Lords III (11g)
-  if (e.affixes) affixUpdate(e, dt);   // 0.97.23: Anointed (11f)
-  if (e.parryStun > 0) { e.parryStun -= dt; e.vx *= 0.8; e.vy *= 0.8; }   // 0.97.49: reeling from a parry (Riposte): no AI this frame
-  else e.def.update(e, dt);
+  if (G.decoy) { const real = decoySwap(e, dt); try { enemyThink(e, dt); } finally { decoyRestore(real, e); } }   // 0.97.65: the rogue's decoy (10b)
+  else enemyThink(e, dt);
   if (e.def.boss || (G.duel && e.type === 'champion')) RunLog.bossTick(e);   // 0.97.06: states and phases for the log
   const kk = Math.exp(-10 * dt);
   e.kvx *= kk; e.kvy *= kk;
@@ -76,6 +73,14 @@ function updateEnemy(e, dt) {
     }
     e.lastX = e.x; e.lastY = e.y; e.stuckClock = 0;
   }
+}
+
+function enemyThink(e, dt) {   // 0.97.65: split out of updateEnemy so the decoy pass can wrap it (same lines, same order)
+  if (G.pactLevel) pactQuicken(e, dt);   // 0.97.23: Relentless / Swift / Wrathful Lords (recovery only, never wind-ups)
+  if (G.pactLevel && e.def.boss && echoOn(e)) updateEcho(e, dt);   // 0.97.32: Wrathful Lords III (11g)
+  if (e.affixes) affixUpdate(e, dt);   // 0.97.23: Anointed (11f)
+  if (e.parryStun > 0) { e.parryStun -= dt; e.vx *= 0.8; e.vy *= 0.8; }   // 0.97.49: reeling from a parry (Riposte): no AI this frame
+  else e.def.update(e, dt);
 }
 
 const ENEMY_DEFS = {

@@ -7,6 +7,9 @@ function hitTiming(h) {
   return { windup: h.windup * k, active: h.active * k, recovery: h.recovery * k };
 }
 function dashDistance() { return CONFIG.dash.distance * G.stats.dashDistMult; }
+// 0.97.65 (decision 014): the melee variants bring their own combo table (the rogue's daggers); null variant = CONFIG.blade, so the plain game is untouched
+const bladeCombo = () => G.variant === 'rogue' ? CONFIG.variants.rogue.combo : CONFIG.blade.combo;
+const bladeComboWindow = () => G.variant === 'rogue' ? CONFIG.variants.rogue.comboWindow : CONFIG.blade.comboWindow;
 
 function updatePlayer(dt, inp) {
   const p = G.player, P = CONFIG.player, D = CONFIG.dash, B = CONFIG.blade, S = B.special, st = G.stats;
@@ -32,7 +35,7 @@ function updatePlayer(dt, inp) {
   else if (G.weapon === 'staff') updateStaffInput(p, inp, dt);
   else if (!p.dash && !p.spec && !p.atk && !(G.variant && parryBusy(p))) {
     const want = inp.lmb || (G.clock - inp.attackAt <= B.inputBuffer);
-    if (want) { startAttack(p, p.comboT > 0 ? (p.lastHit + 1) % B.combo.length : 0); inp.attackAt = -1e9; }
+    if (want) { startAttack(p, p.comboT > 0 ? (p.lastHit + 1) % bladeCombo().length : 0); inp.attackAt = -1e9; }
   }
 
   // --- velocity ---
@@ -69,7 +72,7 @@ function updatePlayer(dt, inp) {
     if (pl.t <= 0) p.pull = null;
   } else {
     let tvx = inp.mx * speed, tvy = inp.my * speed;
-    if (p.atk) { tvx *= B.moveMultWhileAttacking; tvy *= B.moveMultWhileAttacking; } else if (p.parry) { tvx *= CONFIG.variants.bastion.moveMult; tvy *= CONFIG.variants.bastion.moveMult; }   // 0.97.53: the raised shield
+    if (p.atk) { const mm = G.variant === 'rogue' ? CONFIG.variants.rogue.moveMult : B.moveMultWhileAttacking; tvx *= mm; tvy *= mm; } else if (p.parry) { tvx *= CONFIG.variants.bastion.moveMult; tvy *= CONFIG.variants.bastion.moveMult; }   // 0.97.53: the raised shield
     if (p.bow && p.bow.charging) { tvx *= CONFIG.bow.moveMultCharging; tvy *= CONFIG.bow.moveMultCharging; }
     if (p.staff && p.staff.n > 0) { tvx *= CONFIG.staff.moveMultFiring; tvy *= CONFIG.staff.moveMultFiring; }
     const k = 1 - Math.exp(-P.accel * dt);
@@ -79,7 +82,7 @@ function updatePlayer(dt, inp) {
 
   // --- attack progression ---
   if (p.atk) {
-    const h = B.combo[p.atk.i], tm = hitTiming(h);
+    const h = bladeCombo()[p.atk.i], tm = hitTiming(h);
     p.atk.t += dt;
     if (h.lunge > 0 && !p.atk.blocked && p.atk.t <= tm.windup + tm.active) {
       if (B.lungeToReach && bladeInReach(p, h)) p.atk.blocked = true;   // 0.97.54 (decision 011): the lunge stops once a foe is within the swing's reach, not at body contact
@@ -88,7 +91,7 @@ function updatePlayer(dt, inp) {
     if (!p.atk.hit && p.atk.t >= tm.windup) { p.atk.hit = true; bladeHit(p, h); }
     if (p.atk.t >= tm.windup + tm.active + tm.recovery) {
       p.lastHit = p.atk.i;
-      p.comboT = p.atk.i < B.combo.length - 1 ? B.comboWindow : 0;
+      p.comboT = G.variant === 'rogue' ? bladeComboWindow() : p.atk.i < B.combo.length - 1 ? B.comboWindow : 0;   // 0.97.65: the daggers alternate without end
       p.atk = null;
     }
   }
@@ -390,7 +393,7 @@ function updateFires(dt) {
 }
 
 function startAttack(p, i) {
-  const h = CONFIG.blade.combo[i];
+  const h = bladeCombo()[i];
   const atk = { i, t: 0, dir: p.aim, hit: false, blocked: false, mult: augAttackStart(p) };   // Windrunner / Lightfoot
   if (h.lunge > 0) { // don't lunge through an enemy that is already in our face
     for (const e of G.enemies) {
@@ -399,6 +402,7 @@ function startAttack(p, i) {
     }
   }
   if (p.riposteT > 0) { atk.riposte = true; p.riposteT = 0; RunLog.ev('riposte'); }   // 0.97.31: the swing after a good parry
+  if (G.variant === 'rogue') rogueAttackStart(p, atk);   // 0.97.65: the ambush swing out of the vanish (10b)
   p.atk = atk;
 }
 
@@ -428,7 +432,8 @@ function bladeHit(p, h) {
     if (!hasLoS(p.x, p.y, e.x, e.y)) continue;
     let kx = Math.cos(a) * 0.6 + Math.cos(dir) * 0.4, ky = Math.sin(a) * 0.6 + Math.sin(dir) * 0.4;
     const kl = Math.hypot(kx, ky) || 1;
-    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1), { kind: p.atk.riposte ? 'special' : 'attack', crit: !!p.atk.riposte, kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
+    const rg = G.variant === 'rogue' ? rogueHitMult(p, e) : 1;   // 0.97.65: backstab (10b); 1 for every other weapon
+    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1) * rg, { kind: p.atk.riposte || p.atk.ambush ? 'special' : 'attack', crit: !!(p.atk.riposte || p.atk.ambush), kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
     any = true;
   }
   slashFx(p.x, p.y, dir, h.arcDeg * Math.PI / 180, p.r + 6, h.range + 6, heavy ? 0.2 : 0.14, heavy);

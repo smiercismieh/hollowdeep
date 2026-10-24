@@ -2,6 +2,15 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.65 (HD-020, decision 014: melee variant II, Shade; branch `night/2026-10-25`, plain game unchanged)
+- New variant `rogue` (Duelist slot II, working name Shade, `CONFIG.variants.rogue`, all numbers guessed): two daggers (`bladeCombo()` / `bladeComboWindow()` in 10_player: 2 alternating slashes, 12 damage, ~0.2 s, reach 64, arc 110, move x0.7 while slashing; no swing armour).
+- Backstab x1.5 on a foe whose facing is more than 110° off the direction to you (`rogueBehind`, `rogueHitMult`).
+- Vanish (RMB, cd 6 s): `startVanish` leaves `G.decoy`; non-boss foes within 220 px get `e.decoyT` (1.4 s + 0.3 s notice) and think against `DECOY_PROXY` (a Proxy of the player whose position is the decoy's; `decoySwap` / `decoyRestore` around the new `enemyThink` in updateEnemy). Bosses never walk to it, but a wind-up state (`*_w` / `*_c`) started while the decoy stands aims at it to its end (`e.decoyState`). `decoyHurt` (from `hurtPlayer`): an attack that met the decoy hurts you only if you stand as close to its source (+10 px) and, for a blow, inside a 60° cone; otherwise the decoy takes it (`decoyHit`). Shadow: dark see-through body (16b), move x1.15 (`moveMultNow`), taking damage ends it and every distracted foe finds you after 0.3 s; a foe you hit finds you after 0.3 s (a wind-up it aimed at the decoy restarts).
+- Ambush: the first swing while hidden or within 0.5 s after it ran out crits and counts as a Special hit (Special boons apply); never stacks with the backstab.
+- Marks (drawn after the bodies): grey `?` over a foe acting on the decoy, orange `!` when one finds you, a gold notch over a foe you stand behind. HUD: `vanish` glyph. Shockwave (Heavy Hand augment) is never offered with Shade (no heavy swing).
+- Log: `vanish`, `vanishFoes`, `decoyHit`, `decoyReach`, `hurtHidden`, `ambush`, `backstab`.
+- Regression: new check "Shade 0.97.65"; goals / melee 0.97.54 checks count the Blade's new variant; the resume check skips `decoy`.
+
 ## 0.97.64 (HD-044, decision 014: classes and the variant structure; branch `night/2026-10-25`, plain game unchanged)
 - Classes: `CONFIG.classes` (ids `melee` / `ranged` / `magic` bound to `blade` / `bow` / `staff`; working names Duelist / Ranger / Occultist, Maciej picks). The code and the logs keep the weapon ids.
 - Variants have a slot (2 or 3; the base is slot 1, `G.variant` null). `variantsOf(w)`, `variantInSlot`, `variantOpen(id)`, `variantEligible(id)`, `buyVariant(id)`, `classBest(w)` in 10b; `variantOf(w)` stays as the first visible variant.

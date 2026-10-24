@@ -7,6 +7,10 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.65: Shade (open the game with `?unlock=all`, Duelist → Shade): is the vanish a real decision, or a button you press on cooldown? Did any hit taken while hidden feel unfair or unexplained?
+- [ ] 0.97.65: Shade: do the `?` / `!` marks and the gold notch behind a foe read in a crowd? Can you find the decoy?
+- [ ] 0.97.65: Shade vs bosses: a boss attack started while the decoy stands goes for the decoy: readable, too strong, too weak?
+- [ ] 0.97.65: Shade: damage and speed feel: daggers too weak (the bot cleared rooms 20-50% slower than the Blade on 3 seeds)?
 - [ ] 0.97.64: hub: the three class cards and the class panel (click a card): can you see at once what is equipped, what is locked and why, what costs Embers? Equip → Descend still quick?
 - [ ] 0.97.64: the strip under each variant card (runs, wins, best Pact, next unlock): useful, or noise? (no "Talents" label on purpose)
 - [ ] 0.97.64: class names (working: Duelist / Ranger / Occultist) and the sets in decision 014: pick one

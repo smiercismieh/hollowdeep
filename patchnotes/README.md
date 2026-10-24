@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.65](v0.97.65.md) | Duelist II: Shade, the rogue (two daggers, backstab, vanish with a decoy the crowd goes for, ambush crit) |
 | [0.97.64](v0.97.64.md) | Classes (Duelist / Ranger / Occultist, working names) and the class panel with three variant slots; variant unlocks with a Pact win + Embers; ?unlock=all test switch |
 | [0.97.63](v0.97.63.md) | Readable boon cards: headline + value rows, keyword colours and rules, round values, obsidian icons |
 | [0.97.62](v0.97.62.md) | Small hit-stops off: no more freezes on hits in crowds |

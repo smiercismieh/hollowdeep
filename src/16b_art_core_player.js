@@ -50,7 +50,8 @@ function drawPlayer(p, x, y) {
   if (p.hurtT > 0 && Math.floor(p.hurtT * 18) % 2 === 0) ctx.globalAlpha = 0.45;
   ctx.globalCompositeOperation = 'lighter';
   glow(x, y, 56, '90,230,255', p.invulnT > 0 ? 0.42 : 0.22);
-  if (G.weapon === 'blade' && p.atk && CONFIG.blade.swingArmor < 1) {   // 0.97.52: the swing armour reads as a pale rim at the feet and a white glow
+  if (p.hidden > 0) { ctx.globalAlpha *= 0.5; ctx.filter = 'brightness(0.35)'; }   // 0.97.65: the rogue's shadow (dark, see-through)
+  if (G.weapon === 'blade' && p.atk && CONFIG.blade.swingArmor < 1 && G.variant !== 'rogue') {   // 0.97.52: the swing armour reads as a pale rim at the feet and a white glow
     glow(x, y - 16, 34, '235,245,255', 0.28);
     ctx.beginPath(); ctx.ellipse(x, y + 2, r + 10, (r + 10) * 0.42, 0, 0, TAU); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(235,245,255,0.75)'; ctx.stroke();
   }

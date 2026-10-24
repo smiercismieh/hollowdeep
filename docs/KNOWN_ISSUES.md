@@ -118,6 +118,10 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 140 | HUD | The HUD now draws a canvas shadow under every frame (about 15 small shapes per frame); not measured on Maciej's GPU. If a Lab bench shows a cost, the shadow can be pre-rendered. | 0.97.61 | L |
 | 142 | Hub | The class panel is a functional pass (existing card parts, no prototype yet): two Ember pills (the hub's on the top wall and the panel's) are visible at once; empty slots read "In development". | 0.97.64 | L |
 | 143 | Save | Bought variants (`vbought`) and per-variant progress (`vprog`) are new save fields: an older build drops them when it rewrites the save (no `saveVersion` bump on purpose). | 0.97.64 | L |
+| 144 | Shade | An attack that lands on the decoy reaches you by a distance + cone approximation (decision 014, implementation note): a wide blast whose radius reaches past the decoy can miss you although you stand inside it. | 0.97.65 | M |
+| 145 | Shade | A grab or shove aimed at the decoy (Vinelasher pull, knockback) is dropped even when the same attack also hurt you through the decoy rule. | 0.97.65 | L |
+| 146 | Shade | The decoy is drawn on the floor layer (under the foes) and is grey; in a crowd it can be hard to see. | 0.97.65 | L |
+| 147 | Balance | Shade (bot, react 0.25, 3 seeds, P0): 1 win of 3 vs the base Blade's 3 of 3, rooms cleared slower; n = 3, the bot spends the vanish on cooldown and never seeks backstabs. Not evidence, a hint that the daggers may be weak. | 0.97.65 | M |
 
 ## Fixed
 

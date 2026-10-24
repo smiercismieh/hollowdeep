@@ -54,6 +54,7 @@ Send dist/hollowdeep.html and dist/hollowdeep-wiki.html (at the checkpoint and a
 
 - Council done (2 rounds, scratchpad answers summarised in decision 014). Decision 014 written.
 - Build 0.97.64: classes + class panel + unlocks (Pact + Embers) + `?unlock=all`, ALL PASSED (88 checks).
+- Build 0.97.65: Shade (rogue), ALL PASSED (89 checks). Bot (react 0.25, P0, seeds 101-103): Shade 1/3 wins vs base Blade 3/3, slower (hint only).
 
 ## Next
 

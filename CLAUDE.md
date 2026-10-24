@@ -252,3 +252,6 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   `blade / bow / staff`). A new variant is a `VARIANTS` entry with `slot` 2 or 3 and a `def` key (`VAR_DEF` line in 17b), its name in `CONFIG.variants.names`;
   unlocks come from `CONFIG.variants.unlock[slot]` (class win at Pact >= pact, then Embers) unless the id is in `free`. `?unlock=all` (`TRIAL_ON`) opens every
   variant for a test without buying anything and tags the log (`trial: 1`). Per-variant progress (`Save.data.vprog`) is the hook for the talent tree (HD-045).
+- Shade's decoy (0.97.65, 10b): while a foe acts on the decoy, `G.player` is a Proxy whose x / y / px / py are the decoy's (vx / vy 0) for that foe's
+  `enemyThink`; a new foe that reads `G.player` works with it unchanged. Damage from inside a foe's update must go through `hurtPlayer` (or `hurtGround` for blasts,
+  which the decoy rule treats as round): `decoyHurt` decides whether it also reaches the real player. Bosses act on it only in `*_w` / `*_c` states.
