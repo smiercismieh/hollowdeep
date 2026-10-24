@@ -43,7 +43,7 @@ tests/regression.js   headless regression suite (--balance adds bot balance tabl
 dist/           build output, never edit by hand: hollowdeep.html = latest build (what Maciej
                 plays), hollowdeep-wiki.html = the Codex for that build (not archived),
                 versions/ = one archived copy per VERSION (old builds stay playable)
-docs/           ARCHITECTURE.md, STATUS.md, CHANGELOG.md, PLAYTESTS.md, TEST_BACKLOG.md, KNOWN_ISSUES.md, LOOP_PLAN.md
+docs/           ARCHITECTURE.md, STATUS.md (+ STATUS_HISTORY.md, the older backlog), CHANGELOG.md, PLAYTESTS.md, TEST_BACKLOG.md, KNOWN_ISSUES.md, LOOP_PLAN.md
   decisions/    NNN-topic.md design decisions (English from 007) + briefs/
   council/      advisory personas for contested decisions (README has the procedure)
   night/        one report per unattended night session (YYYY-MM-DD.md; REPORT.md = the first night, Polish)
