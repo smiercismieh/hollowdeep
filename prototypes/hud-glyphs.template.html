@@ -142,6 +142,7 @@ function obsidianIcon(x, y, s, rgb, round, painter, rgb2) {
   const cx = x + s / 2, cy = y + s / 2;
   const shape = (inset = 0) => { if (round) { ctx.beginPath(); ctx.arc(cx, cy, s / 2 - inset, 0, TAU); } else { const W = s - 2 * inset; rr(x + inset, y + inset, W, W, Math.max(2.5, W * 0.2)); } };
   ctx.save();
+  if (ST.depth) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = Math.max(4, s * 0.2); ctx.shadowOffsetY = Math.max(1.5, s * 0.06); shape(); ctx.fillStyle = '#05040a'; ctx.fill(); ctx.restore(); }
   shape(); ctx.fillStyle = '#05040a'; ctx.fill();
   ctx.save(); shape(); ctx.clip();
   const gl = ctx.createLinearGradient(x, y, x + s, y + s); gl.addColorStop(0, `rgba(${rgb},0.22)`); gl.addColorStop(0.35, 'rgba(255,255,255,0)'); gl.addColorStop(0.48, 'rgba(255,255,255,0.08)'); gl.addColorStop(0.56, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(0,0,0,0.3)');
@@ -165,6 +166,8 @@ function box(x, y, w, h, r = 12) {
 }
 
 // --- Gale Force / Second Wind: alternatives (Maciej: both looked weak) ------------------------------------------
+const DIA = B(p => { p.moveTo(0, -6); p.lineTo(6, 0); p.lineTo(0, 6); p.lineTo(-6, 0); p.closePath(); });
+const ALT_SW_C = fill(B(p => { for (let i = 0; i < 3; i++) { const q = new Path2D(); q.moveTo(0, -3); q.bezierCurveTo(6, -3, 13, -7, 13, -14); q.bezierCurveTo(9, -9, 5, -9, 0, -8.5); q.closePath(); p.addPath(q, MT(i * 120)); } p.moveTo(3, 0); p.arc(0, 0, 3, 0, TAU); }));
 const ALT = {
   gale_force: {
     A: { name: 'sword in a gust', g: { p: J([S.sword, MT(45, 3, -2, 0.8)]), s: B(p => { p.moveTo(-16, -3); p.lineTo(-7, -3); p.moveTo(-17, 3); p.lineTo(-4, 3); p.moveTo(-15, 9); p.lineTo(-1, 9); p.moveTo(-12, 15); p.lineTo(-6, 15); }), w: 2.2 } },
@@ -173,17 +176,20 @@ const ALT = {
   },
   second_wind: {
     A: { name: 'dash with a plus', g: fill(J([S.chevrons, MT(0, -2, 3, 0.7)], [P('M-2,-7 L2,-7 L2,-2 L7,-2 L7,2 L2,2 L2,7 L-2,7 L-2,2 L-7,2 L-7,-2 L-2,-2 Z'), MT(0, 9, -9, 0.75)])) },
-    B: { name: 'two charges in a gust', g: { p: J([B(p => { p.moveTo(0, -7); p.lineTo(7, 0); p.lineTo(0, 7); p.lineTo(-7, 0); p.closePath(); }), MT(0, 5, -7, 0.95)], [B(p => { p.moveTo(0, -7); p.lineTo(7, 0); p.lineTo(0, 7); p.lineTo(-7, 0); p.closePath(); }), MT(0, 5, 8, 0.95)]), s: B(p => { p.moveTo(-16, -7); p.lineTo(-5, -7); p.moveTo(-14, 0.5); p.lineTo(-2, 0.5); p.moveTo(-16, 8); p.lineTo(-5, 8); }), w: 2.4 } },
-    C: { name: 'breath swirl', g: fill(B(p => { for (let i = 0; i < 3; i++) { const q = new Path2D(); q.moveTo(0, -3); q.bezierCurveTo(6, -3, 13, -7, 13, -14); q.bezierCurveTo(9, -9, 5, -9, 0, -8.5); q.closePath(); p.addPath(q, MT(i * 120)); } p.moveTo(3, 0); p.arc(0, 0, 3, 0, TAU); })) },
+    B: { name: 'two charges in a gust (sent)', g: { p: J([DIA, MT(0, 5, -7, 0.95)], [DIA, MT(0, 5, 8, 0.95)]), s: B(p => { p.moveTo(-16, -7); p.lineTo(-5, -7); p.moveTo(-14, 0.5); p.lineTo(-2, 0.5); p.moveTo(-16, 8); p.lineTo(-5, 8); }), w: 2.4 } },
+    B2: { name: 'a new charge joins', g: { p: J([DIA, MT(0, 5, -7, 0.95)]), s: B(p => { p.moveTo(5, 2); p.lineTo(11, 8); p.lineTo(5, 14); p.lineTo(-1, 8); p.closePath(); p.moveTo(-16, -7); p.lineTo(-6, -7); p.moveTo(-17, 8); p.lineTo(-6, 8); p.moveTo(14, 1); p.lineTo(14, 5); p.moveTo(12, 3); p.lineTo(16, 3); }), w: 2.2 } },
+    B3: { name: 'charges in a curling wind', g: { p: J([DIA, MT(0, 8, -7, 0.9)], [DIA, MT(0, 8, 8, 0.9)]), s: B(p => { p.moveTo(-17, -6); p.lineTo(-6, -6); p.quadraticCurveTo(-2, -6, -2, -9.5); p.quadraticCurveTo(-2, -13, -5.5, -12.5); p.moveTo(-17, 0.5); p.lineTo(-1, 0.5); p.moveTo(-17, 7); p.lineTo(-6, 7); p.quadraticCurveTo(-2, 7, -2, 10.5); p.quadraticCurveTo(-2, 14, -5.5, 13.5); }), w: 2.2 } },
+    B4: { name: 'a charge refilling', g: { p: J([DIA, MT(0, 0, 0, 1)], [P('M0,0 L6,-1 L2,5 Z'), MT(0, 11, -9)]), s: B(p => { p.arc(0, 0, 13, Math.PI * 0.85, Math.PI * 2.15); }), w: 2.4 } },
+    C: { name: 'breath swirl', g: ALT_SW_C },
   },
 };
-const PICK = { gale_force: 'A', second_wind: 'A' };
+const PICK = { gale_force: 'A', second_wind: 'B' };
 function applyPicks() { for (const id in PICK) G[id] = ALT[id][PICK[id]].g; }
 applyPicks();
 
 // --- the bottom bar as in 0.97.60 (17j), with or without its boxes ----------------------------------------------
 const SK = { s: 38, gap: 16 };
-const SKILLS = [['LMB', 'sword', '255,225,77', 2], ['RMB', 'spin', '255,138,61', 1], ['SPACE', 'dash', '143,216,255', 0]];
+const SKILLS = [['LMB', 'sword', '255,225,77', 2], ['RMB', 'spin', '255,138,61', 1], ['SPACE', 'dash', '143,216,255', 3]];
 const SKILL_G = { sword: { p: J([S.sword, MT(45)]) }, spin: { p: S.spin }, dash: { p: J([S.chevrons, MT(0, -1.5, 0)]) } };
 function augGem(x, y, sz, rgb) {
   const g = ctx.createLinearGradient(x, y - sz - 3, x, y + sz + 3); g.addColorStop(0, '#ddd8ee'); g.addColorStop(1, '#3a3550');
@@ -202,38 +208,57 @@ function hpBar(x, cy, w) {
   rr(x + 3, y + 3, w - 6, h - 6, r - 3); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,110,125,0.45)'; ctx.stroke();
   shadowText('120 / 166', x + w / 2, cy + 1, 13, '#fff', 'center', '800');
 }
+function clasp(cx, y, n, rgb) {   // augment gems set in a clasp of the frame's own steel, part of the icon
+  const sp = 9, w = n * sp + 5, h = 10, x = cx - w / 2;
+  rr(x, y - h / 2, w, h, 4); const g = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2); g.addColorStop(0, '#d4cfe6'); g.addColorStop(1, '#4a4562'); ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.stroke();
+  for (let a = 0; a < n; a++) {
+    const gx = cx + (a - (n - 1) / 2) * sp; diamond(gx, y, 3.6); ctx.fillStyle = '#0b0817'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(gx, y - 2.8); ctx.lineTo(gx - 2.8, y); ctx.lineTo(gx, y + 2.8); ctx.closePath(); ctx.fillStyle = `rgb(${tint(rgb, 0.55)})`; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(gx, y - 2.8); ctx.lineTo(gx + 2.8, y); ctx.lineTo(gx, y + 2.8); ctx.closePath(); ctx.fillStyle = `rgb(${shade(rgb, 0.1)})`; ctx.fill();
+  }
+}
+function keyPill(k, cx, cy) { ctx.font = `800 10px ${FONT_UI}`; const w = Math.max(18, ctx.measureText(k).width + 10); rr(cx - w / 2, cy - 7, w, 14, 5); ctx.fillStyle = '#0d0a1c'; ctx.fill(); ctx.lineWidth = 1; const g = ctx.createLinearGradient(0, cy - 7, 0, cy + 7); g.addColorStop(0, '#b9b3cf'); g.addColorStop(1, '#3a3550'); ctx.strokeStyle = g; ctx.stroke(); text(k, cx, cy + 0.5, 10, '#f1edff', 'center', '800'); }
 function drawBottom() {
-  const boxes = ST.boxes;
+  const boxes = ST.boxes, edge = ST.keys === 'edge';
+  const y = boxes ? 670 : edge ? 667 : 664, cy = boxes ? 690 : y + SK.s / 2 + 1;   // icon top; HP, statuses and passives share the icon centre
   // HP
   if (boxes) box(40, 668, 260, 44);
-  hpBar(boxes ? 52 : 44, 690, 236);
+  if (ST.depth && !boxes) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 7; ctx.shadowOffsetY = 2; rr(44, cy - 11, 236, 22, 6); ctx.fillStyle = '#05040a'; ctx.fill(); ctx.restore(); }
+  hpBar(boxes ? 52 : 44, cy, 236);
   // statuses
   [['bloodrush', 0.6, 3, '255,92,110'], ['updraft', 0.4, 0, null]].forEach(([id, k, n, col], i) => {
-    const x = (boxes ? 314 : 300) + i * 40, rgb = col || FAM[BY[id][2]]; boonIcon(id, x + 14, 690, 28, ST.old);
-    ctx.beginPath(); ctx.arc(x + 14, 690, 16.5, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.lineWidth = 2.2; ctx.strokeStyle = `rgb(${tint(rgb, 0.4)})`; ctx.stroke();
-    if (n) { rr(x + 18, 695, 22, 14, 6); ctx.fillStyle = '#0b0817'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = `rgb(${tint(rgb, 0.3)})`; ctx.stroke(); text('×' + n, x + 29, 702.5, 11, '#fff', 'center', '900'); }
+    const x = (boxes ? 314 : 300) + i * 40, rgb = col || FAM[BY[id][2]]; boonIcon(id, x + 14, cy, 28, ST.old);
+    ctx.beginPath(); ctx.arc(x + 14, cy, 16.5, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.lineWidth = 2.2; ctx.strokeStyle = `rgb(${tint(rgb, 0.4)})`; ctx.stroke();
+    if (n) { rr(x + 18, cy + 5, 22, 14, 6); ctx.fillStyle = '#0b0817'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = `rgb(${tint(rgb, 0.3)})`; ctx.stroke(); text('×' + n, x + 29, cy + 12.5, 11, '#fff', 'center', '900'); }
   });
   // skills
-  const total = 3 * SK.s + 2 * SK.gap, x0 = 640 - total / 2, y = 670;
+  const total = 3 * SK.s + 2 * SK.gap, x0 = 640 - total / 2;
   if (boxes) { box(x0 - 14, 663, total + 28, 56, 11); ctx.save(); rr(x0 - 14, 663, total + 28, 56, 11); ctx.clip(); ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(x0 - 14, y + SK.s + 1, total + 28, 20); ctx.restore(); }
   SKILLS.forEach(([key, gid, rgb, augs], i) => {
     const x = x0 + i * (SK.s + SK.gap), pulse = ST.hint >= 0 && HINTS[ST.hint].slot === i;
-    const sc = pulse ? 1 + 0.06 * Math.sin(AT * 7) : 1;
+    const sc = pulse ? 1 + 0.06 * Math.sin(AT * 7) : 1, oldAug = ST.augOld;
     ctx.save(); ctx.translate(x + SK.s / 2, y + SK.s / 2); ctx.scale(sc, sc); ctx.translate(-x - SK.s / 2, -y - SK.s / 2);
     if (pulse) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x + 19, y + 19, 0, x + 19, y + 19, 40); g.addColorStop(0, `rgba(${rgb},${0.45 + 0.2 * Math.sin(AT * 7)})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.fillRect(x - 25, y - 25, 90, 90); ctx.restore(); }
     obsidianIcon(x, y, SK.s, rgb, false, c => { ctx.save(); ctx.scale(SK.s / 44 * 0.88, SK.s / 44 * 0.88); paintGlyph(SKILL_G[gid], c); ctx.restore(); });
     if (pulse) { rr(x - 2, y - 2, SK.s + 4, SK.s + 4, 9); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(255,255,255,${0.6 + 0.35 * Math.sin(AT * 7)})`; ctx.stroke(); }
-    if (gid === 'dash') shadowText('2', x + SK.s - 7, y + 10, 15, '#fff', 'center', '900');
+    if (augs && !oldAug) clasp(x + SK.s / 2, y + 1, augs, rgb);
+    if (gid === 'dash') {   // charges: a chip in the lower right corner, clear of the gems and the key
+      const bx = x + SK.s - 3, by = y + SK.s - (edge ? 17 : 10);
+      ctx.beginPath(); ctx.arc(bx, by, 7.5, 0, TAU); ctx.fillStyle = '#0b0817'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = `rgb(${tint(rgb, 0.3)})`; ctx.stroke();
+      text('2', bx, by + 0.5, 11, '#fff', 'center', '900');
+    }
+    if (edge && !boxes) keyPill(key, x + SK.s / 2, y + SK.s);
     ctx.restore();
-    for (let a = 0; a < augs; a++) augGem(x + SK.s / 2 + (a - (augs - 1) / 2) * 14, y + 1, 3.2, rgb);
-    (boxes ? text : shadowText)(key, x + SK.s / 2, y + SK.s + 9, 10.5, '#e9e4ff', 'center', '800');
+    if (oldAug) for (let a = 0; a < augs; a++) augGem(x + SK.s / 2 + (a - (augs - 1) / 2) * 14, y + 1, 3.2, rgb);
+    if (!edge || boxes) (boxes ? text : shadowText)(key, x + SK.s / 2, y + SK.s + (boxes ? 9 : 8), 10.5, '#e9e4ff', 'center', '800');
   });
   // passives, from the right edge
   const list = SETS[ST.set], n = list.length, cap = 8, shown = n <= cap ? n : cap - 1, extra = n - shown, places = shown + (extra ? 1 : 0);
   const w = 20 + places * 32 + (places - 1) * 6, px0 = (boxes ? 1240 : 1250) - w;
   if (boxes) box(px0, 668, w, 44);
-  for (let i = 0; i < shown; i++) boonIcon(list[i], px0 + 26 + i * 38, 690, 32, ST.old);
-  if (extra) { const cx = px0 + 26 + shown * 38; ctx.beginPath(); ctx.arc(cx, 690, 16, 0, TAU); ctx.fillStyle = 'rgba(8,6,16,0.75)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.stroke(); text('+' + extra, cx, 691, 13, '#fff', 'center', '800'); }
+  for (let i = 0; i < shown; i++) boonIcon(list[i], px0 + 26 + i * 38, cy, 32, ST.old);
+  if (extra) { const cx = px0 + 26 + shown * 38; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, TAU); ctx.fillStyle = 'rgba(8,6,16,0.75)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.stroke(); text('+' + extra, cx, cy + 1, 13, '#fff', 'center', '800'); }
 }
 
 // --- the top corners: room name / wave on the left, Shards, Embers, kills, time on the right ---------------------------
@@ -242,11 +267,17 @@ function topGroup(x, y, w, h) {   // what sits behind a group of top text
   if (ST.top === 'glass') { box(x, y, w, h, 10); return; }
   if (ST.top === 'smoke') { const g = ctx.createRadialGradient(x + w / 2, y + h / 2, 4, x + w / 2, y + h / 2, w * 0.62); g.addColorStop(0, 'rgba(4,3,9,0.9)'); g.addColorStop(0.65, 'rgba(4,3,9,0.72)'); g.addColorStop(1, 'rgba(4,3,9,0)'); ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.scale(1, h / w * 1.6); ctx.translate(-x - w / 2, -y - h / 2); ctx.fillStyle = g; ctx.fillRect(x - w * 0.2, y - h, w * 1.4, h * 3); ctx.restore(); }
 }
+function edgeShade(ex, rx) {   // a shadow that grows out of the screen corner and fades towards the room
+  const ry = 78; ctx.save(); ctx.translate(ex, 0); ctx.scale(rx / ry, 1);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, ry); g.addColorStop(0, 'rgba(3,2,8,0.92)'); g.addColorStop(0.55, 'rgba(3,2,8,0.78)'); g.addColorStop(1, 'rgba(3,2,8,0)');
+  ctx.fillStyle = g; ctx.fillRect(-ry, 0, 2 * ry, ry); ctx.restore();
+}
 function flame(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s / 15, s / 15); ctx.fillStyle = '#ffb347'; ctx.fill(S.flame); ctx.fillStyle = '#ffe2a0'; ctx.fill(S.flameCore); ctx.restore(); }
 function shardIcon(x, y, s) { ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.55, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s * 0.55, y); ctx.closePath(); ctx.fillStyle = '#bfe0ff'; ctx.fill(); }
 function drawTop() {
   if (ST.top === 'band') { const g = ctx.createLinearGradient(0, 0, 0, 74); g.addColorStop(0, 'rgba(3,2,8,0.95)'); g.addColorStop(0.6, 'rgba(3,2,8,0.7)'); g.addColorStop(1, 'rgba(3,2,8,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 74); }
-  if (ST.top !== 'none') { topGroup(40, 6, 238, 52); topGroup(990, 6, 260, 52); }
+  if (ST.top === 'smoke') { edgeShade(0, 300); edgeShade(1280, 330); }
+  else if (ST.top !== 'none' && ST.top !== 'band') { topGroup(40, 6, 238, 52); topGroup(990, 6, 260, 52); }
   const T = ST.top === 'none' ? text : shadowText;
   ctx.save(); ctx.font = `700 18px Georgia, serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#e9e4ff'; if (ST.top !== 'none') { ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = 4; } ctx.fillText('CHAMBER 1 / 6', 56, 24); ctx.restore();
   T('Wave 1 / 2  ·  8 foes', 56, 48, 12, '#a39cc4', 'left', '600');
@@ -276,7 +307,7 @@ function drawHint() {
 }
 
 // --- views ------------------------------------------------------------------------------------------------------------
-const ST = { view: 'game', old: false, set: 0, boxes: false, top: 'smoke', hint: -1, hintAuto: false };
+const ST = { view: 'game', old: false, set: 0, boxes: false, top: 'smoke', hint: 1, hintAuto: false, keys: 'under', depth: true, augOld: false };
 const SETS = [
   ['vitality', 'ice_ward', 'live_wire', 'bloodletting', 'fleet_foot', 'brittle', 'kindled_spirit', 'gale_force', 'second_wind', 'last_stand'],
   ['kindled_spirit', 'gale_force', 'second_wind', 'last_stand', 'arc_furnace', 'superconductor', 'funeral_pyre'],
@@ -284,23 +315,20 @@ const SETS = [
 ];
 function drawSheet() {
   ctx.fillStyle = '#0b0815'; ctx.fillRect(0, 0, 1280, 720);
-  text('Gale Force and Second Wind: three options each', 40, 84, 20, '#ffffff', 'left', '800');
-  text('click an option (or G / W) to use it everywhere in this file  ·  56 px and 32 px', 40, 106, 12, '#9a93bd', 'left', '600');
+  text('Second Wind: B and three variations of it', 40, 84, 20, '#ffffff', 'left', '800');
+  text('Gale Force: A (picked)  ·  click an option (or W) to use it everywhere in this file  ·  56 px and 32 px', 40, 106, 12, '#9a93bd', 'left', '600');
   ST.click = [];
-  [['gale_force', 'Gale Force', 'Attack: +attack speed'], ['second_wind', 'Second Wind', 'Passive: +1 dash charge']].forEach(([id, name, what], r) => {
-    const y = 132 + r * 120;
-    text(name, 40, y + 24, 15, '#fff', 'left', '800'); text(what, 40, y + 44, 11, '#9a93bd', 'left', '600');
-    ['A', 'B', 'C'].forEach((k, i) => {
-      const x = 270 + i * 300, on = PICK[id] === k, keep = G[id]; G[id] = ALT[id][k].g;
-      if (on) { rr(x - 46, y - 8, 270, 100, 12); ctx.lineWidth = 2; ctx.strokeStyle = '#5ff3ff'; ctx.stroke(); }
-      boonIcon(id, x, y + 30, 56, false); boonIcon(id, x + 54, y + 38, 32, false);
-      G[id] = keep;
-      text(`${k}  ·  ${ALT[id][k].name}`, x + 30, y + 76, 12, on ? '#5ff3ff' : '#e9e4ff', 'center', '700');
-      ST.click.push({ x: x - 46, y: y - 8, w: 270, h: 100, id, k });
-    });
+  const id = 'second_wind', keys = ['B', 'B2', 'B3', 'B4', 'C'];
+  keys.forEach((k, i) => {
+    const x = 110 + (i % 3) * 400, y = 140 + Math.floor(i / 3) * 120, on = PICK[id] === k, keep = G[id]; G[id] = ALT[id][k].g;
+    if (on) { rr(x - 66, y - 8, 330, 100, 12); ctx.lineWidth = 2; ctx.strokeStyle = '#5ff3ff'; ctx.stroke(); }
+    boonIcon(id, x, y + 30, 56, false); boonIcon(id, x + 54, y + 38, 32, false); boonIcon(id, x + 92, y + 40, 28, false);
+    G[id] = keep;
+    text(`${k}  ·  ${ALT[id][k].name}`, x + 40, y + 76, 12, on ? '#5ff3ff' : '#e9e4ff', 'center', '700');
+    ST.click.push({ x: x - 66, y: y - 8, w: 330, h: 100, id, k });
   });
-  text('All boons with the picked options', 40, 400, 15, '#fff', 'left', '800');
-  BOONS.forEach((b, i) => { const x = 60 + (i % 16) * 74, y = 450 + Math.floor(i / 16) * 110; boonIcon(b[0], x, y, 44, ST.old); boonIcon(b[0], x + 2, y + 44, 28, ST.old); text(b[1].split(' ')[0], x, y + 72, 9.5, '#c9c2e6', 'center', '600'); });
+  text('All boons with the picked options', 40, 392, 15, '#fff', 'left', '800');
+  BOONS.forEach((b, i) => { const x = 60 + (i % 16) * 74, y = 440 + Math.floor(i / 16) * 110; boonIcon(b[0], x, y, 44, ST.old); boonIcon(b[0], x + 2, y + 44, 28, ST.old); text(b[1].split(' ')[0], x, y + 72, 9.5, '#c9c2e6', 'center', '600'); });
 }
 function drawGame() {
   if (bg.complete) ctx.drawImage(bg, 0, 0, 1280, 720);
@@ -331,6 +359,8 @@ function render() {
   btn('W grze (1)', ST.view === 'game', () => { ST.view = 'game'; }); btn('Glify (2)', ST.view === 'sheet', () => { ST.view = 'sheet'; });
   if (ST.view === 'game') {
     sep('Dół:'); btn('Bez boxów', !ST.boxes, () => { ST.boxes = false; }); btn('Z boxami (0.97.60)', ST.boxes, () => { ST.boxes = true; });
+    sep('Klawisz:'); btn('Pod ikoną', ST.keys === 'under', () => { ST.keys = 'under'; }); btn('Na ramce', ST.keys === 'edge', () => { ST.keys = 'edge'; });
+    btn('Cień ramek', ST.depth, () => { ST.depth = !ST.depth; }); btn('Augmenty jak w 0.97.60', ST.augOld, () => { ST.augOld = !ST.augOld; });
     sep('Góra:'); [['none', 'Jak dziś'], ['smoke', 'Cień'], ['glass', 'Szkło'], ['band', 'Pas od góry']].forEach(([k, l]) => btn(l, ST.top === k, () => { ST.top = k; }));
     sep('Podpowiedź:'); btn('Brak', ST.hint < 0 && !ST.hintAuto, () => { ST.hint = -1; ST.hintAuto = false; }); btn('Po kolei', ST.hintAuto, () => { ST.hintAuto = true; });
     [0, 1, 2, 3].forEach(i => btn(String(i + 1), !ST.hintAuto && ST.hint === i, () => { ST.hintAuto = false; ST.hint = i; }));
@@ -343,8 +373,7 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === '1') ST.view = 'game'; else if (k === '2') ST.view = 'sheet'; else if (k === 'o') ST.old = !ST.old;
   else if (k === 'h') bar.classList.toggle('hidden'); else if (k === 'b') ST.boxes = !ST.boxes;
-  else if (k === 'g') { PICK.gale_force = { A: 'B', B: 'C', C: 'A' }[PICK.gale_force]; applyPicks(); }
-  else if (k === 'w') { PICK.second_wind = { A: 'B', B: 'C', C: 'A' }[PICK.second_wind]; applyPicks(); }
+  else if (k === 'w') { PICK.second_wind = { B: 'B2', B2: 'B3', B3: 'B4', B4: 'C', C: 'B', A: 'B' }[PICK.second_wind]; applyPicks(); }
   else return;
   render();
 });
