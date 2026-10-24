@@ -27,6 +27,13 @@ The cards show the same problems without a stream:
 5. **One format everywhere:** pick cards, the Codex, HUD and pause tooltips, the summary.
 6. **Icon:** the obsidian icon with a ring in the family colour (variant B of `prototypes/cards-icons.inject.js`; a combo's ring is half and half).
 
+7. **Wording and layout (Maciej's review of the sheet, 2026-10-24):** row labels "Duration" (not "Lasts"), "Radius" (a distance gets its own row,
+   "Damage 14 / Radius 2 m" instead of "14 within 2 m"), "Damage bonus" for a % bonus ("Damage" for a flat number); 0.5 instead of ½;
+   Thermal Shock says "Burning and slowed". Layout: bigger name, a smaller and darker rarity line, equal gaps card edge → icon → name,
+   bigger headline and rows; the fullest card (2-line headline, 3 rows) leaves the side padding (28) below its last row.
+8. **Crit augments show the real multiplier (Maciej):** High Voltage "Crit damage ×2 → ×2.5"; Fracture "Crit vs slowed ×2 → ×2.6", or ×2.5 → ×3.1
+   when High Voltage is owned. Display only: the card reads the owned bonuses (the same before → after as an upgrade); the values do not change.
+
 ## How bonuses combine today (Maciej asked)
 
 - **Crit damage adds up.** A crit deals `critMult` (×2) + every crit bonus: High Voltage (Live Wire) +0.5, Fracture (Brittle, slowed foes only) +0.6.

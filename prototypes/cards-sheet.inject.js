@@ -36,24 +36,29 @@
       } });
   }
   const pick = (v, r) => Array.isArray(v) ? v[Math.min(r, 2)] : v;
+  const critVal = v => {   // { crit: id }: the crit multiplier before → after, from what you own (here: nothing owned; the build reads G.stats)
+    if (!v || typeof v !== 'object') return v;
+    const base = CONFIG.player.critMult, add = v.crit === 'fracture' ? AG().fracture.critBonus : AG().highVoltage.critBonus;
+    return `×${base} → ×${num(base + add)}`;
+  };
   let OVER = null;   // set while a card is drawn: did anything overflow?
   window.cardBody = (c, b, A, up, x, y, W, H, R) => {
     const T = CARD_TEXT[A ? A.id : b.id]; if (!T) { OVER.push('no text'); return; }
-    const top = y + 174, r = A || c.rarity === 3 ? 0 : c.rarity;
-    const all = wrapSegs(segs(T.head, 17, '#f1edff'), W - 40); if (all.length > 2) OVER.push('headline > 2 lines');
+    const top = y + 184, r = A || c.rarity === 3 ? 0 : c.rarity;
+    const all = wrapSegs(segs(T.head, 18, '#f1edff'), W - 40); if (all.length > 2) OVER.push('headline > 2 lines');
     const hl = all.slice(0, 2);
-    drawSegs(hl.map(l => l.map(w => ({ ...w, font: w.font.replace(/^500/, '600') }))), x + W / 2, top, 22);
-    let ry = top + hl.length * 22 + 16;
+    drawSegs(hl.map(l => l.map(w => ({ ...w, font: w.font.replace(/^500/, '600') }))), x + W / 2, top, 24);
+    let ry = top + (hl.length - 1) * 24 + 34;
     const rows = T.rows.filter(row => pick(row[1], r) !== null);
     if (rows.length > 3) OVER.push('more than 3 rows');
     rows.forEach((row, i) => {
-      if (i) { ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(x + 26, ry - 14, W - 52, 1); }
-      const L = segs(row[0], 14, COLORS.uiDim), V = segs(pick(row[1], r), 16, '#ffffff').map(w => ({ ...w, font: w.font.replace(/^500/, '700') }));
+      if (i) { ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(x + 26, ry - 15.5, W - 52, 1); }
+      const L = segs(row[0], 15, COLORS.uiDim), V = segs(critVal(pick(row[1], r)), 17, '#ffffff').map(w => ({ ...w, font: w.font.replace(/^500/, '700') }));
       if (lineW(L) + lineW(V) + 14 > W - 56) OVER.push(`row "${row[0].replace(/\[|\|\w+\]/g, '')}" too wide`);
       drawSegs([L], x + 28, ry, 0, 'left'); drawSegs([V], x + W - 28, ry, 0, 'right');
-      ry += 27;
+      ry += 30;
     });
-    if (ry - 14 > y + H - 30) OVER.push('runs into the bottom');
+    if (ry - 30 + 9 > y + H - 28) OVER.push('runs into the bottom');   // Maciej: at most the side padding (28) below the last row
   };
   // --- the icon: obsidian + family ring (B) -----------------------------------------------------------------------------------
   drawBoonIconFam = function (id, x, y, size) {
@@ -88,6 +93,7 @@
     const { cv, over } = cardCanvas(card, ownedFor); d.appendChild(cv);
     const cap = document.createElement('div'); cap.className = 'cap'; cap.innerHTML = (caption || '') + (over.length ? `<div class="warn">${over.join(' · ')}</div>` : '');
     if (over.length) console.log('OVER', card.aug || card.id, over.join(' · '));
+    const T = CARD_TEXT[card.aug || card.id]; if (T && T.note) cap.innerHTML += `<div>${T.note}</div>`;
     if (over.length) cv.className = 'bad';
     d.appendChild(cap); return d;
   }
