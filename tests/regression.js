@@ -1598,6 +1598,41 @@ const check = (name, ok, info) => {
   check('frame cap (0.97.24): a divisor of the screen refresh (240 Hz: 120 -> every 2nd, 60 -> every 4th), setting sanitized, Settings row on the floor',
     cap.d240 === '2,4,1' && cap.bad === 0 && cap.good === 120 && cap.onFloor && cap.click === 120, cap);
 
+  // --- 0.97.64 (decision 014): classes, the class panel, variant unlocks (Pact gate + Embers), per-variant progress, the ?unlock=all switch ---
+  const classes = await page.evaluate(() => {
+    const G = HD.G, C = HD.CONFIG, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1;
+    r.ids = CLASS_IDS().join() === 'melee,ranged,magic' && classWeapon('melee') === 'blade' && weaponClass('staff') === 'magic' && className('ranged') === C.classes.names.ranged;
+    r.trialOff = TRIAL_ON === false;
+    // free variant (Volley): the Pact 2 win alone opens it, as before
+    r.volleyLocked = !variantOpen('volley'); HD.Pact.data.best.bow = { lv: 2, time: 900, ranks: {}, v: 't', date: '' }; r.volleyFree = variantOpen('volley') && variantGate('volley').price === 0;
+    // a priced variant: eligible after the class win, then bought once with Embers (Bastion stands in, with the free list emptied)
+    const hid = C.variants.hidden, free = C.variants.free; C.variants.hidden = []; C.variants.free = [];
+    r.notEligible = !variantEligible('bastion') && !buyVariant('bastion');
+    HD.Pact.data.bestV.bastion = { lv: 2, time: 900, ranks: {}, v: 't', date: '' };   // a win with any variant of the class counts
+    HD.Save.data.embers = C.variants.unlock[2].price - 1;
+    r.eligibleNotOpen = variantEligible('bastion') && !variantOpen('bastion') && !buyVariant('bastion') && HD.Save.data.embers === C.variants.unlock[2].price - 1;
+    HD.Save.data.embers = C.variants.unlock[2].price + 7;
+    r.bought = buyVariant('bastion') && variantOpen('bastion') && HD.Save.data.embers === 7 && !buyVariant('bastion');
+    HD.Save.load(); r.persisted = variantBought('bastion');
+    setVariant('blade', 'bastion'); r.chosen = chosenVariant('blade') === 'bastion';
+    C.variants.hidden = hid; C.variants.free = free; r.hiddenGone = chosenVariant('blade') === null;
+    r.slot3Gate = C.variants.unlock[3].pact > C.variants.unlock[2].pact && C.variants.unlock[3].price > C.variants.unlock[2].price;
+    // per-variant progress (talent tree later): counted for normal runs only
+    HD.setBot(false); HD.setGod(false); HD.setWeapon('bow'); setVariant('bow', 'volley'); HD.newRun(64); r.runVariant = G.variant === 'volley' && !G.lab && !G.week && !G.bot && !G.god;
+    recordVariantProg(true); recordVariantProg(false); HD.Save.write(); HD.Save.load();
+    r.prog = variantProg('bow', 'volley').runs === 2 && variantProg('bow', 'volley').wins === 1 && variantProg('bow', null).runs === 0;
+    G.bot = true; recordVariantProg(true); G.bot = false; r.botSkipped = variantProg('bow', 'volley').runs === 2;
+    // the hub: a class card opens the class panel; its buttons sit on the floor; Esc closes it
+    HD.goHub(); HD.renderOnce();
+    HD.UI.click(870, 186 + 92 + 20); r.opened = G.classOpen === 'bow'; HD.renderOnce();
+    const F = C.arena.floor; r.panelBtns = HD.UI.buttons.length; r.onFloor = HD.UI.buttons.every(b => b.x >= F.x0 && b.y >= F.y0 && b.x + b.w <= F.x1 && b.y + b.h <= F.y1);
+    HD.UI.click(200, 470); r.baseEquipped = chosenVariant('bow') === null && G.classOpen === null;   // the base card's Equip
+    G.classOpen = 'bow'; window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); r.esc = G.classOpen === null;
+    HD.Pact.reset(); HD.Save.reset();
+    return r;
+  });
+  check('classes 0.97.64 (decision 014): 3 class ids over the weapons; Volley still opens free with the Pact 2 win; a priced variant needs the class win, then Embers once (saved); per-variant progress; the class panel opens from the card, buttons on the floor, Esc closes; no test switch without ?unlock=all', Object.values(classes).every(v => v === true || (typeof v === 'number' && v > 0)), classes);
+
   // --- menus: every button on the floor, or (utilities) inside the bottom wall strip -----------
   const menus = await page.evaluate(() => {
     const G = HD.G, F = HD.CONFIG.arena.floor, out = {};
@@ -1607,6 +1642,7 @@ const check = (name, ok, info) => {
     HD.Save.reset(); HD.quitToTitle(); grab('title');
     HD.goHub(); grab('hub');
     HD.Save.data.stats.wins = 1; G.pactOpen = true; grab('pact'); G.pactOpen = false; HD.Save.data.stats.wins = 0;   // 0.97.23
+    HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1; for (const w of ['blade', 'bow', 'staff']) { G.classOpen = w; grab('class_' + w); } G.classOpen = null;   // 0.97.64 (decision 014): the class panel
     HD.newRun(31); G.state = 'play'; HD.setBot(false); HD.setGod(false); HD.step(30); HD.pause(); grab('pause'); HD.resume();
     HD.openBoonPick(null); HD.step(60); grab('boon'); HD.pickBoon(0);
     const p = G.player; p.hp = 1; p.hurtT = 0; p.invulnT = 0; hurtPlayer(50, p.x + 5, p.y); HD.step(90); grab('dead');
@@ -1708,7 +1744,7 @@ const check = (name, ok, info) => {
     const FP = () => {
       const G = HD.G, skip = new Set(['pauseAsk', 'tutorial', 'clock', 'toasts', 'resumes', 'particles', 'texts', 'ambient', 'fade', 'hsWindow', 'hsSpent', 'boonUi', 'hubFlash', 'state',
         'suspendAsk', 'suspendConfirm', 'player', 'stats', 'rng', 'ws', 'hover', 'sliderDrag', 'settingsOpen', 'resultMsg', 'shardFlash', 'bot', 'god', 'timeScale', 'labOpen',
-        'boonsExpanded', 'goalsOpen', 'noParry', 'hurtSrc', 'variantFirst', 'variantNew', 'hitstop', 'trauma', 'lastKillX', 'lastKillY', 'hubConfirm', 'weekOpen', 'pactOpen', 'pactRecord', 'pactHover', 'weekBest', 'weekTry']);   // UI, feel, end-of-run and one-call flags
+        'boonsExpanded', 'goalsOpen', 'noParry', 'hurtSrc', 'variantFirst', 'variantNew', 'hitstop', 'trauma', 'lastKillX', 'lastKillY', 'hubConfirm', 'weekOpen', 'pactOpen', 'classOpen', 'decoyPass', 'pactRecord', 'pactHover', 'weekBest', 'weekTry']);   // UI, feel, end-of-run and one-call flags
       const g = {};
       for (const k of Object.keys(G)) { if (skip.has(k)) continue; try { const s = JSON.stringify(G[k]); if (s !== undefined && s.length < 200000) g[k] = s; } catch (e) { /* not JSON-able */ } }
       const p = {}; for (const k in G.player) { const v = G.player[k]; if (k === 'hpLag' || k === 'hpLagDelay') continue; try { p[k] = JSON.stringify(v); } catch (e) { /* skip */ } }

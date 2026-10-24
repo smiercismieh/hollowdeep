@@ -2,6 +2,16 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.64 (HD-044, decision 014: classes and the variant structure; branch `night/2026-10-25`, plain game unchanged)
+- Classes: `CONFIG.classes` (ids `melee` / `ranged` / `magic` bound to `blade` / `bow` / `staff`; working names Duelist / Ranger / Occultist, Maciej picks). The code and the logs keep the weapon ids.
+- Variants have a slot (2 or 3; the base is slot 1, `G.variant` null). `variantsOf(w)`, `variantInSlot`, `variantOpen(id)`, `variantEligible(id)`, `buyVariant(id)`, `classBest(w)` in 10b; `variantOf(w)` stays as the first visible variant.
+- Unlocks (`CONFIG.variants.unlock`): slot 2 = a class win at Pact >= 2, then 600 Embers once; slot 3 = Pact >= 3, then 1000 (guessed, council medians). `CONFIG.variants.free` (Volley, Glyphs, the hidden Bastion) keeps the old rule (the win alone). Bought variants: `Save.data.vbought`; no `saveVersion` change.
+- Per-variant progress `Save.data.vprog` (runs, wins; key = variant id or the weapon id for the base), normal runs only (`recordVariantProg` from `bankRun`): data for the later talent tree (HD-045).
+- Hub (17b): class cards (class name, weapon · equipped variant, the variant's line; `Variants ›`); a click opens `drawClassPanel` over the hub: base / II / III cards (defence line, rule, Equip / Unlock / lock line / In development) and a strip with the variant's record and the next unlock. Esc / Back closes it. Functional pass (the look comes later from prototypes).
+- Test switch `?unlock=all` (`TRIAL_ON`): every variant can be picked, nothing bought or saved, an orange TEST MODE line in the hub, the run log gets `trial: 1`.
+- Goals grid: one row per variant (row height shrinks to fit 9 rows). Lab: a chip per variant of the class. Codex: classes and the unlock rule. Summary line names the class and the price when a win makes a variant buyable.
+- Regression: new check "classes 0.97.64"; the menus check renders the class panel of each class.
+
 ## 0.97.63 (HD-024, decision 013: readable boon cards; branch `cards-0.97.63`, moves PACT0_BASE)
 - Gameplay (decision 013, Maciej approved the table): boons whose scaled value was a fraction, or whose card rounded a value, read a value per rarity
   (`CONFIG.boons.tiers`, `tier(key, m)` in 09b): Searing Edge 9/14/20, Blazing Wake 6/10/13, Soul Drain 8/13/18, Glacial Step 2/3/4.5 s, Featherlight

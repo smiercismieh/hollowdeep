@@ -220,8 +220,10 @@ function summaryLayout(sm, top = 134) {
   if (sm.pactLevel) line(`Pact ${sm.pactLevel}  ·  Embers ×${pactMultText(sm.pactLevel)} (+${sm.pactEmbers})`
     + (sm.pactRecord ? `  ·  New record for the ${WEAPON_NAMES[sm.weapon]}${sm.recVariant ? ' · ' + VARIANT_BY_ID[sm.recVariant].name : ''}!` : ''), sm.pactRecord ? '#ffe08a' : '#ffb8ad');
   else if (sm.victory && Save.data.stats.wins === 1) line('The Pact is open: set it in the hub before the next descent.', '#ffe08a');
-  if (sm.variantNew || sm.variantFirst) line(sm.variantNew ? `${VARIANT_BY_ID[sm.variantNew].name} unlocked: pick it on the ${WEAPON_NAMES[sm.weapon]} card in the hub.`
-    : `First victory with ${VARIANT_BY_ID[sm.variant].name}: its crest is on the ${WEAPON_NAMES[sm.weapon]} card.`, '#ffe08a');
+  const cN = className(weaponClass(sm.weapon));   // 0.97.64 (decision 014): a variant opens free (Volley / Glyphs) or becomes buyable
+  if (sm.variantNew || sm.variantFirst) line(sm.variantNew ? (variantGate(sm.variantNew).price ? `${VARIANT_BY_ID[sm.variantNew].name} can now be unlocked for ${variantGate(sm.variantNew).price} Embers: open the ${cN} card in the hub.`
+    : `${VARIANT_BY_ID[sm.variantNew].name} unlocked: pick it on the ${cN} card in the hub.`)
+    : `First victory with ${VARIANT_BY_ID[sm.variant].name}: its crest is on the ${cN} card.`, '#ffe08a');
   y += 12;
   L.boonLabel = y; y += 22;
   const n = sm.boons.length, size = 40, gap = 10, per = Math.max(1, Math.floor((F.x1 - F.x0 - 80) / (size + gap))), rows = Math.max(1, Math.ceil(n / per));

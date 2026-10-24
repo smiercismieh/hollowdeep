@@ -252,15 +252,17 @@ function drawLabScreen() {
   fitText(line, bx + bw / 2, y + 158, S.src === 'run' && runs.length > 1 ? bw - 76 : bw, 12, COLORS.ui, 'center', '600');
   text('HP', rx, y + 201, 12, COLORS.uiDim, 'left', '700');
   CONFIG.lab.hp.forEach((h, i) => labChip(bx + i * (bw + 8) / 3, y + 184, (bw + 8) / 3 - 8, 32, `${Math.round(h * 100)}% on arrival`, S.hp === i, () => { S.hp = i; }));
-  const LV = variantOf(weapon);   // 0.97.35: try a weapon variant in a Lab stage, locked or not (night decision 002)
+  const LVS = variantsOf(weapon);   // 0.97.35: try a weapon variant in a Lab stage, locked or not (night decision 002); 0.97.64: every variant of the class
   if (S.src === 'run' && runs.length) {   // 0.97.57 (#111): a build from a run starts with that run's variant (the toggle can still change it)
     const r = runs[S.run];
-    if (S.varFor !== r.date) { S.varFor = r.date; S.variant = LV && r.variant === LV.id ? 1 : 0; }
+    if (S.varFor !== r.date) { S.varFor = r.date; S.variant = Math.max(0, LVS.findIndex(v => v.id === r.variant) + 1); }
   } else S.varFor = '';
-  if (LV) {
+  if (!(S.variant <= LVS.length)) S.variant = 0;
+  if (LVS.length) {
     text('Variant', rx, y + 238, 12, COLORS.uiDim, 'left', '700');
-    labChip(bx, y + 224, bw / 2 - 4, 28, 'Base', !S.variant, () => { S.variant = 0; });
-    labChip(bx + bw / 2 + 4, y + 224, bw / 2 - 4, 28, LV.name, !!S.variant, () => { S.variant = 1; });
+    const n = LVS.length + 1, cw = (bw + 8) / n - 8;
+    labChip(bx, y + 224, cw, 28, 'Base', !S.variant, () => { S.variant = 0; });
+    LVS.forEach((V, i) => labChip(bx + (i + 1) * (cw + 8), y + 224, cw, 28, V.name, S.variant === i + 1, () => { S.variant = i + 1; }));
   }
   const lv = pactLevel();
   fitText(`Weapon: ${WEAPON_NAMES[weapon] || weapon} (pick it in the hub)  ·  Upgrades: ${S.src === 'run' ? 'as in that run' : 'yours now'}`, rx, y + 266, U.x + U.w - 30 - rx, 12, COLORS.ui, 'left', '600');
@@ -269,7 +271,7 @@ function drawLabScreen() {
   UI.button('labStart', bx, y + 298, bw, 40, can ? 'Start' : 'No run to rebuild', () => {
     if (!can) return;
     const r = S.src === 'run' ? runs[S.run] : null;
-    labStart({ mode: 'play', stage: st, weapon, hp: CONFIG.lab.hp[S.hp], run: r, upgrades: r && r.upgrades && typeof r.upgrades === 'object' ? Object.assign({}, r.upgrades) : undefined, tint: S.tint ? TINT_MODES[S.tint] : undefined, variant: S.variant && variantOf(weapon) ? variantOf(weapon).id : undefined });
+    labStart({ mode: 'play', stage: st, weapon, hp: CONFIG.lab.hp[S.hp], run: r, upgrades: r && r.upgrades && typeof r.upgrades === 'object' ? Object.assign({}, r.upgrades) : undefined, tint: S.tint ? TINT_MODES[S.tint] : undefined, variant: S.variant && LVS[S.variant - 1] ? LVS[S.variant - 1].id : undefined });
   }, can);
   text('Tint', rx, y + 363, 12, COLORS.uiDim, 'left', '700');   // 0.97.28: frost / burn tint mode for Lab stages (to judge the look of each)
   TINT_MODES.forEach((m, i) => labChip(bx + i * (bw + 8) / 4, y + 346, (bw + 8) / 4 - 8, 30, TINT_LABEL[m], S.tint === i, () => { S.tint = i; }));

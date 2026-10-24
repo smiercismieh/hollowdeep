@@ -5,30 +5,70 @@
 //   Blade · Bastion (0.97.53, replaced Riposte): hold RMB for a shield in front; a perfect guard bursts, staggers, reflects; the next swing crits.
 //   Bow · Volley: no charge; arrows stay planted where they land (max 6); RMB calls them back through foes.
 //   Staff · Glyphs: RMB sets a trap rune (max 3) that erupts when a foe steps in.
-const VARIANTS = [
-  { id: 'bastion', weapon: 'blade', name: 'Bastion', line: 'Hold RMB: shield. Raise it just in time: riposte.', long: 'Hold RMB to raise a shield in front: blows deal a quarter, shots stop; not from behind, not ground marks or blasts (red crossed circle). A blow in the first moment of raising is a perfect guard: a burst, the foe reels, shots fly back, the next swing crits.' },
-  { id: 'volley', weapon: 'bow', name: 'Volley', line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
-  { id: 'glyphs', weapon: 'staff', name: 'Glyphs', line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
+const VARIANTS = [   // slot 2 / 3 (decision 014): a class has a base (slot 1, G.variant null) and up to two variants
+  { id: 'bastion', weapon: 'blade', slot: 2, def: 'shield', name: CONFIG.variants.names.bastion, line: 'Hold RMB: shield. Raise it just in time: riposte.', long: 'Hold RMB to raise a shield in front: blows deal a quarter, shots stop; not from behind, not ground marks or blasts (red crossed circle). A blow in the first moment of raising is a perfect guard: a burst, the foe reels, shots fly back, the next swing crits.' },
+  { id: 'volley', weapon: 'bow', slot: 2, def: 'range', name: CONFIG.variants.names.volley, line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
+  { id: 'glyphs', weapon: 'staff', slot: 2, def: 'traps', name: CONFIG.variants.names.glyphs, line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
 ];
 const VARIANT_BY_ID = Object.fromEntries(VARIANTS.map(v => [v.id, v]));
 const VARIANT_ALIAS = { riposte: 'bastion' };   // 0.97.53: a saved Riposte choice reads as Bastion
-const variantOf = w => VARIANTS.find(v => v.weapon === w && !(CONFIG.variants.hidden || []).includes(v.id)) || null;   // 0.97.54: hidden variants do not exist for the hub, the Lab or the goals
 const VC = () => CONFIG.variants;
-function variantUnlocked(w) {   // a victory with that weapon (base or variant) at Pact >= unlockPact
-  if (!VC().on || !Pact.data) return false;
-  const v = variantOf(w); if (!v) return false;
-  const b = Pact.data.best[w], bv = (Pact.data.bestV || {})[v.id];
-  return Math.max(b ? b.lv : -1, bv ? bv.lv : -1) >= VC().unlockPact;
+// --- classes (0.97.64, decision 014): stable ids melee / ranged / magic over today's weapons -----------------------------
+const CLASS_IDS = () => CONFIG.classes.order;
+const classWeapon = c => CONFIG.classes.weapon[c];
+const weaponClass = w => CLASS_IDS().find(c => CONFIG.classes.weapon[c] === w) || 'melee';
+const className = c => CONFIG.classes.names[c] || c;
+// ?unlock=all (decision 014, point 7): every variant can be picked without the Pact win or the Embers, for Maciej's test runs.
+// Nothing is bought or written; the run log tags such runs (`trial: 1`). Without the flag in the URL nothing changes.
+const TRIAL_ON = typeof URLP !== 'undefined' && URLP.get('unlock') === 'all' && !WIKI_MODE;
+const variantHidden = id => (CONFIG.variants.hidden || []).includes(id);
+const variantsOf = w => VARIANTS.filter(v => v.weapon === w && !variantHidden(v.id)).sort((a, b) => a.slot - b.slot);   // 0.97.54: hidden variants do not exist for the hub, the Lab or the goals
+const variantOf = w => variantsOf(w)[0] || null;   // the first visible variant (slot 2), kept for older callers
+const variantInSlot = (w, slot) => variantsOf(w).find(v => v.slot === slot) || null;
+function classBest(w) {   // the class's best victory level over its base and every variant (hidden ones too), -1 = none
+  if (!Pact.data) return -1;
+  let b = Pact.data.best[w] ? Pact.data.best[w].lv : -1;
+  for (const v of VARIANTS) if (v.weapon === w && Pact.data.bestV && Pact.data.bestV[v.id]) b = Math.max(b, Pact.data.bestV[v.id].lv);
+  return b;
+}
+const variantGate = id => { const v = VARIANT_BY_ID[id]; return Object.assign({}, VC().unlock[v.slot] || VC().unlock[2], (VC().free || []).includes(id) ? { price: 0 } : null); };
+const variantEligible = id => !!VARIANT_BY_ID[id] && classBest(VARIANT_BY_ID[id].weapon) >= variantGate(id).pact;   // the Pact part of the gate
+const variantBought = id => !!(Save.data && Save.data.vbought && Save.data.vbought[id]);
+function variantOpen(id) {   // can be picked in the hub
+  if (!VC().on || !VARIANT_BY_ID[id] || variantHidden(id)) return false;
+  if (TRIAL_ON) return true;
+  return variantEligible(id) && (variantGate(id).price === 0 || variantBought(id));
+}
+function variantUnlocked(w) { return variantsOf(w).some(v => variantOpen(v.id)); }   // any variant of the weapon is open (older callers)
+function buyVariant(id) {   // spend Embers once to open an eligible variant
+  const D = Save.data, g = VARIANT_BY_ID[id] && variantGate(id);
+  if (!D || !g || variantOpen(id) || TRIAL_ON || !variantEligible(id) || D.embers < g.price) { Sfx.play('block'); return false; }
+  D.embers -= g.price; (D.vbought || (D.vbought = {}))[id] = true;
+  Save.write(); Sfx.play('buy');
+  return true;
+}
+function variantLockText(id) {   // one line for a locked card (Ola)
+  const v = VARIANT_BY_ID[id], g = variantGate(id), c = className(weaponClass(v.weapon));
+  if (!variantEligible(id)) return g.price ? `Win at Pact ${g.pact} as ${c}, then ${g.price} Embers` : `Win at Pact ${g.pact} as ${c}`;
+  return `Unlock for ${g.price} Embers`;
 }
 function chosenVariant(w) {   // what the hub has selected for this weapon (null = base)
   const id = Save.data && Save.data.variants ? Save.data.variants[w] : null;
-  return id && VARIANT_BY_ID[id] && VARIANT_BY_ID[id].weapon === w && variantUnlocked(w) ? id : null;
+  return id && VARIANT_BY_ID[id] && VARIANT_BY_ID[id].weapon === w && variantOpen(id) ? id : null;
 }
 function setVariant(w, id) {
   if (!Save.data) return;
-  if (id && !variantUnlocked(w)) { Sfx.play('block'); return; }
+  if (id && !variantOpen(id)) { Sfx.play('block'); return; }
   (Save.data.variants || (Save.data.variants = {}))[w] = id || null;
   Save.write(); Sfx.play('ui');
+}
+// per-variant progress (decision 014: data for the later talent tree, HD-045): key = variant id, or the weapon id for the base
+const progKey = (w, v) => v || w;
+function variantProg(w, v) { const P = Save.data && Save.data.vprog; return (P && P[progKey(w, v)]) || { runs: 0, wins: 0 }; }
+function recordVariantProg(victory) {   // normal runs only (not Lab / Weekly / bot / god), called from bankRun
+  if (!Save.data || G.bot || G.god || G.lab || G.week) return;
+  const P = Save.data.vprog || (Save.data.vprog = {}), k = progKey(G.weapon, G.variant), r = P[k] || (P[k] = { runs: 0, wins: 0 });
+  r.runs++; if (victory) r.wins++;
 }
 
 // RMB for a variant: true when handled (startSpecial then does nothing else)

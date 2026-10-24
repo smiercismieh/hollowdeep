@@ -116,6 +116,8 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 138 | Tests | The "lab (0.97.26)" regression check starts its stages without a seed, so the generated build can by chance hold fewer picks than it asserts (failed once on 0.97.60, passed on the rerun). Give the stages fixed seeds. | 0.97.60 | L |
 | 141 | Cards | On a REPLACES card with three value rows, the "Keeps N augments" line sits close under the last row (one line at the bottom); a card with three rows hides the "Pairs with" hint (the chain badge stays). | 0.97.63 | L |
 | 140 | HUD | The HUD now draws a canvas shadow under every frame (about 15 small shapes per frame); not measured on Maciej's GPU. If a Lab bench shows a cost, the shadow can be pre-rendered. | 0.97.61 | L |
+| 142 | Hub | The class panel is a functional pass (existing card parts, no prototype yet): two Ember pills (the hub's on the top wall and the panel's) are visible at once; empty slots read "In development". | 0.97.64 | L |
+| 143 | Save | Bought variants (`vbought`) and per-variant progress (`vprog`) are new save fields: an older build drops them when it rewrites the save (no `saveVersion` bump on purpose). | 0.97.64 | L |
 
 ## Fixed
 

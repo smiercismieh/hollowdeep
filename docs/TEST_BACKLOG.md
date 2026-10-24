@@ -7,6 +7,10 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.64: hub: the three class cards and the class panel (click a card): can you see at once what is equipped, what is locked and why, what costs Embers? Equip → Descend still quick?
+- [ ] 0.97.64: the strip under each variant card (runs, wins, best Pact, next unlock): useful, or noise? (no "Talents" label on purpose)
+- [ ] 0.97.64: class names (working: Duelist / Ranger / Occultist) and the sets in decision 014: pick one
+- [ ] 0.97.64: open the game with `?unlock=all`: the orange TEST MODE line, every variant pickable; without the flag nothing is open that was not before
 - [ ] 0.97.63: boon picks: can you read a card at a glance now (headline, rows, keyword colours)? Hover a keyword: is the rule useful, does the tooltip get in the way?
 - [ ] 0.97.63: an upgrade card (old → new), a REPLACES card with a kept augment, an augment card, a combo: anything cramped or unclear?
 - [ ] 0.97.63: HUD / pause tooltips, the pause build view, the Forge and the Codex: the same text everywhere, nothing cut off?

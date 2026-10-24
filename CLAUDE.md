@@ -248,3 +248,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Night 2026-10-16 (decisions 007–010): Blade swing armour (`CONFIG.blade.swingArmor`, applied in `hurtPlayer` while `p.atk`; the 0.97.48 leech was removed in 0.97.52). Blade · Bastion (0.97.53, replaced Riposte;
   `variantGuard` in `hurtPlayer`, `hurtByShot` set by `updateProjectiles`; withdrawn in 0.97.54 via `CONFIG.variants.hidden`, which `variantOf` skips, so a hidden variant does not exist for the hub / goals / Lab while its code and tests stay): a new attack that hurts through `hurtGround` (cannot be guarded) also needs a line in `NO_PARRY_STATES` (10b), or Bastion players get no tell. Feats (07d): recorded only from normal runs
   (`featsOn`: not Lab / Weekly / god / bot); a new boss index needs a column in `FEAT_COLS` (17h) and `CONFIG.feats.clean` stays per weapon.
+- Classes and variant slots (0.97.64, decision 014): class ids `melee / ranged / magic` live in `CONFIG.classes` over the weapon ids (code and logs keep
+  `blade / bow / staff`). A new variant is a `VARIANTS` entry with `slot` 2 or 3 and a `def` key (`VAR_DEF` line in 17b), its name in `CONFIG.variants.names`;
+  unlocks come from `CONFIG.variants.unlock[slot]` (class win at Pact >= pact, then Embers) unless the id is in `free`. `?unlock=all` (`TRIAL_ON`) opens every
+  variant for a test without buying anything and tags the log (`trial: 1`). Per-variant progress (`Save.data.vprog`) is the hook for the talent tree (HD-045).

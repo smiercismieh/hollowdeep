@@ -31,7 +31,7 @@ const upgradeCosts = id => CONFIG.meta.upgrades[id];
 
 const Save = {
   data: null, persistent: true, wasReset: false,
-  defaults() { return { version: CONFIG.meta.saveVersion, embers: 0, upgrades: {}, weapon: 'blade', variants: {}, stats: { runs: 0, wins: 0, bestDepth: 0, totalEmbers: 0 }, settings: defaultSettings() }; },
+  defaults() { return { version: CONFIG.meta.saveVersion, embers: 0, upgrades: {}, weapon: 'blade', variants: {}, vbought: {}, vprog: {}, stats: { runs: 0, wins: 0, bestDepth: 0, totalEmbers: 0 }, settings: defaultSettings() }; },
   load() {
     const d = this.defaults();
     try {
@@ -48,6 +48,11 @@ const Save = {
           }
           if (typeof o.weapon === 'string' && o.weapon in WEAPON_UNLOCK) d.weapon = o.weapon;
           if (o.variants && typeof o.variants === 'object') for (const w in WEAPON_UNLOCK) { let v = o.variants[w]; if (VARIANT_ALIAS[v]) v = VARIANT_ALIAS[v]; if (typeof v === 'string' && VARIANT_BY_ID[v] && VARIANT_BY_ID[v].weapon === w) d.variants[w] = v; }   // 0.97.31
+          if (o.vbought && typeof o.vbought === 'object') for (const v of VARIANTS) if (o.vbought[v.id] === true) d.vbought[v.id] = true;   // 0.97.64 (decision 014): variants bought with Embers
+          if (o.vprog && typeof o.vprog === 'object') for (const k in o.vprog) {   // 0.97.64: per-variant progress (talent tree later, HD-045)
+            const r = o.vprog[k]; if (!(k in WEAPON_UNLOCK || VARIANT_BY_ID[k]) || !r || typeof r !== 'object') continue;
+            d.vprog[k] = { runs: Number.isInteger(r.runs) && r.runs >= 0 ? r.runs : 0, wins: Number.isInteger(r.wins) && r.wins >= 0 ? r.wins : 0 };
+          }
           if (o.stats && typeof o.stats === 'object') {
             for (const k in d.stats) if (Number.isFinite(o.stats[k]) && o.stats[k] >= 0) d.stats[k] = o.stats[k];
             // pre-biome saves: bestChamber counted 8 crypt chambers (+1 for the Warden)
@@ -158,6 +163,7 @@ function bankRun(victory) {
   if (G.lab) { RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon')); return; }
   if (G.week) { weekRecordRun(victory); RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon')); return; }   // 0.97.36: the Weekly Descent banks nothing and sets no Pact record (07e)   // 0.97.26: a Lab run banks nothing, sets no record, counts in no stat (18b)
   const banked = pactEmbers(kept); G.embersPact = (G.embersPact || 0) + banked - kept;   // 0.97.23: the Pact multiplies banked Embers
+  recordVariantProg(victory);   // 0.97.64 (decision 014, 10b)
   pactRecordRun(victory);   // 0.97.23: the record for this weapon (before the log closes, so the log can note it)
   RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon'));
   const s = Save.data.stats;

@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.63';
+const VERSION = '0.97.64';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -194,11 +194,20 @@ const CONFIG = {
   goals: { steps: [0, 4, 8, 12, 16, 20, 25, 30] },
   feats: { on: true, minPact: 8, clean: { blade: 45, bow: 10, staff: 15 }, swift: 900, nearFrac: 0.5 },   // 0.97.50 (decision 009): per-weapon feats, no power. Clean kill = a boss beaten at Pact >= minPact taking <= clean[weapon] damage in the fight (guessed, scaled by the logs' per-room damage); swift = a win at Pact >= minPact under 900 s (guessed); a miss within nearFrac of the cap is logged   // 0.97.34 (decision 004): Pact thresholds of the goals grid (Tomasz; matches the hub gates 2 / 4 / 8)
 
+  // 0.97.64 (decision 014, Maciej): three classes with stable ids, each bound to today's weapon (G.weapon stays blade / bow / staff in the code and the logs).
+  // Display names are working names until Maciej picks a set (council: A = Duelist / Ranger / Occultist first by points; B and Iga's set in decision 014).
+  classes: { order: ['melee', 'ranged', 'magic'], weapon: { melee: 'blade', ranged: 'bow', magic: 'staff' }, names: { melee: 'Duelist', ranged: 'Ranger', magic: 'Occultist' } },
+
   // 0.97.31 (night decision 002, build F): one weapon variant each, rules not numbers (10b_variants.js). Base weapons untouched.
   variants: {
     on: true,
     hidden: ['bastion'],   // 0.97.54 (decision 011, Maciej): withdrawn from the hub, the Lab and the goals until the melee rework; the code and CONFIG stay
-    unlockPact: 2,   // a victory with that weapon at Pact >= this unlocks its variant (council median: 0 / 2 / 4)
+    // 0.97.64 (decision 014): every class has a base and two variant slots. A slot opens after a win with the class (any of its variants) at Pact >= pact,
+    // then costs `price` Embers once (council medians; guessed, linked to HD-007). Variants in `free` keep the old rule (the win alone opens them): Volley and Glyphs stay as they were.
+    unlock: { 2: { pact: 2, price: 600 }, 3: { pact: 3, price: 1000 } },
+    free: ['volley', 'glyphs', 'bastion'],   // Bastion (hidden) keeps the old rule too
+    names: { bastion: 'Bastion', volley: 'Volley', glyphs: 'Glyphs' },
+  // display names (working; Maciej picks), ids stay
     bastion: { arcDeg: 150, chip: 0.25, perfect: 0.2, reraise: 0.4, moveMult: 0.5, kbMult: 0.4, okInvuln: 0.25, strikeT: 1.5, burst: true, stagger: 0.6, reflect: 12, reflectSpeed: 900 },   // 0.97.53 (decision 010, Maciej): Blade · Bastion replaces Riposte. Hold RMB: a shield in front (arcDeg around the aim): blows deal chip x0.25, shots stop; a hit within `perfect` s of raising = a perfect guard (spin burst, stagger, reflect, the next swing crits); re-raise after `reraise` s (all guessed)
     volley: { damage: 14, interval: 0.3, maxPlanted: 6, life: 6, recallDamage: 12, recallSpeed: 1300, lift: 0.15, cooldown: 4, hitR: 12, knockback: 150 },   // 14 / 0.3 s = 47 DPS (base 45, calculated)
     glyphs: { max: 3, arm: 0.6, life: 10, cooldown: 2.5, trigger: 0.75 },   // trigger = share of the blast radius; guessed
@@ -892,6 +901,7 @@ window.addEventListener('keydown', e => {
   if (c === 'Escape' && G.settingsOpen) { G.settingsOpen = false; return; }
   if (c === 'Escape' && G.state === 'hub' && G.weekOpen) { G.weekOpen = false; Sfx.play('ui'); return; }   // 0.97.36
   if (c === 'Enter' && G.state === 'hub' && G.weekOpen) { startWeekly(); return; }
+  if ((c === 'Escape' || c === 'Enter') && G.state === 'hub' && G.classOpen && !G.hubConfirm) { G.classOpen = null; Sfx.play('ui'); return; }   // 0.97.64: the class panel (decision 014)
   if ((c === 'Escape' || c === 'Enter') && G.state === 'hub' && G.pactOpen && G.goalsOpen && !G.hubConfirm) { G.goalsOpen = false; Sfx.play('ui'); return; }   // 0.97.34: back to the Pact screen
   if ((c === 'Escape' || c === 'Enter') && G.state === 'hub' && G.pactOpen && !G.hubConfirm) { G.pactOpen = false; Sfx.play('ui'); return; }   // 0.97.23: the Pact screen
   if ((c === 'Escape' || c === 'Enter') && G.state === 'hub' && G.labOpen && !G.hubConfirm) { if (c === 'Escape') { G.labOpen = false; Sfx.play('ui'); } return; }   // 0.97.26: the Lab screen (Enter does not descend under it)
@@ -1340,7 +1350,7 @@ const upgradeCosts = id => CONFIG.meta.upgrades[id];
 
 const Save = {
   data: null, persistent: true, wasReset: false,
-  defaults() { return { version: CONFIG.meta.saveVersion, embers: 0, upgrades: {}, weapon: 'blade', variants: {}, stats: { runs: 0, wins: 0, bestDepth: 0, totalEmbers: 0 }, settings: defaultSettings() }; },
+  defaults() { return { version: CONFIG.meta.saveVersion, embers: 0, upgrades: {}, weapon: 'blade', variants: {}, vbought: {}, vprog: {}, stats: { runs: 0, wins: 0, bestDepth: 0, totalEmbers: 0 }, settings: defaultSettings() }; },
   load() {
     const d = this.defaults();
     try {
@@ -1357,6 +1367,11 @@ const Save = {
           }
           if (typeof o.weapon === 'string' && o.weapon in WEAPON_UNLOCK) d.weapon = o.weapon;
           if (o.variants && typeof o.variants === 'object') for (const w in WEAPON_UNLOCK) { let v = o.variants[w]; if (VARIANT_ALIAS[v]) v = VARIANT_ALIAS[v]; if (typeof v === 'string' && VARIANT_BY_ID[v] && VARIANT_BY_ID[v].weapon === w) d.variants[w] = v; }   // 0.97.31
+          if (o.vbought && typeof o.vbought === 'object') for (const v of VARIANTS) if (o.vbought[v.id] === true) d.vbought[v.id] = true;   // 0.97.64 (decision 014): variants bought with Embers
+          if (o.vprog && typeof o.vprog === 'object') for (const k in o.vprog) {   // 0.97.64: per-variant progress (talent tree later, HD-045)
+            const r = o.vprog[k]; if (!(k in WEAPON_UNLOCK || VARIANT_BY_ID[k]) || !r || typeof r !== 'object') continue;
+            d.vprog[k] = { runs: Number.isInteger(r.runs) && r.runs >= 0 ? r.runs : 0, wins: Number.isInteger(r.wins) && r.wins >= 0 ? r.wins : 0 };
+          }
           if (o.stats && typeof o.stats === 'object') {
             for (const k in d.stats) if (Number.isFinite(o.stats[k]) && o.stats[k] >= 0) d.stats[k] = o.stats[k];
             // pre-biome saves: bestChamber counted 8 crypt chambers (+1 for the Warden)
@@ -1467,6 +1482,7 @@ function bankRun(victory) {
   if (G.lab) { RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon')); return; }
   if (G.week) { weekRecordRun(victory); RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon')); return; }   // 0.97.36: the Weekly Descent banks nothing and sets no Pact record (07e)   // 0.97.26: a Lab run banks nothing, sets no record, counts in no stat (18b)
   const banked = pactEmbers(kept); G.embersPact = (G.embersPact || 0) + banked - kept;   // 0.97.23: the Pact multiplies banked Embers
+  recordVariantProg(victory);   // 0.97.64 (decision 014, 10b)
   pactRecordRun(victory);   // 0.97.23: the record for this weapon (before the log closes, so the log can note it)
   RunLog.end(victory ? 'win' : (G.player && G.player.dead ? 'death' : 'abandon'));
   const s = Save.data.stats;
@@ -1533,7 +1549,7 @@ const RunLog = {
   begin() {
     if (this.cur) this.end('restart');   // a run restarted from the pause menu never banked
     this.cur = {
-      v: VERSION, date: new Date().toISOString(), weapon: G.weapon, variant: G.variant || undefined, week: G.week ? G.week.id : undefined, seed: G.seed,   // 0.97.36: the Weekly Descent   // 0.97.31: weapon variant
+      v: VERSION, date: new Date().toISOString(), weapon: G.weapon, variant: G.variant || undefined, trial: TRIAL_ON ? 1 : undefined, week: G.week ? G.week.id : undefined, seed: G.seed,   // 0.97.36: the Weekly Descent   // 0.97.31: weapon variant
       upgrades: Object.assign({}, Save.data.upgrades), bot: !!G.bot, log: 2,   // log 2 (0.97.06): per room dealt / heal / ev / killsBy, boss fight detail
       rooms: [], picks: [], revives: [], rerolls: 0,
       env: Object.assign(this.envInfo(), { hz: screenHz(), cap: opt('fpsCap') || 0 }),   // 0.97.17: browser, GPU, canvas size (for the per-room frame times); 0.97.24: screen refresh, frame cap
@@ -1863,9 +1879,11 @@ const PACT_MAX = PACT.reduce((s, m) => s + m.max * m.cost, 0);
 // variant's (bestV), higher Pact level first, then the faster time; a variant record carries `variant` (its id) for the label.
 function weaponBest(w) {
   if (!Pact.data) return null;
-  const b = Pact.data.best[w] || null, V = variantOf(w), bv = V && (Pact.data.bestV || {})[V.id];
-  if (!bv) return b;
-  if (!b || bv.lv > b.lv || (bv.lv === b.lv && bv.time < b.time)) return Object.assign({ variant: V.id }, bv);
+  let b = Pact.data.best[w] || null;   // 0.97.64: over every variant of the weapon
+  for (const V of variantsOf(w)) {
+    const bv = (Pact.data.bestV || {})[V.id];
+    if (bv && (!b || bv.lv > b.lv || (bv.lv === b.lv && bv.time < b.time))) b = Object.assign({ variant: V.id }, bv);
+  }
   return b;
 }
 function pactUnlocked() { return !!(Save.data && Save.data.stats.wins > 0) || !!(Pact.data && Object.keys(Pact.data.best).length); }
@@ -1974,11 +1992,11 @@ function pactRecordRun(victory) {
   if (featsOn()) { featRunEnd(victory); Pact.write(); }   // 0.97.50 (decision 009)
   if (!victory || G.bot || G.god || WIKI_MODE || !Pact.data) return;
   if (G.pactLevel > 0) Pact.data.wins++;
-  const vBefore = variantUnlocked(G.weapon);
+  const vBefore = variantsOf(G.weapon).filter(v => variantEligible(v.id)).map(v => v.id);   // 0.97.64 (decision 014): every variant whose Pact gate this win passes
   const rec = { lv: G.pactLevel, time: +G.runTime.toFixed(1), ranks: Object.assign({}, G.pact), v: VERSION, date: new Date().toISOString() };
   if (G.variant) { G.variantFirst = !Pact.data.bestV[G.variant]; G.pactRecord = Pact.offer(G.variant, rec, 'bestV'); }   // 0.97.31: a variant keeps its own record (first win: the crest on the weapon card)
   else G.pactRecord = Pact.offer(G.weapon, rec);
-  G.variantNew = !vBefore && variantUnlocked(G.weapon) ? variantOf(G.weapon).id : null;   // 0.97.31: this win opened the weapon's variant
+  G.variantNew = (variantsOf(G.weapon).find(v => !vBefore.includes(v.id) && variantEligible(v.id)) || {}).id || null;   // 0.97.31: this win opened (or made buyable) a variant
   Pact.write();
 }
 // =====================================================================================
@@ -4042,30 +4060,70 @@ function spinBurst(p) {
 //   Blade · Bastion (0.97.53, replaced Riposte): hold RMB for a shield in front; a perfect guard bursts, staggers, reflects; the next swing crits.
 //   Bow · Volley: no charge; arrows stay planted where they land (max 6); RMB calls them back through foes.
 //   Staff · Glyphs: RMB sets a trap rune (max 3) that erupts when a foe steps in.
-const VARIANTS = [
-  { id: 'bastion', weapon: 'blade', name: 'Bastion', line: 'Hold RMB: shield. Raise it just in time: riposte.', long: 'Hold RMB to raise a shield in front: blows deal a quarter, shots stop; not from behind, not ground marks or blasts (red crossed circle). A blow in the first moment of raising is a perfect guard: a burst, the foe reels, shots fly back, the next swing crits.' },
-  { id: 'volley', weapon: 'bow', name: 'Volley', line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
-  { id: 'glyphs', weapon: 'staff', name: 'Glyphs', line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
+const VARIANTS = [   // slot 2 / 3 (decision 014): a class has a base (slot 1, G.variant null) and up to two variants
+  { id: 'bastion', weapon: 'blade', slot: 2, def: 'shield', name: CONFIG.variants.names.bastion, line: 'Hold RMB: shield. Raise it just in time: riposte.', long: 'Hold RMB to raise a shield in front: blows deal a quarter, shots stop; not from behind, not ground marks or blasts (red crossed circle). A blow in the first moment of raising is a perfect guard: a burst, the foe reels, shots fly back, the next swing crits.' },
+  { id: 'volley', weapon: 'bow', slot: 2, def: 'range', name: CONFIG.variants.names.volley, line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
+  { id: 'glyphs', weapon: 'staff', slot: 2, def: 'traps', name: CONFIG.variants.names.glyphs, line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
 ];
 const VARIANT_BY_ID = Object.fromEntries(VARIANTS.map(v => [v.id, v]));
 const VARIANT_ALIAS = { riposte: 'bastion' };   // 0.97.53: a saved Riposte choice reads as Bastion
-const variantOf = w => VARIANTS.find(v => v.weapon === w && !(CONFIG.variants.hidden || []).includes(v.id)) || null;   // 0.97.54: hidden variants do not exist for the hub, the Lab or the goals
 const VC = () => CONFIG.variants;
-function variantUnlocked(w) {   // a victory with that weapon (base or variant) at Pact >= unlockPact
-  if (!VC().on || !Pact.data) return false;
-  const v = variantOf(w); if (!v) return false;
-  const b = Pact.data.best[w], bv = (Pact.data.bestV || {})[v.id];
-  return Math.max(b ? b.lv : -1, bv ? bv.lv : -1) >= VC().unlockPact;
+// --- classes (0.97.64, decision 014): stable ids melee / ranged / magic over today's weapons -----------------------------
+const CLASS_IDS = () => CONFIG.classes.order;
+const classWeapon = c => CONFIG.classes.weapon[c];
+const weaponClass = w => CLASS_IDS().find(c => CONFIG.classes.weapon[c] === w) || 'melee';
+const className = c => CONFIG.classes.names[c] || c;
+// ?unlock=all (decision 014, point 7): every variant can be picked without the Pact win or the Embers, for Maciej's test runs.
+// Nothing is bought or written; the run log tags such runs (`trial: 1`). Without the flag in the URL nothing changes.
+const TRIAL_ON = typeof URLP !== 'undefined' && URLP.get('unlock') === 'all' && !WIKI_MODE;
+const variantHidden = id => (CONFIG.variants.hidden || []).includes(id);
+const variantsOf = w => VARIANTS.filter(v => v.weapon === w && !variantHidden(v.id)).sort((a, b) => a.slot - b.slot);   // 0.97.54: hidden variants do not exist for the hub, the Lab or the goals
+const variantOf = w => variantsOf(w)[0] || null;   // the first visible variant (slot 2), kept for older callers
+const variantInSlot = (w, slot) => variantsOf(w).find(v => v.slot === slot) || null;
+function classBest(w) {   // the class's best victory level over its base and every variant (hidden ones too), -1 = none
+  if (!Pact.data) return -1;
+  let b = Pact.data.best[w] ? Pact.data.best[w].lv : -1;
+  for (const v of VARIANTS) if (v.weapon === w && Pact.data.bestV && Pact.data.bestV[v.id]) b = Math.max(b, Pact.data.bestV[v.id].lv);
+  return b;
+}
+const variantGate = id => { const v = VARIANT_BY_ID[id]; return Object.assign({}, VC().unlock[v.slot] || VC().unlock[2], (VC().free || []).includes(id) ? { price: 0 } : null); };
+const variantEligible = id => !!VARIANT_BY_ID[id] && classBest(VARIANT_BY_ID[id].weapon) >= variantGate(id).pact;   // the Pact part of the gate
+const variantBought = id => !!(Save.data && Save.data.vbought && Save.data.vbought[id]);
+function variantOpen(id) {   // can be picked in the hub
+  if (!VC().on || !VARIANT_BY_ID[id] || variantHidden(id)) return false;
+  if (TRIAL_ON) return true;
+  return variantEligible(id) && (variantGate(id).price === 0 || variantBought(id));
+}
+function variantUnlocked(w) { return variantsOf(w).some(v => variantOpen(v.id)); }   // any variant of the weapon is open (older callers)
+function buyVariant(id) {   // spend Embers once to open an eligible variant
+  const D = Save.data, g = VARIANT_BY_ID[id] && variantGate(id);
+  if (!D || !g || variantOpen(id) || TRIAL_ON || !variantEligible(id) || D.embers < g.price) { Sfx.play('block'); return false; }
+  D.embers -= g.price; (D.vbought || (D.vbought = {}))[id] = true;
+  Save.write(); Sfx.play('buy');
+  return true;
+}
+function variantLockText(id) {   // one line for a locked card (Ola)
+  const v = VARIANT_BY_ID[id], g = variantGate(id), c = className(weaponClass(v.weapon));
+  if (!variantEligible(id)) return g.price ? `Win at Pact ${g.pact} as ${c}, then ${g.price} Embers` : `Win at Pact ${g.pact} as ${c}`;
+  return `Unlock for ${g.price} Embers`;
 }
 function chosenVariant(w) {   // what the hub has selected for this weapon (null = base)
   const id = Save.data && Save.data.variants ? Save.data.variants[w] : null;
-  return id && VARIANT_BY_ID[id] && VARIANT_BY_ID[id].weapon === w && variantUnlocked(w) ? id : null;
+  return id && VARIANT_BY_ID[id] && VARIANT_BY_ID[id].weapon === w && variantOpen(id) ? id : null;
 }
 function setVariant(w, id) {
   if (!Save.data) return;
-  if (id && !variantUnlocked(w)) { Sfx.play('block'); return; }
+  if (id && !variantOpen(id)) { Sfx.play('block'); return; }
   (Save.data.variants || (Save.data.variants = {}))[w] = id || null;
   Save.write(); Sfx.play('ui');
+}
+// per-variant progress (decision 014: data for the later talent tree, HD-045): key = variant id, or the weapon id for the base
+const progKey = (w, v) => v || w;
+function variantProg(w, v) { const P = Save.data && Save.data.vprog; return (P && P[progKey(w, v)]) || { runs: 0, wins: 0 }; }
+function recordVariantProg(victory) {   // normal runs only (not Lab / Weekly / bot / god), called from bankRun
+  if (!Save.data || G.bot || G.god || G.lab || G.week) return;
+  const P = Save.data.vprog || (Save.data.vprog = {}), k = progKey(G.weapon, G.variant), r = P[k] || (P[k] = { runs: 0, wins: 0 });
+  r.runs++; if (victory) r.wins++;
 }
 
 // RMB for a variant: true when handled (startSpecial then does nothing else)
@@ -14060,7 +14118,8 @@ function drawHub() {
   ctx.save(); ctx.shadowColor = 'rgba(95,243,255,0.5)'; ctx.shadowBlur = 18;
   titleText("THE CRYPT'S MOUTH", 60, 108, 32, '#e9fdff', 'left');   // the hub stays on the floor (64-656); only the Ember bank sits on the top wall
   ctx.restore();
-  titleText('Spend Embers. Choose a weapon. Descend again.', 60, 140, 15, COLORS.uiDim, 'left', 'italic 500');
+  if (TRIAL_ON) fitText('TEST MODE (?unlock=all): every variant can be picked; nothing is bought; runs are tagged in the log.', 60, 140, 760, 14, '#ffb35c', 'left', '800');   // 0.97.64 (decision 014, point 7)
+  else titleText('Spend Embers. Choose a class. Descend again.', 60, 140, 15, COLORS.uiDim, 'left', 'italic 500');
   // ember bank: on the top wall (0.88+, Maciej), so the weapon column has room for a third weapon
   drawEmberPill(1236, 32, D.embers, 'EMBERS');
   // --- upgrades grid ---
@@ -14106,42 +14165,27 @@ function drawHub() {
       ctx.restore();
     }
   });
-  // --- weapon select ---
+  // --- class select (0.97.64, decision 014): one card per class; a click opens its variant panel (drawClassPanel) ---
   const wx = 860, ww = 360;
-  text('WEAPON', wx, 172, 12, COLORS.cyan, 'left', '800');
-  const weapons = [
-    { id: 'blade', name: 'Blade', desc: '3-hit combo · Special: lunge + spinning burst' },
-    { id: 'bow', name: 'Bow', desc: 'Hold to charge (×2, pierces) · Special: fan of 3' },
-    { id: 'staff', name: 'Staff', desc: 'Bolt bursts build Charge · Special: rune that erupts' },
-  ].map(w => ({ ...w, locked: !weaponUnlocked(w.id), req: WEAPON_UNLOCK[w.id] && UPGRADES.find(u => u.id === WEAPON_UNLOCK[w.id]).name }));
+  text('CLASS', wx, 172, 12, COLORS.cyan, 'left', '800');
+  const weapons = CLASS_IDS().map(c => classWeapon(c)).map(id => ({ id, cls: weaponClass(id), name: className(weaponClass(id)), desc: WEAPON_DESC[id] }))
+    .map(w => ({ ...w, locked: !weaponUnlocked(w.id), req: WEAPON_UNLOCK[w.id] && UPGRADES.find(u => u.id === WEAPON_UNLOCK[w.id]).name }));
   weapons.forEach((w, i) => {
     const y = 186 + i * 92, h = 82, sel = D.weapon === w.id;
     const over = Input.mouseX >= wx && Input.mouseX <= wx + ww && Input.mouseY >= y && Input.mouseY <= y + h;
-    UI.buttons.push({ x: wx, y, w: ww, h, onClick: () => setWeapon(w.id) });
+    UI.buttons.push({ x: wx, y, w: ww, h, onClick: () => { if (w.locked) { Sfx.play('block'); return; } setWeapon(w.id); G.classOpen = w.id; G.pactOpen = false; } });
     roundRectPath(ctx, wx, y, ww, h, 12);
     ctx.fillStyle = sel ? 'rgba(30,70,90,0.85)' : over && !w.locked ? 'rgba(30,24,54,0.95)' : 'rgba(18,13,34,0.92)'; ctx.fill();
     ctx.lineWidth = sel ? 2.5 : 1.5; ctx.strokeStyle = sel ? COLORS.cyan : 'rgba(130,110,210,0.35)'; ctx.stroke();
     ctx.save(); ctx.globalAlpha = w.locked ? 0.45 : 1;
     drawWeaponArt(w.id, wx + 44, y + h / 2, 1, sel && !w.locked);   // 0.96: proper illustrations
-    const V = CONFIG.variants.on && !w.locked ? variantOf(w.id) : null, vOn = V && chosenVariant(w.id) === V.id;   // 0.97.31: weapon variants (10b)
-    text(w.name, wx + 84, y + (V ? 24 : 29), 20, '#ffffff', 'left', '700', FONT_TITLE);
-    fitText(vOn ? withKeys(V.line) : w.desc, wx + 84, y + (V ? 45 : 54), ww - 100, 12, vOn ? '#ffe08a' : COLORS.uiDim, 'left', '500');
+    const vid = w.locked ? null : chosenVariant(w.id), V = vid && VARIANT_BY_ID[vid];   // the card shows the equipped variant (Ola, Agnieszka)
+    text(w.name, wx + 84, y + 24, 20, '#ffffff', 'left', '700', FONT_TITLE);
+    fitText(`${WEAPON_NAMES[w.id]} · ${V ? V.name : 'Base'}`, wx + 84, y + 45, ww - 190, 13, V ? '#ffe08a' : COLORS.ui, 'left', '700');
+    fitText(V ? withKeys(V.line) : w.desc, wx + 84, y + 64, ww - 100, 12, COLORS.uiDim, 'left', '500');
     ctx.restore();
-    if (V) {   // Base / variant switch on the card's bottom row
-      const open = variantUnlocked(w.id), won = Pact.data && Pact.data.bestV && Pact.data.bestV[V.id];
-      const segs = [[null, 'Base', 64], [V.id, open ? V.name + (won ? '  ✦' : '') : `${V.name} · win at Pact ${CONFIG.variants.unlockPact}`, open ? 104 : 176]];
-      let sx = wx + 84;
-      for (const [id, label, sw] of segs) {
-        const on = (id === null && !vOn) || (id && vOn), lock = id && !open, sy = y + 56, sh = 20;
-        roundRectPath(ctx, sx, sy, sw, sh, 6); ctx.fillStyle = on ? 'rgba(255,224,138,0.18)' : 'rgba(255,255,255,0.04)'; ctx.fill();
-        ctx.lineWidth = 1.2; ctx.strokeStyle = on ? 'rgba(255,224,138,0.85)' : lock ? 'rgba(190,140,255,0.4)' : 'rgba(255,255,255,0.18)'; ctx.stroke();
-        fitText(label, sx + sw / 2, sy + sh / 2 + 1, sw - 8, 11, on ? '#ffe08a' : lock ? '#c9a8ff' : COLORS.ui, 'center', '700');
-        if (!lock) UI.buttons.unshift({ x: sx, y: sy, w: sw, h: sh, onClick: () => { setWeapon(w.id); setVariant(w.id, id); } });
-        sx += sw + 6;
-      }
-    }
     if (w.locked) text('Requires ' + w.req, wx + ww - 16, y + 28, 11, '#ffc56b', 'right', '800');
-    else if (sel) text('EQUIPPED', wx + ww - 16, y + 28, 11, COLORS.cyan, 'right', '800');
+    else { if (sel) text('EQUIPPED', wx + ww - 16, y + 24, 11, COLORS.cyan, 'right', '800'); text('Variants ›', wx + ww - 16, y + 45, 11, over ? '#ffe08a' : COLORS.uiDim, 'right', '700'); }
   });
   // --- record ---
   const s = D.stats, ry = 186 + weapons.length * 92;   // right under the weapons; 3 weapons still clear Descend
@@ -14171,7 +14215,8 @@ function drawHub() {
   if (LAB_ON) UI.button('lab', 668, 671, 100, 34, 'Lab', () => { G.labOpen = true; G.pactOpen = false; });   // 0.97.26: only with ?lab=1 (18b)
   text('v' + VERSION, 1236, 688, 12, COLORS.uiDim, 'right', '700');
   if (!Save.persistent) fitText('Your browser blocks storage here, so progress lasts only until this tab closes.', 672, 688, 500, 12, '#ffb3be', 'left', '600');
-  if (G.weekOpen && !G.hubConfirm) drawWeekScreen();   // 0.97.36 (07e)
+  if (G.classOpen && !G.hubConfirm) drawClassPanel(G.classOpen);   // 0.97.64 (decision 014)
+  else if (G.weekOpen && !G.hubConfirm) drawWeekScreen();   // 0.97.36 (07e)
   else if (G.pactOpen && G.goalsOpen && !G.hubConfirm) drawGoalsScreen();   // 0.97.34 (17h)
   else if (G.pactOpen && !G.hubConfirm) drawPactScreen();   // 0.97.23 (17e)
   else if (G.labOpen && LAB_ON && !G.hubConfirm) drawLabScreen();   // 0.97.26 (18b)
@@ -14187,6 +14232,62 @@ function drawHub() {
   }
 }
 
+
+// --- class panel (0.97.64, decision 014): the class's three variants side by side (base + slots 2 and 3) --------------------
+// Functional pass from existing parts (Maciej: the final look comes later from prototypes). The strip under each card shows that
+// variant's own record (runs, wins, best Pact) and the next unlock with progress; the per-variant talent tree (HD-045) will live there.
+const WEAPON_DESC = { blade: '3-hit combo · Special: lunge + spinning burst', bow: 'Hold to charge (×2, pierces) · Special: fan of 3', staff: 'Bolt bursts build Charge · Special: rune that erupts' };
+const BASE_DEF = { blade: 'Defence: armour while swinging', bow: 'Defence: distance', staff: 'Defence: distance and area' };
+const VAR_DEF = { shield: 'Defence: a raised shield', range: 'Defence: distance', traps: 'Defence: distance and traps', decoy: 'Defence: a decoy (vanish)', heavy: 'Defence: armour while winding, staggers', ally: 'Defence: a demon that fights beside you', area: 'Defence: distance and area' };
+const BASE_LONG = { blade: 'A three-hit combo with a wide arc; the third hit lunges and knocks back. RMB lunges toward the cursor and ends in a spinning burst. Swings take less damage.',
+  bow: 'Tap for quick arrows or hold to charge a double-damage shot that pierces every foe in its line. RMB fires a fan of three arrows.',
+  staff: 'Hold for bursts of bolts; every bolt that lands builds Charge. RMB sets a rune at the cursor that erupts after a moment and spends the Charge.' };
+function drawClassPanel(w) {
+  const x0 = 70, y0 = 84, W = 1140, H = 552, c = weaponClass(w), D = Save.data;
+  UI.buttons.length = 0;
+  ctx.fillStyle = 'rgba(4,2,10,0.82)'; ctx.fillRect(0, 0, 1280, 720);
+  roundRectPath(ctx, x0, y0, W, H, 16); ctx.fillStyle = 'rgba(14,12,30,0.98)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(95,243,255,0.45)'; ctx.stroke();
+  titleText(className(c).toUpperCase(), x0 + 30, y0 + 44, 30, '#e9fdff', 'left');
+  text(`${WEAPON_NAMES[w]}  ·  choose a variant; each plays by its own rules`, x0 + 30, y0 + 72, 13, COLORS.uiDim, 'left', '500');
+  drawEmberPill(x0 + W - 30, y0 + 40, D.embers, 'EMBERS');
+  const cur = chosenVariant(w), cw = 352, gap = 18, cy = y0 + 100, ch = 312;
+  for (let slot = 1; slot <= 3; slot++) {
+    const V = slot === 1 ? null : variantInSlot(w, slot), cx = x0 + 30 + (slot - 1) * (cw + gap);
+    const exists = slot === 1 || !!V, open = slot === 1 || (V && variantOpen(V.id)), on = exists && (V ? cur === V.id : !cur);
+    roundRectPath(ctx, cx, cy, cw, ch, 12);
+    ctx.fillStyle = on ? 'rgba(30,70,90,0.85)' : 'rgba(18,13,34,0.92)'; ctx.fill();
+    ctx.lineWidth = on ? 2.5 : 1.5; ctx.strokeStyle = on ? COLORS.cyan : !exists ? 'rgba(255,255,255,0.10)' : open ? 'rgba(130,110,210,0.45)' : 'rgba(190,140,255,0.4)'; ctx.stroke();
+    text(slot === 1 ? 'BASE' : `VARIANT ${slot === 2 ? 'II' : 'III'}`, cx + 18, cy + 24, 11, on ? COLORS.cyan : COLORS.uiDim, 'left', '800');
+    if (!exists) {
+      fitText('In development', cx + cw / 2, cy + ch / 2, cw - 40, 16, COLORS.uiDim, 'center', '700');
+      continue;
+    }
+    ctx.save(); if (!open) ctx.globalAlpha = 0.55;
+    drawWeaponArt(w, cx + cw - 52, cy + 52, 0.9, on);
+    titleText(V ? V.name : WEAPON_NAMES[w], cx + 18, cy + 58, 24, '#ffffff', 'left');
+    fitText(V ? VAR_DEF[V.def] || '' : BASE_DEF[w], cx + 18, cy + 84, cw - 110, 12, '#9fe7ff', 'left', '700');
+    ctx.font = `500 13px ${FONT_UI}`;
+    const lines = wrapLines(withKeys(V ? V.long : BASE_LONG[w]), cw - 36).slice(0, 7);
+    lines.forEach((l, i) => text(l, cx + 18, cy + 118 + i * 19, 13, COLORS.ui, 'left', '500'));
+    ctx.restore();
+    // state / action at the card's foot
+    const bx = cx + 18, by = cy + ch - 52, bw = cw - 36, bh = 36;
+    if (on) text('EQUIPPED', cx + cw / 2, by + bh / 2 + 1, 14, COLORS.cyan, 'center', '800');
+    else if (open) UI.button('cv' + slot, bx, by, bw, bh, 'Equip', () => { setVariant(w, V ? V.id : null); G.classOpen = null; });
+    else if (variantEligible(V.id) && !TRIAL_ON) {
+      const pr = variantGate(V.id).price, can = D.embers >= pr;
+      UI.button('cv' + slot, bx, by, bw, bh, can ? `Unlock  ·  ${pr} Embers` : `Unlock: ${pr} Embers (you have ${D.embers})`, () => { if (buyVariant(V.id)) toast(`${V.name} unlocked`); }, can);
+    } else fitText(variantLockText(V.id), cx + cw / 2, by + bh / 2 + 1, bw, 13, '#d6b8ff', 'center', '800');
+    // the variant's own record (Iga, Tomasz: filled now; the talent tree comes here later, HD-045)
+    const sy = cy + ch + 10, sh = 64, pg = variantProg(w, V ? V.id : null), rec = Pact.data && (V ? (Pact.data.bestV || {})[V.id] : Pact.data.best[w]);
+    roundRectPath(ctx, cx, sy, cw, sh, 10); ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.stroke();
+    fitText(`Runs ${pg.runs}  ·  Wins ${pg.wins}  ·  ${rec ? `Best: Pact ${rec.lv} in ${fmtTime(rec.time)}` : 'No victory yet'}`, cx + 16, sy + 22, cw - 32, 13, rec ? '#ffe08a' : COLORS.ui, 'left', '700');
+    const g = V && variantGate(V.id), best = classBest(w);
+    fitText(V && !open ? `Best ${className(c)} win: ${best >= 0 ? 'Pact ' + best : 'none'}  ·  needs Pact ${g.pact}` : V && TRIAL_ON && !(variantEligible(V.id) && (g.price === 0 || variantBought(V.id))) ? 'Open for testing only (?unlock=all)' : 'Open',
+      cx + 16, sy + 45, cw - 32, 12, V && !open ? '#c9a8ff' : COLORS.uiDim, 'left', '600');
+  }
+  UI.button('classback', x0 + W - 230, y0 + H - 58, 200, 42, 'Back', () => { G.classOpen = null; Sfx.play('ui'); }, true);
+}
 // --- boon icons, boon bar with tooltips --------------------------------------------
 // fam = true (0.97.13, boon cards and the Codex): ring and glyph in the family colour, no rarity glow; rarity is
 // shown by the card border. Without it (HUD bar, summary) the ring keeps the rarity colour and the glyph is white.
@@ -14845,8 +14946,10 @@ function summaryLayout(sm, top = 134) {
   if (sm.pactLevel) line(`Pact ${sm.pactLevel}  ·  Embers ×${pactMultText(sm.pactLevel)} (+${sm.pactEmbers})`
     + (sm.pactRecord ? `  ·  New record for the ${WEAPON_NAMES[sm.weapon]}${sm.recVariant ? ' · ' + VARIANT_BY_ID[sm.recVariant].name : ''}!` : ''), sm.pactRecord ? '#ffe08a' : '#ffb8ad');
   else if (sm.victory && Save.data.stats.wins === 1) line('The Pact is open: set it in the hub before the next descent.', '#ffe08a');
-  if (sm.variantNew || sm.variantFirst) line(sm.variantNew ? `${VARIANT_BY_ID[sm.variantNew].name} unlocked: pick it on the ${WEAPON_NAMES[sm.weapon]} card in the hub.`
-    : `First victory with ${VARIANT_BY_ID[sm.variant].name}: its crest is on the ${WEAPON_NAMES[sm.weapon]} card.`, '#ffe08a');
+  const cN = className(weaponClass(sm.weapon));   // 0.97.64 (decision 014): a variant opens free (Volley / Glyphs) or becomes buyable
+  if (sm.variantNew || sm.variantFirst) line(sm.variantNew ? (variantGate(sm.variantNew).price ? `${VARIANT_BY_ID[sm.variantNew].name} can now be unlocked for ${variantGate(sm.variantNew).price} Embers: open the ${cN} card in the hub.`
+    : `${VARIANT_BY_ID[sm.variantNew].name} unlocked: pick it on the ${cN} card in the hub.`)
+    : `First victory with ${VARIANT_BY_ID[sm.variant].name}: its crest is on the ${cN} card.`, '#ffe08a');
   y += 12;
   L.boonLabel = y; y += 22;
   const n = sm.boons.length, size = 40, gap = 10, per = Math.max(1, Math.floor((F.x1 - F.x0 - 80) / (size + gap))), rows = Math.max(1, Math.ceil(n / per));
@@ -15219,8 +15322,7 @@ function goalRows() {
   const rows = [];
   for (const w of PACT_WEAPONS) {
     rows.push({ w, v: null, name: WEAPON_NAMES[w], open: weaponUnlocked(w), why: weaponUnlocked(w) ? '' : `needs ${UPGRADES.find(u => u.id === WEAPON_UNLOCK[w]).name}` });
-    const V = CONFIG.variants.on ? variantOf(w) : null;
-    if (V) rows.push({ w, v: V.id, name: `${WEAPON_NAMES[w]} · ${V.name}`, open: variantUnlocked(w), why: variantUnlocked(w) ? '' : `win at Pact ${CONFIG.variants.unlockPact}` });
+    if (CONFIG.variants.on) for (const V of variantsOf(w)) rows.push({ w, v: V.id, name: `${WEAPON_NAMES[w]} · ${V.name}`, open: variantOpen(V.id), why: variantOpen(V.id) ? '' : variantLockText(V.id).toLowerCase() });   // 0.97.64: every variant of the class
   }
   return rows;
 }
@@ -15244,7 +15346,7 @@ function drawGoalsScreen() {
   roundRectPath(ctx, x0, y0, W, H, 16); ctx.fillStyle = 'rgba(20,10,22,0.98)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,110,110,0.55)'; ctx.stroke();
   titleText('GOALS', x0 + 30, y0 + 44, 30, '#ffe0d8', 'left');
   text('Win with each weapon and variant at a higher Pact. A lit cell = a victory at that level or above.', x0 + 30, y0 + 72, 13, COLORS.uiDim, 'left', '500');
-  const rows = goalRows(), nameW = 230, cx0 = x0 + 30 + nameW, cw = Math.floor((W - 60 - nameW) / S.length), rh = 44, ry0 = y0 + 132;
+  const rows = goalRows(), nameW = 230, cx0 = x0 + 30 + nameW, cw = Math.floor((W - 60 - nameW) / S.length), ry0 = y0 + 132, rh = Math.min(44, Math.floor((H - 70 - 132) / Math.max(1, rows.length)));   // 0.97.64: up to 9 rows (3 classes x 3) above the buttons
   S.forEach((s, j) => text(`Pact ${s}`, cx0 + j * cw + cw / 2, ry0 - 18, 12, '#ff9a8a', 'center', '800'));
   const ng = nextGoal();
   rows.forEach((r, i) => {
@@ -16459,15 +16561,17 @@ function drawLabScreen() {
   fitText(line, bx + bw / 2, y + 158, S.src === 'run' && runs.length > 1 ? bw - 76 : bw, 12, COLORS.ui, 'center', '600');
   text('HP', rx, y + 201, 12, COLORS.uiDim, 'left', '700');
   CONFIG.lab.hp.forEach((h, i) => labChip(bx + i * (bw + 8) / 3, y + 184, (bw + 8) / 3 - 8, 32, `${Math.round(h * 100)}% on arrival`, S.hp === i, () => { S.hp = i; }));
-  const LV = variantOf(weapon);   // 0.97.35: try a weapon variant in a Lab stage, locked or not (night decision 002)
+  const LVS = variantsOf(weapon);   // 0.97.35: try a weapon variant in a Lab stage, locked or not (night decision 002); 0.97.64: every variant of the class
   if (S.src === 'run' && runs.length) {   // 0.97.57 (#111): a build from a run starts with that run's variant (the toggle can still change it)
     const r = runs[S.run];
-    if (S.varFor !== r.date) { S.varFor = r.date; S.variant = LV && r.variant === LV.id ? 1 : 0; }
+    if (S.varFor !== r.date) { S.varFor = r.date; S.variant = Math.max(0, LVS.findIndex(v => v.id === r.variant) + 1); }
   } else S.varFor = '';
-  if (LV) {
+  if (!(S.variant <= LVS.length)) S.variant = 0;
+  if (LVS.length) {
     text('Variant', rx, y + 238, 12, COLORS.uiDim, 'left', '700');
-    labChip(bx, y + 224, bw / 2 - 4, 28, 'Base', !S.variant, () => { S.variant = 0; });
-    labChip(bx + bw / 2 + 4, y + 224, bw / 2 - 4, 28, LV.name, !!S.variant, () => { S.variant = 1; });
+    const n = LVS.length + 1, cw = (bw + 8) / n - 8;
+    labChip(bx, y + 224, cw, 28, 'Base', !S.variant, () => { S.variant = 0; });
+    LVS.forEach((V, i) => labChip(bx + (i + 1) * (cw + 8), y + 224, cw, 28, V.name, S.variant === i + 1, () => { S.variant = i + 1; }));
   }
   const lv = pactLevel();
   fitText(`Weapon: ${WEAPON_NAMES[weapon] || weapon} (pick it in the hub)  ·  Upgrades: ${S.src === 'run' ? 'as in that run' : 'yours now'}`, rx, y + 266, U.x + U.w - 30 - rx, 12, COLORS.ui, 'left', '600');
@@ -16476,7 +16580,7 @@ function drawLabScreen() {
   UI.button('labStart', bx, y + 298, bw, 40, can ? 'Start' : 'No run to rebuild', () => {
     if (!can) return;
     const r = S.src === 'run' ? runs[S.run] : null;
-    labStart({ mode: 'play', stage: st, weapon, hp: CONFIG.lab.hp[S.hp], run: r, upgrades: r && r.upgrades && typeof r.upgrades === 'object' ? Object.assign({}, r.upgrades) : undefined, tint: S.tint ? TINT_MODES[S.tint] : undefined, variant: S.variant && variantOf(weapon) ? variantOf(weapon).id : undefined });
+    labStart({ mode: 'play', stage: st, weapon, hp: CONFIG.lab.hp[S.hp], run: r, upgrades: r && r.upgrades && typeof r.upgrades === 'object' ? Object.assign({}, r.upgrades) : undefined, tint: S.tint ? TINT_MODES[S.tint] : undefined, variant: S.variant && LVS[S.variant - 1] ? LVS[S.variant - 1].id : undefined });
   }, can);
   text('Tint', rx, y + 363, 12, COLORS.uiDim, 'left', '700');   // 0.97.28: frost / burn tint mode for Lab stages (to judge the look of each)
   TINT_MODES.forEach((m, i) => labChip(bx + i * (bw + 8) / 4, y + 346, (bw + 8) / 4 - 8, 30, TINT_LABEL[m], S.tint === i, () => { S.tint = i; }));

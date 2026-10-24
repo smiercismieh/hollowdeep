@@ -106,7 +106,8 @@ function drawHub() {
   ctx.save(); ctx.shadowColor = 'rgba(95,243,255,0.5)'; ctx.shadowBlur = 18;
   titleText("THE CRYPT'S MOUTH", 60, 108, 32, '#e9fdff', 'left');   // the hub stays on the floor (64-656); only the Ember bank sits on the top wall
   ctx.restore();
-  titleText('Spend Embers. Choose a weapon. Descend again.', 60, 140, 15, COLORS.uiDim, 'left', 'italic 500');
+  if (TRIAL_ON) fitText('TEST MODE (?unlock=all): every variant can be picked; nothing is bought; runs are tagged in the log.', 60, 140, 760, 14, '#ffb35c', 'left', '800');   // 0.97.64 (decision 014, point 7)
+  else titleText('Spend Embers. Choose a class. Descend again.', 60, 140, 15, COLORS.uiDim, 'left', 'italic 500');
   // ember bank: on the top wall (0.88+, Maciej), so the weapon column has room for a third weapon
   drawEmberPill(1236, 32, D.embers, 'EMBERS');
   // --- upgrades grid ---
@@ -152,42 +153,27 @@ function drawHub() {
       ctx.restore();
     }
   });
-  // --- weapon select ---
+  // --- class select (0.97.64, decision 014): one card per class; a click opens its variant panel (drawClassPanel) ---
   const wx = 860, ww = 360;
-  text('WEAPON', wx, 172, 12, COLORS.cyan, 'left', '800');
-  const weapons = [
-    { id: 'blade', name: 'Blade', desc: '3-hit combo · Special: lunge + spinning burst' },
-    { id: 'bow', name: 'Bow', desc: 'Hold to charge (×2, pierces) · Special: fan of 3' },
-    { id: 'staff', name: 'Staff', desc: 'Bolt bursts build Charge · Special: rune that erupts' },
-  ].map(w => ({ ...w, locked: !weaponUnlocked(w.id), req: WEAPON_UNLOCK[w.id] && UPGRADES.find(u => u.id === WEAPON_UNLOCK[w.id]).name }));
+  text('CLASS', wx, 172, 12, COLORS.cyan, 'left', '800');
+  const weapons = CLASS_IDS().map(c => classWeapon(c)).map(id => ({ id, cls: weaponClass(id), name: className(weaponClass(id)), desc: WEAPON_DESC[id] }))
+    .map(w => ({ ...w, locked: !weaponUnlocked(w.id), req: WEAPON_UNLOCK[w.id] && UPGRADES.find(u => u.id === WEAPON_UNLOCK[w.id]).name }));
   weapons.forEach((w, i) => {
     const y = 186 + i * 92, h = 82, sel = D.weapon === w.id;
     const over = Input.mouseX >= wx && Input.mouseX <= wx + ww && Input.mouseY >= y && Input.mouseY <= y + h;
-    UI.buttons.push({ x: wx, y, w: ww, h, onClick: () => setWeapon(w.id) });
+    UI.buttons.push({ x: wx, y, w: ww, h, onClick: () => { if (w.locked) { Sfx.play('block'); return; } setWeapon(w.id); G.classOpen = w.id; G.pactOpen = false; } });
     roundRectPath(ctx, wx, y, ww, h, 12);
     ctx.fillStyle = sel ? 'rgba(30,70,90,0.85)' : over && !w.locked ? 'rgba(30,24,54,0.95)' : 'rgba(18,13,34,0.92)'; ctx.fill();
     ctx.lineWidth = sel ? 2.5 : 1.5; ctx.strokeStyle = sel ? COLORS.cyan : 'rgba(130,110,210,0.35)'; ctx.stroke();
     ctx.save(); ctx.globalAlpha = w.locked ? 0.45 : 1;
     drawWeaponArt(w.id, wx + 44, y + h / 2, 1, sel && !w.locked);   // 0.96: proper illustrations
-    const V = CONFIG.variants.on && !w.locked ? variantOf(w.id) : null, vOn = V && chosenVariant(w.id) === V.id;   // 0.97.31: weapon variants (10b)
-    text(w.name, wx + 84, y + (V ? 24 : 29), 20, '#ffffff', 'left', '700', FONT_TITLE);
-    fitText(vOn ? withKeys(V.line) : w.desc, wx + 84, y + (V ? 45 : 54), ww - 100, 12, vOn ? '#ffe08a' : COLORS.uiDim, 'left', '500');
+    const vid = w.locked ? null : chosenVariant(w.id), V = vid && VARIANT_BY_ID[vid];   // the card shows the equipped variant (Ola, Agnieszka)
+    text(w.name, wx + 84, y + 24, 20, '#ffffff', 'left', '700', FONT_TITLE);
+    fitText(`${WEAPON_NAMES[w.id]} · ${V ? V.name : 'Base'}`, wx + 84, y + 45, ww - 190, 13, V ? '#ffe08a' : COLORS.ui, 'left', '700');
+    fitText(V ? withKeys(V.line) : w.desc, wx + 84, y + 64, ww - 100, 12, COLORS.uiDim, 'left', '500');
     ctx.restore();
-    if (V) {   // Base / variant switch on the card's bottom row
-      const open = variantUnlocked(w.id), won = Pact.data && Pact.data.bestV && Pact.data.bestV[V.id];
-      const segs = [[null, 'Base', 64], [V.id, open ? V.name + (won ? '  ✦' : '') : `${V.name} · win at Pact ${CONFIG.variants.unlockPact}`, open ? 104 : 176]];
-      let sx = wx + 84;
-      for (const [id, label, sw] of segs) {
-        const on = (id === null && !vOn) || (id && vOn), lock = id && !open, sy = y + 56, sh = 20;
-        roundRectPath(ctx, sx, sy, sw, sh, 6); ctx.fillStyle = on ? 'rgba(255,224,138,0.18)' : 'rgba(255,255,255,0.04)'; ctx.fill();
-        ctx.lineWidth = 1.2; ctx.strokeStyle = on ? 'rgba(255,224,138,0.85)' : lock ? 'rgba(190,140,255,0.4)' : 'rgba(255,255,255,0.18)'; ctx.stroke();
-        fitText(label, sx + sw / 2, sy + sh / 2 + 1, sw - 8, 11, on ? '#ffe08a' : lock ? '#c9a8ff' : COLORS.ui, 'center', '700');
-        if (!lock) UI.buttons.unshift({ x: sx, y: sy, w: sw, h: sh, onClick: () => { setWeapon(w.id); setVariant(w.id, id); } });
-        sx += sw + 6;
-      }
-    }
     if (w.locked) text('Requires ' + w.req, wx + ww - 16, y + 28, 11, '#ffc56b', 'right', '800');
-    else if (sel) text('EQUIPPED', wx + ww - 16, y + 28, 11, COLORS.cyan, 'right', '800');
+    else { if (sel) text('EQUIPPED', wx + ww - 16, y + 24, 11, COLORS.cyan, 'right', '800'); text('Variants ›', wx + ww - 16, y + 45, 11, over ? '#ffe08a' : COLORS.uiDim, 'right', '700'); }
   });
   // --- record ---
   const s = D.stats, ry = 186 + weapons.length * 92;   // right under the weapons; 3 weapons still clear Descend
@@ -217,7 +203,8 @@ function drawHub() {
   if (LAB_ON) UI.button('lab', 668, 671, 100, 34, 'Lab', () => { G.labOpen = true; G.pactOpen = false; });   // 0.97.26: only with ?lab=1 (18b)
   text('v' + VERSION, 1236, 688, 12, COLORS.uiDim, 'right', '700');
   if (!Save.persistent) fitText('Your browser blocks storage here, so progress lasts only until this tab closes.', 672, 688, 500, 12, '#ffb3be', 'left', '600');
-  if (G.weekOpen && !G.hubConfirm) drawWeekScreen();   // 0.97.36 (07e)
+  if (G.classOpen && !G.hubConfirm) drawClassPanel(G.classOpen);   // 0.97.64 (decision 014)
+  else if (G.weekOpen && !G.hubConfirm) drawWeekScreen();   // 0.97.36 (07e)
   else if (G.pactOpen && G.goalsOpen && !G.hubConfirm) drawGoalsScreen();   // 0.97.34 (17h)
   else if (G.pactOpen && !G.hubConfirm) drawPactScreen();   // 0.97.23 (17e)
   else if (G.labOpen && LAB_ON && !G.hubConfirm) drawLabScreen();   // 0.97.26 (18b)
@@ -233,3 +220,59 @@ function drawHub() {
   }
 }
 
+
+// --- class panel (0.97.64, decision 014): the class's three variants side by side (base + slots 2 and 3) --------------------
+// Functional pass from existing parts (Maciej: the final look comes later from prototypes). The strip under each card shows that
+// variant's own record (runs, wins, best Pact) and the next unlock with progress; the per-variant talent tree (HD-045) will live there.
+const WEAPON_DESC = { blade: '3-hit combo · Special: lunge + spinning burst', bow: 'Hold to charge (×2, pierces) · Special: fan of 3', staff: 'Bolt bursts build Charge · Special: rune that erupts' };
+const BASE_DEF = { blade: 'Defence: armour while swinging', bow: 'Defence: distance', staff: 'Defence: distance and area' };
+const VAR_DEF = { shield: 'Defence: a raised shield', range: 'Defence: distance', traps: 'Defence: distance and traps', decoy: 'Defence: a decoy (vanish)', heavy: 'Defence: armour while winding, staggers', ally: 'Defence: a demon that fights beside you', area: 'Defence: distance and area' };
+const BASE_LONG = { blade: 'A three-hit combo with a wide arc; the third hit lunges and knocks back. RMB lunges toward the cursor and ends in a spinning burst. Swings take less damage.',
+  bow: 'Tap for quick arrows or hold to charge a double-damage shot that pierces every foe in its line. RMB fires a fan of three arrows.',
+  staff: 'Hold for bursts of bolts; every bolt that lands builds Charge. RMB sets a rune at the cursor that erupts after a moment and spends the Charge.' };
+function drawClassPanel(w) {
+  const x0 = 70, y0 = 84, W = 1140, H = 552, c = weaponClass(w), D = Save.data;
+  UI.buttons.length = 0;
+  ctx.fillStyle = 'rgba(4,2,10,0.82)'; ctx.fillRect(0, 0, 1280, 720);
+  roundRectPath(ctx, x0, y0, W, H, 16); ctx.fillStyle = 'rgba(14,12,30,0.98)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(95,243,255,0.45)'; ctx.stroke();
+  titleText(className(c).toUpperCase(), x0 + 30, y0 + 44, 30, '#e9fdff', 'left');
+  text(`${WEAPON_NAMES[w]}  ·  choose a variant; each plays by its own rules`, x0 + 30, y0 + 72, 13, COLORS.uiDim, 'left', '500');
+  drawEmberPill(x0 + W - 30, y0 + 40, D.embers, 'EMBERS');
+  const cur = chosenVariant(w), cw = 352, gap = 18, cy = y0 + 100, ch = 312;
+  for (let slot = 1; slot <= 3; slot++) {
+    const V = slot === 1 ? null : variantInSlot(w, slot), cx = x0 + 30 + (slot - 1) * (cw + gap);
+    const exists = slot === 1 || !!V, open = slot === 1 || (V && variantOpen(V.id)), on = exists && (V ? cur === V.id : !cur);
+    roundRectPath(ctx, cx, cy, cw, ch, 12);
+    ctx.fillStyle = on ? 'rgba(30,70,90,0.85)' : 'rgba(18,13,34,0.92)'; ctx.fill();
+    ctx.lineWidth = on ? 2.5 : 1.5; ctx.strokeStyle = on ? COLORS.cyan : !exists ? 'rgba(255,255,255,0.10)' : open ? 'rgba(130,110,210,0.45)' : 'rgba(190,140,255,0.4)'; ctx.stroke();
+    text(slot === 1 ? 'BASE' : `VARIANT ${slot === 2 ? 'II' : 'III'}`, cx + 18, cy + 24, 11, on ? COLORS.cyan : COLORS.uiDim, 'left', '800');
+    if (!exists) {
+      fitText('In development', cx + cw / 2, cy + ch / 2, cw - 40, 16, COLORS.uiDim, 'center', '700');
+      continue;
+    }
+    ctx.save(); if (!open) ctx.globalAlpha = 0.55;
+    drawWeaponArt(w, cx + cw - 52, cy + 52, 0.9, on);
+    titleText(V ? V.name : WEAPON_NAMES[w], cx + 18, cy + 58, 24, '#ffffff', 'left');
+    fitText(V ? VAR_DEF[V.def] || '' : BASE_DEF[w], cx + 18, cy + 84, cw - 110, 12, '#9fe7ff', 'left', '700');
+    ctx.font = `500 13px ${FONT_UI}`;
+    const lines = wrapLines(withKeys(V ? V.long : BASE_LONG[w]), cw - 36).slice(0, 7);
+    lines.forEach((l, i) => text(l, cx + 18, cy + 118 + i * 19, 13, COLORS.ui, 'left', '500'));
+    ctx.restore();
+    // state / action at the card's foot
+    const bx = cx + 18, by = cy + ch - 52, bw = cw - 36, bh = 36;
+    if (on) text('EQUIPPED', cx + cw / 2, by + bh / 2 + 1, 14, COLORS.cyan, 'center', '800');
+    else if (open) UI.button('cv' + slot, bx, by, bw, bh, 'Equip', () => { setVariant(w, V ? V.id : null); G.classOpen = null; });
+    else if (variantEligible(V.id) && !TRIAL_ON) {
+      const pr = variantGate(V.id).price, can = D.embers >= pr;
+      UI.button('cv' + slot, bx, by, bw, bh, can ? `Unlock  ·  ${pr} Embers` : `Unlock: ${pr} Embers (you have ${D.embers})`, () => { if (buyVariant(V.id)) toast(`${V.name} unlocked`); }, can);
+    } else fitText(variantLockText(V.id), cx + cw / 2, by + bh / 2 + 1, bw, 13, '#d6b8ff', 'center', '800');
+    // the variant's own record (Iga, Tomasz: filled now; the talent tree comes here later, HD-045)
+    const sy = cy + ch + 10, sh = 64, pg = variantProg(w, V ? V.id : null), rec = Pact.data && (V ? (Pact.data.bestV || {})[V.id] : Pact.data.best[w]);
+    roundRectPath(ctx, cx, sy, cw, sh, 10); ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.stroke();
+    fitText(`Runs ${pg.runs}  ·  Wins ${pg.wins}  ·  ${rec ? `Best: Pact ${rec.lv} in ${fmtTime(rec.time)}` : 'No victory yet'}`, cx + 16, sy + 22, cw - 32, 13, rec ? '#ffe08a' : COLORS.ui, 'left', '700');
+    const g = V && variantGate(V.id), best = classBest(w);
+    fitText(V && !open ? `Best ${className(c)} win: ${best >= 0 ? 'Pact ' + best : 'none'}  ·  needs Pact ${g.pact}` : V && TRIAL_ON && !(variantEligible(V.id) && (g.price === 0 || variantBought(V.id))) ? 'Open for testing only (?unlock=all)' : 'Open',
+      cx + 16, sy + 45, cw - 32, 12, V && !open ? '#c9a8ff' : COLORS.uiDim, 'left', '600');
+  }
+  UI.button('classback', x0 + W - 230, y0 + H - 58, 200, 42, 'Back', () => { G.classOpen = null; Sfx.play('ui'); }, true);
+}

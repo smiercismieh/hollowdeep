@@ -159,11 +159,20 @@ const CONFIG = {
   goals: { steps: [0, 4, 8, 12, 16, 20, 25, 30] },
   feats: { on: true, minPact: 8, clean: { blade: 45, bow: 10, staff: 15 }, swift: 900, nearFrac: 0.5 },   // 0.97.50 (decision 009): per-weapon feats, no power. Clean kill = a boss beaten at Pact >= minPact taking <= clean[weapon] damage in the fight (guessed, scaled by the logs' per-room damage); swift = a win at Pact >= minPact under 900 s (guessed); a miss within nearFrac of the cap is logged   // 0.97.34 (decision 004): Pact thresholds of the goals grid (Tomasz; matches the hub gates 2 / 4 / 8)
 
+  // 0.97.64 (decision 014, Maciej): three classes with stable ids, each bound to today's weapon (G.weapon stays blade / bow / staff in the code and the logs).
+  // Display names are working names until Maciej picks a set (council: A = Duelist / Ranger / Occultist first by points; B and Iga's set in decision 014).
+  classes: { order: ['melee', 'ranged', 'magic'], weapon: { melee: 'blade', ranged: 'bow', magic: 'staff' }, names: { melee: 'Duelist', ranged: 'Ranger', magic: 'Occultist' } },
+
   // 0.97.31 (night decision 002, build F): one weapon variant each, rules not numbers (10b_variants.js). Base weapons untouched.
   variants: {
     on: true,
     hidden: ['bastion'],   // 0.97.54 (decision 011, Maciej): withdrawn from the hub, the Lab and the goals until the melee rework; the code and CONFIG stay
-    unlockPact: 2,   // a victory with that weapon at Pact >= this unlocks its variant (council median: 0 / 2 / 4)
+    // 0.97.64 (decision 014): every class has a base and two variant slots. A slot opens after a win with the class (any of its variants) at Pact >= pact,
+    // then costs `price` Embers once (council medians; guessed, linked to HD-007). Variants in `free` keep the old rule (the win alone opens them): Volley and Glyphs stay as they were.
+    unlock: { 2: { pact: 2, price: 600 }, 3: { pact: 3, price: 1000 } },
+    free: ['volley', 'glyphs', 'bastion'],   // Bastion (hidden) keeps the old rule too
+    names: { bastion: 'Bastion', volley: 'Volley', glyphs: 'Glyphs' },
+  // display names (working; Maciej picks), ids stay
     bastion: { arcDeg: 150, chip: 0.25, perfect: 0.2, reraise: 0.4, moveMult: 0.5, kbMult: 0.4, okInvuln: 0.25, strikeT: 1.5, burst: true, stagger: 0.6, reflect: 12, reflectSpeed: 900 },   // 0.97.53 (decision 010, Maciej): Blade · Bastion replaces Riposte. Hold RMB: a shield in front (arcDeg around the aim): blows deal chip x0.25, shots stop; a hit within `perfect` s of raising = a perfect guard (spin burst, stagger, reflect, the next swing crits); re-raise after `reraise` s (all guessed)
     volley: { damage: 14, interval: 0.3, maxPlanted: 6, life: 6, recallDamage: 12, recallSpeed: 1300, lift: 0.15, cooldown: 4, hitR: 12, knockback: 150 },   // 14 / 0.3 s = 47 DPS (base 45, calculated)
     glyphs: { max: 3, arm: 0.6, life: 10, cooldown: 2.5, trigger: 0.75 },   // trigger = share of the blast radius; guessed

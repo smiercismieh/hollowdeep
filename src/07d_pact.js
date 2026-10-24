@@ -89,9 +89,11 @@ const PACT_MAX = PACT.reduce((s, m) => s + m.max * m.cost, 0);
 // variant's (bestV), higher Pact level first, then the faster time; a variant record carries `variant` (its id) for the label.
 function weaponBest(w) {
   if (!Pact.data) return null;
-  const b = Pact.data.best[w] || null, V = variantOf(w), bv = V && (Pact.data.bestV || {})[V.id];
-  if (!bv) return b;
-  if (!b || bv.lv > b.lv || (bv.lv === b.lv && bv.time < b.time)) return Object.assign({ variant: V.id }, bv);
+  let b = Pact.data.best[w] || null;   // 0.97.64: over every variant of the weapon
+  for (const V of variantsOf(w)) {
+    const bv = (Pact.data.bestV || {})[V.id];
+    if (bv && (!b || bv.lv > b.lv || (bv.lv === b.lv && bv.time < b.time))) b = Object.assign({ variant: V.id }, bv);
+  }
   return b;
 }
 function pactUnlocked() { return !!(Save.data && Save.data.stats.wins > 0) || !!(Pact.data && Object.keys(Pact.data.best).length); }
@@ -200,10 +202,10 @@ function pactRecordRun(victory) {
   if (featsOn()) { featRunEnd(victory); Pact.write(); }   // 0.97.50 (decision 009)
   if (!victory || G.bot || G.god || WIKI_MODE || !Pact.data) return;
   if (G.pactLevel > 0) Pact.data.wins++;
-  const vBefore = variantUnlocked(G.weapon);
+  const vBefore = variantsOf(G.weapon).filter(v => variantEligible(v.id)).map(v => v.id);   // 0.97.64 (decision 014): every variant whose Pact gate this win passes
   const rec = { lv: G.pactLevel, time: +G.runTime.toFixed(1), ranks: Object.assign({}, G.pact), v: VERSION, date: new Date().toISOString() };
   if (G.variant) { G.variantFirst = !Pact.data.bestV[G.variant]; G.pactRecord = Pact.offer(G.variant, rec, 'bestV'); }   // 0.97.31: a variant keeps its own record (first win: the crest on the weapon card)
   else G.pactRecord = Pact.offer(G.weapon, rec);
-  G.variantNew = !vBefore && variantUnlocked(G.weapon) ? variantOf(G.weapon).id : null;   // 0.97.31: this win opened the weapon's variant
+  G.variantNew = (variantsOf(G.weapon).find(v => !vBefore.includes(v.id) && variantEligible(v.id)) || {}).id || null;   // 0.97.31: this win opened (or made buyable) a variant
   Pact.write();
 }

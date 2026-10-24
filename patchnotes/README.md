@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.64](v0.97.64.md) | Classes (Duelist / Ranger / Occultist, working names) and the class panel with three variant slots; variant unlocks with a Pact win + Embers; ?unlock=all test switch |
 | [0.97.63](v0.97.63.md) | Readable boon cards: headline + value rows, keyword colours and rules, round values, obsidian icons |
 | [0.97.62](v0.97.62.md) | Small hit-stops off: no more freezes on hits in crowds |
 | [0.97.61](v0.97.61.md) | A symbol per boon, the bottom bar without boxes, a shade behind the top corners, hints above the bar (first wave waits) |

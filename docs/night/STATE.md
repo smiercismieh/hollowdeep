@@ -52,11 +52,12 @@ Send dist/hollowdeep.html and dist/hollowdeep-wiki.html (at the checkpoint and a
 - Step 0: branch, STATE.md, heartbeats, tasks, npm install, baseline regression ALL PASSED (87 checks, ~6 min).
 - Brief 014 written (`docs/decisions/briefs/014-classes-and-variants.md`); council round 1 launched 22:50Z.
 
+- Council done (2 rounds, scratchpad answers summarised in decision 014). Decision 014 written.
+- Build 0.97.64: classes + class panel + unlocks (Pact + Embers) + `?unlock=all`, ALL PASSED (88 checks).
+
 ## Next
 
-3. Council round 1 summary -> round 2 -> decision 014 (`docs/decisions/014-classes-and-variants.md`).
-4. Build 0.97.64: class layer + hub + unlocks + test switch.
-5. Build 0.97.65: a) rogue.  6. Build 0.97.66: b) second melee variant.  7. Checkpoint note 07:30Z.
+5. Build 0.97.65: a) rogue "Shade" (draft code: scratchpad rogue_10b.js + rogue_part1.patch + rogue_cfg.txt; spec in decision 014).  6. Build 0.97.66: b) Maul (council 7/7 B2; spec in decision 014).  7. Checkpoint note 07:30Z.
 8. c) summoner, d) arrow rain, class stats (last), report.
 
 ## Heartbeats

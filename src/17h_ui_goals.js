@@ -9,8 +9,7 @@ function goalRows() {
   const rows = [];
   for (const w of PACT_WEAPONS) {
     rows.push({ w, v: null, name: WEAPON_NAMES[w], open: weaponUnlocked(w), why: weaponUnlocked(w) ? '' : `needs ${UPGRADES.find(u => u.id === WEAPON_UNLOCK[w]).name}` });
-    const V = CONFIG.variants.on ? variantOf(w) : null;
-    if (V) rows.push({ w, v: V.id, name: `${WEAPON_NAMES[w]} · ${V.name}`, open: variantUnlocked(w), why: variantUnlocked(w) ? '' : `win at Pact ${CONFIG.variants.unlockPact}` });
+    if (CONFIG.variants.on) for (const V of variantsOf(w)) rows.push({ w, v: V.id, name: `${WEAPON_NAMES[w]} · ${V.name}`, open: variantOpen(V.id), why: variantOpen(V.id) ? '' : variantLockText(V.id).toLowerCase() });   // 0.97.64: every variant of the class
   }
   return rows;
 }
@@ -34,7 +33,7 @@ function drawGoalsScreen() {
   roundRectPath(ctx, x0, y0, W, H, 16); ctx.fillStyle = 'rgba(20,10,22,0.98)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,110,110,0.55)'; ctx.stroke();
   titleText('GOALS', x0 + 30, y0 + 44, 30, '#ffe0d8', 'left');
   text('Win with each weapon and variant at a higher Pact. A lit cell = a victory at that level or above.', x0 + 30, y0 + 72, 13, COLORS.uiDim, 'left', '500');
-  const rows = goalRows(), nameW = 230, cx0 = x0 + 30 + nameW, cw = Math.floor((W - 60 - nameW) / S.length), rh = 44, ry0 = y0 + 132;
+  const rows = goalRows(), nameW = 230, cx0 = x0 + 30 + nameW, cw = Math.floor((W - 60 - nameW) / S.length), ry0 = y0 + 132, rh = Math.min(44, Math.floor((H - 70 - 132) / Math.max(1, rows.length)));   // 0.97.64: up to 9 rows (3 classes x 3) above the buttons
   S.forEach((s, j) => text(`Pact ${s}`, cx0 + j * cw + cw / 2, ry0 - 18, 12, '#ff9a8a', 'center', '800'));
   const ng = nextGoal();
   rows.forEach((r, i) => {
