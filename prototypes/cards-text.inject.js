@@ -3,7 +3,7 @@
 // Variants: 0 = today; 1 = shorter text (numbers bold, rules out of the text); 2 = a one-line headline + value rows;
 // 3 = as 2, with keywords in their status colour. Icon: obsidian + family ring (B, Maciej 2026-10-24). Toolbar: variant, flavour, card set; H hides it.
 (() => {
-  const PV = window.PV = { v: '2', flavor: false, set: 0 };
+  const PV = window.PV = { v: '3', flavor: false, set: 0 };
   window.flavorOn = () => PV.v === '0' || PV.flavor;
   // keyword colours (variant 3): one colour per status, the same everywhere
   const KW = { burn: '255,154,77', slow: '143,216,255', chain: '255,225,77', crit: '255,211,107', heal: '125,255,176', untouchable: '95,243,255', nova: '143,216,255' };
@@ -30,7 +30,7 @@
     const out = []; const re = /\*\*(.+?)\*\*|\[(.+?)\|(\w+)\]|([^*[]+)/g; let m;
     while ((m = re.exec(str))) {
       if (m[1]) out.push({ t: m[1], b: true, c: '#ffffff' });
-      else if (m[2]) out.push({ t: m[2], b: true, c: PV.v === '3' ? `rgb(${KW[m[3]]})` : '#ffffff' });
+      else if (m[2]) out.push({ t: m[2], b: true, c: PV.v === '3' ? `rgb(${KW[m[3]]})` : '#ffffff', kw: m[3] });
       else out.push({ t: m[4], b: false, c: base });
     }
     const words = []; for (const s of out) s.t.split(/( +)/).forEach(w => { if (w) words.push({ ...s, t: w }); });
@@ -49,8 +49,38 @@
   }
   function drawSegs(lines, cx, y, lh, align = 'center') {
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    lines.forEach((l, j) => { const tw = l.reduce((a, w) => a + w.w, 0); let x = align === 'center' ? cx - tw / 2 : align === 'right' ? cx - tw : cx; for (const w of l) { ctx.font = w.font; ctx.fillStyle = w.c; ctx.fillText(w.t, x, y + j * lh); x += w.w; } });
+    lines.forEach((l, j) => { const tw = l.reduce((a, w) => a + w.w, 0); let x = align === 'center' ? cx - tw / 2 : align === 'right' ? cx - tw : cx;
+      for (const w of l) {
+        ctx.font = w.font; ctx.fillStyle = w.c; ctx.fillText(w.t, x, y + j * lh);
+        if (w.kw && PV.v === '3' && GLOSS[w.kw] && !/^ +$/.test(w.t)) {   // a keyword: dotted underline, hover shows its rule
+          const yy = y + j * lh + 9; ctx.save(); ctx.strokeStyle = w.c; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.2; ctx.setLineDash([2, 2]);
+          ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w.w, yy); ctx.stroke(); ctx.restore();
+          KWB.push({ x, y: y + j * lh - 11, w: w.w, h: 22, kw: w.kw });
+        }
+        x += w.w;
+      } });
   }
+  // --- the keyword glossary (decision 013): the rules that used to sit in brackets on the cards ----------------------------------
+  const GLOSS = {
+    burn: ['Burn', 'Damage every 0.5 s while it lasts. Each fire source Burns on its own: the strongest deals full damage, every next one 50%, at most 4 count.'],
+    slow: ['Slow', 'Slowed foes move and attack slower. At most 60%.'],
+    chain: ['Chain lightning', 'Jumps from the foe to 2 more within 4 m, each for 50% of the damage.'],
+    crit: ['Crit', 'A crit deals ×2 damage. Crit damage bonuses add up: +0.5 and +0.6 make ×3.1.'],
+    heal: ['Heal', 'Restores HP, up to your max HP.'],
+    untouchable: ['Untouchable', 'Nothing can damage you while it lasts. A dash makes you untouchable for its length.'],
+    nova: ['Frost nova', 'A burst of frost around you that slows every foe it reaches.'],
+  };
+  const KWB = [];
+  const oldPick = drawBoonPick;
+  drawBoonPick = function () {
+    KWB.length = 0; oldPick();
+    const h = KWB.find(k => Input.mouseX >= k.x && Input.mouseX <= k.x + k.w && Input.mouseY >= k.y && Input.mouseY <= k.y + k.h);
+    if (!h) return;
+    const [title, body] = GLOSS[h.kw], w = 300; ctx.font = `500 13px ${FONT_UI}`; const lines = wrapLines(body, w - 24), th = 40 + lines.length * 17;
+    const bx = clamp(h.x + h.w / 2 - w / 2, 44, 1236 - w), by = h.y - th - 8 < 70 ? h.y + h.h + 8 : h.y - th - 8;
+    roundRectPath(ctx, bx, by, w, th, 10); ctx.fillStyle = 'rgba(12,9,24,0.98)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(${KW[h.kw]},0.7)`; ctx.stroke(); text(title, bx + 12, by + 18, 15, `rgb(${KW[h.kw]})`, 'left', '700');
+    lines.forEach((l, i) => text(l, bx + 12, by + 38 + i * 17, 13, COLORS.ui, 'left', '500'));
+  };
   // --- the body of a card in variants 1-3 -------------------------------------------------------------------------------
   window.cardBody = (c, b, A, up, x, y, W, H, R, R0) => {
     const T = TX[A ? A.id : b.id]; if (!T) return false;

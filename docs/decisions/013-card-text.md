@@ -19,8 +19,8 @@ The cards show the same problems without a stream:
 1. **Format: variant 3 of the prototype.** A one-line headline that says what the boon does, then 1–3 value rows (label left, value right).
    An upgrade shows its changed value as `old → new` with the new value in the rarity colour. Keywords take their status colour
    (Burn orange, slow / frost blue, chain lightning yellow, heal green, untouchable cyan, crit gold) everywhere they appear.
-2. **Flavour lines go** from the cards (boons and augments, e.g. Blazing Wake's "Every step a smouldering grave."). Whether the Codex keeps them is still open.
-3. **Rules move to keyword tooltips.** A keyword on a card is underlined to show it can be hovered; hovering it shows the rule
+2. **Flavour lines go** from the cards (boons and augments, e.g. Blazing Wake's "Every step a smouldering grave."); the Codex keeps them as lore.
+3. **Rules move to keyword tooltips.** A keyword on a card has a dotted underline in its colour to show it can be hovered; hovering it shows the rule
    (Burn stacking, crit damage, chain lightning, slow cap, untouchable ...). The Codex lists the same glossary.
 4. **Round values per rarity.** Each boon gets a small table of values per rarity (for example 9 / 14 / 20) instead of a multiplier, so no card shows
    a fraction. This changes balance by a few percent per boon: the table is proposed to Maciej before the build, and the build moves `PACT0_BASE`.
@@ -40,3 +40,23 @@ The cards show the same problems without a stream:
 
 31 boons, 7 combos and 49 augments get a headline, rows and per-rarity values; the card face, tooltips, Codex and the "card texts" regression check change.
 About 2–3 sessions (board HD-024, L).
+
+## Proposed value table (for Maciej's approval before the build)
+
+Only boons whose values today are fractions, or whose card rounds a value the game uses exactly, change. Everything else keeps its numbers.
+Values per rarity Common / Rare / Epic; "today" is the game's real value.
+
+| Boon | Value | Today | Proposed | Largest change |
+|---|---|---|---|---|
+| Searing Edge | Burn per second | 9 / 14.4 / 19.8 | 9 / 14 / 20 | Rare −2.8% |
+| Blazing Wake | trail Burn per second | 6 / 9.6 / 13.2 | 6 / 10 / 13 | Rare +4.2% |
+| Soul Drain | drain damage | 8 / 12.8 / 17.6 | 8 / 13 / 18 | Epic +2.3% |
+| Glacial Step | slow lasts | 2 / 3.2 / 4.4 s | 2 / 3 / 4.5 s | Rare −6% |
+| Featherlight | extra untouchable | 0.06 / 0.096 / 0.132 s | 0.06 / 0.1 / 0.13 s | Rare +4% |
+| Kindled Spirit | damage vs Burning | 19 / 30.4 / 41.8% | 19 / 30 / 42% | Rare −1.3% |
+| Ice Ward | damage taken | −7.5 / −12 / −16.5% | −8 / −12 / −17% | Common +0.5 pp |
+| Live Wire | crit chance | +7.5 / +12 / +16.5% | +8 / +12 / +17% | Common +0.5 pp |
+| Fleet Foot | move speed | +9 / +14.4 / +19.8% | +9 / +14 / +20% | Rare −0.4 pp |
+
+Ice Ward and Live Wire change at Common, so the plain game changes and the build moves `PACT0_BASE` to its own version.
+Augments and combos have no rarity scaling; their values stay (distances like 2.3 m come from pixel radii and are exact).
