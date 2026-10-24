@@ -5,6 +5,8 @@ Raw log exports (from 0.97.20): the `playtests/` folder in the project folder. R
 
 | Version | Weapon / meta | Result | Time | Bosses | Notes |
 |---|---|---|---|---|---|
+| 0.97.57 (night branch build) | **Staff · Glyphs**, **Pact 2** (Anointed 1); Arsenal + Sorcery only | **win 24/24**, record | 14:50 | Warden 1:02, Kiln 1:17, Thornmother 1:10, King 1:03 | **Damage taken 24 in the whole run: 0 in all 24 combat rooms**, bosses 24 (Kiln breath once; Warden, Thornmother, Champion, King 0). 154 glyphs, 151 blasts. First run with the 0.97.56 calibration fields: uptime 0.25, telegraphs in range 246, **dodged 245 (100%)**, hit 1. Max HP 175 at the King, healed 99. |
+| 0.97.57 (night branch build) | **Bow (Base)**, **Pact 2** (Anointed 1); Arsenal + Sorcery only | **win 24/24** | 17:20 | Warden 0:54, Kiln 1:09, Thornmother 1:38, King 1:59 | Damage taken 159: rooms 41 (crypt 24, court 17; cinder and vault 0), bosses 118 (Thornmother 57: pollen 35, roots 22; King 61: rend 38, sunwave 23; Warden, Kiln, Champion 0). Calibration fields: uptime 0.39, in range 312, **dodged 306 (98%)**, hit 6 (Bonecaller aim 2). Damage by path: shot 40%, ground 60%, blow 0. Forge: 2 boons, 1 augment. |
 | 0.97.46 (Lab, full bench, Kacper = "friend 2") | god-mode bot, 10 scenes | 10 scenes | ~8 min | all bench scenes | RTX 4070, Chrome 155, **3440×1311** (4.5 Mpx), 145 Hz, no cap: 118–140 FPS, p50 7 ms (at refresh), **10–101 frames > 25 ms per scene** (Kiln 101, court 73), **0–6 > 50 ms** (King 5, Lords III King 6), max 118 ms, worst second 58–117 FPS; JS mean 1.6–3.8 ms, JS p95 8–22 ms (Kiln 17.5, court 22). Of the logged long frames (first 20 per scene) most have JS < 5 ms, so the time is spent outside the game's JS (GPU / compositor / browser); a few are JS 18–23 ms (King idle, Lords transition); first boss entry 83 ms (Warden intro, #110). Build 0.97.46 (no performance changes since). File `playtests/2026-10-18-kacper-lab.json`. |
 | 0.97.55 | **Blade (Base)**, **Pact 2** (Anointed 1); Arsenal + Sorcery only | **win 24/24** | 17:54 | Warden 1:06, Kiln 1:02, Thornmother 1:33, King 2:50 | Rooms 119 (5.0 per room), bosses 186: Warden 64 (sweep 2×30), Kiln 16, Thornmother 53 (lash 24, spore cloud 16), King 53 (rend 38, spin 15); Champion 0. |
 | 0.97.55 | **Blade (Base)**, **Pact 2** (Anointed 1); Arsenal + Sorcery only | **win 24/24** | 16:44 | Warden 1:00, Kiln 1:14, Thornmother 1:00, King 2:26 | Rooms 232 (9.7 per room; Vault 92), bosses 266: Warden 60 (sweep 2×30), Kiln 22 (vent 14), Thornmother 28 (ring 15, roots 13), King 114 (riposte 76, combo 38); Champion 42. |
@@ -84,6 +86,15 @@ Raw log exports (from 0.97.20): the `playtests/` folder in the project folder. R
 | 0.61 | debug to Cinderworks | – | – | – | The fountain did not look like a fountain; obstacles hard to see (both fixed). |
 | 0.5 | Bow with upgrades | win (old 8-room run) | 4:30 | Warden 0:48 | After a few upgrades biome 1 was too easy, hence biome 2. |
 | 0.5 | Blade | win (8 rooms) | 8–9 min | Warden ~1:00–1:37 | Most picked boons: damage, dash damage, burn, HP on kill. |
+
+## Findings 2026-10-24 (0.97.57, Bow + Staff · Glyphs at P2; n = 1 per weapon: hypotheses)
+
+- The first human runs with the D3 calibration fields. **Dodged share of telegraphs in range: Bow 98%, Staff 100%.** The bot in biome mode
+  (replaying the 0.97.20–0.97.23 ranged runs) dodges 94–96% even at miss 0, so with ranged weapons Maciej dodged *better* than the "near-perfect" bot
+  (caveats: other builds and Pact than the replayed runs, "in range" is a distance check, n = 1).
+- **Attack uptime: Bow 0.39 against the bot's 0.89–0.90**, Staff 0.25 against 0.28. The bot holds the Bow drawn almost all fight long; Maciej does not.
+  A Bow persona will need its own uptime (the Blade's could not be checked yet: no Blade run on 0.97.56+).
+- Ranged at Pact 2 stays nearly free: Staff · Glyphs 0 damage in 24 combat rooms, Bow 1.7 per combat room (Blade P2 8.4). Data for HD-004 (cost for range).
 
 ## Findings from Maciej's log 0.97.45–0.97.46 (Pact 2, no hub upgrades except weapon unlocks, 2026-10-15)
 
