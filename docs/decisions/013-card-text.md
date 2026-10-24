@@ -33,6 +33,8 @@ The cards show the same problems without a stream:
    bigger headline and rows; the fullest card (2-line headline, 3 rows) leaves the side padding (28) below its last row.
 8. **Crit augments show the real multiplier (Maciej):** High Voltage "Crit damage ×2 → ×2.5"; Fracture "Crit vs slowed ×2 → ×2.6", or ×2.5 → ×3.1
    when High Voltage is owned. Display only: the card reads the owned bonuses (the same before → after as an upgrade); the values do not change.
+9. **Renderer rules (sheet v3):** text widths are measured in the weight they are drawn in (a narrower measure ate the spaces, e.g. "Frostbite’s slow");
+   a keyword of several words ("chain lightning") has one unbroken underline and never wraps across lines.
 
 ## How bonuses combine today (Maciej asked)
 

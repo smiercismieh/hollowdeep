@@ -6,7 +6,7 @@
   window.flavorOn = () => false;
   const KWB = [];   // keyword boxes are not hoverable on the sheet (the glossary is listed at the top)
   // --- the text renderer of the card prototype ---------------------------------------------------------------------------------
-  function segs(str, size, base) {
+  function segs(str, size, base, wN = 500, wB = 700) {   // widths measured in the weights they are drawn in (a narrower measure ate the spaces)
     const out = []; const re = /\*\*(.+?)\*\*|\[(.+?)\|(\w+)\]|([^*[]+)/g; let m;
     while ((m = re.exec(str))) {
       if (m[1]) out.push({ t: m[1], b: true, c: '#ffffff' });
@@ -14,13 +14,14 @@
       else out.push({ t: m[4], b: false, c: base });
     }
     const words = []; for (const s of out) s.t.split(/( +)/).forEach(w => { if (w) words.push({ ...s, t: w }); });
-    return words.map(w => { ctx.font = `${w.b ? 700 : 500} ${size}px ${FONT_UI}`; return { ...w, w: ctx.measureText(w.t).width, font: ctx.font }; });
+    return words.map(w => { ctx.font = `${w.b ? wB : wN} ${size}px ${FONT_UI}`; return { ...w, w: ctx.measureText(w.t).width, font: ctx.font }; });
   }
   const isSp = t => /^ +$/.test(t);
-  const unitW = (ws, i) => { let w = 0; for (let k = i; k < ws.length && !isSp(ws[k].t); k++) w += ws[k].w; return w; };
+  const brk = w => isSp(w.t) && !w.kw;   // a line may break at a space, never inside a keyword ("chain lightning" stays whole)
+  const unitW = (ws, i) => { let w = 0; for (let k = i; k < ws.length && !brk(ws[k]); k++) w += ws[k].w; return w; };
   function wrapSegs(words, maxW) {
     const lines = [[]]; let cw = 0, prevSp = true;
-    words.forEach((w, i) => { const sp = isSp(w.t), L = lines[lines.length - 1];
+    words.forEach((w, i) => { const sp = brk(w), L = lines[lines.length - 1];
       if (!sp && prevSp && cw + unitW(words, i) > maxW && L.length) { lines.push([]); cw = 0; }
       prevSp = sp; if (sp && !lines[lines.length - 1].length) return; lines[lines.length - 1].push(w); cw += w.w; });
     return lines.map(l => { while (l.length && isSp(l[l.length - 1].t)) l.pop(); return l; });
@@ -31,7 +32,7 @@
     lines.forEach((l, j) => { let x = align === 'center' ? cx - lineW(l) / 2 : align === 'right' ? cx - lineW(l) : cx;
       for (const w of l) {
         ctx.font = w.font; ctx.fillStyle = w.c; ctx.fillText(w.t, x, y + j * lh);
-        if (w.kw && !isSp(w.t)) { const yy = y + j * lh + 9; ctx.save(); ctx.strokeStyle = w.c; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.2; ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w.w, yy); ctx.stroke(); ctx.restore(); }
+        if (w.kw) { const yy = y + j * lh + 9; ctx.save(); ctx.strokeStyle = w.c; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.2; ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w.w, yy); ctx.stroke(); ctx.restore(); }
         x += w.w;
       } });
   }
@@ -45,15 +46,15 @@
   window.cardBody = (c, b, A, up, x, y, W, H, R) => {
     const T = CARD_TEXT[A ? A.id : b.id]; if (!T) { OVER.push('no text'); return; }
     const top = y + 184, r = A || c.rarity === 3 ? 0 : c.rarity;
-    const all = wrapSegs(segs(T.head, 18, '#f1edff'), W - 40); if (all.length > 2) OVER.push('headline > 2 lines');
+    const all = wrapSegs(segs(T.head, 18, '#f1edff', 600, 700), W - 40); if (all.length > 2) OVER.push('headline > 2 lines');
     const hl = all.slice(0, 2);
-    drawSegs(hl.map(l => l.map(w => ({ ...w, font: w.font.replace(/^500/, '600') }))), x + W / 2, top, 24);
+    drawSegs(hl, x + W / 2, top, 24);
     let ry = top + (hl.length - 1) * 24 + 34;
     const rows = T.rows.filter(row => pick(row[1], r) !== null);
     if (rows.length > 3) OVER.push('more than 3 rows');
     rows.forEach((row, i) => {
       if (i) { ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(x + 26, ry - 15.5, W - 52, 1); }
-      const L = segs(row[0], 15, COLORS.uiDim), V = segs(critVal(pick(row[1], r)), 17, '#ffffff').map(w => ({ ...w, font: w.font.replace(/^500/, '700') }));
+      const L = segs(row[0], 15, COLORS.uiDim), V = segs(critVal(pick(row[1], r)), 17, '#ffffff', 700, 700);
       if (lineW(L) + lineW(V) + 14 > W - 56) OVER.push(`row "${row[0].replace(/\[|\|\w+\]/g, '')}" too wide`);
       drawSegs([L], x + 28, ry, 0, 'left'); drawSegs([V], x + W - 28, ry, 0, 'right');
       ry += 30;
