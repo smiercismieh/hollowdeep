@@ -7,6 +7,9 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.63: boon picks: can you read a card at a glance now (headline, rows, keyword colours)? Hover a keyword: is the rule useful, does the tooltip get in the way?
+- [ ] 0.97.63: an upgrade card (old → new), a REPLACES card with a kept augment, an augment card, a combo: anything cramped or unclear?
+- [ ] 0.97.63: HUD / pause tooltips, the pause build view, the Forge and the Codex: the same text everywhere, nothing cut off?
 - [ ] 0.97.62: crowded rooms and bosses without hit-stop: any freezes left? Do hits still feel heavy enough (shake, flash, sound), or is something missing?
 - [ ] 0.97.61: the bottom bar without boxes and the top corners with the side shade: readable in every biome (bright rooms, torches behind the text)? Skills far enough from the screen edge?
 - [ ] 0.97.61: the new boon glyphs on the cards, in the HUD and the Codex: can you tell boons apart at a glance? Any that still read badly?

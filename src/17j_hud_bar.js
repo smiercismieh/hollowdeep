@@ -252,9 +252,9 @@ function drawStatusChip(s, x, cy, size) {
 function statusTooltip(s, x, y) {
   if (s.st.boon) { const b = G.boons.find(q => q.id === s.st.boon); if (b) return boonTooltip(b.id, b.rarity, b.mult, x, y, b.augs); }
   const A = AUG_BY_ID[s.st.aug]; if (!A) return;
-  const w = 300; ctx.font = `500 13px ${FONT_UI}`; const lines = wrapLines(A.desc(), w - 24), h = 40 + lines.length * 17, bx = clamp(x - w / 2, 10, 1270 - w), by = Math.max(70, y - h - 12);
+  const w = 300, bh = drawCardBlock(A.id, 0, 0, 0, w - 24, { measure: true, owned: true }), h = 46 + bh, bx = clamp(x - w / 2, 10, 1270 - w), by = Math.max(70, y - h - 12);
   panel(bx, by, w, h, 10); text(A.name, bx + 12, by + 18, 15, '#ffffff', 'left', '700');
-  lines.forEach((l, i) => text(l, bx + 12, by + 38 + i * 17, 13, COLORS.ui, 'left', '500'));
+  drawCardBlock(A.id, 0, bx + 12, by + 40, w - 24, { owned: true });   // 0.97.63: the card text (17l)
 }
 
 // --- the dash-charge mark under the player: shown while a charge is missing, fades out once they are all back ----------------------

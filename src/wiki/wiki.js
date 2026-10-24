@@ -375,25 +375,39 @@ const Wiki = (() => {
       <button class="chip" data-act="bf" data-v="combo" aria-pressed="false">Combo (${BOONS.filter(b => b.combo).length})</button>
       ${['Attack', 'Special', 'Dash', 'Passive'].map(s => `<button class="chip" data-act="bf" data-v="slot:${s}" aria-pressed="false">${s} (${BOONS.filter(b => b.slot === s).length})</button>`).join('')}</div>`;   // counts = what the filter shows (0.97.09)
     const name = id => (BOON_BY_ID[id] || { name: id }).name;
+    const gloss = `<div class="rules gloss">${Object.entries(CARD_GLOSS).map(([k, [t, d]]) => `<div><b style="color:rgb(${CARD_KW[k]})">${esc(t)}</b>: ${esc(d)}</div>`).join('')}</div>`;   // 0.97.63: the keyword rules
     const cards = BOONS.map(b => {
       const f = FAMILIES[b.fam], f2 = b.fam2 && FAMILIES[b.fam2];
       const lines = b.combo
-        ? `<div class="desc">${glueHtml(b.desc(1))}</div>
+        ? `${cardHtml(b.id)}
            <div class="recipe">Requires: ${b.combo.map(l => l.map(name).join(' or ')).map(s => `(${esc(s)})`).join(' + ')}</div>`
-        : rarityText(b);
-      const augs = augsFor(b.id).map(a => `<div class="aug"><b style="color:${f.color}">◆ ${esc(a.name)}</b><span>${glueHtml(a.desc())}</span></div>`).join('');
+        : cardHtml(b.id, true);   // 0.97.63: the card text (17l), values of every rarity in their colours
+      const augs = augsFor(b.id).map(a => `<div class="aug"><b style="color:${f.color}">◆ ${esc(a.name)}</b><span>${cardHtml(a.id, false, true)}</span></div>`).join('');
       return `<article class="boon" data-fam="${b.fam}" data-fam2="${b.fam2 || ''}" data-slot="${b.slot}" data-combo="${b.combo ? 1 : 0}">
         <canvas data-icon="${b.id}" data-rar="${b.combo ? 3 : 1}" width="112" height="112" aria-hidden="true"></canvas>
         <div style="min-width:0"><div class="head-row"><h3 style="font-size:18px">${esc(b.name)}</h3></div>
           <div class="fam"><span style="color:${f.color}">${esc(f.name)}</span>${f2 ? ` + <span style="color:${f2.color}">${esc(f2.name)}</span>` : ''} · ${esc(slotLabel(b.slot))}</div>
           <p class="flavor">${esc(b.flavor || '')}</p>${lines}${augs}</div></article>`;
     }).join('');
-    return `<section id="boons"><h2>Boons</h2><p class="lede">${BOONS.length} boons: ${BOONS.filter(b => !b.combo).length} regular ones in ${fams.length} families and ${BOONS.filter(b => b.combo).length} combos. The descriptions are exactly the game texts; numbers that depend on rarity stand side by side in its colours: ${R.slice(0, 3).map(r => `<b style="color:${r.color}">${r.name}</b>`).join(' / ')}.</p>${rules}${filters}<div class="boons">${cards}</div></section>`;
+    return `<section id="boons"><h2>Boons</h2><p class="lede">${BOONS.length} boons: ${BOONS.filter(b => !b.combo).length} regular ones in ${fams.length} families and ${BOONS.filter(b => b.combo).length} combos. The texts are the cards' texts (0.97.63, decision 013): a headline and value rows; values that depend on rarity stand side by side in its colours: ${R.slice(0, 3).map(r => `<b style="color:${r.color}">${r.name}</b>`).join(' / ')}. Keywords are underlined: hover one for its rule.</p>${gloss}${rules}${filters}<div class="boons">${cards}</div></section>`;
   }
   // 0.97.09: one sentence for all three rarities when only the numbers differ ("9 / 14.4 / 19.8", in rarity colours);
   // otherwise one row per rarity as before. A number stays on the line of its unit (no "4 / s." breaks).
   const UNIT = /^(s|px|HP)[.,;)]*$/;
   const glueHtml = str => esc(str).split(' ').reduce((o, w, i) => i ? o + (UNIT.test(w) ? '\u00a0' : ' ') + w : w, '');
+  // 0.97.63: a card's text as HTML (17l CARD_TEXT): keywords in colour with their rule as a title, rows label | value (every rarity side by side)
+  const kwHtml = str => esc(String(str)).replace(/\[([^|\]]+)\|(\w+)\]/g, (m, w, k) => `<span class="kw" style="color:rgb(${CARD_KW[k]})" title="${esc(CARD_GLOSS[k] ? CARD_GLOSS[k][1] : '')}">${w}</span>`).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  function cardValHtml(raw, all) {
+    if (typeof raw === 'function') raw = raw();
+    if (Array.isArray(raw) && all) { const R = CONFIG.boons.rarities; return raw.map((v, i) => `<span class="cv" style="color:${R[i].color}">${v === null ? '–' : kwHtml(v)}</span>`).join('<i class="sl">/</i>'); }
+    return `<span class="cv">${kwHtml(cardVal(raw, 0))}</span>`;
+  }
+  function cardHtml(key, all = false, inline = false) {
+    const T = CARD_TEXT[key]; if (!T) return '';
+    const head = kwHtml(typeof T.head === 'function' ? T.head() : T.head), rows = T.rows.map(r => [kwHtml(r[0]), cardValHtml(r[1], all)]);
+    if (inline) return `${head}${rows.map(([l, v]) => ` <i class="sl">·</i> ${l} ${v}`).join('')}`;
+    return `<div class="desc"><div class="ch">${head}</div>${rows.map(([l, v]) => `<div class="cr"><span>${l}</span><span>${v}</span></div>`).join('')}</div>`;
+  }
   function rarityText(b) {
     const R = CONFIG.boons.rarities, ds = [0, 1, 2].map(i => b.desc(R[i].mult)), tk = ds.map(d => d.split(' '));
     const rows = () => [0, 1, 2].map(i => `<div class="r"><b style="color:${R[i].color}">${R[i].name}</b><span>${glueHtml(ds[i])}</span></div>`).join('');

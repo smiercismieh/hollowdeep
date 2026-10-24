@@ -120,9 +120,9 @@ const check = (name, ok, info) => {
       if (G.state !== 'forge') continue;
       const i = G.forge.wares.findIndex(w => w.kind === 'augment'); if (i < 0) { HD.closeForge(); continue; }
       found = true; const w = G.forge.wares[i];
-      // card text: the augment's description and flavour, the temper's Rare numbers
-      const t = HD.forgeWareText(w); r.augText = t.body === HD.AUG_BY_ID[w.aug].desc() && t.foot === HD.AUG_BY_ID[w.aug].flavor && t.sub.includes(HD.BOON_BY_ID[w.target].name);
-      const tt = HD.forgeWareText({ kind: 'temper', target: 'searing_edge' }); r.temperText = /Now:/.test(tt.foot) && tt.body !== tt.foot;
+      // card text (0.97.63: the card format of 17l): the augment's card, the temper's Common -> Rare values
+      const t = HD.forgeWareText(w); r.augText = t.card && t.card.key === w.aug && !!CARD_TEXT[w.aug] && t.sub.includes(HD.BOON_BY_ID[w.target].name);
+      const tt = HD.forgeWareText({ kind: 'temper', target: 'searing_edge' }); r.temperText = tt.card && tt.card.key === 'searing_edge' && tt.card.r === 1 && tt.card.from === 0;
       HD.renderOnce();
       const o = G.boons.find(b => b.id === w.target); const old = w.aug; o.augs = (o.augs || []).concat(old);
       HD.closeForge(); G.player.x = G.forge.x + 200; HD.step(5); G.player.x = G.forge.x; HD.step(40);
@@ -933,7 +933,7 @@ const check = (name, ok, info) => {
     hitEnemy(a, 5, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); res.linger = a.burn.src.searing.t;
     applyBurn(a, 6, 'wake', 0.5); hitEnemy(a, 5, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); res.fan = a.burn.src.wake.t >= B.burnDuration;
     applyBurn(a, 5, 'cinder'); res.stoke = Math.round(damageMult(a, 'attack') * 1000) / 1000;
-    res.stokeWant = Math.round((1 + B.passive.kindled + B.aug.stoke.perBurn * (a.burn.n - 1)) * (G.metaDmg || 1) * 1000) / 1000;
+    res.stokeWant = Math.round((1 + B.tiers.kindled[0] + B.aug.stoke.perBurn * (a.burn.n - 1)) * (G.metaDmg || 1) * 1000) / 1000;
     HD.killAll(); HD.step(2);
     // Wildfire
     give([['searing_edge', ['wildfire']]]); a = foe(150, 0); let b2 = foe(200, 0), c2 = foe(150, 60), far = foe(-300, 0);
@@ -1116,10 +1116,10 @@ const check = (name, ok, info) => {
   const bc = await page.evaluate(() => {
     const G = HD.G, B = HD.CONFIG.boons, P = B.passive, r = {}; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(71); G.state = 'play'; HD.setGod(true); HD.setBot(false);
     const R = B.rarities;
-    r.vals = [BOON_BY_ID.kindled_spirit.desc(1).includes(pct(P.kindled)), BOON_BY_ID.vitality.desc(R[1].mult).includes(String(Math.round(P.vitality * R[1].mult))),
+    r.vals = [BOON_BY_ID.kindled_spirit.desc(1).includes(pct(B.tiers.kindled[0])), BOON_BY_ID.vitality.desc(R[1].mult).includes(String(Math.round(P.vitality * R[1].mult))),
       R.slice(0, 3).map(x => bloodHeal(x.mult)).join('/') === B.bloodletting.join('/')].join();
     G.boons = [{ id: 'live_wire', rarity: 2, mult: R[2].mult }]; recalcStats();
-    r.crit = Math.abs(G.stats.critChance - (HD.CONFIG.player.critChance + P.liveWire * R[2].mult)) < 1e-9;
+    r.crit = Math.abs(G.stats.critChance - (HD.CONFIG.player.critChance + B.tiers.liveWire[2])) < 1e-9;
     // turned down rejectLimit times -> not offered for the next rejectCooldown offers, then back
     G.boons = []; recalcStats(); G.boonCd = {}; G.boonRej = {};
     for (let k = 0; k < B.rejectLimit; k++) noteRejected([{ id: 'vitality', rarity: 0, mult: 1 }, { id: 'fleet_foot', rarity: 0, mult: 1 }], 1);
@@ -1197,22 +1197,34 @@ const check = (name, ok, info) => {
   check('0.97.22-24: the Common roll and thin-pool fills lift Common to Rare only; Rare -> Epic only by epicUpgradeChance (never a fill); REPLACES with replaceChance; a slot whose swaps are turned down rests',
     e22.roll === '200,0' && e22.fill === 'true,0' && e22.rep === '0,true,true' && e22.log !== false && e22.rest && e22.epicOk, e22);
 
-  // --- card texts (0.97.14): every boon / combo / augment text fits 4 card lines at every rarity, no "hit" wording,
-  // no long decimals (num() rounds to 2 places) -----------------------------------------------------------------------
+  // --- card texts (0.97.63, decision 013): every boon / combo / augment has a card text (17l) that fits its card at every rarity
+  // (headline <= 2 lines, <= 3 rows, rows fit, the side padding below the last row), its numbers are the game's (the old desc()
+  // at that rarity), no "hit" wording, at most 2 decimals; the value tables are the boons' real stats ------------------------------
   const texts = await page.evaluate(() => {
-    const long = [], hit = [], dec = [];
-    const all = [];
-    for (const bn of HD.BOONS) for (const m of bn.combo ? [1] : [1, 1.6, 2.2]) all.push([bn.id + '@' + m, bn.desc(m)]);
-    for (const a of AUGMENTS) all.push([a.id, a.desc()]);
-    for (const [id, t] of all) {
-      if (richWrap(t, 256, 15).length > 4) long.push(id);
-      if (/\bhits?\b/i.test(t)) hit.push(id);
-      if (/\d\.\d{3}/.test(t)) dec.push(id);
+    const bad = [], miss = [], nums = [], hit = [], dec = [];
+    const N = t => (String(t).replace(/×\d+(\.\d+)? → ×\d+(\.\d+)?|×\d+(\.\d+)?/g, '').match(/\d+(\.\d+)?/g) || []).map(Number);
+    const items = [];
+    for (const bn of HD.BOONS) for (const r of bn.combo ? [0] : [0, 1, 2]) items.push([bn.id, r, bn.desc(bn.combo ? 1 : HD.CONFIG.boons.rarities[r].mult)]);
+    for (const a of AUGMENTS) items.push([a.id, 0, a.desc()]);
+    for (const [id, r, desc] of items) {
+      if (!CARD_TEXT[id]) { miss.push(id); continue; }
+      const f = cardFits(id, r); if (f.length) bad.push(id + '@' + r + ': ' + f.join(', '));
+      const plain = cardPlain(id, r);
+      if (/\bhits?\b/i.test(plain)) hit.push(id);
+      if (/\d\.\d{3}/.test(plain)) dec.push(id);
+      // every number of the card is in the game's own text at that rarity, and the other way round (crit multipliers are computed)
+      const cn = new Set(N(plain)), dn = new Set(N(desc.replace(/\bhalf a\b/g, '0.5')).filter(n => !(id === 'fracture' || id === 'high_voltage')));
+      const extra = [...cn].filter(n => !dn.has(n) && !(n === 1 && /\+1 dash|\+1 HP|1 HP|1 s|1\.5/.test(plain))), lost = [...dn].filter(n => !cn.has(n));
+      if (extra.length || lost.length) nums.push(`${id}@${r}: card ${extra.join('/') || '-'} vs game ${lost.join('/') || '-'}`);
     }
-    return { n: all.length, long, hit, dec };
+    // the value tables are what the stats get
+    const T = HD.CONFIG.boons.tiers, R = HD.CONFIG.boons.rarities, st = (id, r) => { const s = baseStats(); HD.BOONS.find(b => b.id === id).apply(s, R[r].mult); return s; };
+    const tiers = [0, 1, 2].every(r => st('searing_edge', r).burnOnHit === T.searing[r] && st('blazing_wake', r).wakeDps === T.wake[r] && st('soul_drain', r).soulDrain === T.soulDrain[r]
+      && Math.abs(st('ice_ward', r).dmgTakenMult - (1 - T.iceWard[r])) < 1e-9 && Math.abs(st('live_wire', r).critChance - baseStats().critChance - T.liveWire[r]) < 1e-9);
+    return { n: items.length, bad, miss, nums, hit, dec, tiers };
   });
-  check('card texts: all boon / combo / augment descriptions fit 4 lines, no "hit" wording, at most 2 decimals',
-    texts.n > 100 && !texts.long.length && !texts.hit.length && !texts.dec.length, texts);
+  check('card texts (0.97.63): every boon / combo / augment has a card text that fits at every rarity, its numbers are the game\'s, no "hit" wording, value tables applied',
+    texts.n > 100 && !texts.miss.length && !texts.bad.length && !texts.nums.length && !texts.hit.length && !texts.dec.length && texts.tiers, texts);
 
   // --- 0.97.55 (Maciej): sizes on cards in metres (no px); Shockwave names only the held weapon and is never offered to
   // Volley; damage numbers show one decimal at most; the card behind a REPLACES card opens on a click and closes again ----
@@ -1517,7 +1529,7 @@ const check = (name, ok, info) => {
 
   // Pact 0 replays a seed exactly like the last build before the Pact (needs the archived build; skipped without it).
   // A later build that changes the plain game ON PURPOSE (balance, offers) moves PACT0_BASE to its own archive.
-  const PACT0_BASE = '0.97.54';   // 0.97.24 changed the offer rules (Maciej); 0.97.48 (decision 007), 0.97.52 (decision 010) and 0.97.54 (decision 011) the Blade / boss triggers, so the plain game moved on
+  const PACT0_BASE = '0.97.63';   // 0.97.63 (decision 013: round values per rarity, Ice Ward / Live Wire at Common); 0.97.24 changed the offer rules (Maciej); 0.97.48 (decision 007), 0.97.52 (decision 010) and 0.97.54 (decision 011) the Blade / boss triggers, so the plain game moved on
   const arch = path.resolve(__dirname, '..', 'dist', 'versions', `hollowdeep-v${PACT0_BASE}.html`);
   if (fs.existsSync(arch)) {
     const traceOf = async (file, unlock) => {

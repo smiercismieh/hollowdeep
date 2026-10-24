@@ -146,7 +146,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
-  week: { key: 'hollowdeep.week.v1', ruleset: 5,
+  week: { key: 'hollowdeep.week.v1', ruleset: 6,
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -343,10 +343,11 @@ const CONFIG = {
     hoarfrost: { slow: 0.4, duration: 2.5 },     // Rime / Special: special hits slow (duration x rarity)
     updraft: { charges: 1, move: 0.25, duration: 2 },   // Zephyr / Special: special refills a dash charge, move speed (x rarity) for a while
     reaping: { dmg: 0.15, heal: 3 },             // Wraith / Special: special damage and heal per special kill (both x rarity)
-    soulDrain: { damage: 8, heal: 1, maxHeals: 3, pad: 6 },   // Wraith / Dash: damage (x rarity) to foes dashed through, 1 HP each, up to 3 per dash
+    soulDrain: { damage: 8, heal: 1, maxHeals: 3, pad: 6 },   // Wraith / Dash: damage (0.97.63: per rarity in tiers.soulDrain; this one is the Codex base) to foes dashed through, 1 HP each, up to 3 per dash
     lastStandHp: 0.35,   // 0.82: Last Stand works below 35% HP (was 25%)
     // 0.97.16 (build C, Maciej: lower, no cap; about -25%): Passive boon values at Common (x rarity mult)
-    passive: { kindled: 0.19, brittle: 0.15, iceWard: 0.075, liveWire: 0.075, fleetFoot: 0.09, secondWindRecharge: 0.075, vitality: 30, lastStand: 0.3 },
+    tiers: { searing: [9, 14, 20], wake: [6, 10, 13], soulDrain: [8, 13, 18], novaSlowDur: [2, 3, 4.5], featherInvuln: [0.06, 0.1, 0.13], kindled: [0.19, 0.3, 0.42], iceWard: [0.08, 0.12, 0.17], liveWire: [0.08, 0.12, 0.17], fleetFoot: [0.09, 0.14, 0.2], secondWindRecharge: [0, 0.08, 0.15] },   // 0.97.63 (decision 013): Common / Rare / Epic, round on the card
+    passive: { brittle: 0.15, vitality: 30, lastStand: 0.3 },   // 0.97.63: Kindled Spirit, Ice Ward, Live Wire, Fleet Foot and Second Wind's recharge moved to tiers (per rarity)
     bloodletting: [1, 2, 3],   // 0.97.16: HP per kill at Common / Rare / Epic (was 2 / 3 / 4)
     // 0.97.16 (build C): a boon shown and turned down rejectLimit times sits out the next rejectCooldown offers;
     // when fewer than 3 fresh boons are left, the empty places get rarity upgrades or augments (no roll)

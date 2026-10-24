@@ -113,12 +113,13 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 133 | Controls | Opening an older build from `dist/versions/` rewrites the save with only the settings it knows: the 0.97.58 bindings go back to the defaults (as any newer setting would). | 0.97.58 | L |
 | 134 | Controls | Key names follow the keyboard layout only in Chromium (Keyboard Map API); other browsers name a letter by its QWERTY position. Browser shortcuts (Ctrl+W, Alt+F4) cannot be taken over; Ctrl / Alt alone can be bound. | 0.97.58 | L |
 | 135 | Codex | The Codex writes LMB / RMB in texts and does not read the player's bindings. | 0.97.58 | L |
-| 137 | HUD | The boon pick cards and the Codex still draw boon icons in the old round style (with the new per-boon glyphs since 0.97.61); the obsidian look is only on the HUD and the pause build view. The card look is HD-024. | 0.97.60 | L |
 | 138 | Tests | The "lab (0.97.26)" regression check starts its stages without a seed, so the generated build can by chance hold fewer picks than it asserts (failed once on 0.97.60, passed on the rerun). Give the stages fixed seeds. | 0.97.60 | L |
+| 141 | Cards | On a REPLACES card with three value rows, the "Keeps N augments" line sits close under the last row (one line at the bottom); a card with three rows hides the "Pairs with" hint (the chain badge stays). | 0.97.63 | L |
 | 140 | HUD | The HUD now draws a canvas shadow under every frame (about 15 small shapes per frame); not measured on Maciej's GPU. If a Lab bench shows a cost, the shadow can be pre-rendered. | 0.97.61 | L |
 
 ## Fixed
 
+- 0.97.63: #137 boon cards and the Codex drew icons in the old round style (now the obsidian icon with a family ring, decision 013).
 - 2026-10-24 (Maciej, no build): #139 closed as "not a problem" (hints skipped after quitting a run during them and resuming it; the next new run shows them).
 - 0.97.61: #136 passive and combo icons shared one glyph per slot type (now a glyph per boon and combo, `17k_boon_glyphs.js`).
 - 0.97.57 (night branch, HD-012): #2 the bow drawn from the body centre (now held in the drawing hand, arrows from it); #3 the Kiln's ember rain from its body (now from the chimneys; the beams stay, #130); #11 GOD over the torch; #23 staff bolts from the ground (now from the crystal); #47 rings over the top wall and the boss bar; #111 a Lab stage from a variant run started with the base weapon; #125 `resultCopied` never recorded; door reward icons uneven (STATUS Later, board HD-025).

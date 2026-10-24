@@ -211,7 +211,10 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   A new special effect hooks `boonOnSpecial` / `boonOnKill` (09b, `e.lastKind` = what killed it), a dash one `dashEffects`.
 - Card texts (0.97.14, Maciej): the action is the subject ("Attacks slow…", "Special deals…", "Dash drains…"); never "hit(s)";
   damage to the player is "take damage"; "crit" / "crit chance", "untouchable", "Burn: X per second", "set off chain lightning".
-  Every text must fit 4 card lines at every rarity (regression check "card texts"). Bold terms: `KEY_PHRASES` / `KEY_WORD` in 17c.
+  0.97.63 (decision 013): what players read is `CARD_TEXT` (17l): a headline + 1-3 rows; labels "Duration", "Radius", "Damage bonus" (a %) / "Damage" (flat);
+  [word|kw] keywords (`CARD_KW` colours, `CARD_GLOSS` rules); values per rarity as [C, R, E]. A boon's `desc()` stays the game's own sentence: the regression check
+  "card texts" compares the numbers of both at every rarity and checks the card fits, so a changed number must change both. Scaled values that were fractions
+  read `CONFIG.boons.tiers` through `tier(key, m)`.
 - Augments (0.94, `09d_augments.js`): a new one needs an `AUGMENTS` entry (boon, name, flavor, desc, apply), its numbers in
   `CONFIG.boons.aug`, a stat default in `baseStats()` and a line in the augment regression test.
 - Court columns are drawn upright with the bodies (`drawEntities`) and turn see-through via
@@ -225,7 +228,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   `drawTelegraphs`; `def.subBar(e, y)` draws extra HUD under the boss bar.
 - The Pact (0.97.23, `07d_pact.js`): read ranks in a run with `pr(id)` (from `G.pact`, all 0 while locked), never from `Pact.data`.
   Rank 0 must be the plain game to the bit: no changed number, no extra `G.rng` draw (the regression suite replays seeds
-  against the archive named by `PACT0_BASE`, now 0.97.54 (decisions 007, 010, 011); a build that changes the plain game on purpose moves it to its own version). Ranks and records live in their own key `hollowdeep.pact.v1`
+  against the archive named by `PACT0_BASE`, now 0.97.63 (decisions 007, 010, 011, 013); a build that changes the plain game on purpose moves it to its own version). Ranks and records live in their own key `hollowdeep.pact.v1`
   (an older build rewrites the save with only the fields it knows); 'Erase all progress' clears it, a `saveVersion` reset must not.
   A new Pact modifier needs a `PACT` entry (max, cost, desc fitting one row of the Pact screen), its numbers in `CONFIG.pact`,
   a Codex row (automatic) and a line in the "pact" regression check. A new affix: `AFFIXES` + `CONFIG.pact.affix` + a glyph in `drawAffixGlyph`.

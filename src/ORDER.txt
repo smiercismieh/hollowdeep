@@ -62,6 +62,7 @@ _head.html
 17i_ui_controls.js
 17j_hud_bar.js
 17k_boon_glyphs.js
+17l_card_text.js
 18_debug.js
 18b_lab.js
 19_main.js

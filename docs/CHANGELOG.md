@@ -2,6 +2,25 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.63 (HD-024, decision 013: readable boon cards; branch `cards-0.97.63`, moves PACT0_BASE)
+- Gameplay (decision 013, Maciej approved the table): boons whose scaled value was a fraction, or whose card rounded a value, read a value per rarity
+  (`CONFIG.boons.tiers`, `tier(key, m)` in 09b): Searing Edge 9/14/20, Blazing Wake 6/10/13, Soul Drain 8/13/18, Glacial Step 2/3/4.5 s, Featherlight
+  0.06/0.1/0.13 s, Kindled Spirit 19/30/42%, Ice Ward 8/12/17%, Live Wire 8/12/17%, Fleet Foot 9/14/20%, Second Wind recharge 0/8/15%. Ice Ward and Live Wire
+  change at Common, so `PACT0_BASE` moves to 0.97.63 and `CONFIG.week.ruleset` to 6. Every other boon keeps its multiplier (its values were already round).
+- New `17l_card_text.js`: `CARD_TEXT` (a headline and 1-3 value rows for all 24 boons, 7 combos and 49 augments; values per rarity, `{ crit }` rows,
+  weapon words for Shockwave), `CARD_KW` / `CARD_GLOSS` (keyword colours and rules), the renderer (`cardSegs` measures in the drawn weight, `cardWrap`
+  never breaks inside a keyword, `cardDraw` one dotted underline per keyword), `drawCardBody` (pick cards), `drawCardBlock` (tooltips, Forge),
+  `drawCardInline` (pause build view), `cardFits` / `cardPlain` (tests), `cardKwCollect` / `drawCardKwTip` (keyword rules on hover on the pick screen).
+- Pick cards (17c `drawCardFace`): icon 64 px at y + 56 (equal gaps edge → icon → name), name 25 px, a smaller and darker quality line (`CARD_META`),
+  then the card text; an upgrade shows old → new in its rows; flavour lines gone (the Codex keeps them); "Now:" gone. The REPLACES carry line and the owned
+  card's note are one line at the bottom; the "Pairs with" hint only when a card has at most 2 rows (the chain badge always shows).
+- Icon variant B everywhere a boon icon is drawn in family colours (cards, Codex, Forge): the HUD's obsidian icon with a ring in the family colour (#137).
+- Crit augments show the real multiplier from what you own: High Voltage ×2 → ×2.5; Fracture ×2 → ×2.6, or ×2.5 → ×3.1 with High Voltage (display only).
+- The same text everywhere: HUD / pause tooltips (`boonTooltip`), the status tooltip, the pause build view, the Forge (augment card; temper shows Common → Rare),
+  the Codex (headline + rows with every rarity side by side, keyword rules as titles and a glossary block; augments inline).
+- Regression: "card texts (0.97.63)" replaces the 0.97.14 check: every boon / combo / augment has a card text that fits at every rarity, its numbers
+  match the game's own text at that rarity, no "hit" wording, and the value tables reach the stats; the Forge check reads the card format.
+
 ## 0.97.62 (HD-043: small hit-stops off; the "freezes" Maciej felt in crowds)
 - Feel, not rendering: `CONFIG.feel.hitstopBudget` 0.07 → 0, so every small hit-stop (< 0.1 s: light hits 16 ms, kills 35 ms, crits 45 ms, taking a hit 70 ms,
   a Bastion block 80 ms, bow / staff hits) no longer holds the world. Big moments (>= 0.1 s: a boss's or the player's death) still play. The code stays for later tuning.

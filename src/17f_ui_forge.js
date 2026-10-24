@@ -82,23 +82,17 @@ function drawForgeScreen() {
 }
 // 0.97.40 (#101, Michał): an augment shows what it does (and its flavour), a temper the boon's Rare numbers and what it has now,
 // like the cards of a boon pick; the other wares keep their one-line description.
-function forgeWareText(w) {
+function forgeWareText(w) {   // 0.97.63: augments and tempers show the card text (17l), a temper its Common -> Rare values
   const D = FORGE_WARES[w.kind], b = w.target && BOON_BY_ID[w.target];
-  if (w.kind === 'augment' && b && AUG_BY_ID[w.aug]) { const A = AUG_BY_ID[w.aug]; return { sub: `${b.name} + ${A.name}`, body: A.desc(), foot: A.flavor, italic: true }; }
-  if (w.kind === 'temper' && b) {
-    const R = CONFIG.boons.rarities;
-    return { sub: `${b.name}: Common → Rare`, body: b.desc(R[1].mult), foot: 'Now: ' + changedPart(b.desc(R[0].mult), b.desc(R[1].mult)) };
-  }
-  return { sub: null, body: D.desc(w), foot: null };
+  if (w.kind === 'augment' && b && AUG_BY_ID[w.aug]) { const A = AUG_BY_ID[w.aug]; return { sub: `${b.name} + ${A.name}`, card: { key: A.id, r: 0 } }; }
+  if (w.kind === 'temper' && b) return { sub: `${b.name}: Common → Rare`, card: { key: b.id, r: 1, from: 0 } };
+  return { sub: null, body: D.desc(w) };
 }
 function drawForgeWareText(w, x, y0, W, H) {
   const t = forgeWareText(w), cx = x + W / 2;
   let y = y0 + 128;
-  if (t.sub) { fitText(t.sub, cx, y, W - 24, 13, CARD_SUB, 'center', '700'); y += 24; }
-  const all = richWrap(t.body, W - 30, 14), lines = all.slice(0, t.foot ? 4 : 6); lines.sp = all.sp;   // slice drops the space width
+  if (t.sub) { fitText(t.sub, cx, y, W - 24, 13, CARD_SUB, 'center', '700'); y += 26; }
+  if (t.card) { drawCardBlock(t.card.key, t.card.r, x + 18, y, W - 36, { from: t.card.from, newColor: CONFIG.boons.rarities[1].color }); return; }
+  const all = richWrap(t.body, W - 30, 14), lines = all.slice(0, 6); lines.sp = all.sp;   // slice drops the space width
   drawRich(lines, cx, y, 18);
-  if (t.foot) {
-    ctx.font = `${t.italic ? 'italic ' : ''}500 12px ${t.italic ? FONT_TITLE : FONT_UI}`;
-    wrapLines(t.foot, W - 34).slice(0, 2).forEach((l, j) => text(l, cx, y0 + H - 78 + j * 15, 12, COLORS.uiDim, 'center', (t.italic ? 'italic ' : '') + '500', t.italic ? FONT_TITLE : FONT_UI));
-  }
 }

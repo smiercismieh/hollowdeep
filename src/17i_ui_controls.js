@@ -136,13 +136,13 @@ function drawBuildView(x, y, w, h) {
       const def = BOON_BY_ID[b.id], R = CONFIG.boons.rarities[b.rarity], fam = FAMILIES[def.fam];
       text(def.name, tx, ry, 16, '#ffffff', 'left', '700');
       text(`${R.name} · ${fam.name}`, tx + measureW(def.name, 16, '700') + 12, ry + 1, 12, R.color, 'left', '700');
-      ry += 20; ctx.font = `500 13px ${FONT_UI}`;
-      for (const l of wrapLines(def.desc(b.mult), tw)) { text(l, tx, ry, 13, COLORS.ui, 'left', '500'); ry += 17; }
+      ry += 20;
+      ry += drawCardInline(b.id, b.rarity, tx, ry, tw, 13);   // 0.97.63: the card text in one line (17l)
       for (const a of (b.augs || [])) {
         const A = AUG_BY_ID[a]; if (!A) continue;
         drawDiamond(tx + 4, ry - 1, 3.5); ctx.fillStyle = fam.color; ctx.fill();
-        ctx.font = `500 12px ${FONT_UI}`;
-        wrapLines(`${A.name}: ${A.desc()}`, tw - 14).forEach((l, i) => { text(l, tx + 14, ry, 12, i === 0 ? '#ffe2c4' : COLORS.ui, 'left', '500'); ry += 16; });
+        text(A.name, tx + 14, ry, 12, '#ffe2c4', 'left', '700');
+        ry += drawCardInline(a, 0, tx + 22 + measureW(A.name, 12, '700'), ry, tw - 22 - measureW(A.name, 12, '700'), 12) - 1;
       }
     } else { text('No boon in this slot yet', tx, ry, 13, COLORS.uiDim, 'left', '500'); ry += 17; }
     const iy = top + 4;

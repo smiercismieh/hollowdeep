@@ -81,7 +81,7 @@ const CARD_TEXT = {
   tailwind: { head: 'Move faster after a dash', rows: [['Move speed', '+30%'], ['Duration', '1.5 s']] },
   windrunner: { head: 'Moving without attacking powers your next attack', rows: [['After', '1 s of moving'], ['Damage bonus', '+40%']] },
   gust: { head: 'Each dash pushes nearby foes away', rows: [['Radius', '2.3 m from the start']] },
-  catch_breath: { head: 'Spending your last dash charge refills half the next', rows: [['At most', 'every 6 s']] },
+  catch_breath: { head: 'Spending your last dash charge refills the next one', rows: [['Refilled at once', '50%'], ['At most', 'every 6 s']] },
   crosswind: { head: 'Attacks knock foes back further', rows: [['Knockback', '+60%']] },
   rhythm: { head: 'Attack faster while you avoid damage', rows: [['Attack speed', '+20%'], ['After', '3 s without damage']] },
   phase_step: { head: 'Dashing through enemy shots destroys them', rows: [] },

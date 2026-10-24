@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.62';
+const VERSION = '0.97.63';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -181,7 +181,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
-  week: { key: 'hollowdeep.week.v1', ruleset: 5,
+  week: { key: 'hollowdeep.week.v1', ruleset: 6,
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -378,10 +378,11 @@ const CONFIG = {
     hoarfrost: { slow: 0.4, duration: 2.5 },     // Rime / Special: special hits slow (duration x rarity)
     updraft: { charges: 1, move: 0.25, duration: 2 },   // Zephyr / Special: special refills a dash charge, move speed (x rarity) for a while
     reaping: { dmg: 0.15, heal: 3 },             // Wraith / Special: special damage and heal per special kill (both x rarity)
-    soulDrain: { damage: 8, heal: 1, maxHeals: 3, pad: 6 },   // Wraith / Dash: damage (x rarity) to foes dashed through, 1 HP each, up to 3 per dash
+    soulDrain: { damage: 8, heal: 1, maxHeals: 3, pad: 6 },   // Wraith / Dash: damage (0.97.63: per rarity in tiers.soulDrain; this one is the Codex base) to foes dashed through, 1 HP each, up to 3 per dash
     lastStandHp: 0.35,   // 0.82: Last Stand works below 35% HP (was 25%)
     // 0.97.16 (build C, Maciej: lower, no cap; about -25%): Passive boon values at Common (x rarity mult)
-    passive: { kindled: 0.19, brittle: 0.15, iceWard: 0.075, liveWire: 0.075, fleetFoot: 0.09, secondWindRecharge: 0.075, vitality: 30, lastStand: 0.3 },
+    tiers: { searing: [9, 14, 20], wake: [6, 10, 13], soulDrain: [8, 13, 18], novaSlowDur: [2, 3, 4.5], featherInvuln: [0.06, 0.1, 0.13], kindled: [0.19, 0.3, 0.42], iceWard: [0.08, 0.12, 0.17], liveWire: [0.08, 0.12, 0.17], fleetFoot: [0.09, 0.14, 0.2], secondWindRecharge: [0, 0.08, 0.15] },   // 0.97.63 (decision 013): Common / Rare / Epic, round on the card
+    passive: { brittle: 0.15, vitality: 30, lastStand: 0.3 },   // 0.97.63: Kindled Spirit, Ice Ward, Live Wire, Fleet Foot and Second Wind's recharge moved to tiers (per rarity)
     bloodletting: [1, 2, 3],   // 0.97.16: HP per kill at Common / Rare / Epic (was 2 / 3 / 4)
     // 0.97.16 (build C): a boon shown and turned down rejectLimit times sits out the next rejectCooldown offers;
     // when fewer than 3 fresh boons are left, the empty places get rarity upgrades or augments (no roll)
@@ -2720,27 +2721,30 @@ const PV = () => CONFIG.boons.passive;   // 0.97.16: Passive values (build C)
 // Bloodletting heals a whole number per rarity (CONFIG.boons.bloodletting); m is the rarity mult (an upgrade's gain passes the difference)
 const bloodHeal = m => { const R = CONFIG.boons.rarities, i = R.findIndex(r => Math.abs(r.mult - m) < 1e-6); return i >= 0 && i < 3 ? CONFIG.boons.bloodletting[i] : Math.round(CONFIG.boons.bloodletting[0] * m); };
 // Each boon: m = rarity multiplier (1.0 / 1.6 / 2.2). apply(stats, m) mutates the stat block.
+// 0.97.63 (decision 013): boons whose scaled value was a fraction (or rounded on the card) read a value per rarity instead of the multiplier
+const tierIx = m => m >= 2.1 ? 2 : m >= 1.5 ? 1 : 0;
+const tier = (k, m) => CONFIG.boons.tiers[k][tierIx(m)];
 const BOONS = [
   // Ember
   { id: 'searing_edge', name: 'Searing Edge', fam: 'ember', slot: 'Attack', flavor: 'The blade remembers the pyre.',
-    desc: m => `Attacks apply Burn: ${num(9 * m)} per second for 3 s (stacks with other Burns).`, apply: (s, m) => { s.burnOnHit = Math.max(s.burnOnHit, 9 * m); } },
+    desc: m => `Attacks apply Burn: ${num(tier('searing', m))} per second for 3 s (stacks with other Burns).`, apply: (s, m) => { s.burnOnHit = Math.max(s.burnOnHit, tier('searing', m)); } },
   { id: 'blazing_wake', name: 'Blazing Wake', fam: 'ember', slot: 'Dash', flavor: 'Every step a smouldering grave.',
-    desc: m => `Dash leaves a fire trail for 2 s. Foes in it Burn: ${num(6 * m)} per second (stacks with other Burns).`, apply: (s, m) => { s.wakeDps = 6 * m; } },
+    desc: m => `Dash leaves a fire trail for 2 s. Foes in it Burn: ${num(tier('wake', m))} per second (stacks with other Burns).`, apply: (s, m) => { s.wakeDps = tier('wake', m); } },
   { id: 'cinder_burst', name: 'Cinder Burst', fam: 'ember', slot: 'Special', flavor: 'Ash first, questions never.',
     desc: m => `Special deals +${pct(0.3 * m)} damage and applies Burn: 5 per second (stacks with other Burns).`, apply: (s, m) => { s.specDmg *= 1 + 0.3 * m; s.cinderBurn = Math.max(s.cinderBurn, 5); } },
   { id: 'kindled_spirit', name: 'Kindled Spirit', fam: 'ember', slot: 'Passive', flavor: 'Feed on what already burns.',
-    desc: m => `+${pct(PV().kindled * m)} damage to Burning foes.`, apply: (s, m) => { s.vsBurning += PV().kindled * m; } },
+    desc: m => `+${pct(tier('kindled', m))} damage to Burning foes.`, apply: (s, m) => { s.vsBurning += tier('kindled', m); } },
   // Rime
   { id: 'frostbite', name: 'Frostbite', fam: 'rime', slot: 'Attack', flavor: 'Cold that bites to the marrow.',
     desc: m => `Attacks slow foes by ${pct(Math.min(0.25 * m, CONFIG.boons.maxSlow))} for 2 s.`, apply: (s, m) => { s.slowOnHit = Math.max(s.slowOnHit, 0.25 * m); } },
   { id: 'glacial_step', name: 'Glacial Step', fam: 'rime', slot: 'Dash', flavor: 'Where you land, winter follows.',
-    desc: m => `Dash ends in a frost nova that slows nearby foes by 40% for ${num(2 * m)} s.`, apply: (s, m) => { s.novaSlowDur = Math.max(s.novaSlowDur, 2 * m); } },
+    desc: m => `Dash ends in a frost nova that slows nearby foes by 40% for ${num(tier('novaSlowDur', m))} s.`, apply: (s, m) => { s.novaSlowDur = Math.max(s.novaSlowDur, tier('novaSlowDur', m)); } },
   { id: 'brittle', name: 'Brittle', fam: 'rime', slot: 'Passive', flavor: 'Frozen things shatter.',
     desc: m => `Slowed foes take +${pct(PV().brittle * m)} damage.`, apply: (s, m) => { s.vsSlowed += PV().brittle * m; } },
   { id: 'hoarfrost', name: 'Hoarfrost', fam: 'rime', slot: 'Special', flavor: 'Let the cold do the waiting.',   // 0.97.08
     desc: m => `Special slows foes by ${pct(CONFIG.boons.hoarfrost.slow)} for ${num(CONFIG.boons.hoarfrost.duration * m)} s.`, apply: (s, m) => { s.hoarSlow = Math.max(s.hoarSlow, CONFIG.boons.hoarfrost.slow); s.hoarDur = Math.max(s.hoarDur, CONFIG.boons.hoarfrost.duration * m); } },
   { id: 'ice_ward', name: 'Ice Ward', fam: 'rime', slot: 'Passive', flavor: 'A shell of rime over the soul.',
-    desc: m => `Take ${pct(PV().iceWard * m)} less damage.`, apply: (s, m) => { s.dmgTakenMult *= 1 - PV().iceWard * m; } },
+    desc: m => `Take ${pct(tier('iceWard', m))} less damage.`, apply: (s, m) => { s.dmgTakenMult *= 1 - tier('iceWard', m); } },
   // Volt
   { id: 'static_strike', name: 'Static Strike', fam: 'volt', slot: 'Attack', flavor: 'The storm wants company.',
     desc: m => `Attacks have a ${pct(0.2 * m)} chance to set off chain lightning (jumps to 2 nearby foes, 50% damage).`, apply: (s, m) => { s.chainChance = Math.max(s.chainChance, 0.2 * m); } },
@@ -2749,18 +2753,18 @@ const BOONS = [
   { id: 'dash_strike', name: 'Dash Strike', fam: 'volt', slot: 'Dash', flavor: 'Pass through them like a spark.',
     desc: m => `Dash deals ${num(15 * m)} damage to foes you pass through.`, apply: (s, m) => { s.dashStrike = Math.max(s.dashStrike, 15 * m); } },
   { id: 'live_wire', name: 'Live Wire', fam: 'volt', slot: 'Passive', flavor: 'Every nerve a lightning rod.',
-    desc: m => `+${pct(PV().liveWire * m)} crit chance (crits deal ×2).`, apply: (s, m) => { s.critChance += PV().liveWire * m; } },
+    desc: m => `+${pct(tier('liveWire', m))} crit chance (crits deal ×2).`, apply: (s, m) => { s.critChance += tier('liveWire', m); } },
   // Zephyr
   { id: 'fleet_foot', name: 'Fleet Foot', fam: 'zephyr', slot: 'Passive', flavor: 'The wind has no grave.',
-    desc: m => `+${pct(PV().fleetFoot * m)} move speed.`, apply: (s, m) => { s.moveMult *= 1 + PV().fleetFoot * m; } },
+    desc: m => `+${pct(tier('fleetFoot', m))} move speed.`, apply: (s, m) => { s.moveMult *= 1 + tier('fleetFoot', m); } },
   { id: 'second_wind', name: 'Second Wind', fam: 'zephyr', slot: 'Passive', flavor: 'One more breath. Always one more.',   // 0.97.08: Passive (a plain stat), was Dash
-    desc: m => `+1 dash charge.` + (m > 1 ? ` Dash recharge −${pct(PV().secondWindRecharge * (m - 1) / 0.6)}.` : ''), apply: (s, m) => { s.dashCharges += 1; s.dashRechargeMult *= 1 - PV().secondWindRecharge * (m - 1) / 0.6; } },
+    desc: m => `+1 dash charge.` + (tier('secondWindRecharge', m) > 0 ? ` Dash recharge −${pct(tier('secondWindRecharge', m))}.` : ''), apply: (s, m) => { s.dashCharges += 1; s.dashRechargeMult *= 1 - tier('secondWindRecharge', m); } },
   { id: 'gale_force', name: 'Gale Force', fam: 'zephyr', slot: 'Attack', flavor: 'Strike like the gust, gone like it.',
     desc: m => `+${pct(0.2 * m)} attack speed.`, apply: (s, m) => { s.atkSpeed *= 1 + 0.2 * m; } },
   { id: 'updraft', name: 'Updraft', fam: 'zephyr', slot: 'Special', flavor: 'Ride the blast out.',   // 0.97.08
     desc: m => `Special refills ${CONFIG.boons.updraft.charges} dash charge and gives +${pct(CONFIG.boons.updraft.move * m)} move speed for ${num(CONFIG.boons.updraft.duration)} s.`, apply: (s, m) => { s.updraft = Math.max(s.updraft, CONFIG.boons.updraft.move * m); } },
   { id: 'featherlight', name: 'Featherlight', fam: 'zephyr', slot: 'Dash', flavor: 'Weightless, untouchable.',
-    desc: m => `+${pct(0.25 * m)} dash distance, and your dash keeps you untouchable ${num(0.06 * m)} s longer.`, apply: (s, m) => { s.dashDistMult *= 1 + 0.25 * m; s.dashInvulnBonus += 0.06 * m; } },
+    desc: m => `+${pct(0.25 * m)} dash distance, and your dash keeps you untouchable ${num(tier('featherInvuln', m))} s longer.`, apply: (s, m) => { s.dashDistMult *= 1 + 0.25 * m; s.dashInvulnBonus += tier('featherInvuln', m); } },
   // General
   { id: 'vitality', name: 'Vitality', fam: 'general', slot: 'Passive', flavor: 'Borrowed breath, but breath.',
     desc: m => `+${Math.round(PV().vitality * m)} max HP (and heal that much).`, apply: (s, m) => { s.maxHpBonus += Math.round(PV().vitality * m); }, onTake: m => healPlayer(Math.round(PV().vitality * m), false, true) },
@@ -2771,7 +2775,7 @@ const BOONS = [
   { id: 'reaping', name: 'Reaping', fam: 'general', slot: 'Special', flavor: 'What falls is gathered.',   // 0.97.08
     desc: m => `Special deals +${pct(CONFIG.boons.reaping.dmg * m)} damage. Each foe it kills heals you ${Math.round(CONFIG.boons.reaping.heal * m)} HP.`, apply: (s, m) => { s.specDmg *= 1 + CONFIG.boons.reaping.dmg * m; s.reapHeal = Math.max(s.reapHeal, Math.round(CONFIG.boons.reaping.heal * m)); } },
   { id: 'soul_drain', name: 'Soul Drain', fam: 'general', slot: 'Dash', flavor: 'Pass through. Take a little.',   // 0.97.08
-    desc: m => `Dash drains foes you pass through: ${num(CONFIG.boons.soulDrain.damage * m)} damage and +${CONFIG.boons.soulDrain.heal} HP each (up to ${CONFIG.boons.soulDrain.maxHeals} per dash).`, apply: (s, m) => { s.soulDrain = Math.max(s.soulDrain, CONFIG.boons.soulDrain.damage * m); } },
+    desc: m => `Dash drains foes you pass through: ${num(tier('soulDrain', m))} damage and +${CONFIG.boons.soulDrain.heal} HP each (up to ${CONFIG.boons.soulDrain.maxHeals} per dash).`, apply: (s, m) => { s.soulDrain = Math.max(s.soulDrain, tier('soulDrain', m)); } },
   { id: 'last_stand', name: 'Last Stand', fam: 'general', slot: 'Passive', flavor: 'Nearly gone is not gone.',
     desc: m => `+${pct(PV().lastStand * m)} damage while below ${pct(CONFIG.boons.lastStandHp)} HP.`, apply: (s, m) => { s.lastStand += PV().lastStand * m; } },
 ];
@@ -14205,21 +14209,14 @@ function drawBoonIcon(id, rarity, x, y, size, fam = false) {
   boonGlyph(b, r);
   ctx.restore();
 }
-function drawBoonIconFam(id, x, y, size) {
-  const b = BOON_BY_ID[id], f1 = FAMILIES[b.fam], f2 = b.fam2 ? FAMILIES[b.fam2] : null, r = size / 2;
-  ctx.save(); ctx.translate(x, y);
-  const g = ctx.createRadialGradient(-r * 0.25, -r * 0.35, 1, 0, 0, r);
-  g.addColorStop(0, `rgba(${f1.rgb},0.38)`); g.addColorStop(1, 'rgba(14,9,26,1)');
-  circlePath(ctx, 0, 0, r); ctx.fillStyle = g; ctx.fill();
-  ctx.lineWidth = Math.max(2, size * 0.07);
-  if (f2) {   // combo: each half of the ring in its family
-    ctx.beginPath(); ctx.arc(0, 0, r, Math.PI / 2, Math.PI * 1.5); ctx.strokeStyle = f1.color; ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); ctx.strokeStyle = f2.color; ctx.stroke();
-  } else { circlePath(ctx, 0, 0, r); ctx.strokeStyle = f1.color; ctx.stroke(); }
-  const gc = f2 ? '#fff3d6' : `rgb(${tintRgb(f1.rgb, 0.35)})`;
-  ctx.strokeStyle = gc; ctx.fillStyle = gc; ctx.lineWidth = Math.max(1.5, size * 0.07); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  boonGlyph(b, r);
-  ctx.restore();
+function drawBoonIconFam(id, x, y, size) {   // 0.97.63 (Maciej, variant B): the HUD's obsidian icon with a ring in the family colour (a combo: half and half)
+  const b = BOON_BY_ID[id], rgb = FAMILIES[b.fam].rgb, rgb2 = b.fam2 ? FAMILIES[b.fam2].rgb : null;
+  obsidianIcon(x - size / 2, y - size / 2, size, rgb, true, boonPainter(id, size), false, rgb2);
+  const R = size / 2 + 3; ctx.lineWidth = Math.max(2, size * 0.045);
+  if (rgb2) {
+    ctx.beginPath(); ctx.arc(x, y, R, Math.PI / 2, Math.PI * 1.5); ctx.strokeStyle = `rgb(${rgb})`; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, R, -Math.PI / 2, Math.PI / 2); ctx.strokeStyle = `rgb(${rgb2})`; ctx.stroke();
+  } else { ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.strokeStyle = `rgba(${rgb},0.9)`; ctx.stroke(); }
 }
 function boonGlyph(b, r) {   // the boon's own glyph (0.97.61, 17k), in the current stroke / fill style; the slot glyph is the fallback
   if (paintBoonGlyph(b.id, r)) return;
@@ -14293,25 +14290,23 @@ function drawCornerBadge(kind, x, y, color) {
     ctx.lineWidth = 2.6; ctx.stroke();
   } else { ctx.lineWidth = 2.2; chainGlyph(x, y, 11); }
 }
-function boonTooltip(id, rarity, mult, x, y, augs = []) {
-  const b = BOON_BY_ID[id], R = CONFIG.boons.rarities[rarity];
-  const w = 300;
-  ctx.font = `500 13px ${FONT_UI}`;
-  const lines = wrapLines(b.desc(mult), w - 24);
-  const augLines = augs.filter(a => AUG_BY_ID[a]).map(a => wrapLines(AUG_BY_ID[a].name + ': ' + AUG_BY_ID[a].desc(), w - 36));   // 0.94 augments
-  const augH = augLines.reduce((h, l) => h + l.length * 17 + 6, augLines.length ? 8 : 0);
-  const h = 58 + lines.length * 17 + augH;
+function boonTooltip(id, rarity, mult, x, y, augs = []) {   // 0.97.63: the card text (17l) in its compact form, augments the same way
+  const b = BOON_BY_ID[id], R = CONFIG.boons.rarities[rarity], w = 300, r = b.combo ? 0 : rarity;
+  const al = augs.filter(a => AUG_BY_ID[a] && CARD_TEXT[a]);
+  const bodyH = drawCardBlock(id, r, 0, 0, w - 24, { measure: true, owned: true });
+  const augH = al.reduce((h, a) => h + 18 + drawCardBlock(a, 0, 0, 0, w - 38, { measure: true, owned: true, size: 12 }) + 6, al.length ? 6 : 0);
+  const h = 58 + bodyH + augH;
   const bx = clamp(x - w / 2, 10, 1270 - w), by = Math.max(70, y - h - 12);
   panel(bx, by, w, h, 10);
   text(b.name, bx + 12, by + 18, 15, '#ffffff', 'left', '700');
   text(b.fam2 ? `Combo · ${FAMILIES[b.fam].name} + ${FAMILIES[b.fam2].name}` : `${R.name} · ${FAMILIES[b.fam].name} · ${b.slot}`, bx + 12, by + 37, 11, R.color, 'left', '700');
-  lines.forEach((l, i) => text(l, bx + 12, by + 58 + i * 17, 13, COLORS.ui, 'left', '500'));
-  let yy = by + 58 + lines.length * 17 + 8;
-  augLines.forEach(al => {
+  drawCardBlock(id, r, bx + 12, by + 58, w - 24, { owned: true });
+  let yy = by + 58 + bodyH + 6;
+  for (const a of al) {
     drawDiamond(bx + 17, yy - 1, 3.5); ctx.fillStyle = FAMILIES[b.fam].color; ctx.fill();
-    al.forEach((l, i) => text(l, bx + 26, yy + i * 17, 13, i === 0 ? '#ffe2c4' : COLORS.ui, 'left', '500'));
-    yy += al.length * 17 + 6;
-  });
+    text(AUG_BY_ID[a].name, bx + 26, yy, 13, '#ffe2c4', 'left', '700'); yy += 18;
+    yy += drawCardBlock(a, 0, bx + 26, yy, w - 38, { owned: true, size: 12 }) + 6;
+  }
 }
 // 0.94: small diamonds under a boon icon, one per augment it carries
 function drawAugPips(b, x, y, size) {
@@ -14392,7 +14387,7 @@ function changedPart(now, next) {
 // Slot replacement (0.97.08): the boon it pushes out (with its augments) in the flavour's place.
 const slotLabel = slot => (SLOT_ACT[slot] && slot !== 'Dash' ? `${slot} (${bindName(SLOT_ACT[slot])})` : slot);   // 0.97.58: the bound key (0.97.08-0.97.57: fixed LMB / RMB)
 // --- 0.97.13 card text: neutral colours; numbers and key terms in bold white, the rest in a soft grey ---------------
-const CARD_INK = '#e9e4ff', CARD_SUB = '#c9c2e6', CARD_BODY = '#b9b2d8';
+const CARD_INK = '#e9e4ff', CARD_SUB = '#c9c2e6', CARD_BODY = '#b9b2d8', CARD_META = '#958eb8';   // 0.97.63: META = the darker quality line
 function drawTypePill(label, x, y, W, edge) {   // AUGMENT / UPGRADE / COMBO: one neutral pill, outlined in the card's edge colour
   ctx.font = `900 12px ${FONT_UI}`;
   const tw = ctx.measureText(label).width, rw = tw + 34 + 20, rx = x + W / 2 - rw / 2, ry = y - 13;   // 0.97.19: room for the '?'
@@ -14505,13 +14500,11 @@ function drawReplaceBack(c, x, y, W, H, peek = false) {
   const cx0 = x + W / 2, cy0 = y + H / 2, px = bx + bw - 20 - cx0, py = by + 16 - cy0, a = -0.035;
   helpIcon('REPLACES', cx0 + px * Math.cos(a) - py * Math.sin(a), cy0 + px * Math.sin(a) + py * Math.cos(a));
 }
-function drawReplaceNote(c, x, y, W, H) {
+function drawReplaceNote(c, x, y, W, H) {   // 0.97.63: the band above the card names what it replaces; one line here says what the augments do
   const old = G.boons.find(b => b.id === c.replaces); if (!old) return;
-  const R = CONFIG.boons.rarities[old.rarity], n = (old.augs || []).length;
-  fitText(`Replaces ${BOON_BY_ID[old.id].name} (${R.name})`, x + W / 2, y + H - 40, W - 36, 13, CARD_INK, 'center', '700');
-  const k = (c.carry || []).length;   // 0.97.16: the new boon gets as many augments of its own
-  if (k) drawSubLine([{ t: 'Keeps ' + k + ' augment' + (k > 1 ? 's' : '') + ': ', w: '500' }, { t: c.carry.map(id => AUG_BY_ID[id].name).join(', '), c: '#ffffff', w: '700' }], x + W / 2, y + H - 22, W - 36, 12, COLORS.uiDim);
-  else fitText(n ? `Its ${n} augment${n > 1 ? 's go' : ' goes'} with it` : `One ${BOON_BY_ID[old.id].slot} boon at a time`, x + W / 2, y + H - 22, W - 36, 12, COLORS.uiDim, 'center', '500');
+  const n = (old.augs || []).length, k = (c.carry || []).length;   // 0.97.16: the new boon gets as many augments of its own
+  if (k) drawSubLine([{ t: 'Keeps ' + k + ' augment' + (k > 1 ? 's' : '') + ': ', w: '500' }, { t: c.carry.map(id => AUG_BY_ID[id].name).join(', '), c: '#ffffff', w: '700' }], x + W / 2, y + H - 16, W - 36, 12, COLORS.uiDim);
+  else if (n) fitText(`Its ${n} augment${n > 1 ? 's go' : ' goes'} with it`, x + W / 2, y + H - 16, W - 36, 12, COLORS.uiDim, 'center', '500');
 }
 // A boon that completes a combo pair says so quietly: which owned boon it pairs with, and that the
 // combo can show up in LATER offers (0.82: the old gold pill read as if the combo came with the card).
@@ -14554,48 +14547,38 @@ function drawCardFace(c, x, y, W, H, hv, own = null) {
   if (own) { /* the owned boon: no badge */ }
   else if (c.upgrade !== undefined) drawCornerBadge('up', x + W - 30, y + 30, CARD_INK);
   else if (!A && c.rarity !== 3 && comboUnlocks(c.id).length) drawCornerBadge('chain', x + W - 30, y + 30, CARD_INK);
-  drawBoonIcon(c.id, c.rarity, x + W / 2, y + 74, 76, true);
-  if (A) drawAugPips({ id: c.id, augs: [...(G.boons.find(o => o.id === c.id) || {}).augs || [], A.id] }, x + W / 2, y + 74, 76);
-  else if (own) drawAugPips(own, x + W / 2, y + 74, 76);   // 0.97.55: the augments it has now
-  else if (c.carry) drawAugPips({ id: c.id, augs: c.carry }, x + W / 2, y + 74, 76);   // 0.97.16: carried by the swap
-  fitText(A ? A.name : b.name, x + W / 2, y + 138, W - 30, 22, '#ffffff', 'center', '700', FONT_TITLE);
+  // 0.97.63 (decision 013, Maciej's review): equal gaps card edge -> icon -> name, a bigger name, a smaller and darker quality line
+  const IY = 56, IS = 64;
+  drawBoonIcon(c.id, c.rarity, x + W / 2, y + IY, IS, true);
+  if (A) drawAugPips({ id: c.id, augs: [...(G.boons.find(o => o.id === c.id) || {}).augs || [], A.id] }, x + W / 2, y + IY, IS);
+  else if (own) drawAugPips(own, x + W / 2, y + IY, IS);   // 0.97.55: the augments it has now
+  else if (c.carry) drawAugPips({ id: c.id, augs: c.carry }, x + W / 2, y + IY, IS);   // 0.97.16: carried by the swap
+  fitText(A ? A.name : b.name, x + W / 2, y + 126, W - 30, 25, '#ffffff', 'center', '700', FONT_TITLE);
   const up = !own && c.upgrade !== undefined, R0 = up ? CONFIG.boons.rarities[c.upgrade] : null;
   // 0.97.15 (Maciej): the quality is named again under the title, in its own colour (= the border's colour)
   const famSlot = `${fam.name} · ${slotLabel(b.slot)}`, rq = r => ({ t: r.name, c: r.color, w: '700' });
-  const sub = A ? [{ t: `Changes your ${b.name}` }] : up ? [rq(R0), { t: ' → ' }, rq(R)]
+  const sub = A ? [{ t: `Augment for your ${b.name} · ` }, rq(ownR)] : up ? [rq(R0), { t: ' → ' }, rq(R), { t: ' · ' + famSlot }]
     : own ? [{ t: 'Yours: ', c: '#ffffff', w: '700' }, rq(R), { t: ' · ' + famSlot }]   // 0.97.55: the owned boon, as it works now
     : b.fam2 ? [{ t: `${fam.name} + ${FAMILIES[b.fam2].name} · ` }, rq(R)] : [rq(R), { t: ' · ' + famSlot }];
-  drawSubLine(sub, x + W / 2, y + 166, W - 30, 13, CARD_SUB);
-  if (A) drawSubLine([rq(ownR), { t: ' · ' + famSlot }], x + W / 2, y + 184, W - 30, 12, COLORS.uiDim);
-  else if (up) fitText(famSlot, x + W / 2, y + 184, W - 30, 12, COLORS.uiDim, 'center', '600');
-  drawRich(richWrap(A ? A.desc() : b.desc(c.mult), W - 44, 15), x + W / 2, y + (A || up ? 214 : 202), 21, 15);
-  if (A) {
-    ctx.font = `italic 500 13px ${FONT_TITLE}`;
-    wrapLines(A.flavor, W - 50).forEach((l, j) => text(l, x + W / 2, y + H - 34 + j * 17, 13, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE));
-  } else if (up) {   // what you have now, instead of the flavour line
-    ctx.font = `500 12px ${FONT_UI}`;
-    wrapLines('Now: ' + changedPart(b.desc(R0.mult), b.desc(c.mult)), W - 50).slice(0, 2).forEach((l, j) => text(l, x + W / 2, y + H - 40 + j * 16, 12, COLORS.uiDim, 'center', '500'));
-  } else if (own) drawOwnedNote(own, x, y, W, H);
+  drawSubLine(sub, x + W / 2, y + 153, W - 30, 12, CARD_META);
+  // the text: a headline and value rows (17l); an upgrade shows old -> new in its rows; no flavour line any more (the Codex keeps it)
+  const rows = drawCardBody(A ? A.id : c.id, A || c.rarity === 3 ? 0 : c.rarity, up ? c.upgrade : null, R.color, x, y, W);
+  if (own) drawOwnedNote(own, x, y, W, H);
   else if (c.replaces) drawReplaceNote(c, x, y, W, H);   // 0.97.08: the slot's boon it pushes out
-  else if (c.rarity === 3 || !comboUnlocks(c.id).length) {   // the combo-pair hint takes the flavour's place
-    ctx.font = `italic 500 13px ${FONT_TITLE}`;
-    wrapLines(b.flavor, W - 50).forEach((l, j) => text(l, x + W / 2, y + H - 34 + j * 17, 13, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE));
-  }
   if (own) { /* no pill: the band behind names the offered card */ }
   else if (A) drawTypePill('AUGMENT', x, y, W, edge);
   else if (c.rarity === 3) drawTypePill('COMBO', x, y, W, edge);
   else if (up) drawTypePill('UPGRADE', x, y, W, edge);
-  else if (!c.replaces && !own) drawComboPairHint(c.id, x, y, W, H);   // 0.97.12: a REPLACES card uses that space for what it replaces (they overlapped)
+  else if (!c.replaces && rows <= 2) drawComboPairHint(c.id, x, y, W, H);   // 0.97.63: only with room below the rows (the chain badge always shows)
 }
-function drawOwnedNote(own, x, y, W, H) {   // 0.97.55: what the owned boon carries, and the way back
+function drawOwnedNote(own, x, y, W, H) {   // 0.97.55: what the owned boon carries, and the way back (0.97.63: one line at the bottom)
   const n = (own.augs || []).length;
-  if (n) drawSubLine([{ t: 'Augments: ', w: '500' }, { t: own.augs.map(id => AUG_BY_ID[id].name).join(', '), c: '#ffffff', w: '700' }], x + W / 2, y + H - 40, W - 36, 12, COLORS.uiDim);
-  else fitText('No augments', x + W / 2, y + H - 40, W - 36, 12, COLORS.uiDim, 'center', '500');
-  fitText('Click to go back to the offer', x + W / 2, y + H - 22, W - 36, 12, CARD_SUB, 'center', '600');
+  drawSubLine([{ t: n ? 'Augments: ' : 'No augments', w: '500' }, ...(n ? [{ t: own.augs.map(id => AUG_BY_ID[id].name).join(', '), c: '#ffffff', w: '700' }] : []), { t: '  ·  click to go back', c: CARD_SUB, w: '600' }],
+    x + W / 2, y + H - 16, W - 36, 12, COLORS.uiDim);
 }
 function drawBoonPick() {
   const o = G.boonOffer; if (!o) return;
-  helpHover = null;
+  helpHover = null; cardKwCollect(true);   // 0.97.63: the cards' keywords show their rule on hover (17l)
   ctx.fillStyle = 'rgba(6,4,14,0.8)'; ctx.fillRect(0, 0, 1280, 720);
   ctx.save(); ctx.shadowColor = 'rgba(255,214,110,0.5)'; ctx.shadowBlur = 18;
   text('Choose a Boon', 640, 92, 38, '#fff3d0', 'center', '700', FONT_TITLE);   // 0.97.11: a bit higher, room for the card behind a REPLACES card
@@ -14636,7 +14619,8 @@ function drawBoonPick() {
   text(o.banishing ? 'Click a new boon to banish it from this run  ·  B or Esc to cancel' : exile ? '1 / 2 / 3 to choose  ·  R to reroll  ·  B to banish  ·  X to skip' : '1 / 2 / 3 to choose  ·  R to reroll  ·  X to skip', 640, 604, 12, o.banishing ? '#ffb0d0' : COLORS.uiDim, 'center', '500');
   drawBoonBar();   // owned boons stay readable (and hoverable) above the dim overlay
   if (o.confirm !== undefined && o.confirm !== null) drawSwapConfirm(o);
-  else drawHelpTip();
+  else { drawHelpTip(); drawCardKwTip(); }
+  cardKwCollect(false);
 }
 
 function drawBanner() {
@@ -15166,25 +15150,19 @@ function drawForgeScreen() {
 }
 // 0.97.40 (#101, Michał): an augment shows what it does (and its flavour), a temper the boon's Rare numbers and what it has now,
 // like the cards of a boon pick; the other wares keep their one-line description.
-function forgeWareText(w) {
+function forgeWareText(w) {   // 0.97.63: augments and tempers show the card text (17l), a temper its Common -> Rare values
   const D = FORGE_WARES[w.kind], b = w.target && BOON_BY_ID[w.target];
-  if (w.kind === 'augment' && b && AUG_BY_ID[w.aug]) { const A = AUG_BY_ID[w.aug]; return { sub: `${b.name} + ${A.name}`, body: A.desc(), foot: A.flavor, italic: true }; }
-  if (w.kind === 'temper' && b) {
-    const R = CONFIG.boons.rarities;
-    return { sub: `${b.name}: Common → Rare`, body: b.desc(R[1].mult), foot: 'Now: ' + changedPart(b.desc(R[0].mult), b.desc(R[1].mult)) };
-  }
-  return { sub: null, body: D.desc(w), foot: null };
+  if (w.kind === 'augment' && b && AUG_BY_ID[w.aug]) { const A = AUG_BY_ID[w.aug]; return { sub: `${b.name} + ${A.name}`, card: { key: A.id, r: 0 } }; }
+  if (w.kind === 'temper' && b) return { sub: `${b.name}: Common → Rare`, card: { key: b.id, r: 1, from: 0 } };
+  return { sub: null, body: D.desc(w) };
 }
 function drawForgeWareText(w, x, y0, W, H) {
   const t = forgeWareText(w), cx = x + W / 2;
   let y = y0 + 128;
-  if (t.sub) { fitText(t.sub, cx, y, W - 24, 13, CARD_SUB, 'center', '700'); y += 24; }
-  const all = richWrap(t.body, W - 30, 14), lines = all.slice(0, t.foot ? 4 : 6); lines.sp = all.sp;   // slice drops the space width
+  if (t.sub) { fitText(t.sub, cx, y, W - 24, 13, CARD_SUB, 'center', '700'); y += 26; }
+  if (t.card) { drawCardBlock(t.card.key, t.card.r, x + 18, y, W - 36, { from: t.card.from, newColor: CONFIG.boons.rarities[1].color }); return; }
+  const all = richWrap(t.body, W - 30, 14), lines = all.slice(0, 6); lines.sp = all.sp;   // slice drops the space width
   drawRich(lines, cx, y, 18);
-  if (t.foot) {
-    ctx.font = `${t.italic ? 'italic ' : ''}500 12px ${t.italic ? FONT_TITLE : FONT_UI}`;
-    wrapLines(t.foot, W - 34).slice(0, 2).forEach((l, j) => text(l, cx, y0 + H - 78 + j * 15, 12, COLORS.uiDim, 'center', (t.italic ? 'italic ' : '') + '500', t.italic ? FONT_TITLE : FONT_UI));
-  }
 }
 // --- 0.97.33 (night decision 004): the result card, a few lines of text to paste to friends ----------------------
 // Built from the summary, the build and the run log (boss fights). Pure reading: no RNG, no save. The code at the end is a
@@ -15457,13 +15435,13 @@ function drawBuildView(x, y, w, h) {
       const def = BOON_BY_ID[b.id], R = CONFIG.boons.rarities[b.rarity], fam = FAMILIES[def.fam];
       text(def.name, tx, ry, 16, '#ffffff', 'left', '700');
       text(`${R.name} · ${fam.name}`, tx + measureW(def.name, 16, '700') + 12, ry + 1, 12, R.color, 'left', '700');
-      ry += 20; ctx.font = `500 13px ${FONT_UI}`;
-      for (const l of wrapLines(def.desc(b.mult), tw)) { text(l, tx, ry, 13, COLORS.ui, 'left', '500'); ry += 17; }
+      ry += 20;
+      ry += drawCardInline(b.id, b.rarity, tx, ry, tw, 13);   // 0.97.63: the card text in one line (17l)
       for (const a of (b.augs || [])) {
         const A = AUG_BY_ID[a]; if (!A) continue;
         drawDiamond(tx + 4, ry - 1, 3.5); ctx.fillStyle = fam.color; ctx.fill();
-        ctx.font = `500 12px ${FONT_UI}`;
-        wrapLines(`${A.name}: ${A.desc()}`, tw - 14).forEach((l, i) => { text(l, tx + 14, ry, 12, i === 0 ? '#ffe2c4' : COLORS.ui, 'left', '500'); ry += 16; });
+        text(A.name, tx + 14, ry, 12, '#ffe2c4', 'left', '700');
+        ry += drawCardInline(a, 0, tx + 22 + measureW(A.name, 12, '700'), ry, tw - 22 - measureW(A.name, 12, '700'), 12) - 1;
       }
     } else { text('No boon in this slot yet', tx, ry, 13, COLORS.uiDim, 'left', '500'); ry += 17; }
     const iy = top + 4;
@@ -15752,9 +15730,9 @@ function drawStatusChip(s, x, cy, size) {
 function statusTooltip(s, x, y) {
   if (s.st.boon) { const b = G.boons.find(q => q.id === s.st.boon); if (b) return boonTooltip(b.id, b.rarity, b.mult, x, y, b.augs); }
   const A = AUG_BY_ID[s.st.aug]; if (!A) return;
-  const w = 300; ctx.font = `500 13px ${FONT_UI}`; const lines = wrapLines(A.desc(), w - 24), h = 40 + lines.length * 17, bx = clamp(x - w / 2, 10, 1270 - w), by = Math.max(70, y - h - 12);
+  const w = 300, bh = drawCardBlock(A.id, 0, 0, 0, w - 24, { measure: true, owned: true }), h = 46 + bh, bx = clamp(x - w / 2, 10, 1270 - w), by = Math.max(70, y - h - 12);
   panel(bx, by, w, h, 10); text(A.name, bx + 12, by + 18, 15, '#ffffff', 'left', '700');
-  lines.forEach((l, i) => text(l, bx + 12, by + 38 + i * 17, 13, COLORS.ui, 'left', '500'));
+  drawCardBlock(A.id, 0, bx + 12, by + 40, w - 24, { owned: true });   // 0.97.63: the card text (17l)
 }
 
 // --- the dash-charge mark under the player: shown while a charge is missing, fades out once they are all back ----------------------
@@ -15904,6 +15882,252 @@ function paintBoonGlyph(id, r) {   // the glyph of boon id, fitted to radius r, 
   if (g.p) ctx.fill(g.p, g.rule || 'nonzero');
   if (g.s) { ctx.lineWidth = g.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(g.s); }
   ctx.restore(); return true;
+}
+// =====================================================================================
+// §17l 0.97.63 (decision 013, HD-024): the text of every boon, combo and augment card, and how it is drawn.
+// A card is a headline (what it does) and 1-3 value rows (label left, value right). [word|kw] marks a keyword: its status colour,
+// a dotted underline and, on the pick screen, its rule on hover (CARD_GLOSS). A value given as [Common, Rare, Epic] follows the rarity
+// (null = no row at that rarity); { crit: id } is the crit multiplier before -> after, from what is owned; a function is called (weapon words).
+// Labels: 'Duration', 'Radius', 'Damage bonus' for a % bonus, 'Damage' for a flat number (Maciej's review, 2026-10-24).
+// The numbers here must match the game: the regression check "card texts" compares them with each boon's desc() at every rarity.
+// A new boon, combo or augment needs an entry here. Drawing only: nothing here touches G.
+// =====================================================================================
+const CARD_KW = { burn: '255,154,77', slow: '143,216,255', nova: '143,216,255', chain: '255,225,77', crit: '255,211,107', heal: '125,255,176', untouchable: '95,243,255' };
+const CARD_GLOSS = {
+  burn: ['Burn', 'Damage every 0.5 s while it lasts. Each fire source Burns on its own: the strongest deals full damage, every next one 50%, at most 4 count.'],
+  slow: ['Slow', 'Slowed foes move and attack slower. At most 60%.'],
+  nova: ['Frost nova', 'A burst of frost that slows every foe it reaches.'],
+  chain: ['Chain lightning', 'Jumps from the foe to 2 more within 4 m, each for 50% of the damage.'],
+  crit: ['Crit', 'A crit deals ×2 damage. Crit damage bonuses add up: +0.5 and +0.6 make ×3.1.'],
+  heal: ['Heal', 'Restores HP, up to your max HP.'],
+  untouchable: ['Untouchable', 'Nothing can damage you while it lasts. A dash makes you untouchable for its length.'],
+};
+const CARD_TEXT = {
+  // --- Ember ---
+  searing_edge: { head: 'Attacks apply [Burn|burn]', rows: [['[Burn|burn] per second', ['9', '14', '20']], ['Duration', '3 s']] },
+  blazing_wake: { head: 'Dash leaves a fire trail', rows: [['[Burn|burn] per second', ['6', '10', '13']], ['Trail duration', '2 s']] },
+  cinder_burst: { head: 'Special deals more damage and applies [Burn|burn]', rows: [['Damage bonus', ['+30%', '+48%', '+66%']], ['[Burn|burn] per second', '5']] },
+  kindled_spirit: { head: 'More damage to [Burning|burn] foes', rows: [['Damage bonus', ['+19%', '+30%', '+42%']]] },
+  // --- Rime ---
+  frostbite: { head: 'Attacks [slow|slow] foes', rows: [['[Slow|slow]', ['25%', '40%', '55%']], ['Duration', '2 s']] },
+  glacial_step: { head: 'Dash ends in a [frost nova|nova]', rows: [['[Slow|slow]', '40%'], ['Duration', ['2 s', '3 s', '4.5 s']]] },
+  brittle: { head: '[Slowed|slow] foes take more damage', rows: [['Damage bonus', ['+15%', '+24%', '+33%']]] },
+  hoarfrost: { head: 'Special [slows|slow] foes', rows: [['[Slow|slow]', '40%'], ['Duration', ['2.5 s', '4 s', '5.5 s']]] },
+  ice_ward: { head: 'Take less damage', rows: [['Damage taken', ['−8%', '−12%', '−17%']]] },
+  // --- Volt ---
+  static_strike: { head: 'Attacks can set off [chain lightning|chain]', rows: [['Chance', ['20%', '32%', '44%']], ['Jumps to', '2 foes'], ['Damage per jump', '50%']] },
+  overcharge: { head: 'Special recharges faster', rows: [['Cooldown', ['−25%', '−40%', '−55%']]] },
+  dash_strike: { head: 'Dash damages foes you pass through', rows: [['Damage', ['15', '24', '33']]] },
+  live_wire: { head: 'More [crit|crit] chance', rows: [['[Crit|crit] chance', ['+8%', '+12%', '+17%']]] },
+  // --- Zephyr ---
+  fleet_foot: { head: 'Move faster', rows: [['Move speed', ['+9%', '+14%', '+20%']]] },
+  second_wind: { head: 'One more dash charge', rows: [['Dash charges', '+1'], ['Dash recharge', [null, '−8%', '−15%']]] },
+  gale_force: { head: 'Attack faster', rows: [['Attack speed', ['+20%', '+32%', '+44%']]] },
+  updraft: { head: 'Special refills a dash charge and speeds you up', rows: [['Dash charges', '+1'], ['Move speed', ['+25%', '+40%', '+55%']], ['Duration', '2 s']] },
+  featherlight: { head: 'Dash goes further and keeps you [untouchable|untouchable] longer', rows: [['Dash distance', ['+25%', '+40%', '+55%']], ['[Untouchable|untouchable]', ['+0.06 s', '+0.1 s', '+0.13 s']]] },
+  // --- Wraith ---
+  vitality: { head: 'More max HP, [healed|heal] at once', rows: [['Max HP', ['+30', '+48', '+66']]] },
+  bloodletting: { head: 'Kills [heal|heal] you', rows: [['[Heal|heal] per kill', ['1 HP', '2 HP', '3 HP']]] },
+  heavy_hand: { head: 'Attacks deal more damage', rows: [['Damage bonus', ['+25%', '+40%', '+55%']]] },
+  reaping: { head: 'Special deals more damage, its kills [heal|heal] you', rows: [['Damage bonus', ['+15%', '+24%', '+33%']], ['[Heal|heal] per kill', ['3 HP', '5 HP', '7 HP']]] },
+  soul_drain: { head: 'Dash drains foes you pass through', rows: [['Damage', ['8', '13', '18']], ['[Heal|heal]', '+1 HP per foe'], ['At most', '3 per dash']] },
+  last_stand: { head: 'More damage while low on HP', rows: [['Damage bonus', ['+30%', '+48%', '+66%']], ['Below', '35% HP']] },
+  // --- Combos ---
+  thermal_shock: { head: 'Damaging a [Burning|burn] and [slowed|slow] foe shatters it', rows: [['Damage', '25'], ['Radius', '1.5 m'], ['Per foe', 'once per 2 s']] },
+  arc_furnace: { head: '[Crits|crit] and [chain lightning|chain] apply [Burn|burn]', rows: [['[Burn|burn] per second', '8']] },
+  superconductor: { head: 'More [crits|crit] on [slowed|slow] foes, and [chain lightning|chain] [slows|slow]', rows: [['[Crit|crit] chance vs slowed', '+25%'], ['Lightning [slow|slow]', '40%']] },
+  frozen_heart: { head: 'Taking damage sets off a [frost nova|nova]', rows: [['[Slow|slow] + knockback', '40%'], ['[Untouchable|untouchable]', '+0.4 s'], ['Cooldown', '4 s']] },
+  slipstream: { head: 'Dash Strike deals more damage and refunds dash', rows: [['Damage bonus', '+50%'], ['Dash refund', '0.5 charge'], ['Refunds', 'once per dash']] },
+  bloodrush: { head: 'Each kill speeds you up, stacking up to 5 times', rows: [['Attack speed', '+8% per stack'], ['Move speed', '+5% per stack'], ['Duration', '4 s']] },
+  funeral_pyre: { head: '[Burning|burn] foes explode when they die', rows: [['Damage', '18'], ['Radius', '2 m'], ['The blast', 'sets foes [Burning|burn]']] },
+  // --- Augments ---
+  lingering_heat: { head: 'Searing Edge’s [Burn|burn] lasts longer', rows: [['Duration', '3 s → 5 s']] },
+  wildfire: { head: 'When a foe dies, its Searing Edge [Burn|burn] spreads', rows: [['Spreads to', '2 foes'], ['Range', '3 m']] },
+  long_embers: { head: 'Your fire trail lasts longer', rows: [['Duration', '2 s → 4 s']] },
+  broad_trail: { head: 'Your fire trail is wider', rows: [['Width', '+60%']] },
+  flare_step: { head: 'Dash bursts into flame where it starts', rows: [['Damage', '14'], ['Radius', '2 m'], ['Then', '[Burn|burn] like the trail']] },
+  smoulder: { head: 'Your special’s [Burn|burn] is stronger', rows: [['[Burn|burn] per second', '5 → 10'], ['Duration', '5 s']] },
+  firebrand: { head: 'Foes your special ignites spread [Burn|burn]', rows: [['Radius', '2.3 m']] },
+  stoke: { head: 'Kindled Spirit grows with every extra [Burn|burn]', rows: [['Per Burn after the first', '+12%']] },
+  fan_flames: { head: 'Attacks refresh every [Burn|burn] on the foe', rows: [['Refreshed to', 'at least 3 s']] },
+  lingering_frost: { head: 'Frostbite’s [slow|slow] lasts longer', rows: [['Duration', '2 s → 4 s']] },
+  rime_shards: { head: 'A [slowed|slow] foe bursts into ice when it dies', rows: [['Damage', '12'], ['Radius', '2.3 m'], ['Then', '[slows|slow] like Frostbite']] },
+  cold_front: { head: 'Your [frost nova|nova] reaches further', rows: [['Radius', '+50%']] },
+  shatterstep: { head: 'Your [frost nova|nova] deals damage', rows: [['Damage', '15'], ['To [slowed|slow] foes', '×2']] },
+  permafrost: { head: 'Damaging a [slowed|slow] foe keeps it slowed', rows: [['For at least', '2 s more']] },
+  fracture: { head: '[Crits|crit] on [slowed|slow] foes deal more', rows: [['[Crit|crit] vs [slowed|slow]', { crit: 'fracture' }]] },
+  glacier_skin: { head: 'The first damage you take in each room is blocked', rows: [] },
+  chill_aura: { head: 'Foes near you are [slowed|slow]', rows: [['[Slow|slow]', '25%'], ['Radius', '2.1 m']] },
+  forked_bolt: { head: '[Chain lightning|chain] jumps to more foes', rows: [['Jumps to', '2 → 3 foes']] },
+  surge: { head: 'Special sets off [chain lightning|chain]', rows: [['From', 'each foe it damages']] },
+  discharge: { head: 'Starting your special releases a shock', rows: [['Damage', '15'], ['Radius', '2.8 m']] },
+  feedback: { head: 'Kills shorten your special’s cooldown', rows: [['Per kill', '−0.5 s']] },
+  static_trail: { head: 'Dash Strike sets off [chain lightning|chain]', rows: [['From', 'each foe it strikes']] },
+  wide_arc: { head: 'Dash Strike reaches further sideways', rows: [['Beside your path', 'up to 0.6 m']] },
+  high_voltage: { head: '[Crits|crit] deal more damage', rows: [['[Crit|crit] damage', { crit: 'high_voltage' }]] },
+  spark_gap: { head: '[Crits|crit] set off [chain lightning|chain]', rows: [['From', 'attacks, special, dash']] },
+  tailwind: { head: 'Move faster after a dash', rows: [['Move speed', '+30%'], ['Duration', '1.5 s']] },
+  windrunner: { head: 'Moving without attacking powers your next attack', rows: [['After', '1 s of moving'], ['Damage bonus', '+40%']] },
+  gust: { head: 'Each dash pushes nearby foes away', rows: [['Radius', '2.3 m from the start']] },
+  catch_breath: { head: 'Spending your last dash charge refills the next one', rows: [['Refilled at once', '50%'], ['At most', 'every 6 s']] },
+  crosswind: { head: 'Attacks knock foes back further', rows: [['Knockback', '+60%']] },
+  rhythm: { head: 'Attack faster while you avoid damage', rows: [['Attack speed', '+20%'], ['After', '3 s without damage']] },
+  phase_step: { head: 'Dashing through enemy shots destroys them', rows: [] },
+  lightfoot: { head: 'Your first attack after a dash deals more', rows: [['Damage bonus', '+35%'], ['Within', '1 s of the dash']] },
+  fortify: { head: 'Each chamber you clear gives max HP, [healed|heal]', rows: [['Max HP per chamber', '+4'], ['Up to', '+24']] },
+  mend: { head: '[Heal|heal] slowly in a fight while you avoid damage', rows: [['[Heal|heal]', '1 HP every 2 s'], ['After', '4 s without damage']] },
+  feast: { head: 'Kill [healing|heal] doubles while you are low', rows: [['Below', '50% HP']] },
+  leech: { head: '[Crits|crit] [heal|heal] you', rows: [['Per crit', '1 HP']] },
+  sunder: { head: 'Attacks go through shields and armour', rows: [['Armour stops', '50% less']] },
+  shockwave: { head: () => WIKI_MODE ? 'Heavy attacks send out a shockwave' : G.weapon === 'bow' ? 'Fully charged shots send out a shockwave' : 'Third combo swings send out a shockwave',
+    rows: [['Damage', () => WIKI_MODE ? '50% of the heavy attack' : G.weapon === 'bow' ? '50% of the shot' : '50% of the swing'], ['Radius', '1.8 m around each foe']] },
+  defiance: { head: 'Dropping low makes you [untouchable|untouchable]', rows: [['When you drop below', '35% HP'], ['[Untouchable|untouchable]', '1.5 s'], ['Per room', 'once']] },
+  adrenaline: { head: 'Move and attack faster while low on HP', rows: [['Speed', '+25%'], ['Below', '35% HP']] },
+  cold_snap: { head: 'Starting your special [slows|slow] foes around you', rows: [['Radius', '2.8 m'], ['[Slow|slow]', 'like Hoarfrost']] },
+  glacial_edge: { head: 'Special deals more damage to [slowed|slow] foes', rows: [['Damage bonus', '+35%']] },
+  cyclone: { head: 'Starting your special throws foes away', rows: [['Radius', '3 m']] },
+  tailspin: { head: 'Attack faster while Updraft’s speed lasts', rows: [['Attack speed', '+25%']] },
+  execution: { head: 'Special deals more damage to weakened foes', rows: [['Damage bonus', '+50%'], ['Below', '30% HP']] },
+  grim_harvest: { head: 'Special kills shorten its cooldown', rows: [['Per kill', '−1 s']] },
+  wraithwalk: { head: 'The first drain of a dash extends [untouchable|untouchable]', rows: [['[Untouchable|untouchable]', '+0.15 s']] },
+  hollow_mark: { head: 'Drained foes take more damage from everything', rows: [['Damage bonus', '+20%'], ['Duration', '3 s']] },
+};
+
+// --- keywords on screen: the pick screen collects their boxes each frame (cardKwCollect) and shows the rule under the mouse ---------
+let CARD_KWB = null;
+function cardKwCollect(on) { CARD_KWB = on ? [] : null; }
+function drawCardKwTip() {
+  if (!CARD_KWB) return;
+  const h = CARD_KWB.find(k => Input.mouseX >= k.x && Input.mouseX <= k.x + k.w && Input.mouseY >= k.y && Input.mouseY <= k.y + k.h);
+  if (!h || !CARD_GLOSS[h.kw]) return;
+  const [title, body] = CARD_GLOSS[h.kw], w = 300; ctx.font = `500 13px ${FONT_UI}`; const lines = wrapLines(body, w - 24), th = 40 + lines.length * 17;
+  const bx = clamp(h.x + h.w / 2 - w / 2, 44, 1236 - w), by = h.y - th - 8 < 70 ? h.y + h.h + 8 : h.y - th - 8;
+  roundRectPath(ctx, bx, by, w, th, 10); ctx.fillStyle = 'rgba(12,9,24,0.98)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(${CARD_KW[h.kw]},0.7)`; ctx.stroke();
+  text(title, bx + 12, by + 18, 15, `rgb(${CARD_KW[h.kw]})`, 'left', '700');
+  lines.forEach((l, i) => text(l, bx + 12, by + 38 + i * 17, 13, COLORS.ui, 'left', '500'));
+}
+
+// --- the text: words with weight, colour and keyword; wrapped at spaces, never inside a keyword --------------------------------------
+function cardSegs(str, size, base, wN = 500, wB = 700) {   // widths measured in the weight they are drawn in
+  const out = [], re = /\*\*(.+?)\*\*|\[(.+?)\|(\w+)\]|([^*[]+)/g; let m;
+  while ((m = re.exec(str))) {
+    if (m[1]) out.push({ t: m[1], b: true, c: '#ffffff' });
+    else if (m[2]) out.push({ t: m[2], b: true, c: `rgb(${CARD_KW[m[3]]})`, kw: m[3] });
+    else out.push({ t: m[4], b: false, c: base });
+  }
+  const words = []; for (const s of out) s.t.split(/( +)/).forEach(w => { if (w) words.push({ ...s, t: w }); });
+  return words.map(w => { ctx.font = `${w.b ? wB : wN} ${size}px ${FONT_UI}`; return { ...w, w: ctx.measureText(w.t).width, font: ctx.font }; });
+}
+const cardSp = t => /^ +$/.test(t), cardBrk = w => cardSp(w.t) && !w.kw;
+function cardWrap(words, maxW) {
+  const unitW = i => { let w = 0; for (let k = i; k < words.length && !cardBrk(words[k]); k++) w += words[k].w; return w; };
+  const lines = [[]]; let cw = 0, prevSp = true;
+  words.forEach((w, i) => {
+    const sp = cardBrk(w), L = lines[lines.length - 1];
+    if (!sp && prevSp && cw + unitW(i) > maxW && L.length) { lines.push([]); cw = 0; }
+    prevSp = sp; if (sp && !lines[lines.length - 1].length) return; lines[lines.length - 1].push(w); cw += w.w;
+  });
+  return lines.map(l => { while (l.length && cardSp(l[l.length - 1].t)) l.pop(); return l; });
+}
+const cardLineW = l => l.reduce((a, w) => a + w.w, 0);
+function cardDraw(lines, cx, y, lh, align = 'center') {
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  lines.forEach((l, j) => {
+    let x = align === 'center' ? cx - cardLineW(l) / 2 : align === 'right' ? cx - cardLineW(l) : cx;
+    for (const w of l) {
+      ctx.font = w.font; ctx.fillStyle = w.c; ctx.fillText(w.t, x, y + j * lh);
+      if (w.kw) {   // one dotted underline under the whole keyword (its spaces too)
+        const yy = y + j * lh + Math.round(parseFloat(w.font.split(' ')[1]) * 0.5); ctx.save(); ctx.strokeStyle = w.c; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.2; ctx.setLineDash([2, 2]);
+        ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w.w, yy); ctx.stroke(); ctx.restore();
+        if (CARD_KWB && !cardSp(w.t)) CARD_KWB.push({ x, y: y + j * lh - 11, w: w.w, h: 22, kw: w.kw });
+      }
+      x += w.w;
+    }
+  });
+}
+
+// --- the values: a rarity's text of one card; owned = shown for a boon you have (crit rows show the current multiplier) ------------
+function cardCrit(v, owned) {
+  const s = (typeof G !== 'undefined' && G.stats) || {}, base = CONFIG.player.critMult + (s.critBonus || 0) + (v.crit === 'fracture' ? (s.fractureBonus || 0) : 0);
+  const add = v.crit === 'fracture' ? AG().fracture.critBonus : AG().highVoltage.critBonus;
+  if (WIKI_MODE) return `×${num(CONFIG.player.critMult)} → ×${num(CONFIG.player.critMult + add)}`;
+  return owned ? `×${num(base)}` : `×${num(base)} → ×${num(base + add)}`;
+}
+function cardVal(v, r, owned) {
+  if (typeof v === 'function') v = v();
+  if (Array.isArray(v)) v = v[Math.max(0, Math.min(r, 2))];
+  if (v && typeof v === 'object') return cardCrit(v, owned);
+  return v;
+}
+// key = a boon or augment id; r = rarity (0-2; combos and augments 0). Returns { head, rows: [[label, value, raw]] }.
+function cardText(key, r = 0, owned = false) {
+  const T = CARD_TEXT[key]; if (!T) return null;
+  const head = typeof T.head === 'function' ? T.head() : T.head;
+  const rows = T.rows.map(row => [row[0], cardVal(row[1], r, owned), row[1]]).filter(row => row[1] !== null && row[1] !== undefined);
+  return { head, rows };
+}
+const cardStrip = s => String(s).replace(/\[([^|\]]+)\|\w+\]/g, '$1').replace(/\*\*/g, '');
+function cardPlain(key, r = 0, owned = false) {   // one line of plain text (the Codex search, logs): "Headline. Label value, Label value."
+  const t = cardText(key, r, owned); if (!t) return '';
+  return cardStrip(t.head) + (t.rows.length ? '. ' + t.rows.map(([l, v]) => `${cardStrip(l)} ${cardStrip(v)}`).join(', ') : '') + '.';
+}
+
+// --- the pick card's body (17c drawCardFace): headline at y + 184, rows below it; from = the old rarity of an upgrade ----------------
+// Layout (Maciej): the fullest card (2-line headline, 3 rows) leaves the side padding (28) below its last row. Returns the rows drawn.
+const CARD_LAYOUT = { top: 184, headSize: 18, headLh: 24, rowGap: 34, rowLh: 30, labelSize: 15, valueSize: 17, pad: 28 };
+function drawCardBody(key, r, from, rCol, x, y, W) {
+  const L = CARD_LAYOUT, t = cardText(key, r); if (!t) return 0;
+  const hl = cardWrap(cardSegs(t.head, L.headSize, '#f1edff', 600, 700), W - 40).slice(0, 2);
+  cardDraw(hl, x + W / 2, y + L.top, L.headLh);
+  let ry = y + L.top + (hl.length - 1) * L.headLh + L.rowGap;
+  t.rows.slice(0, 3).forEach(([label, val, raw], i) => {
+    if (i) { ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(x + 26, ry - L.rowLh / 2, W - 52, 1); }
+    let V;
+    const old = from !== null && from !== undefined && Array.isArray(raw) ? cardVal(raw, from) : null;
+    if (old !== null && old !== val) V = [...cardSegs(String(old), L.valueSize, COLORS.uiDim, 700, 700), ...cardSegs('  →  ', L.valueSize, COLORS.uiDim, 700, 700), ...cardSegs(String(val), L.valueSize, rCol, 700, 700)];
+    else V = cardSegs(String(val), L.valueSize, '#ffffff', 700, 700);
+    cardDraw([cardSegs(label, L.labelSize, COLORS.uiDim)], x + L.pad, ry, 0, 'left');
+    cardDraw([V], x + W - L.pad, ry, 0, 'right');
+    ry += L.rowLh;
+  });
+  return Math.min(3, t.rows.length);
+}
+// does a card's text fit (regression check "card texts"): headline <= 2 lines, <= 3 rows, every row fits its width, nothing below the padding
+function cardFits(key, r = 0, W = 300, H = 340) {
+  const L = CARD_LAYOUT, t = cardText(key, r), bad = []; if (!t) return ['no text'];
+  if (cardWrap(cardSegs(t.head, L.headSize, '#fff', 600, 700), W - 40).length > 2) bad.push('headline > 2 lines');
+  if (t.rows.length > 3) bad.push('more than 3 rows');
+  for (const [label, val] of t.rows) if (cardLineW(cardSegs(label, L.labelSize, '#fff')) + cardLineW(cardSegs(String(val), L.valueSize, '#fff', 700, 700)) + 14 > W - 2 * L.pad) bad.push(`row "${cardStrip(label)}" too wide`);
+  const lastRow = L.top + (Math.min(2, cardWrap(cardSegs(t.head, L.headSize, '#fff', 600, 700), W - 40).length) - 1) * L.headLh + L.rowGap + (Math.min(3, t.rows.length) - 1) * L.rowLh;
+  if (t.rows.length && lastRow + 9 > H - L.pad) bad.push('runs into the bottom');
+  return bad;
+}
+
+// --- compact form for tooltips, the pause view and the Forge: headline, then "label  value" lines; returns the height ----------------
+function drawCardBlock(key, r, x, y, w, opt = {}) {
+  const t = cardText(key, r, !!opt.owned); if (!t) return 0;
+  const hs = opt.size || 13, lh = hs + 4, measure = !!opt.measure;
+  const hl = cardWrap(cardSegs(t.head, hs, opt.headColor || '#ffffff', 600, 700), w);
+  if (!measure) cardDraw(hl, x, y, lh, 'left');
+  let yy = y + hl.length * lh + 2;
+  for (const [label, val, raw] of t.rows) {
+    const old = opt.from !== undefined && opt.from !== null && Array.isArray(raw) ? cardVal(raw, opt.from) : null;   // a temper: old -> new
+    const Ls = cardSegs(label, hs - 1, COLORS.uiDim), Vs = old !== null && old !== val
+      ? [...cardSegs(`${old} → `, hs, COLORS.uiDim, 700, 700), ...cardSegs(String(val), hs, opt.newColor || '#ffffff', 700, 700)] : cardSegs(String(val), hs, '#ffffff', 700, 700);
+    if (!measure) { cardDraw([Ls], x, yy, 0, 'left'); cardDraw([Vs], x + w, yy, 0, 'right'); }
+    yy += lh;
+  }
+  return yy - y;
+}
+// one line for the pause view: "Headline · Label value · Label value", wrapped to w
+function drawCardInline(key, r, x, y, w, size = 13, owned = true, measure = false) {
+  const t = cardText(key, r, owned); if (!t) return 0;
+  const sep = () => cardSegs('  ·  ', size, COLORS.uiDim);
+  const words = [...cardSegs(t.head, size, '#ffffff', 600, 700)];
+  for (const [l, v] of t.rows) words.push(...sep(), ...cardSegs(l + ' ', size, COLORS.uiDim), ...cardSegs(String(v), size, '#ffffff', 700, 700));
+  const lines = cardWrap(words, w);
+  if (!measure) cardDraw(lines, x, y, size + 4, 'left');
+  return lines.length * (size + 4);
 }
 // =====================================================================================
 // §18 DEBUG — overlay, hitboxes, cheat keys (only with ?debug=1)

@@ -15,27 +15,30 @@ const PV = () => CONFIG.boons.passive;   // 0.97.16: Passive values (build C)
 // Bloodletting heals a whole number per rarity (CONFIG.boons.bloodletting); m is the rarity mult (an upgrade's gain passes the difference)
 const bloodHeal = m => { const R = CONFIG.boons.rarities, i = R.findIndex(r => Math.abs(r.mult - m) < 1e-6); return i >= 0 && i < 3 ? CONFIG.boons.bloodletting[i] : Math.round(CONFIG.boons.bloodletting[0] * m); };
 // Each boon: m = rarity multiplier (1.0 / 1.6 / 2.2). apply(stats, m) mutates the stat block.
+// 0.97.63 (decision 013): boons whose scaled value was a fraction (or rounded on the card) read a value per rarity instead of the multiplier
+const tierIx = m => m >= 2.1 ? 2 : m >= 1.5 ? 1 : 0;
+const tier = (k, m) => CONFIG.boons.tiers[k][tierIx(m)];
 const BOONS = [
   // Ember
   { id: 'searing_edge', name: 'Searing Edge', fam: 'ember', slot: 'Attack', flavor: 'The blade remembers the pyre.',
-    desc: m => `Attacks apply Burn: ${num(9 * m)} per second for 3 s (stacks with other Burns).`, apply: (s, m) => { s.burnOnHit = Math.max(s.burnOnHit, 9 * m); } },
+    desc: m => `Attacks apply Burn: ${num(tier('searing', m))} per second for 3 s (stacks with other Burns).`, apply: (s, m) => { s.burnOnHit = Math.max(s.burnOnHit, tier('searing', m)); } },
   { id: 'blazing_wake', name: 'Blazing Wake', fam: 'ember', slot: 'Dash', flavor: 'Every step a smouldering grave.',
-    desc: m => `Dash leaves a fire trail for 2 s. Foes in it Burn: ${num(6 * m)} per second (stacks with other Burns).`, apply: (s, m) => { s.wakeDps = 6 * m; } },
+    desc: m => `Dash leaves a fire trail for 2 s. Foes in it Burn: ${num(tier('wake', m))} per second (stacks with other Burns).`, apply: (s, m) => { s.wakeDps = tier('wake', m); } },
   { id: 'cinder_burst', name: 'Cinder Burst', fam: 'ember', slot: 'Special', flavor: 'Ash first, questions never.',
     desc: m => `Special deals +${pct(0.3 * m)} damage and applies Burn: 5 per second (stacks with other Burns).`, apply: (s, m) => { s.specDmg *= 1 + 0.3 * m; s.cinderBurn = Math.max(s.cinderBurn, 5); } },
   { id: 'kindled_spirit', name: 'Kindled Spirit', fam: 'ember', slot: 'Passive', flavor: 'Feed on what already burns.',
-    desc: m => `+${pct(PV().kindled * m)} damage to Burning foes.`, apply: (s, m) => { s.vsBurning += PV().kindled * m; } },
+    desc: m => `+${pct(tier('kindled', m))} damage to Burning foes.`, apply: (s, m) => { s.vsBurning += tier('kindled', m); } },
   // Rime
   { id: 'frostbite', name: 'Frostbite', fam: 'rime', slot: 'Attack', flavor: 'Cold that bites to the marrow.',
     desc: m => `Attacks slow foes by ${pct(Math.min(0.25 * m, CONFIG.boons.maxSlow))} for 2 s.`, apply: (s, m) => { s.slowOnHit = Math.max(s.slowOnHit, 0.25 * m); } },
   { id: 'glacial_step', name: 'Glacial Step', fam: 'rime', slot: 'Dash', flavor: 'Where you land, winter follows.',
-    desc: m => `Dash ends in a frost nova that slows nearby foes by 40% for ${num(2 * m)} s.`, apply: (s, m) => { s.novaSlowDur = Math.max(s.novaSlowDur, 2 * m); } },
+    desc: m => `Dash ends in a frost nova that slows nearby foes by 40% for ${num(tier('novaSlowDur', m))} s.`, apply: (s, m) => { s.novaSlowDur = Math.max(s.novaSlowDur, tier('novaSlowDur', m)); } },
   { id: 'brittle', name: 'Brittle', fam: 'rime', slot: 'Passive', flavor: 'Frozen things shatter.',
     desc: m => `Slowed foes take +${pct(PV().brittle * m)} damage.`, apply: (s, m) => { s.vsSlowed += PV().brittle * m; } },
   { id: 'hoarfrost', name: 'Hoarfrost', fam: 'rime', slot: 'Special', flavor: 'Let the cold do the waiting.',   // 0.97.08
     desc: m => `Special slows foes by ${pct(CONFIG.boons.hoarfrost.slow)} for ${num(CONFIG.boons.hoarfrost.duration * m)} s.`, apply: (s, m) => { s.hoarSlow = Math.max(s.hoarSlow, CONFIG.boons.hoarfrost.slow); s.hoarDur = Math.max(s.hoarDur, CONFIG.boons.hoarfrost.duration * m); } },
   { id: 'ice_ward', name: 'Ice Ward', fam: 'rime', slot: 'Passive', flavor: 'A shell of rime over the soul.',
-    desc: m => `Take ${pct(PV().iceWard * m)} less damage.`, apply: (s, m) => { s.dmgTakenMult *= 1 - PV().iceWard * m; } },
+    desc: m => `Take ${pct(tier('iceWard', m))} less damage.`, apply: (s, m) => { s.dmgTakenMult *= 1 - tier('iceWard', m); } },
   // Volt
   { id: 'static_strike', name: 'Static Strike', fam: 'volt', slot: 'Attack', flavor: 'The storm wants company.',
     desc: m => `Attacks have a ${pct(0.2 * m)} chance to set off chain lightning (jumps to 2 nearby foes, 50% damage).`, apply: (s, m) => { s.chainChance = Math.max(s.chainChance, 0.2 * m); } },
@@ -44,18 +47,18 @@ const BOONS = [
   { id: 'dash_strike', name: 'Dash Strike', fam: 'volt', slot: 'Dash', flavor: 'Pass through them like a spark.',
     desc: m => `Dash deals ${num(15 * m)} damage to foes you pass through.`, apply: (s, m) => { s.dashStrike = Math.max(s.dashStrike, 15 * m); } },
   { id: 'live_wire', name: 'Live Wire', fam: 'volt', slot: 'Passive', flavor: 'Every nerve a lightning rod.',
-    desc: m => `+${pct(PV().liveWire * m)} crit chance (crits deal ×2).`, apply: (s, m) => { s.critChance += PV().liveWire * m; } },
+    desc: m => `+${pct(tier('liveWire', m))} crit chance (crits deal ×2).`, apply: (s, m) => { s.critChance += tier('liveWire', m); } },
   // Zephyr
   { id: 'fleet_foot', name: 'Fleet Foot', fam: 'zephyr', slot: 'Passive', flavor: 'The wind has no grave.',
-    desc: m => `+${pct(PV().fleetFoot * m)} move speed.`, apply: (s, m) => { s.moveMult *= 1 + PV().fleetFoot * m; } },
+    desc: m => `+${pct(tier('fleetFoot', m))} move speed.`, apply: (s, m) => { s.moveMult *= 1 + tier('fleetFoot', m); } },
   { id: 'second_wind', name: 'Second Wind', fam: 'zephyr', slot: 'Passive', flavor: 'One more breath. Always one more.',   // 0.97.08: Passive (a plain stat), was Dash
-    desc: m => `+1 dash charge.` + (m > 1 ? ` Dash recharge −${pct(PV().secondWindRecharge * (m - 1) / 0.6)}.` : ''), apply: (s, m) => { s.dashCharges += 1; s.dashRechargeMult *= 1 - PV().secondWindRecharge * (m - 1) / 0.6; } },
+    desc: m => `+1 dash charge.` + (tier('secondWindRecharge', m) > 0 ? ` Dash recharge −${pct(tier('secondWindRecharge', m))}.` : ''), apply: (s, m) => { s.dashCharges += 1; s.dashRechargeMult *= 1 - tier('secondWindRecharge', m); } },
   { id: 'gale_force', name: 'Gale Force', fam: 'zephyr', slot: 'Attack', flavor: 'Strike like the gust, gone like it.',
     desc: m => `+${pct(0.2 * m)} attack speed.`, apply: (s, m) => { s.atkSpeed *= 1 + 0.2 * m; } },
   { id: 'updraft', name: 'Updraft', fam: 'zephyr', slot: 'Special', flavor: 'Ride the blast out.',   // 0.97.08
     desc: m => `Special refills ${CONFIG.boons.updraft.charges} dash charge and gives +${pct(CONFIG.boons.updraft.move * m)} move speed for ${num(CONFIG.boons.updraft.duration)} s.`, apply: (s, m) => { s.updraft = Math.max(s.updraft, CONFIG.boons.updraft.move * m); } },
   { id: 'featherlight', name: 'Featherlight', fam: 'zephyr', slot: 'Dash', flavor: 'Weightless, untouchable.',
-    desc: m => `+${pct(0.25 * m)} dash distance, and your dash keeps you untouchable ${num(0.06 * m)} s longer.`, apply: (s, m) => { s.dashDistMult *= 1 + 0.25 * m; s.dashInvulnBonus += 0.06 * m; } },
+    desc: m => `+${pct(0.25 * m)} dash distance, and your dash keeps you untouchable ${num(tier('featherInvuln', m))} s longer.`, apply: (s, m) => { s.dashDistMult *= 1 + 0.25 * m; s.dashInvulnBonus += tier('featherInvuln', m); } },
   // General
   { id: 'vitality', name: 'Vitality', fam: 'general', slot: 'Passive', flavor: 'Borrowed breath, but breath.',
     desc: m => `+${Math.round(PV().vitality * m)} max HP (and heal that much).`, apply: (s, m) => { s.maxHpBonus += Math.round(PV().vitality * m); }, onTake: m => healPlayer(Math.round(PV().vitality * m), false, true) },
@@ -66,7 +69,7 @@ const BOONS = [
   { id: 'reaping', name: 'Reaping', fam: 'general', slot: 'Special', flavor: 'What falls is gathered.',   // 0.97.08
     desc: m => `Special deals +${pct(CONFIG.boons.reaping.dmg * m)} damage. Each foe it kills heals you ${Math.round(CONFIG.boons.reaping.heal * m)} HP.`, apply: (s, m) => { s.specDmg *= 1 + CONFIG.boons.reaping.dmg * m; s.reapHeal = Math.max(s.reapHeal, Math.round(CONFIG.boons.reaping.heal * m)); } },
   { id: 'soul_drain', name: 'Soul Drain', fam: 'general', slot: 'Dash', flavor: 'Pass through. Take a little.',   // 0.97.08
-    desc: m => `Dash drains foes you pass through: ${num(CONFIG.boons.soulDrain.damage * m)} damage and +${CONFIG.boons.soulDrain.heal} HP each (up to ${CONFIG.boons.soulDrain.maxHeals} per dash).`, apply: (s, m) => { s.soulDrain = Math.max(s.soulDrain, CONFIG.boons.soulDrain.damage * m); } },
+    desc: m => `Dash drains foes you pass through: ${num(tier('soulDrain', m))} damage and +${CONFIG.boons.soulDrain.heal} HP each (up to ${CONFIG.boons.soulDrain.maxHeals} per dash).`, apply: (s, m) => { s.soulDrain = Math.max(s.soulDrain, tier('soulDrain', m)); } },
   { id: 'last_stand', name: 'Last Stand', fam: 'general', slot: 'Passive', flavor: 'Nearly gone is not gone.',
     desc: m => `+${pct(PV().lastStand * m)} damage while below ${pct(CONFIG.boons.lastStandHp)} HP.`, apply: (s, m) => { s.lastStand += PV().lastStand * m; } },
 ];
