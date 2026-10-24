@@ -9,7 +9,7 @@ then one build (0.97.60).
 - **One self-contained HTML file**, sent with `SendUserFile` so he opens it in his own browser (he plays at 2560×1440).
   It is not committed with its data (frames make it large); the template and the script that fills it are.
 - **True scale.** The canvas fills the window with the game's own 1280×720 letterbox and `devicePixelRatio`
-  (copy `resize()` from `boon-glyphs.template.html` or `src/05_view.js`), so every size is 1:1 with the game.
+  (copy `resize()` from `hud-glyphs.template.html` or `src/05_view.js`), so every size is 1:1 with the game.
   A zoom view must magnify the game scale for real (draw at 2× in logical units), never a CSS-shrunk canvas.
   An artifact page shrinks the canvas to the page width: lesson of the skill-bar prototypes, where the bar looked
   smaller and the "2× zoom" was about 1×. Use an artifact only for side-by-side option sheets, never to judge size.
@@ -25,4 +25,4 @@ then one build (0.97.60).
 
 | File | What | Data |
 |---|---|---|
-| `boon-glyphs.template.html` | A glyph per boon and combo (HD-042 step 2): the sheet (56 / 32 px) and the HUD at true scale; `O` shows today's shared glyphs | `BG` = a 2× frame |
+| `hud-glyphs.template.html` | HD-042 step 2: a glyph per boon and combo (options for Gale Force / Second Wind), the bottom bar with or without boxes, backings for the top corners, the first-run hint in a fixed place; `O` shows today's shared glyphs | `BG` = a 2× frame without any HUD |
