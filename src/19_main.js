@@ -9,6 +9,7 @@ function startGame() {
   Sfx.init();
   G.hubConfirm = false;
   newRun();
+  startTutorial();   // 0.97.60: first-run hints (17i)
   G.state = 'play'; acc = 0;
   Input.attackAt = -1e9; Input.specialAt = -1e9; Input.dashAt = -1e9; Input.lmb = false;
 }
@@ -47,10 +48,11 @@ function tick(fdt) {
     const p = G.player;
     if (p) {
       if (p.hpLagDelay > 0) p.hpLagDelay -= fdt;
-      else p.hpLag = Math.max(p.hp, p.hpLag - 70 * fdt);
+      else p.hpLag = Math.max(p.hp, p.hpLag - Math.max(25, (p.hpLag - p.hp) * 3.5) * fdt);   // 0.97.60: eases out (was a flat 70 HP/s); drawing only
       if (p.hpLag < p.hp) p.hpLag = p.hp;
     }
-    if (G.tip && G.state === 'play' && !G.banner && !G.toasts.length) G.tip.t += fdt;   // 0.97.19: waits for the room banner (0.97.20: and toasts)
+    if (G.tip && G.state === 'play' && !G.banner && !G.toasts.length) G.tip.t += fdt;
+    if (G.tutorial && G.state === 'play' && !G.banner) updateTutorial(fdt);   // 0.97.60 (17i)   // 0.97.19: waits for the room banner (0.97.20: and toasts)
     if (G.banner) { G.banner.t += fdt; if (G.banner.t > G.banner.dur) G.banner = null; }
     if (G.hubFlash) { G.hubFlash.t += fdt; if (G.hubFlash.t > 0.6) G.hubFlash = null; }
     for (const t of G.toasts) t.t += fdt;
@@ -81,6 +83,7 @@ function render(alpha) {
     }
     ctx.save(); ctx.translate(sx, sy);
     drawWorld(alpha);
+    drawDashMark(alpha);   // 0.97.60 (17j): dash charges under the feet while one is missing
     ctx.restore();
     if (G.state === 'play' || G.state === 'pause' || G.state === 'boon' || G.state === 'forge') drawHUD();
     if (G.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${G.fade})`; ctx.fillRect(0, 0, 1280, 720); }
@@ -89,7 +92,7 @@ function render(alpha) {
     if (G.state === 'pause') drawPause();
     if (G.state === 'dead' || G.state === 'complete') drawSummary();
   }
-  if (G.state === 'play') { drawTip(); drawBanner(); }   // not over the pause menu (0.97.19: the tip panel under the banner)
+  if (G.state === 'play') { drawTutorial(alpha); drawTip(); drawBanner(); }   // not over the pause menu (0.97.19: the tip panel under the banner)
   const menu = G.state === 'title' || G.state === 'hub' || G.state === 'pause';
   if (G.settingsOpen && menu) drawSettings();
   else G.settingsOpen = false;

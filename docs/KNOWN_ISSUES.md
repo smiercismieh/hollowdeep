@@ -114,6 +114,10 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 134 | Controls | Key names follow the keyboard layout only in Chromium (Keyboard Map API); other browsers name a letter by its QWERTY position. Browser shortcuts (Ctrl+W, Alt+F4) cannot be taken over; Ctrl / Alt alone can be bound. | 0.97.58 | L |
 | 135 | Codex | The Codex writes LMB / RMB in texts and does not read the player's bindings. | 0.97.58 | L |
 
+| 136 | HUD | Passive and combo icons still share one glyph per slot type (every passive the same diamond, every combo the same chain); a glyph per boon is HD-042 step 2. | 0.97.60 | M |
+| 137 | HUD | The boon pick cards and the Codex still draw boon icons in the old style; the obsidian look is only on the HUD and the pause build view. | 0.97.60 | L |
+| 138 | Tests | The "lab (0.97.26)" regression check starts its stages without a seed, so the generated build can by chance hold fewer picks than it asserts (failed once on 0.97.60, passed on the rerun). Give the stages fixed seeds. | 0.97.60 | L |
+
 ## Fixed
 
 - 0.97.57 (night branch, HD-012): #2 the bow drawn from the body centre (now held in the drawing hand, arrows from it); #3 the Kiln's ember rain from its body (now from the chimneys; the beams stay, #130); #11 GOD over the torch; #23 staff bolts from the ground (now from the crystal); #47 rings over the top wall and the boss bar; #111 a Lab stage from a variant run started with the base weapon; #125 `resultCopied` never recorded; door reward icons uneven (STATUS Later, board HD-025).

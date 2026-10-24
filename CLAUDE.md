@@ -142,7 +142,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Text on screen must never overflow its box. `fitText()` shrinks the font, then ellipsizes.
 - `titleText()` draws digits in the UI font, because Georgia's old-style numerals look uneven.
 - The floor is 40–1240 × 64–656 (`CONFIG.arena.floor`, thinned in 0.88). The strip 656–720 is wall and
-  holds the HUD (one row centred on x = 640, `HUD_BOX`: HP + the skill bar left of centre, passive / combo boons right; 0.97.58).
+  holds the HUD (0.97.60, `17j_hud_bar.js`: HP from the left edge, statuses beside it, skills centred on x = 640, passives from the right; nothing above y 663).
 - Menus and overlays (title, hub, pause, boon pick, summary, settings, controls) keep their content on the
   floor (40–1240 × 64–656). Only utility buttons (Menu, Settings, Controls, Reset, Export) and the version
   sit on the bottom wall strip; the only thing on the top wall is the hub's Ember bank (0.89, Maciej asked) and the in-run
@@ -160,6 +160,9 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   Attack / Special held. A new rebindable action is a `BIND_ACTIONS` entry (+ `GAME_BINDS` if a run reads it); a text that names a key uses `bindName(id)`
   (or `withKeys()` for texts written with LMB / RMB); Esc / Enter and the menu keys stay fixed. A slot boon only recolours its HUD skill icon (Maciej: same icons).
   A boss window shows its seconds when the boss def has `vulnTime(e)` (the window's length; `e.t` counts up in it).
+- HUD bar (0.97.60, 17j): drawing only, its clocks live in `HUD_FX` (boss bar: a WeakMap), never on G or foes. A new timed or stacking effect on the player
+  gets a `STATUSES` line (boon or augment, glyph, `on`, `k` = share of time left or -1); a new skill / variant icon gets a `GLYPHS` entry (Path2D, 44-unit box)
+  and a case in `skillGlyphId`. Passive glyphs still come from `boonGlyph` until the glyph-per-boon step.
 - Python replace-patches: put literal `’` and `×` characters in the script; escaped forms don't match.
 - Never put a `//` comment in the middle of a CONFIG line: everything after it is silently dropped
   (0.81: it disabled the Stalker's pounce). Comments go at the end of the line.

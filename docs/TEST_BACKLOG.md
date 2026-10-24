@@ -7,6 +7,10 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.60: a fight or two: dash mark under the feet readable at your speed, not in the way? Special cooldown readable?
+- [ ] 0.97.60: the obsidian look on your monitor; hits / heals on the HP bar smooth, shake / flash not too much?
+- [ ] 0.97.60: Settings › Show tips again, new run: the four hints come at a good moment and go as expected?
+- [ ] 0.97.60: statuses beside HP (Bloodrush, Updraft, Last Stand when owned); Bow / Staff / variants: new symbols and the special's counters.
 - [ ] 0.97.59: pause, Restart / Abandon: the question appears; Esc back to the pause menu, Enter does it.
 - [ ] 0.97.59: Settings / Controls: bottom margin even?
 - [ ] 0.97.58: rebind a few keys (also a mouse side button) and play a room; anything not responding, or a moved key doing something unexpected?

@@ -1694,7 +1694,7 @@ const check = (name, ok, info) => {
   {
     // the live run: a hook after every enterRoom records the snapshot and a dump of G (everything JSON-able) and the player
     const FP = () => {
-      const G = HD.G, skip = new Set(['pauseAsk', 'clock', 'toasts', 'resumes', 'particles', 'texts', 'ambient', 'fade', 'hsWindow', 'hsSpent', 'boonUi', 'hubFlash', 'state',
+      const G = HD.G, skip = new Set(['pauseAsk', 'tutorial', 'clock', 'toasts', 'resumes', 'particles', 'texts', 'ambient', 'fade', 'hsWindow', 'hsSpent', 'boonUi', 'hubFlash', 'state',
         'suspendAsk', 'suspendConfirm', 'player', 'stats', 'rng', 'ws', 'hover', 'sliderDrag', 'settingsOpen', 'resultMsg', 'shardFlash', 'bot', 'god', 'timeScale', 'labOpen',
         'boonsExpanded', 'goalsOpen', 'noParry', 'hurtSrc', 'variantFirst', 'variantNew', 'hitstop', 'trauma', 'lastKillX', 'lastKillY', 'hubConfirm', 'weekOpen', 'pactOpen', 'pactRecord', 'pactHover', 'weekBest', 'weekTry']);   // UI, feel, end-of-run and one-call flags
       const g = {};
@@ -2048,12 +2048,12 @@ const check = (name, ok, info) => {
     // defaults and names
     Object.assign(r, await cp.evaluate(() => ({ def: binds('dash').join() === 'Space,Shift' && binds('attack')[0] === 'Mouse0' && binds('up').join() === 'KeyW,ArrowUp',
       names: keyName('Mouse2') === 'RMB' && keyName('Space') === 'SPACE' && keyName('ArrowUp') === '↑' && keyName(null) === '—' && keyName('Digit4') === '4' })));
-    // the first Begin opens the Controls screen once; title / pause / settings reach it; Esc closes; from Settings it returns there
+    // 0.97.60: Begin goes to the hub only (the first-run hints replaced the one-time screen); title / pause / settings reach Controls; Esc closes; from Settings it returns there
     Object.assign(r, await cp.evaluate(() => {
       const G = HD.G, F = HD.CONFIG.arena.floor, o = {}; HD.setManual(true);
-      beginFromTitle(); HD.renderOnce(); o.first = G.state === 'hub' && G.controlsOpen && G.controlsFrom === 'first';
-      o.onFloor = UI.buttons.length === 20 && UI.buttons.every(b => b.x >= F.x0 && b.y >= F.y0 && b.x + b.w <= F.x1 && b.y + b.h <= F.y1);
-      closeControls(); HD.quitToTitle(); beginFromTitle(); o.once = !G.controlsOpen;
+      beginFromTitle(); HD.renderOnce(); o.first = G.state === 'hub' && !G.controlsOpen;
+      openControls(); HD.renderOnce(); o.onFloor = UI.buttons.length === 20 && UI.buttons.every(b => b.x >= F.x0 && b.y >= F.y0 && b.x + b.w <= F.x1 && b.y + b.h <= F.y1);
+      closeControls();
       HD.quitToTitle(); HD.renderOnce(); const t = UI.buttons.find(b => b.x === 200 && b.y === 671); if (t) t.onClick(); HD.renderOnce(); o.title = G.controlsOpen; closeControls();
       HD.goHub(); openSettings(); HD.renderOnce(); const s = UI.buttons.find(b => b.x === 440 && b.w === 190); if (s) s.onClick(); HD.renderOnce(); o.fromSettings = G.controlsOpen && !G.settingsOpen;
       return o; }));
@@ -2085,11 +2085,11 @@ const check = (name, ok, info) => {
       o.sanitize = c.up.join() === ',' && c.dash.join() === 'KeyW,' && c.left[0] === 'Shift' && c.left[1] === null && !('bogus' in c) && c.attack[0] === 'Mouse0';
       resetBinds(); o.reset = binds('attack')[0] === 'Mouse0' && binds('up')[0] === 'KeyW' && binds('dash').join() === 'Space,Shift';
       return o; }));
-    // the skill bar: in the bottom wall strip, left of centre; a slot boon recolours its icon; the special flashes when it is ready again
+    // the skill bar (0.97.60): in the bottom wall strip, centred on x 640, HP from the left edge; a slot boon recolours its icon; the special flashes when ready
     Object.assign(r, await cp.evaluate(() => {
       const G = HD.G, F = HD.CONFIG.arena.floor, o = {}; const p = G.player;
       G.boons = [{ id: 'searing_edge', rarity: 1, mult: 1.6 }, { id: 'vitality', rarity: 0, mult: 1 }]; recalcStats(); HD.renderOnce();
-      o.strip = HUD_BOX.y >= F.y1 && HUD_BOX.y + HUD_BOX.h <= 720 && HUD_BOX.skills.x + 3 * SKILL_S + 2 * SKILL_GAP <= HUD_BOX.mid && HUD_BOX.left >= 0;
+      o.strip = HUD_BOX.y >= F.y1 + 5 && HUD_BOX.y + HUD_BOX.h <= 720 && Math.abs(HUD_BOX.skills.x + HUD_BOX.skills.w / 2 - 640) < 1 && HUD_BOX.left === 40;
       o.color = skillRgb(slotBoonOf('Attack')) === FAMILIES.ember.rgb && skillRgb(slotBoonOf('Special')) === SKILL_BASE;
       o.barPassives = G.boonUi && !G.boonUi.chip;   // only Vitality in the boon bar
       p.specialCd = 2; HD.renderOnce(); p.specialCd = 0; HD.renderOnce(); o.flash = HUD_FX.spFlashAt === AT;
@@ -2130,8 +2130,35 @@ const check = (name, ok, info) => {
       G.settingsOpen = true; HD.renderOnce(); const d = UI.buttons.find(b => b.w === 190 && b.x === 650); o.setPad = !!d && 648 - (d.y + d.h) >= 30; G.settingsOpen = false;
       openControls(); HD.renderOnce(); const c = UI.buttons.find(b => b.w === 200 && b.h === 46); o.ctlPad = !!c && 648 - (c.y + c.h) >= 30; closeControls();
       return o; }));
+    // 0.97.60 (HD-042): first-run hints step by step; statuses beside HP; passives box capped and anchored right; HP and dash-mark motion; press animation
+    Object.assign(r, await cp.evaluate(() => {
+      const G = HD.G, F = HD.CONFIG.arena.floor, o = {}; let ex = null;
+      try {
+        resetTips(); HD.goHub(); startGame(); HD.setGod(true); HD.setBot(false); HD.renderOnce();
+        const T = () => G.tutorial, next = () => { AT += 1; updateTutorial(0.01); AT += 0.01; };
+        o.hintStarts = !!T() && T().step === 0;
+        Input.mx = 1; updateTutorial(0.7); Input.mx = 0; HD.renderOnce(); next(); o.hintMove = !!T() && T().step === 1;
+        pressBind('Mouse0'); Input.down.clear(); updateTutorial(0.01); next(); o.hintAttack = !!T() && T().step === 2;
+        updateTutorial(0.5); o.hintWaits = T().step === 2;   // nothing pressed: it stays
+        pressBind('Mouse2'); Input.down.clear(); updateTutorial(0.01); next(); HD.renderOnce();
+        pressBind('Space'); Input.down.clear(); updateTutorial(0.01); next();
+        o.hintDone = G.tutorial === null && HD.Save.data.settings.seen.controls === true;
+        HD.goHub(); startGame(); o.hintOnce = G.tutorial === null;
+        HD.setGod(true); HD.setBot(false); const p = G.player;
+        G.boons = HD.BOONS.filter(b => !isSlotted(b.id)).slice(0, 12).map(b => ({ id: b.id, rarity: 1, mult: 1.6 })); recalcStats();
+        p.rush = 2; p.rushT = 1; p.hp = Math.floor(p.maxHp * 0.2); HUD_FX.hpPrev = null; HD.renderOnce();
+        o.statuses = activeStatuses().map(s => s.st.id).join() === 'bloodrush,laststand';
+        const c = G.boonUi && G.boonUi.chip; o.capRight = !!c && Math.abs(c.x + c.w + 10 - F.x1) < 1 && Math.abs(c.x - (F.x1 - (20 + 8 * 32 + 7 * 6) + 10 + 7 * 38)) < 1;   // 7 icons, then the chip in the 8th place
+        const hp0 = p.hp; p.hp = hp0 - 10; HD.renderOnce(); o.hpHit = HUD_FX.hpHitAt === AT && HUD_FX.hpShow > p.hp && p.hp === hp0 - 10;
+        AT += 0.5; HD.renderOnce(); o.hpSettles = HUD_FX.hpShow === p.hp;
+        p.dashCharges = p.maxDashCharges; for (let i = 0; i < 20; i++) { AT += 0.1; HD.renderOnce(); } const a0 = HUD_FX.markA;
+        p.dashCharges = 0; for (let i = 0; i < 4; i++) { AT += 0.05; HD.renderOnce(); } o.dashMark = a0 < 0.05 && HUD_FX.markA > 0.5;
+        pressBind('Space'); Input.down.clear(); o.press = skillState('Dash').press > 0.9;
+      } catch (e) { ex = String(e && e.stack || e).slice(0, 300); }
+      o.noEx = ex || true;
+      return o; }));
     r.errors = cerr.length ? cerr.slice(0, 2) : 0;
-    check('0.97.58 controls (+ 0.97.59 pause confirmations, modal margins): defaults, the first Begin and the screens, rebinding by key / mouse (moves, fixed keys, clears), a run reads the bindings, cards / storage / sanitize / reset; skill bar, pause build, boss-bar multiplier',
+    check('0.97.58 controls (+ 0.97.59 pause confirmations, modal margins; 0.97.60 hints, statuses, passive cap, HP / dash-mark motion, press): defaults, the first Begin and the screens, rebinding by key / mouse (moves, fixed keys, clears), a run reads the bindings, cards / storage / sanitize / reset; skill bar, pause build, boss-bar multiplier',
       Object.entries(r).every(([k, v]) => k === 'errors' ? v === 0 : v === true), r);
     await cp.close();
   }

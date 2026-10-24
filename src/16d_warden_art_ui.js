@@ -91,6 +91,13 @@ function drawBossTelegraphs(alpha) {
 // 0.97.58 (Maciej, HD-042): the damage multiplier is shown on the bar itself, not only as small text: armour = steel
 // plates over the fill and a grey shield badge (×0.35); an open window = a gold bar and a gold badge (×2) that drains
 // with the time left (def.vulnTime(e) = the window's length, e.t = time spent in it). The hint stays above the bar's left end.
+// 0.97.60 (Maciej): the boss bar's fill eases to the real HP instead of jumping (drawing only, kept off the boss: a WeakMap)
+const BOSS_SHOW = new WeakMap();
+function bossHpShow(e) {
+  const now = AT, rec = BOSS_SHOW.get(e) || { v: e.hp, t: now }, dt = clamp(now - rec.t, 0, 0.1);
+  if (rec.v > e.hp) rec.v = Math.max(e.hp, rec.v - Math.max(e.maxHp * 0.25, (rec.v - e.hp) * 10) * dt); else rec.v = e.hp;
+  rec.t = now; BOSS_SHOW.set(e, rec); return rec.v;
+}
 function drawBossBar() {
   const e = G.enemies.find(o => o.def.boss) || (G.duel ? G.enemies.find(o => o.type === 'champion') : null);   // 0.97: the court's duel uses the boss bar
   if (!e || (G.room.kind !== 'boss' && !G.duel)) return;
@@ -106,7 +113,7 @@ function drawBossBar() {
   if (open) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(640, y + h / 2, w * 0.55, '255,200,90', 0.10 + 0.05 * Math.sin(AT * 10)); ctx.restore(); }
   roundRectPath(ctx, x - 3, y - 3, w + 6, h + 6, 6); ctx.fillStyle = 'rgba(10,4,10,0.85)'; ctx.fill();
   ctx.lineWidth = open ? 2 : 1.5; ctx.strokeStyle = open ? `rgba(255,214,110,${0.75 + 0.25 * Math.sin(AT * 10)})` : armored ? 'rgba(200,196,222,0.6)' : 'rgba(255,90,110,0.45)'; ctx.stroke();
-  const lw = w * clamp(e.hpLag / e.maxHp, 0, 1), hw = w * clamp(e.hp / e.maxHp, 0, 1);
+  const show = bossHpShow(e), lw = w * clamp(Math.max(e.hpLag, show) / e.maxHp, 0, 1), hw = w * clamp(show / e.maxHp, 0, 1);   // 0.97.60: the fill eases down
   if (lw > 0) { roundRectPath(ctx, x, y, lw, h, 4); ctx.fillStyle = 'rgba(255,220,200,0.7)'; ctx.fill(); }
   if (hw > 0) {
     roundRectPath(ctx, x, y, hw, h, 4);

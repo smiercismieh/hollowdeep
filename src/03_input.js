@@ -81,9 +81,9 @@ const withKeys = str => String(str).replace(/\bLMB\b/g, bindName('attack')).repl
 // a press of a bound input (key or mouse button)
 function pressBind(code) {
   Input.down.add(code);
-  if (bindHits('dash', code)) Input.dashAt = G.clock;
-  if (bindHits('attack', code)) Input.attackAt = G.clock;
-  if (bindHits('special', code)) Input.specialAt = G.clock;
+  if (bindHits('dash', code)) { Input.dashAt = G.clock; hudPress('Dash'); }   // hudPress (17j): the skill icon's press animation
+  if (bindHits('attack', code)) { Input.attackAt = G.clock; hudPress('Attack'); }
+  if (bindHits('special', code)) { Input.specialAt = G.clock; hudPress('Special'); }
 }
 // the Controls screen waits for the next key or button (G.rebind = { id, slot })
 function captureBind(code) {

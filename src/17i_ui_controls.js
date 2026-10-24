@@ -8,11 +8,51 @@ function closeControls() {
   G.rebind = null; G.controlsOpen = false; G.controlsFrom = null; Sfx.play('ui');
   if (back) openSettings();
 }
-// Begin on the title: the first time (a one-time tip, so Settings > "Show tips again" brings it back) the Controls
-// screen opens over the hub, since the title no longer shows the keys.
-function beginFromTitle() {
-  goHub();
-  if (tipOn('controls')) { markTip('controls'); openControls('first'); }
+// 0.97.60 (Maciej, HD-042): Begin only goes to the hub. A new player learns the keys from first-run hints instead (below).
+function beginFromTitle() { goHub(); }
+
+// --- first-run hints (0.97.60): one at a time above the player in the first run: move, attack, special, dash. Each goes once the action
+// is done; nothing waits or pauses. They use the tip id 'controls' (seen once done; Settings > "Show tips again" brings them back). -----
+const TUTORIAL = [
+  { id: 'move', keys: () => ['up', 'left', 'down', 'right'].map(a => keyName(binds(a)[0] || binds(a)[1])), label: () => 'Move' },
+  { id: 'attack', keys: () => [bindName('attack')], label: () => { const H = WEAPON_HELP[shownWeapon()]; return `${H.atk[0] + H.atk.slice(1).toLowerCase()}  \u00b7  ${H.atkNote}`; } },
+  { id: 'special', keys: () => [bindName('special')], label: () => { const V = G.variant && VARIANT_BY_ID[G.variant]; return `Special  \u00b7  ${V ? withKeys(V.line) : WEAPON_HELP[shownWeapon()].spNote}`; } },
+  { id: 'dash', keys: () => [bindName('dash')], label: () => 'Dash  \u00b7  untouchable, passes through foes' },
+];
+const tutorialOn = () => tipOn('controls') && !G.lab && !G.week;
+function startTutorial() { G.tutorial = tutorialOn() ? { step: 0, since: AT, move: 0, ok: -9, shownAt: AT } : null; }
+function updateTutorial(dt) {
+  const T = G.tutorial; if (!T || G.bot) return;
+  if (T.ok > 0) {   // the tick on a done step, then the next one
+    if (AT - T.ok < CONFIG.ui.hintDoneTime) return;
+    T.ok = -9; T.step++; T.since = AT; T.shownAt = AT;
+    if (T.step >= TUTORIAL.length) { markTip('controls'); G.tutorial = null; }
+    return;
+  }
+  const id = TUTORIAL[T.step].id, P = HUD_FX.pressAt;
+  if (id === 'move') { if (Input.mx || Input.my) T.move += dt; if (T.move >= CONFIG.ui.hintMoveTime) T.ok = AT; }
+  else if (id === 'attack' && P.Attack > T.since) T.ok = AT;
+  else if (id === 'special' && P.Special > T.since) T.ok = AT;
+  else if (id === 'dash' && P.Dash > T.since) T.ok = AT;
+}
+function drawTutorial(alpha) {
+  const T = G.tutorial, p = G.player; if (!T || !p || p.dead || G.state !== 'play' || G.banner) return;
+  const step = TUTORIAL[Math.min(T.step, TUTORIAL.length - 1)], keys = step.keys(), label = step.label(), done = T.ok > 0;
+  ctx.font = `700 11px ${FONT_UI}`; const kws = keys.map(k => ctx.measureText(k).width + 12), kw = kws.reduce((a, b) => a + b, 0) + 4 * (keys.length - 1);
+  ctx.font = `600 13px ${FONT_UI}`; const lw = Math.min(360, ctx.measureText(label).width);
+  const w = 14 + kw + 10 + lw + 14 + 30, h = 30, F = CONFIG.arena.floor;
+  const px = ix(p, alpha), py = iy(p, alpha), above = py - 86 > F.y0 + 8;
+  const x = clamp(px - w / 2, F.x0 + 8, F.x1 - 8 - w), y = above ? py - 86 : py + 44;
+  const a = clamp((AT - T.shownAt) / 0.2, 0, 1) * (done ? clamp(1 - (AT - T.ok - 0.3) / 0.25, 0, 1) : 1);
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  obsidianBox(x, y, w, h, 9);
+  let kx = x + 14; keys.forEach((k, i) => { keycap(k, kx, y + h / 2); kx += kws[i] + 4; });
+  fitText(label, kx + 6, y + h / 2 + 1, lw + 4, 13, done ? '#9ff5c0' : COLORS.ui, 'left', '600');
+  const cx = x + w - 16, cy = y + h / 2;
+  if (done) { ctx.beginPath(); ctx.moveTo(cx - 6, cy); ctx.lineTo(cx - 2, cy + 4); ctx.lineTo(cx + 6, cy - 5); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#9ff5c0'; ctx.stroke(); }
+  else text(`${T.step + 1}/${TUTORIAL.length}`, cx, cy + 1, 10, COLORS.uiDim, 'center', '700');
+  ctx.restore();
 }
 const FIXED_KEYS = [['Esc', 'pause, close a screen'], ['Enter', 'confirm, descend'], ['1 2 3', 'pick a boon or a ware'], ['R', 'reroll the boons'],
   ['X', 'skip the boons'], ['B', 'exile a boon'], ['C', 'copy the result']];
@@ -97,7 +137,7 @@ function drawBuildView(x, y, w, h) {
       }
     } else { text('No boon in this slot yet', tx, ry, 13, COLORS.uiDim, 'left', '500'); ry += 17; }
     const iy = top + 4;
-    drawSkillIcon(slot, x + pad, iy, SKILL_S, Object.assign({}, o, { flash: 0 }));
+    drawSkillIcon(slot, x + pad, iy, SKILL_S, Object.assign({}, o, { flash: 0, press: 0 }), false);
     if (b && Input.mouseX >= x + pad && Input.mouseX <= x + pad + SKILL_S && Input.mouseY >= iy && Input.mouseY <= iy + SKILL_S) hover = { b, x: x + pad + SKILL_S / 2, y: iy };
     ry = Math.max(ry, iy + SKILL_S) + 14;
   }
@@ -112,7 +152,7 @@ function drawBuildView(x, y, w, h) {
   if (rows * rowH <= room) {   // a list: icon, name, rarity and family
     rest.forEach((b, i) => {
       const cx = x + pad + (i % cols) * (colW + cg), cy = ry + Math.floor(i / cols) * rowH + rowH / 2, def = BOON_BY_ID[b.id], R = CONFIG.boons.rarities[b.rarity];
-      drawBoonIcon(b.id, b.rarity, cx + 15, cy, 28); drawAugPips(b, cx + 15, cy, 28);
+      drawBoonObsidian(b, cx + 15, cy, 28);   // 0.97.60: the HUD look (17j)
       fitText(def.name, cx + 38, cy - 7, colW - 40, 13, '#ffffff', 'left', '700');
       fitText(def.fam2 ? `Combo · ${FAMILIES[def.fam].name} + ${FAMILIES[def.fam2].name}` : `${R.name} · ${FAMILIES[def.fam].name}${(b.augs || []).length ? ' · ' + b.augs.length + ' augment' + (b.augs.length > 1 ? 's' : '') : ''}`,
         cx + 38, cy + 9, colW - 40, 11, R.color, 'left', '700');
@@ -122,7 +162,7 @@ function drawBuildView(x, y, w, h) {
     const size = 34, g = 10, per = Math.max(1, Math.floor((w - 2 * pad + g) / (size + g)));
     rest.forEach((b, i) => {
       const cx = x + pad + size / 2 + (i % per) * (size + g), cy = ry + size / 2 + 4 + Math.floor(i / per) * (size + g);
-      drawBoonIcon(b.id, b.rarity, cx, cy, size); drawAugPips(b, cx, cy, size);
+      drawBoonObsidian(b, cx, cy, size);
       if (dist(Input.mouseX, Input.mouseY, cx, cy) < size / 2 + 2) hover = { b, x: cx, y: cy - size / 2 };
     });
   }

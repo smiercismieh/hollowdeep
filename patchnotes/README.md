@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.60](v0.97.60.md) | New skill bar (obsidian look, statuses beside HP, dash mark under the feet, HP motion), first-run hints |
 | [0.97.59](v0.97.59.md) | Restart / Abandon ask first; even bottom margins in Settings and Controls |
 | [0.97.58](v0.97.58.md) | UI stage 1: Controls screen with rebinding, pause shows the build, skill bar with cooldowns, boss bar shows the multiplier |
 | [0.97.57](v0.97.57.md) | Bug pack: bow in the hand, bolts from the crystal, Kiln rain from the chimneys, rings off the wall, door icons level, Lab variant, Copy result in the log |

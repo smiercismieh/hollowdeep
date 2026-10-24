@@ -2,7 +2,30 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
-## 0.97.57 (night branch## 0.97.59 (Maciej's 0.97.58 feedback, HD-042: two fixes; the skill bar waits for the prototype pick; no gameplay change)
+## 0.97.57 (night branch## 0.97.60 (HD-042: the new skill bar from prototype 4, first-run hints; no gameplay change)
+- No gameplay change: drawing and input feedback only; the Pact 0 replay against 0.97.54 passes. HUD animation clocks live in `HUD_FX` / a WeakMap, never on G or foes.
+- New `17j_hud_bar.js` (owns `HUD_BOX`, `SKILL_S` 38, `SKILL_GAP` 16, `SLOT_ACT`, `HUD_FX`, `skillState`, `drawSkillIcon`, `skillTooltip`, `drawHpBar`; moved out of 17a):
+  - layout: HP box from the left edge (x 40), the status lane right of it, the skill plate centred on x 640 (663–719, keys printed under the icons),
+    passives from the right wall (17c); nothing above y 663;
+  - the obsidian look: `obsidianIcon` (black glass, diagonal sheen, steel rim, a hairline in the family colour, the glyph carved and lit from inside),
+    `obsidianBox` for the HUD boxes (also the build view and the passives panel);
+  - glyphs as `Path2D` (`GLYPHS`): sword, spin, dash, bow (recurve, grip, nocked arrow), fan (three arrows), staff (shaft, wraps, claws, crystal), rune;
+    Volley (arrows called back) and Glyphs (trap rune) for the variants; drop / wing / shield / bolt for statuses. Passives keep the old per-slot glyph (step 2: a glyph per boon);
+  - augments: faceted gems in a steel bezel set into the top rim (`augGem`), also on passive icons; no rarity gem on HUD icons any more (tooltip and pause show rarity);
+  - dash: the ready count on the icon and the recharge line; `drawDashMark` under the player's feet (`CONFIG.ui.dashMarkDy` 25) while a charge is missing, fading out when full;
+  - press animation (`hudPress` from `pressBind`, `CONFIG.ui.pressTime` 0.22 s): the icon dips and flashes in its colour; Staff Charge / Volley / Glyphs badges moved to the top right;
+  - HP (`hpMotion`, `drawHpBar`): the fill drains smoothly on a hit (about 0.1–0.2 s) with a white flash and a short shake, the pale chunk behind eases out
+    (19_main: `hpLag` falls by max(25, gap × 3.5) per s instead of 70), a heal grows into a mint band; the low-HP hairline pulses;
+  - statuses (`STATUSES`, `activeStatuses`, `drawStatusChip`, `statusTooltip`): Bloodrush (stacks, timer), Updraft, Tailwind, Lightfoot (timers), Last Stand (pulses while it holds).
+- Passive box (17c `drawBoonBar`): anchored to the floor's right edge, at most `CONFIG.ui.passiveSlots` 8 places (7 icons + "+N" when more), obsidian icons; the "+N" panel too.
+- Boss bar (16d): the fill eases down to the real HP (`bossHpShow`, WeakMap), the pale lag stays behind it.
+- First-run hints (17i: `TUTORIAL`, `startTutorial` from `startGame`, `updateTutorial` from `tick`, `drawTutorial`): above the player, one at a time: move (0.6 s of moving),
+  attack, special, dash (the bound key pressed); each gets a tick, then the next; never blocks or pauses; not in the Lab or the Weekly or for the bot. Done = tip `controls` seen
+  (Settings › Show tips again brings them back). `beginFromTitle` no longer opens the Controls screen. `G.tutorial` is reset in `newRun` and skipped by the resume check.
+- Regression: the controls check covers the hints step by step (and that nothing pressed keeps a step), the status lane, the passive cap and right anchor, HP drain / settle,
+  the dash mark fading in / out, the press animation, and the centred bar.
+
+## 0.97.59 (Maciej's 0.97.58 feedback, HD-042: two fixes; the skill bar waits for the prototype pick; no gameplay change)
 - Pause: Restart and Abandon Run ask first (`G.pauseAsk`, `drawPauseAsk`, `confirmPauseAsk` in 17d): the panel says what is kept (half the carried Embers × the Pact
   multiplier; Weekly / Lab lines of their own); Enter confirms, Esc returns to the pause menu (03_input), `pauseGame` clears the question. `pauseAsk` is in the resume check's skip list.
 - Settings and Controls modals: the buttons sit 80 px above the panel's bottom (were 64) and the "Saved…" line 22 px (was 9 / 12), so the bottom margin matches the top;

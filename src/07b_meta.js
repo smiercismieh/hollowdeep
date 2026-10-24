@@ -98,7 +98,7 @@ const TIPS = {
     `You earn Shards by clearing chambers (more in elite chambers, ${CONFIG.forge.boss} for a boss).`,
     'They are lost when the run ends. Stand on the anvil to trade.'] },
   swap: { title: 'Swapping a slot boon' },
-  controls: { title: 'Controls' },   // 0.97.58: the Controls screen opens once on the first Begin (the title no longer shows the keys)
+  controls: { title: 'Controls' },   // 0.97.60: the first-run hints (move, attack, special, dash; 17i); seen once all four are done
 };
 const DOOR_TIP = {
   boon: () => 'Boon: a new power for this run.',

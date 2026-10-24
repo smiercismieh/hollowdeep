@@ -154,48 +154,42 @@ function sortedBoons() {
       (SLOT_ORDER.indexOf(A.slot) - SLOT_ORDER.indexOf(B.slot)) || A.name.localeCompare(B.name);
   });
 }
-// 0.90: the bar is anchored to the right, mirroring the HP box's left margin, and grows to the left;
-// it shows as many icons as fit before the screen centre, the rest go behind the "+X" chip.
+// 0.97.60 (Maciej, HD-042): passives and combos in an obsidian box anchored to the right wall; at most CONFIG.ui.passiveSlots places,
+// so with more boons the last place is the "+N" chip (click: every passive and combo in a panel above the bar).
 function drawBoonBar() {
-  const list = sortedBoons().filter(b => !isSlotted(b.id)), n = list.length;   // 0.97.58: slot boons recolour their skill icon instead (17a)
+  const list = sortedBoons().filter(b => !isSlotted(b.id)), n = list.length;   // 0.97.58: slot boons recolour their skill icon instead (17j)
   if (!n) { G.boonsExpanded = false; G.boonUi = { chip: null, panel: null }; return; }
-  const size = 32, gap = 8, y = HUD_BOX.cy, pad = 14, labelW = 52, chipW = 44;
-  const right = 1280 - (HUD_BOX.left || 72), avail = right - (HUD_BOX.mid + HUD_BOX.gap);
-  const fitAll = Math.floor((avail - pad * 2 - labelW + gap) / (size + gap));
-  const fitChip = Math.floor((avail - pad * 2 - labelW - chipW) / (size + gap));
-  const shown = n <= fitAll ? n : Math.max(1, fitChip), extra = n - shown;
-  const w = labelW + shown * size + (shown - 1) * gap + pad * 2 + (extra > 0 ? chipW + gap : 0), x0 = right - w;
+  const size = 32, gap = 6, pad = 10, y = HUD_BOX.cy, cap = CONFIG.ui.passiveSlots, right = CONFIG.arena.floor.x1;
+  const shown = n <= cap ? n : cap - 1, extra = n - shown, places = shown + (extra ? 1 : 0);
+  const w = pad * 2 + places * size + (places - 1) * gap, x0 = right - w;
   G.boonUi = { chip: null, panel: null };
-  roundRectPath(ctx, x0, HUD_BOX.y, w, HUD_BOX.h, 12);
-  ctx.fillStyle = 'rgba(10,7,20,0.6)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(130,110,210,0.3)'; ctx.stroke();
-  text('BOONS', x0 + pad, y + 1, 11, COLORS.uiDim, 'left', '700');
+  obsidianBox(x0, 668, w, 44);
   let hover = null;
   for (let i = 0; i < shown; i++) {
-    const b = list[i], x = x0 + pad + labelW + size / 2 + i * (size + gap);
-    drawBoonIcon(b.id, b.rarity, x, y, size); drawAugPips(b, x, y, size);
+    const b = list[i], x = x0 + pad + size / 2 + i * (size + gap);
+    drawBoonObsidian(b, x, y, size);
     if (dist(Input.mouseX, Input.mouseY, x, y) < size / 2 + 2) hover = { b, x, y: HUD_BOX.y - 10 };
   }
   if (extra > 0) {   // "+X" chip: click to see every boon
-    const cx = x0 + pad + labelW + shown * (size + gap), cw = chipW, ch = 30, cy = y - ch / 2;
+    const cx = x0 + pad + shown * (size + gap), cw = size, ch = size, cy = y - ch / 2;
     const over = Input.mouseX >= cx && Input.mouseX <= cx + cw && Input.mouseY >= cy && Input.mouseY <= cy + ch;
     UI.buttons.push({ x: cx, y: cy, w: cw, h: ch, onClick: () => { G.boonsExpanded = !G.boonsExpanded; } });
     G.boonUi.chip = { x: cx, y: cy, w: cw, h: ch };
-    roundRectPath(ctx, cx, cy, cw, ch, 15);
+    circlePath(ctx, cx + cw / 2, y, size / 2);
     ctx.fillStyle = G.boonsExpanded ? 'rgba(95,243,255,0.25)' : over ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.07)'; ctx.fill();
-    ctx.lineWidth = 1.5; ctx.strokeStyle = G.boonsExpanded || over ? COLORS.cyan : 'rgba(255,255,255,0.3)'; ctx.stroke();
-    text(G.boonsExpanded ? '×' : '+' + extra, cx + cw / 2, y + 1, 14, '#ffffff', 'center', '800');
+    ctx.lineWidth = 1.5; ctx.strokeStyle = G.boonsExpanded || over ? COLORS.cyan : 'rgba(255,255,255,0.35)'; ctx.stroke();
+    text(G.boonsExpanded ? '\u00d7' : '+' + extra, cx + cw / 2, y + 1, 13, '#ffffff', 'center', '800');
   } else G.boonsExpanded = false;
   if (G.boonsExpanded) {   // full list in a panel above the bar, same sort order
-    const per = 8, rows = Math.ceil(n / per), pw = pad * 2 + per * size + (per - 1) * gap, ph = 34 + rows * (size + gap) + 6;
+    const per = 8, rows = Math.ceil(n / per), pw = pad * 2 + per * size + (per - 1) * gap + 8, ph = 34 + rows * (size + gap) + 6;
     const px = right - pw, py = HUD_BOX.y - 10 - ph;   // right-aligned with the bar
     G.boonUi.panel = { x: px, y: py, w: pw, h: ph };
-    roundRectPath(ctx, px, py, pw, ph, 12);
-    ctx.fillStyle = 'rgba(12,8,24,0.95)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(95,243,255,0.4)'; ctx.stroke();
-    text(`PASSIVES & COMBOS · ${n}`, px + pad, py + 18, 11, COLORS.cyan, 'left', '800');
-    text('rarity › family', px + pw - pad, py + 18, 10, COLORS.uiDim, 'right', '600');
+    obsidianBox(px, py, pw, ph);
+    text(`PASSIVES & COMBOS \u00b7 ${n}`, px + pad + 4, py + 18, 11, COLORS.cyan, 'left', '800');
+    text('rarity \u203a family', px + pw - pad - 4, py + 18, 10, COLORS.uiDim, 'right', '600');
     list.forEach((b, i) => {
-      const x = px + pad + size / 2 + (i % per) * (size + gap), yy = py + 34 + size / 2 + Math.floor(i / per) * (size + gap);
-      drawBoonIcon(b.id, b.rarity, x, yy, size); drawAugPips(b, x, yy, size);
+      const x = px + pad + 4 + size / 2 + (i % per) * (size + gap), yy = py + 34 + size / 2 + Math.floor(i / per) * (size + gap);
+      drawBoonObsidian(b, x, yy, size);
       if (dist(Input.mouseX, Input.mouseY, x, yy) < size / 2 + 2) hover = { b, x, y: py - 8 };
     });
   }
