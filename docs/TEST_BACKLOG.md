@@ -7,6 +7,10 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.61: the bottom bar without boxes and the top corners with the side shade: readable in every biome (bright rooms, torches behind the text)? Skills far enough from the screen edge?
+- [ ] 0.97.61: the new boon glyphs on the cards, in the HUD and the Codex: can you tell boons apart at a glance? Any that still read badly?
+- [ ] 0.97.61: Settings › Show tips again, then a new run: the hint above the bar with the pulsing icon, the first wave waiting until all four steps are done; does it feel forced?
+- [ ] 0.97.61: a dash boon with 3 augments: the dash count readable on the icon's edge?
 - [ ] 0.97.60: hits / heals on the HP bar smooth, shake / flash not too much? Bow / Staff / variants: new symbols and the special's counters.
 - [ ] 0.97.59: pause, Restart / Abandon: the question appears; Esc back to the pause menu, Enter does it.
 - [ ] 0.97.59: Settings / Controls: bottom margin even?

@@ -1,7 +1,9 @@
 // =====================================================================================
 // §17j 0.97.60 (Maciej, HD-042, prototype "Hollowdeep Skill Bar" v4): the obsidian look, the skill bar, HP with motion,
 // the status lane, the dash-charge mark under the player. Layout (bottom wall strip, never above y 663):
-//   HP box from the left edge · statuses right of it · skills centred on x 640 (keys printed under them) · passives from the right.
+//   HP from the left edge · statuses right of it · skills centred on x 640 (keys printed under them) · passives from the right.
+// 0.97.61 (prototypes 2-4): no boxes behind them, a drop shadow under every frame instead; augment gems move and press with their icon;
+// the dash count sits on the icon's right edge; a horizontal shade from each side edge of the screen backs the top corners.
 // Everything here is drawing: no gameplay state is written, nothing on G (HUD_FX holds the animation clocks).
 // =====================================================================================
 const HUD_BOX = { y: 663, h: 56, cy: 690, mid: 640, gap: 8, left: 40 };
@@ -74,7 +76,8 @@ function obsShape(x, y, s, round, inset = 0) {
 function obsidianIcon(x, y, s, rgb, round, drawGlyph, dim = false, rgb2 = null) {
   const cx = x + s / 2, cy = y + s / 2;
   ctx.save();
-  obsShape(x, y, s, round); ctx.fillStyle = '#05040a'; ctx.fill();
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = Math.max(4, s * 0.2); ctx.shadowOffsetY = Math.max(1.5, s * 0.06);   // 0.97.61: depth without a box
+  obsShape(x, y, s, round); ctx.fillStyle = '#05040a'; ctx.fill(); ctx.restore();
   ctx.save(); obsShape(x, y, s, round); ctx.clip();
   const gl = ctx.createLinearGradient(x, y, x + s, y + s);
   gl.addColorStop(0, `rgba(${rgb},0.22)`); gl.addColorStop(0.35, 'rgba(255,255,255,0)'); gl.addColorStop(0.48, 'rgba(255,255,255,0.08)'); gl.addColorStop(0.56, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(0,0,0,0.3)');
@@ -86,7 +89,7 @@ function obsidianIcon(x, y, s, rgb, round, drawGlyph, dim = false, rgb2 = null) 
   ctx.restore();
 }
 const glyphPainter = (id, s) => c => { const g = GLYPHS[id]; if (!g) return; ctx.save(); ctx.scale(s / 44 * 0.88, s / 44 * 0.88); paintGlyph(g, c); ctx.restore(); };
-function boonPainter(id, s) {   // the old boon glyph (one per slot / family) until the glyph sheet (HD-042, step 2)
+function boonPainter(id, s) {   // the boon's own glyph (17k) through boonGlyph
   const b = BOON_BY_ID[id], r = s / 2;
   return c => { ctx.save(); ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = Math.max(1.6, s * 0.075); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; boonGlyph(b, r); ctx.restore(); };
 }
@@ -147,8 +150,9 @@ function skillState(slot) {
 // a resource bar / badge, augment gems in the top rim. key: draw the bound key under it (the bar does; the build view does not).
 function drawSkillIcon(slot, x, y, s, o = {}, key = true) {
   const cx = x + s / 2, cy = y + s / 2, r = Math.max(2.5, s * 0.2), cool = (o.cd || 0) > 0, rgb = o.rgb || SKILL_BASE;
-  const pz = o.press || 0, sc = 1 - 0.12 * Math.sin(Math.min(1, pz) * Math.PI);
+  const pz = o.press || 0, hint = key && tutorialSlot() === slot, sc = (1 - 0.12 * Math.sin(Math.min(1, pz) * Math.PI)) * (hint ? 1 + 0.06 * Math.sin(AT * 7) : 1);
   ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
+  if (hint) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(cx, cy, s * 1.05, rgb, 0.45 + 0.2 * Math.sin(AT * 7)); ctx.restore(); }   // the first-run hint is about this skill
   if (!cool && slot !== 'Attack') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(cx, cy, s * 0.85, rgb, 0.08 + 0.04 * Math.sin(AT * 5)); ctx.restore(); }
   obsidianIcon(x, y, s, rgb, false, glyphPainter(skillGlyphId(slot), s), cool);
   if (o.bar && o.bar.k > 0) {   // Staff Charge, a charging bow shot
@@ -163,8 +167,10 @@ function drawSkillIcon(slot, x, y, s, o = {}, key = true) {
   }
   if (o.flash > 0) { const k = o.flash, e = (1 - k) * 5; ctx.save(); ctx.globalCompositeOperation = 'lighter'; roundRectPath(ctx, x - e, y - e, s + 2 * e, s + 2 * e, r + e); ctx.lineWidth = 2.5; ctx.strokeStyle = `rgba(255,255,255,${0.9 * k})`; ctx.stroke(); roundRectPath(ctx, x, y, s, s, r); ctx.fillStyle = `rgba(${rgb},${0.35 * k})`; ctx.fill(); ctx.restore(); }
   if (pz > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; roundRectPath(ctx, x, y, s, s, r); ctx.fillStyle = `rgba(${rgb},${0.28 * pz})`; ctx.fill(); ctx.restore(); }
-  if (o.charges && o.charges.n > 0) {   // dash: how many are ready, and the next one filling along the bottom
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = 4; text(String(o.charges.n), x + s - 7, y + 10, 15, '#ffffff', 'center', '900'); ctx.restore();
+  if (o.charges && o.charges.n > 0) {   // dash: how many are ready (a chip on the right edge, clear of the glyph and the gems), the next one filling along the bottom
+    const bx = x + s + 1, by = y + s - 8;
+    circlePath(ctx, bx, by, 7.5); ctx.fillStyle = '#0b0817'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = `rgb(${tintRgb(rgb, 0.3)})`; ctx.stroke();
+    text(String(o.charges.n), bx, by + 0.5, 11, '#ffffff', 'center', '900');
     if (o.charges.n < o.charges.max) { ctx.fillStyle = `rgba(${rgb},0.75)`; ctx.fillRect(x + 5, y + s - 5, (s - 10) * o.charges.f, 2); }
   }
   if (o.badge) {
@@ -172,9 +178,10 @@ function drawSkillIcon(slot, x, y, s, o = {}, key = true) {
     roundRectPath(ctx, bx, by, bw, 15, 7); ctx.fillStyle = '#0b0817'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = o.badge.c; ctx.stroke();
     text(o.badge.t, bx + bw / 2, by + 8, 11, o.badge.c, 'center', '800');
   }
+  if (hint) { roundRectPath(ctx, x - 2, y - 2, s + 4, s + 4, r + 2); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(255,255,255,${0.6 + 0.35 * Math.sin(AT * 7)})`; ctx.stroke(); }
+  if (o.boon) (o.boon.augs || []).forEach((a, i, all) => augGem(cx + (i - (all.length - 1) / 2) * 14, y + 1, 3.2, rgb));   // inside the transform: they press and pulse with the icon
   ctx.restore();
-  if (o.boon) (o.boon.augs || []).forEach((a, i, all) => augGem(cx + (i - (all.length - 1) / 2) * 14, y + 1, 3.2, rgb));
-  if (key) fitText(bindName(SLOT_ACT[slot]), cx, y + s + 9, s + SKILL_GAP - 4, 10.5, '#e9e4ff', 'center', '800');
+  if (key) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1; fitText(bindName(SLOT_ACT[slot]), cx, y + s + 8, s + SKILL_GAP - 4, 10.5, '#e9e4ff', 'center', '800'); ctx.restore(); }
 }
 // a tooltip for a skill without a boon: what the action does with this weapon
 function skillTooltip(slot, x, y) {
@@ -201,7 +208,7 @@ function drawHpBar(x, cy, w, p) {
   const h = 22, max = p.maxHp, low = p.hp / max < 0.3, hitK = clamp(1 - (AT - HUD_FX.hpHitAt) / 0.25, 0, 1), r = 6;
   const shake = hitK > 0 ? Math.sin(AT * 90) * 2.2 * hitK : 0, X = x + shake, y = cy - h / 2;
   const show = HUD_FX.hpShow === null ? p.hp : HUD_FX.hpShow;
-  roundRectPath(ctx, X, y, w, h, r); ctx.fillStyle = '#05040a'; ctx.fill();
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 7; ctx.shadowOffsetY = 2; roundRectPath(ctx, X, y, w, h, r); ctx.fillStyle = '#05040a'; ctx.fill(); ctx.restore();
   ctx.save(); roundRectPath(ctx, X, y, w, h, r); ctx.clip();
   const lagW = w * clamp(p.hpLag / max, 0, 1), showW = w * clamp(show / max, 0, 1), hpW = w * clamp(p.hp / max, 0, 1);
   if (lagW > showW) { ctx.fillStyle = 'rgba(255,215,215,0.55)'; ctx.fillRect(X, y, lagW, h); }
@@ -236,7 +243,7 @@ function activeStatuses() {
   });
 }
 function drawStatusChip(s, x, cy, size) {
-  obsidianIcon(x, cy - size / 2, size, s.rgb, true, glyphPainter(s.st.glyph, size));
+  obsidianIcon(x, cy - size / 2, size, s.rgb, true, s.st.boon ? boonPainter(s.st.boon, size) : glyphPainter(s.st.glyph, size));   // 0.97.61: a boon's status shows its own glyph
   const R = size / 2 + 2.5;
   if (s.k >= 0) { ctx.beginPath(); ctx.arc(x + size / 2, cy, R, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(s.k, 0, 1)); ctx.lineWidth = 2.2; ctx.strokeStyle = `rgb(${tintRgb(s.rgb, 0.4)})`; ctx.stroke(); }
   else { ctx.beginPath(); ctx.arc(x + size / 2, cy, R, 0, TAU); ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(${tintRgb(s.rgb, 0.4)},${0.5 + 0.4 * Math.sin(AT * 6)})`; ctx.stroke(); }
@@ -272,20 +279,17 @@ function drawDashMark(alpha) {
 function drawSkillBar(p) {
   const dt = clamp(AT - (HUD_FX.last || AT), 0, 0.1); HUD_FX.last = AT;
   hpMotion(p, dt);
-  const hy = HUD_BOX.cy, hpW = 236, x0 = HUD_BOX.left;
+  const hy = HUD_BOX.cy, hpW = 236, x0 = HUD_BOX.left + 4;   // 0.97.61: no box, the bar sits on the wall
   const pips = upgradeTier('secondchance'), pipW = pips ? 8 + pips * 18 : 0;
-  obsidianBox(x0, 668, hpW + 24 + pipW, 44);
-  drawHpBar(x0 + 12, hy, hpW, p);
-  for (let i = 0; i < pips; i++) { ctx.save(); ctx.globalAlpha = i < G.revivesLeft ? 1 : 0.3; drawUpgradeIcon('secondchance', x0 + 12 + hpW + 8 + 9 + i * 18, hy, 8, '255,214,110'); ctx.restore(); }
+  drawHpBar(x0, hy, hpW, p);
+  for (let i = 0; i < pips; i++) { ctx.save(); ctx.globalAlpha = i < G.revivesLeft ? 1 : 0.3; drawUpgradeIcon('secondchance', x0 + hpW + 8 + 9 + i * 18, hy, 8, '255,214,110'); ctx.restore(); }
   let hover = null;
-  const sts = activeStatuses(), sx0 = x0 + hpW + 24 + pipW + 14;
+  const sts = activeStatuses(), sx0 = x0 + hpW + pipW + 20;
   sts.forEach((s, i) => {
     const x = sx0 + i * 40; drawStatusChip(s, x, hy, 28);
     if (G.state === 'play' && dist(Input.mouseX, Input.mouseY, x + 14, hy) < 16) hover = { status: s, x: x + 14 };
   });
-  const s = SKILL_S, total = 3 * s + 2 * SKILL_GAP, bx = HUD_BOX.mid - total / 2, y = HUD_BOX.y + 7;
-  obsidianBox(bx - 14, HUD_BOX.y, total + 28, HUD_BOX.h, 11);
-  ctx.save(); roundRectPath(ctx, bx - 14, HUD_BOX.y, total + 28, HUD_BOX.h, 11); ctx.clip(); ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(bx - 14, y + s + 1, total + 28, 20); ctx.restore();
+  const s = SKILL_S, total = 3 * s + 2 * SKILL_GAP, bx = HUD_BOX.mid - total / 2, y = HUD_BOX.y + 1;   // 0.97.61: lifted, the key label clears the screen edge
   ['Attack', 'Special', 'Dash'].forEach((slot, i) => {
     const x = bx + i * (s + SKILL_GAP), o = skillState(slot);
     drawSkillIcon(slot, x, y, s, o);
@@ -293,6 +297,16 @@ function drawSkillBar(p) {
   });
   HUD_BOX.skills = { x: bx, y, w: total };
   return hover;
+}
+// 0.97.61: the top corners' backing: a horizontal shade from each side edge of the screen, kept above the floor's edge (y 0-58)
+function drawTopShade(lw, rw) {
+  for (const [ex, w] of [[0, lw], [1280, rw]]) {
+    const dir = ex ? -1 : 1, g = ctx.createLinearGradient(ex, 0, ex + dir * w, 0);
+    g.addColorStop(0, 'rgba(3,2,8,0.88)'); g.addColorStop(0.6, 'rgba(3,2,8,0.7)'); g.addColorStop(1, 'rgba(3,2,8,0)');
+    ctx.fillStyle = g; const x = ex ? ex - w : 0;
+    ctx.fillRect(x, 0, w, 50);
+    for (let i = 0; i < 8; i++) { ctx.save(); ctx.globalAlpha = 1 - (i + 1) / 9; ctx.fillRect(x, 50 + i, w, 1); ctx.restore(); }   // a soft lower edge
+  }
 }
 function drawBarHover(hover) {
   if (!hover) return;

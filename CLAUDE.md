@@ -170,7 +170,8 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   A boss window shows its seconds when the boss def has `vulnTime(e)` (the window's length; `e.t` counts up in it).
 - HUD bar (0.97.60, 17j): drawing only, its clocks live in `HUD_FX` (boss bar: a WeakMap), never on G or foes. A new timed or stacking effect on the player
   gets a `STATUSES` line (boon or augment, glyph, `on`, `k` = share of time left or -1); a new skill / variant icon gets a `GLYPHS` entry (Path2D, 44-unit box)
-  and a case in `skillGlyphId`. Passive glyphs still come from `boonGlyph` until the glyph-per-boon step.
+  and a case in `skillGlyphId`. A new boon or combo needs a `BOON_GLYPHS` entry (17k, one per boon; `boonGlyph` draws it everywhere; the regression check lists missing ones).
+  0.97.61: no boxes behind the bottom bar (frame shadows instead), a side shade behind the top corners (`drawTopShade`); the first wave of the first run waits for the hints (`tutorialHolds`).
 - Python replace-patches: put literal `’` and `×` characters in the script; escaped forms don't match.
 - Never put a `//` comment in the middle of a CONFIG line: everything after it is silently dropped
   (0.81: it disabled the Stalker's pounce). Comments go at the end of the line.

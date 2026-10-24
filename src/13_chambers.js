@@ -99,7 +99,7 @@ function updateRoom(dt) {
   room.t += dt;
   if (G.pactLevel) updateDeadline(dt);   // 0.97.23: Deadline
   if (room.phase === 'intro') {
-    if (room.t >= CONFIG.waves.introDelay) room.phase = 'fighting';
+    if (room.t >= CONFIG.waves.introDelay && !tutorialHolds()) room.phase = 'fighting';   // 0.97.61: the first wave of the first run waits for the hints (17i)
   } else if (room.phase === 'fighting') {
     updateWaves(dt);
   }

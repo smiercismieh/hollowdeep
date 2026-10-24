@@ -35,23 +35,32 @@ function updateTutorial(dt) {
   else if (id === 'special' && P.Special > T.since) T.ok = AT;
   else if (id === 'dash' && P.Dash > T.since) T.ok = AT;
 }
+// 0.97.61 (Maciej, prototype 2): one fixed place, centred above the skill bar, with a pointer to the skill it teaches (whose icon pulses, 17j);
+// it fades while the player stands under it. In the first room of the first run the first wave waits until the four steps are done (13).
+const TUTORIAL_SLOT = { attack: 'Attack', special: 'Special', dash: 'Dash' };
+function tutorialSlot() { const T = G.tutorial; return T && T.ok < 0 && G.state === 'play' && !G.banner && T.step < TUTORIAL.length ? TUTORIAL_SLOT[TUTORIAL[T.step].id] || null : null; }
+const tutorialHolds = () => !!G.tutorial && !G.bot && !G.lab && !G.week && G.room && G.room.kind === 'combat' && G.biome === 0 && G.chamber === 1;
 function drawTutorial(alpha) {
   const T = G.tutorial, p = G.player; if (!T || !p || p.dead || G.state !== 'play' || G.banner) return;
   const step = TUTORIAL[Math.min(T.step, TUTORIAL.length - 1)], keys = step.keys(), label = step.label(), done = T.ok > 0;
   ctx.font = `700 11px ${FONT_UI}`; const kws = keys.map(k => ctx.measureText(k).width + 12), kw = kws.reduce((a, b) => a + b, 0) + 4 * (keys.length - 1);
-  ctx.font = `600 13px ${FONT_UI}`; const lw = Math.min(360, ctx.measureText(label).width);
-  const w = 14 + kw + 10 + lw + 14 + 30, h = 30, F = CONFIG.arena.floor;
-  const px = ix(p, alpha), py = iy(p, alpha), above = py - 86 > F.y0 + 8;
-  const x = clamp(px - w / 2, F.x0 + 8, F.x1 - 8 - w), y = above ? py - 86 : py + 44;
-  const a = clamp((AT - T.shownAt) / 0.2, 0, 1) * (done ? clamp(1 - (AT - T.ok - 0.3) / 0.25, 0, 1) : 1);
+  ctx.font = `600 14px ${FONT_UI}`; const lw = Math.min(420, ctx.measureText(label).width);
+  const w = 18 + kw + 12 + lw + 18 + 34, h = 36, x = HUD_BOX.mid - w / 2, y = CONFIG.ui.hintY;
+  const under = ix(p, alpha) > x - 20 && ix(p, alpha) < x + w + 20 && iy(p, alpha) > y - 30;   // the player is behind it
+  const a = clamp((AT - T.shownAt) / 0.2, 0, 1) * (done ? clamp(1 - (AT - T.ok - 0.3) / 0.25, 0, 1) : 1) * (under ? 0.45 : 1);
   if (a <= 0) return;
   ctx.save(); ctx.globalAlpha = a;
-  obsidianBox(x, y, w, h, 9);
-  let kx = x + 14; keys.forEach((k, i) => { keycap(k, kx, y + h / 2); kx += kws[i] + 4; });
-  fitText(label, kx + 6, y + h / 2 + 1, lw + 4, 13, done ? '#9ff5c0' : COLORS.ui, 'left', '600');
-  const cx = x + w - 16, cy = y + h / 2;
+  obsidianBox(x, y, w, h, 10);
+  let kx = x + 18; keys.forEach((k, i) => { keycap(k, kx, y + h / 2); kx += kws[i] + 4; });
+  fitText(label, kx + 8, y + h / 2 + 1, lw + 4, 14, done ? '#9ff5c0' : COLORS.ui, 'left', '600');
+  const cx = x + w - 20, cy = y + h / 2;
   if (done) { ctx.beginPath(); ctx.moveTo(cx - 6, cy); ctx.lineTo(cx - 2, cy + 4); ctx.lineTo(cx + 6, cy - 5); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#9ff5c0'; ctx.stroke(); }
-  else text(`${T.step + 1}/${TUTORIAL.length}`, cx, cy + 1, 10, COLORS.uiDim, 'center', '700');
+  else text(`${T.step + 1}/${TUTORIAL.length}`, cx, cy + 1, 11, COLORS.uiDim, 'center', '700');
+  const slot = TUTORIAL_SLOT[step.id], sk = HUD_BOX.skills;
+  if (slot && sk && !done) {   // a pointer down to the skill
+    const sx = sk.x + ['Attack', 'Special', 'Dash'].indexOf(slot) * (SKILL_S + SKILL_GAP) + SKILL_S / 2;
+    ctx.beginPath(); ctx.moveTo(sx - 6, y + h + 2); ctx.lineTo(sx + 6, y + h + 2); ctx.lineTo(sx, y + h + 9); ctx.closePath(); ctx.fillStyle = 'rgba(200,194,222,0.85)'; ctx.fill();
+  }
   ctx.restore();
 }
 const FIXED_KEYS = [['Esc', 'pause, close a screen'], ['Enter', 'confirm, descend'], ['1 2 3', 'pick a boon or a ware'], ['R', 'reroll the boons'],

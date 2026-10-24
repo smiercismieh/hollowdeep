@@ -2137,18 +2137,22 @@ const check = (name, ok, info) => {
         resetTips(); HD.goHub(); startGame(); HD.setGod(true); HD.setBot(false); HD.renderOnce();
         const T = () => G.tutorial, next = () => { AT += 1; updateTutorial(0.01); AT += 0.01; };
         o.hintStarts = !!T() && T().step === 0;
+        HD.step(240); o.waveHeld = G.room.phase === 'intro' && G.room.t > HD.CONFIG.waves.introDelay && G.enemies.length === 0 && T().step === 0;   // 0.97.61: the first wave waits
         Input.mx = 1; updateTutorial(0.7); Input.mx = 0; HD.renderOnce(); next(); o.hintMove = !!T() && T().step === 1;
+        G.banner = null; o.hintSlot = tutorialSlot() === 'Attack' && G.room.phase === 'intro';   // the Attack icon pulses (not under the biome banner)
         pressBind('Mouse0'); Input.down.clear(); updateTutorial(0.01); next(); o.hintAttack = !!T() && T().step === 2;
         updateTutorial(0.5); o.hintWaits = T().step === 2;   // nothing pressed: it stays
         pressBind('Mouse2'); Input.down.clear(); updateTutorial(0.01); next(); HD.renderOnce();
         pressBind('Space'); Input.down.clear(); updateTutorial(0.01); next();
         o.hintDone = G.tutorial === null && HD.Save.data.settings.seen.controls === true;
+        HD.step(3); o.waveGoes = G.room.phase === 'fighting' && tutorialSlot() === null;
+        o.glyphs = [...HD.BOONS, ...COMBO_BOONS].every(b => BOON_GLYPHS[b.id] && (BOON_GLYPHS[b.id].p || BOON_GLYPHS[b.id].s));   // 0.97.61: a glyph per boon and combo (17k)
         HD.goHub(); startGame(); o.hintOnce = G.tutorial === null;
         HD.setGod(true); HD.setBot(false); const p = G.player;
         G.boons = HD.BOONS.filter(b => !isSlotted(b.id)).slice(0, 12).map(b => ({ id: b.id, rarity: 1, mult: 1.6 })); recalcStats();
         p.rush = 2; p.rushT = 1; p.hp = Math.floor(p.maxHp * 0.2); HUD_FX.hpPrev = null; HD.renderOnce();
         o.statuses = activeStatuses().map(s => s.st.id).join() === 'bloodrush,laststand';
-        const c = G.boonUi && G.boonUi.chip; o.capRight = !!c && Math.abs(c.x + c.w + 10 - F.x1) < 1 && Math.abs(c.x - (F.x1 - (20 + 8 * 32 + 7 * 6) + 10 + 7 * 38)) < 1;   // 7 icons, then the chip in the 8th place
+        const c = G.boonUi && G.boonUi.chip; o.capRight = !!c && Math.abs(c.x + c.w - F.x1) < 1 && Math.abs(c.x - (F.x1 + 10 - (20 + 8 * 32 + 7 * 6) + 10 + 7 * 38)) < 1;   // 7 icons, then the chip in the 8th place, ending on the floor's edge (0.97.61: no box)
         const hp0 = p.hp; p.hp = hp0 - 10; HD.renderOnce(); o.hpHit = HUD_FX.hpHitAt === AT && HUD_FX.hpShow > p.hp && p.hp === hp0 - 10;
         AT += 0.5; HD.renderOnce(); o.hpSettles = HUD_FX.hpShow === p.hp;
         p.dashCharges = p.maxDashCharges; for (let i = 0; i < 20; i++) { AT += 0.1; HD.renderOnce(); } const a0 = HUD_FX.markA;
@@ -2158,7 +2162,7 @@ const check = (name, ok, info) => {
       o.noEx = ex || true;
       return o; }));
     r.errors = cerr.length ? cerr.slice(0, 2) : 0;
-    check('0.97.58 controls (+ 0.97.59 pause confirmations, modal margins; 0.97.60 hints, statuses, passive cap, HP / dash-mark motion, press): defaults, the first Begin and the screens, rebinding by key / mouse (moves, fixed keys, clears), a run reads the bindings, cards / storage / sanitize / reset; skill bar, pause build, boss-bar multiplier',
+    check('0.97.58 controls (+ 0.97.59 pause confirmations, modal margins; 0.97.60 hints, statuses, passive cap, HP / dash-mark motion, press; 0.97.61 first wave held for the hints, pulsing skill, a glyph per boon): defaults, the first Begin and the screens, rebinding by key / mouse (moves, fixed keys, clears), a run reads the bindings, cards / storage / sanitize / reset; skill bar, pause build, boss-bar multiplier',
       Object.entries(r).every(([k, v]) => k === 'errors' ? v === 0 : v === true), r);
     await cp.close();
   }

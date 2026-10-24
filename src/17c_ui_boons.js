@@ -36,7 +36,8 @@ function drawBoonIconFam(id, x, y, size) {
   boonGlyph(b, r);
   ctx.restore();
 }
-function boonGlyph(b, r) {   // the slot glyph, in the current stroke / fill style
+function boonGlyph(b, r) {   // the boon's own glyph (0.97.61, 17k), in the current stroke / fill style; the slot glyph is the fallback
+  if (paintBoonGlyph(b.id, r)) return;
   const k = r * 0.55;
   ctx.beginPath();
   switch (b.slot) {
@@ -154,16 +155,15 @@ function sortedBoons() {
       (SLOT_ORDER.indexOf(A.slot) - SLOT_ORDER.indexOf(B.slot)) || A.name.localeCompare(B.name);
   });
 }
-// 0.97.60 (Maciej, HD-042): passives and combos in an obsidian box anchored to the right wall; at most CONFIG.ui.passiveSlots places,
+// 0.97.60 (Maciej, HD-042): passives and combos anchored to the right wall (0.97.61: no box; the last icon ends on the floor's edge); at most CONFIG.ui.passiveSlots places,
 // so with more boons the last place is the "+N" chip (click: every passive and combo in a panel above the bar).
 function drawBoonBar() {
   const list = sortedBoons().filter(b => !isSlotted(b.id)), n = list.length;   // 0.97.58: slot boons recolour their skill icon instead (17j)
   if (!n) { G.boonsExpanded = false; G.boonUi = { chip: null, panel: null }; return; }
   const size = 32, gap = 6, pad = 10, y = HUD_BOX.cy, cap = CONFIG.ui.passiveSlots, right = CONFIG.arena.floor.x1;
   const shown = n <= cap ? n : cap - 1, extra = n - shown, places = shown + (extra ? 1 : 0);
-  const w = pad * 2 + places * size + (places - 1) * gap, x0 = right - w;
+  const w = pad * 2 + places * size + (places - 1) * gap, x0 = right + pad - w;
   G.boonUi = { chip: null, panel: null };
-  obsidianBox(x0, 668, w, 44);
   let hover = null;
   for (let i = 0; i < shown; i++) {
     const b = list[i], x = x0 + pad + size / 2 + i * (size + gap);

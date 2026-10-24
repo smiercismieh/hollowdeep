@@ -87,6 +87,16 @@ Raw log exports (from 0.97.20): the `playtests/` folder in the project folder. R
 | 0.5 | Bow with upgrades | win (old 8-room run) | 4:30 | Warden 0:48 | After a few upgrades biome 1 was too easy, hence biome 2. |
 | 0.5 | Blade | win (8 rooms) | 8–9 min | Warden ~1:00–1:37 | Most picked boons: damage, dash damage, burn, HP on kill. |
 
+## HUD prototypes 2-4, 2026-10-24 (Maciej, no log; built in 0.97.61)
+
+- Glyph sheet: Gale Force and Second Wind looked poor; picked Gale Force A (sword in a gust); Second Wind: B (charges in a gust) closest, then asked
+  for a symbol that says "dash": D1 (the dash glyph over two charges).
+- Bottom bar: no boxes behind HP, skills and passives; frame shadow kept; skills moved off the screen edge; keys under the icons (not on the frame);
+  HP, statuses and passives on the wall centre. Augments "clasped" into the frame looked terrible: the 0.97.60 gems are fine, they only have to move with the icon.
+  Dash count chip OK, but the dash glyph looked off-centre (the prototype had dropped the glyph's speed lines; the game's glyph is centred).
+- Top corners: a shade, horizontal, starting at the screen's side edge, lower than the floor's edge (rows may move); the Pact badge was stuck to the room name.
+- Hints: one fixed place above the bar with the skill's icon pulsing, and the first wave waits until the hints are done. Glyphs replace the old ones everywhere.
+
 ## UI feedback 2026-10-24 (0.97.60, Maciej, no log)
 
 - Dash mark under the feet: OK. Statuses beside HP: OK.

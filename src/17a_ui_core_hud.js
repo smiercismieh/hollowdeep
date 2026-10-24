@@ -138,25 +138,33 @@ function drawHUD() {
   // chamber info (top-left, over the wall; the top centre belongs to the doors)
   const room = G.room;
   const head = room.kind === 'fountain' ? 'REST FOUNTAIN' : room.kind === 'boss' ? biomeDef().gate : room.kind === 'interlude' ? 'THE THRESHOLD' : `CHAMBER ${G.chamber} / ${biomeDef().chambers}`;
-  titleText(head, 56, 24, 18, COLORS.ui, 'left');
   const foes = G.enemies.length + G.spawns.length;
   let sub = '';
   if (room.phase === 'intro' || room.phase === 'fighting') sub = `Wave ${Math.max(1, G.wave)} / ${G.waveCount}  ·  ${foes} ${foes === 1 ? 'foe' : 'foes'}`;
   else if (room.phase === 'reward') sub = 'Claim your reward';
   else if (room.phase === 'open') sub = 'Choose a door';
-  text(sub, 56, 48, 12, COLORS.uiDim, 'left', '600');
-  if (G.pactLevel) drawPactHud(56 + Math.max(measureW(head, 18, '700') * 1.05, measureW(sub, 12, '600')) + 26);   // 0.97.23: Pact badge + Deadline torch (17e)
+  // 0.97.61 (prototype 4): a shade from each side edge backs the corners (drawn first), the text gets a shadow; rows moved up 2-5 px
+  // so the shade ends above the floor's edge. The Pact badge keeps 34 px from the room name (Maciej: it was stuck to it).
+  const headW = measureW(head, 18, '700') * 1.05, pactX = 56 + Math.max(headW + 34, measureW(sub, 12, '600') + 20);
+  drawTopShade(Math.max(380, G.pactLevel ? pactX + 260 : 0), 400);
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+  titleText(head, 56, 22, 18, COLORS.ui, 'left');
+  text(sub, 56, 43, 12, COLORS.uiDim, 'left', '600');
+  ctx.restore();
+  if (G.pactLevel) drawPactHud(pactX);   // 0.97.23: Pact badge + Deadline torch (17e)
   // top-right: embers, kills, time
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
   if (forgeOn()) {   // 0.97.30: Shards, left of the Embers
     const fl = G.shardFlash || 0; if (fl > 0) G.shardFlash = Math.max(0, fl - 1 / 40);
-    drawShardIcon(1012, 26, 9 + fl * 3); text(String(G.shards || 0), 1026, 27, 19, fl > 0 ? '#ffffff' : '#bfe0ff', 'left', '800');
+    drawShardIcon(1012, 24, 9 + fl * 3); text(String(G.shards || 0), 1026, 25, 19, fl > 0 ? '#ffffff' : '#bfe0ff', 'left', '800');
   }
-  drawRewardIcon('ember', 1096, 26, 11);   // 0.89: bigger (was icon 8, text 15)
-  text(String(G.runEmbers), 1112, 27, 21, '#ffc56b', 'left', '800');
-  if (G.embersShrine > 0) text(`+${G.embersShrine} safe`, 1112, 48, 10, COLORS.uiDim, 'left', '700');   // banked at the shrine this run
-  text(`Kills ${G.kills}`, 1236, 24, 13, COLORS.uiDim, 'right', '700');
-  text(fmtTime(G.runTime), 1236, 46, 13, COLORS.uiDim, 'right', '600');
-  if (G.god) text('GOD', 1236, 8, 10, '#ffd84d', 'right', '800');   // 0.97.57 (#11): above Kills, clear of the torch at x 1058 and the Embers
+  drawRewardIcon('ember', 1096, 24, 11);   // 0.89: bigger (was icon 8, text 15)
+  text(String(G.runEmbers), 1112, 25, 21, '#ffc56b', 'left', '800');
+  if (G.embersShrine > 0) text(`+${G.embersShrine} safe`, 1112, 44, 10, COLORS.uiDim, 'left', '700');   // banked at the shrine this run
+  text(`Kills ${G.kills}`, 1236, 22, 13, COLORS.uiDim, 'right', '700');
+  text(fmtTime(G.runTime), 1236, 42, 13, COLORS.uiDim, 'right', '600');
+  if (G.god) text('GOD', 1236, 7, 10, '#ffd84d', 'right', '800');   // 0.97.57 (#11): above Kills, clear of the torch at x 1058 and the Embers
+  ctx.restore();
   if (G.lab) drawLabHud();   // 0.97.26 (18b)
   if (G.state !== 'boon' && G.state !== 'pause') drawBoonBar();   // the boon pick redraws it above its overlay; pause hides it (the version sits there)
   drawBossBar();

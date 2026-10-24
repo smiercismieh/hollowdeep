@@ -2,7 +2,25 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
-## 0.97.57 (night branch## 0.97.60 (HD-042: the new skill bar from prototype 4, first-run hints; no gameplay change)
+## 0.97.61 (HD-042 step 2: a glyph per boon, the bottom bar without boxes, a shade behind the top corners, hints in a fixed place; prototypes 2-4)
+- Gameplay: one change, first run only: in the first room of the first run (`G.tutorial` set, not the bot, the Lab or a Weekly) the first wave waits until the four
+  hints are done (`tutorialHolds`, 17i, read in `updateRoom` 13). `G.tutorial` is only set by `startGame` while the `controls` tip is unseen, so later runs, the bot,
+  the Pact 0 replay (passes against 0.97.54) and a resumed run never wait.
+- New `17k_boon_glyphs.js`: `BOON_GLYPHS` (31 `Path2D` glyphs, one per boon and combo, approved in prototypes 2-4: Gale Force = sword in a gust, Second Wind = the dash
+  glyph over two charges) and `paintBoonGlyph(id, r)`. `boonGlyph` (17c) draws it in the caller's style (the old per-slot glyph is the fallback), so the pick cards,
+  the Codex, the summary, the Forge, the HUD and the pause view all show it. Statuses of a boon (Bloodrush, Updraft, Last Stand) show that boon's glyph.
+- Bottom bar (17j, 17c): no boxes behind HP, the skills and the passives; a drop shadow under every obsidian frame and the HP bar instead. Skills lifted to y 664
+  (key labels with a shadow, clear of the screen edge); HP, statuses and passives stay on the wall centre (y 690); passives end on the floor's right edge.
+  Augment gems are drawn inside the icon's transform (they press and pulse with it); the dash count moved to a chip on the icon's right edge (3 gems covered it).
+- Top corners (17a `drawHUD`, 17j `drawTopShade`, 17e `drawPactHud`): a horizontal shade from each side edge of the screen (y 0-58, above the floor's edge), text
+  with a shadow, rows 2-5 px higher; the Pact badge keeps 34 px from the room name; the Deadline row is 18 px high.
+- First-run hints (17i `drawTutorial`): one fixed place centred above the skill bar (`CONFIG.ui.hintY` 604), a pointer down to the skill it teaches, whose icon
+  pulses (`tutorialSlot`); the hint fades to 45% while the player stands under it.
+- Regression: the controls check also covers the held first wave, its release, the pulsing slot and a glyph for every boon; the passive cap position moved with the box.
+- Docs: the 0.97.57 header in this file was split by the 0.97.58 entry; restored.
+- Prototypes: `prototypes/hud-glyphs.template.html` (replaces boon-glyphs).
+
+## 0.97.60 (HD-042: the new skill bar from prototype 4, first-run hints; no gameplay change)
 - No gameplay change: drawing and input feedback only; the Pact 0 replay against 0.97.54 passes. HUD animation clocks live in `HUD_FX` / a WeakMap, never on G or foes.
 - New `17j_hud_bar.js` (owns `HUD_BOX`, `SKILL_S` 38, `SKILL_GAP` 16, `SLOT_ACT`, `HUD_FX`, `skillState`, `drawSkillIcon`, `skillTooltip`, `drawHpBar`; moved out of 17a):
   - layout: HP box from the left edge (x 40), the status lane right of it, the skill plate centred on x 640 (663–719, keys printed under the icons),
@@ -57,7 +75,7 @@ Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. Fr
   sanitize, reset, skill bar, pause build, boss bar); the HUD bar check uses passives / combos; the 0.97.57 bow / bolt check aims right on purpose (the sign of `vo.y`
   depends on the aim, which used to come from earlier checks: it failed once the stale `Input.lmb` stopped holding the bow drawn).
 
- 2026-10-23: HD-012 bug pack, drawing and logging only; no gameplay change)
+## 0.97.57 (night branch 2026-10-23: HD-012 bug pack, drawing and logging only; no gameplay change)
 - No gameplay change: no number, no `G.rng` draw; the Pact 0 replay against 0.97.54 passes without moving `PACT0_BASE`.
 - #2 Bow: `drawBow` puts the string at rest in the drawn hand (`markPlayerMuzzle` in `drawWraithProfile`, `PLAYER_MUZZLE` / `playerMuzzle()` in 16k, kept off `G` and the player for the resume check), so the bow follows the arm in side view instead of the body centre + the top-down aim. Arrows carry `vo` (`playerShotVo`) and are drawn from the hand, easing onto the ground path over `SHOT_MERGE` (`playerShotOffset`); the release sparks start there too.
 - #23 Staff: bolts are drawn from the crystal (`markPlayerMuzzle(L * 0.89, 0)` in `drawStaffSide`), same `vo` / `playerShotOffset` path in `drawBolt`; the cast sparks start at the crystal.
