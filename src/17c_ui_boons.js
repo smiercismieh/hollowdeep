@@ -70,12 +70,14 @@ function chainGlyph(x, y, s) {
 }
 // 0.97.12 (Maciej): card corner badges. Top left: which input the boon changes (a mouse with its left / right button
 // lit, the space bar for Dash; Passive has none). Top right: an upgrade (double chevron up) or a combo partner (chain).
+// 0.97.58: the picture follows the binding (a mouse button, the space bar, or a keycap with the key's name).
 function drawSlotGlyph(slot, x, y) {
   if (slot !== 'Attack' && slot !== 'Special' && slot !== 'Dash') return;
   roundRectPath(ctx, x - 19, y - 17, 38, 34, 9); ctx.fillStyle = 'rgba(8,6,18,0.85)'; ctx.fill();   // a dark chip, like the badge on the right
   ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(235,231,255,0.18)'; ctx.stroke();
-  if (slot === 'Attack' || slot === 'Special') {
-    const w = 19, h = 27, y0 = y - h / 2, split = y0 + h * 0.44, left = slot === 'Attack';
+  const code = binds(SLOT_ACT[slot])[0] || binds(SLOT_ACT[slot])[1];
+  if (code === 'Mouse0' || code === 'Mouse2') {
+    const w = 19, h = 27, y0 = y - h / 2, split = y0 + h * 0.44, left = code === 'Mouse0';
     mousePath(x, y0, w, h); ctx.fillStyle = '#0d0a1c'; ctx.fill();
     ctx.save(); mousePath(x, y0, w, h); ctx.clip();
     ctx.fillStyle = left ? 'rgba(95,243,255,0.95)' : 'rgba(255,179,71,0.95)';
@@ -84,12 +86,16 @@ function drawSlotGlyph(slot, x, y) {
     ctx.beginPath(); ctx.moveTo(x, y0 + 1); ctx.lineTo(x, split); ctx.moveTo(x - w / 2, split); ctx.lineTo(x + w / 2, split);
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(235,231,255,0.55)'; ctx.stroke();
     mousePath(x, y0, w, h); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(235,231,255,0.85)'; ctx.stroke();
-  } else if (slot === 'Dash') {
+  } else if (code === 'Space') {
     const w = 34, h = 13;   // 0.97.13 (Maciej): a wide, low key like a real space bar
     roundRectPath(ctx, x - w / 2, y - h / 2, w, h, 4); ctx.fillStyle = '#0d0a1c'; ctx.fill();
     ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(95,243,255,0.95)'; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x - 10, y - 1.5); ctx.lineTo(x - 10, y + 2); ctx.lineTo(x + 10, y + 2); ctx.lineTo(x + 10, y - 1.5);   // the ␣ space-bar sign
     ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(95,243,255,0.95)'; ctx.stroke();
+  } else {   // any other key or button: a keycap with its name
+    roundRectPath(ctx, x - 15, y - 10, 30, 20, 5); ctx.fillStyle = '#0d0a1c'; ctx.fill();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(95,243,255,0.95)'; ctx.stroke();
+    fitText(keyName(code), x, y + 1, 26, 11, '#ffffff', 'center', '800');
   }
 }
 function drawCornerBadge(kind, x, y, color) {
@@ -151,12 +157,13 @@ function sortedBoons() {
 // 0.90: the bar is anchored to the right, mirroring the HP box's left margin, and grows to the left;
 // it shows as many icons as fit before the screen centre, the rest go behind the "+X" chip.
 function drawBoonBar() {
-  const n = G.boons.length; if (!n) { G.boonsExpanded = false; return; }
+  const list = sortedBoons().filter(b => !isSlotted(b.id)), n = list.length;   // 0.97.58: slot boons recolour their skill icon instead (17a)
+  if (!n) { G.boonsExpanded = false; G.boonUi = { chip: null, panel: null }; return; }
   const size = 32, gap = 8, y = HUD_BOX.cy, pad = 14, labelW = 52, chipW = 44;
   const right = 1280 - (HUD_BOX.left || 72), avail = right - (HUD_BOX.mid + HUD_BOX.gap);
   const fitAll = Math.floor((avail - pad * 2 - labelW + gap) / (size + gap));
   const fitChip = Math.floor((avail - pad * 2 - labelW - chipW) / (size + gap));
-  const list = sortedBoons(), shown = n <= fitAll ? n : Math.max(1, fitChip), extra = n - shown;
+  const shown = n <= fitAll ? n : Math.max(1, fitChip), extra = n - shown;
   const w = labelW + shown * size + (shown - 1) * gap + pad * 2 + (extra > 0 ? chipW + gap : 0), x0 = right - w;
   G.boonUi = { chip: null, panel: null };
   roundRectPath(ctx, x0, HUD_BOX.y, w, HUD_BOX.h, 12);
@@ -184,8 +191,8 @@ function drawBoonBar() {
     G.boonUi.panel = { x: px, y: py, w: pw, h: ph };
     roundRectPath(ctx, px, py, pw, ph, 12);
     ctx.fillStyle = 'rgba(12,8,24,0.95)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(95,243,255,0.4)'; ctx.stroke();
-    text(`ALL BOONS · ${n}`, px + pad, py + 18, 11, COLORS.cyan, 'left', '800');
-    text('rarity › family › slot', px + pw - pad, py + 18, 10, COLORS.uiDim, 'right', '600');
+    text(`PASSIVES & COMBOS · ${n}`, px + pad, py + 18, 11, COLORS.cyan, 'left', '800');
+    text('rarity › family', px + pw - pad, py + 18, 10, COLORS.uiDim, 'right', '600');
     list.forEach((b, i) => {
       const x = px + pad + size / 2 + (i % per) * (size + gap), yy = py + 34 + size / 2 + Math.floor(i / per) * (size + gap);
       drawBoonIcon(b.id, b.rarity, x, yy, size); drawAugPips(b, x, yy, size);
@@ -204,7 +211,7 @@ function changedPart(now, next) {
   return diff.length ? diff.join(' ') : now;
 }
 // Slot replacement (0.97.08): the boon it pushes out (with its augments) in the flavour's place.
-const SLOT_LABEL = { Attack: 'Attack (LMB)', Special: 'Special (RMB)', Dash: 'Dash', Passive: 'Passive' };
+const slotLabel = slot => (SLOT_ACT[slot] && slot !== 'Dash' ? `${slot} (${bindName(SLOT_ACT[slot])})` : slot);   // 0.97.58: the bound key (0.97.08-0.97.57: fixed LMB / RMB)
 // --- 0.97.13 card text: neutral colours; numbers and key terms in bold white, the rest in a soft grey ---------------
 const CARD_INK = '#e9e4ff', CARD_SUB = '#c9c2e6', CARD_BODY = '#b9b2d8';
 function drawTypePill(label, x, y, W, edge) {   // AUGMENT / UPGRADE / COMBO: one neutral pill, outlined in the card's edge colour
@@ -257,7 +264,7 @@ function drawSwapConfirm(o) {
   titleText(TIPS.swap.title, 640, y + 38, 24, '#ffe2b0', 'center');
   const k = (c.carry || []).length;
   const lines = [
-    `${SLOT_LABEL[nb.slot] || nb.slot} holds one boon. Taking ${nb.name} removes your ${ob.name} (${RN[old.rarity].name}).`,
+    `${slotLabel(nb.slot)} holds one boon. Taking ${nb.name} removes your ${ob.name} (${RN[old.rarity].name}).`,
     `${nb.name} comes in at ${RN[c.rarity].name}: the higher rarity of the two stays.`,
     k ? `It brings ${k} augment${k > 1 ? 's' : ''} of its own (${c.carry.map(a => AUG_BY_ID[a].name).join(', ')}); ${ob.name}'s go with it.` : `${ob.name} has no augments, so nothing else changes.`,
     'This note shows once. Later swaps pick straight away.'];
@@ -375,7 +382,7 @@ function drawCardFace(c, x, y, W, H, hv, own = null) {
   fitText(A ? A.name : b.name, x + W / 2, y + 138, W - 30, 22, '#ffffff', 'center', '700', FONT_TITLE);
   const up = !own && c.upgrade !== undefined, R0 = up ? CONFIG.boons.rarities[c.upgrade] : null;
   // 0.97.15 (Maciej): the quality is named again under the title, in its own colour (= the border's colour)
-  const famSlot = `${fam.name} · ${SLOT_LABEL[b.slot] || b.slot}`, rq = r => ({ t: r.name, c: r.color, w: '700' });
+  const famSlot = `${fam.name} · ${slotLabel(b.slot)}`, rq = r => ({ t: r.name, c: r.color, w: '700' });
   const sub = A ? [{ t: `Changes your ${b.name}` }] : up ? [rq(R0), { t: ' → ' }, rq(R)]
     : own ? [{ t: 'Yours: ', c: '#ffffff', w: '700' }, rq(R), { t: ' · ' + famSlot }]   // 0.97.55: the owned boon, as it works now
     : b.fam2 ? [{ t: `${fam.name} + ${FAMILIES[b.fam2].name} · ` }, rq(R)] : [rq(R), { t: ' · ' + famSlot }];

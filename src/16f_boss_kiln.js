@@ -52,7 +52,8 @@ ENEMY_DEFS.kiln = {
   phaseBanners: [['Torn Loose', 'It walks, and the Stokers come'], ['Meltdown', 'The shell cracks, the hall floods']],
   deathBanner: ['The Kiln Goes Cold', 'The way out is open'], roarColor: '#ff8a3a', arena: () => KILN_ARENA,
   vulnLabel: 'OVERHEATED', pressureBar: true,
-  armorLabel: e => `FRONT  ×${e.vuln}   VALVES (BACK)  ×${CONFIG.kiln.valves.mult}`,
+  armorLabel: () => 'ARMORED  ·  HIT THE VALVES',   // 0.97.58: the front's ×N sits in the badge right of the bar
+  vulnTime: e => (e.state === 'overheat' ? CONFIG.kiln.overheat.time : 0),   // 0.97.58: the window's length for the badge (e.t counts up in it)
   hitTint: e => (e.lastBack ? '#7fe8ff' : null),   // valve hits: cyan numbers and sparks, like the valve zone and the gauge
   flavor: 'The furnace that burned the crypt’s dead woke up hungry.',
   init(e) {

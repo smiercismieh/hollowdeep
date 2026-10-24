@@ -50,7 +50,8 @@ ENEMY_DEFS.thorn = {
   phaseBanners: [['The Mother Walks', 'Her brood takes root'], ['Heart Bloom', 'Break the petals before it bursts']],
   deathBanner: ['The Thornmother Withers', 'The way up is open'], roarColor: '#7fe0a0', arena: () => THORN_ARENA,
   vulnLabel: e => (e.state === 'bared' ? 'HEART BARED' : 'UPROOTED'),
-  armorLabel: e => (e.phase === 1 ? `BARK  ×${e.vuln}   CUT HER ROOTS` : `CHARGING  ×${e.vuln}   BREAK THE PETALS`),
+  armorLabel: e => (e.phase === 1 ? 'BARK  ·  CUT HER ROOTS' : 'CHARGING  ·  BREAK THE PETALS'),   // 0.97.58: ×N in the badge
+  vulnTime: e => (e.state === 'uprooted' ? CONFIG.thorn.anchors.uprootedTime : e.state === 'bared' ? CONFIG.thorn.bloom.baredTime : 0),
   flavor: 'Every root in the Vault leads back to her.',
   init(e) {
     const T = CONFIG.thorn;

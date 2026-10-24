@@ -47,7 +47,7 @@ function hitEnemy(e, base, o) {
   if (e.def.onHit) e.def.onHit(e, o);
   // armored (Kiln shell) hits read dull grey, exposed-core / valve hits read hot amber
   const vm = (e.vuln || 1) * hm, armored = vm < 0.999, exposed = vm > 1.001, tint = e.def.hitTint ? e.def.hitTint(e) : null;   // 0.97.02: the Kiln's valve hits read cyan
-  dmgText(e.x + fxRand(-6, 6), sideArtOn(e) ? lerp(profileTopY(e, e.y), e.y, 0.25) : e.y - e.r - 8, absorbed && !dmg ? absorbed : dmg, crit, absorbed && !dmg ? '#8fd8ff' : (kind === 'chain' ? '#fff27a' : crit ? null : tint || (armored ? '#9d97bd' : exposed ? '#ffb347' : null)));
+  dmgText(e.x + fxRand(-6, 6), sideArtOn(e) ? lerp(profileTopY(e, e.y), e.y, 0.25) : e.y - e.r - 8, absorbed && !dmg ? absorbed : dmg, crit, absorbed && !dmg ? '#8fd8ff' : (kind === 'chain' ? '#fff27a' : crit ? null : tint || (armored ? '#9d97bd' : exposed ? '#ffb347' : null)), exposed ? CONFIG.ui.dmgSizeOpen : armored ? CONFIG.ui.dmgSizeArmor : 0);   // 0.97.58 (HD-042)
   const a = Math.atan2(o.ky, o.kx);
   sparks(e.x - o.kx * e.r * 0.4, e.y - o.ky * e.r * 0.4, a, 0.7, crit ? 14 : 8, crit ? 560 : 400, crit ? '#fff1a8' : tint || (armored ? '#b9b3d6' : exposed ? '#ffd27a' : '#dffcff'), 0.26, crit ? 3 : 2);
   dots(e.x, e.y, 3, 120, e.def.color, 0.35, 2.5);

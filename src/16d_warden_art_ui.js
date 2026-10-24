@@ -88,32 +88,67 @@ function drawBossTelegraphs(alpha) {
   ctx.restore();
 }
 
+// 0.97.58 (Maciej, HD-042): the damage multiplier is shown on the bar itself, not only as small text: armour = steel
+// plates over the fill and a grey shield badge (×0.35); an open window = a gold bar and a gold badge (×2) that drains
+// with the time left (def.vulnTime(e) = the window's length, e.t = time spent in it). The hint stays above the bar's left end.
 function drawBossBar() {
   const e = G.enemies.find(o => o.def.boss) || (G.duel ? G.enemies.find(o => o.type === 'champion') : null);   // 0.97: the court's duel uses the boss bar
   if (!e || (G.room.kind !== 'boss' && !G.duel)) return;
-  const B = e.def.cfg, w = 560, x = 640 - w / 2, y = 34, h = 14;
+  const B = e.def.cfg, w = 500, x = 640 - w / 2, y = 34, h = 14;
+  const open = e.vuln > 1, armored = e.vuln < 1;
   e.hpLag = e.hpLag === undefined ? e.hp : Math.max(e.hp, e.hpLag - e.maxHp * 0.25 / 60);
   titleText(e.def.name.toUpperCase(), 640, 16, 14, '#ffd6dc', 'center');
-  if (e.vuln > 1) {
-    const pulse = 0.75 + 0.25 * Math.sin(AT * 10);
-    text(`${(typeof e.def.vulnLabel === 'function' ? e.def.vulnLabel(e) : e.def.vulnLabel) || 'CORE EXPOSED'}  ×${e.vuln}`, 640 - w / 2 + 4, 16, 10, `rgba(255,236,170,${pulse})`, 'left', '800');
-  } else if (e.vuln < 1) text(e.def.armorLabel ? e.def.armorLabel(e) : `ARMORED  ×${e.vuln}`, 640 - w / 2 + 4, 16, 10, 'rgba(190,184,214,0.75)', 'left', '800');
+  const hintW = 640 - measureW(e.def.name.toUpperCase(), 14, '700') / 2 - 14 - (x + 2);   // the hint never reaches the name
+  if (open) {
+    const pulse = 0.8 + 0.2 * Math.sin(AT * 10);
+    fitText((typeof e.def.vulnLabel === 'function' ? e.def.vulnLabel(e) : e.def.vulnLabel) || 'CORE EXPOSED', x + 2, 16, hintW, 11, `rgba(255,226,140,${pulse})`, 'left', '800');
+  } else if (armored) fitText(e.def.armorLabel ? e.def.armorLabel(e) : 'ARMORED', x + 2, 16, hintW, 11, 'rgba(205,200,228,0.9)', 'left', '800');
+  if (open) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(640, y + h / 2, w * 0.55, '255,200,90', 0.10 + 0.05 * Math.sin(AT * 10)); ctx.restore(); }
   roundRectPath(ctx, x - 3, y - 3, w + 6, h + 6, 6); ctx.fillStyle = 'rgba(10,4,10,0.85)'; ctx.fill();
-  ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,90,110,0.45)'; ctx.stroke();
+  ctx.lineWidth = open ? 2 : 1.5; ctx.strokeStyle = open ? `rgba(255,214,110,${0.75 + 0.25 * Math.sin(AT * 10)})` : armored ? 'rgba(200,196,222,0.6)' : 'rgba(255,90,110,0.45)'; ctx.stroke();
   const lw = w * clamp(e.hpLag / e.maxHp, 0, 1), hw = w * clamp(e.hp / e.maxHp, 0, 1);
   if (lw > 0) { roundRectPath(ctx, x, y, lw, h, 4); ctx.fillStyle = 'rgba(255,220,200,0.7)'; ctx.fill(); }
   if (hw > 0) {
     roundRectPath(ctx, x, y, hw, h, 4);
-    const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#ff6a6a'); g.addColorStop(1, '#8f0f2a');
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    if (open) { g.addColorStop(0, '#ffd36b'); g.addColorStop(1, '#c0471f'); }
+    else { g.addColorStop(0, '#ff6a6a'); g.addColorStop(1, '#8f0f2a'); }
     ctx.fillStyle = g; ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(x + 3, y + 2, Math.max(0, hw - 6), 3);
+    if (armored) {   // steel plates: diagonal hatching and a grey veil over the red
+      ctx.save(); roundRectPath(ctx, x, y, hw, h, 4); ctx.clip();
+      ctx.fillStyle = 'rgba(150,150,175,0.38)'; ctx.fillRect(x, y, hw, h);
+      ctx.strokeStyle = 'rgba(230,230,245,0.45)'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let sx = x - h; sx < x + hw; sx += 9) { ctx.moveTo(sx, y + h); ctx.lineTo(sx + h, y); }
+      ctx.stroke(); ctx.restore();
+    }
   }
   ctx.fillStyle = 'rgba(255,230,230,0.8)';
   for (const t of (B.phaseThresholds ? bossPhaseAt(B) : null) || (B.flare ? [B.flare.below] : [])) ctx.fillRect(x + w * t - 1, y - 2, 2, h + 4);
-  if (e.untargetable && e.state !== 'leap_air') text('INVULNERABLE', 640 + w / 2 - 4, 16, 10, '#ffb3be', 'right', '800');
+  if (e.untargetable && e.state !== 'leap_air') text('INVULNERABLE', x + w - 2, 16, 11, '#ffb3be', 'right', '800');
+  else if (open || armored) drawVulnBadge(e, x + w + 12, y + h / 2, open);
   if (e.def.pressureBar && e.phase < 3) drawPressureBar(e, y + h + 6);
   if (e.def.subBar) e.def.subBar(e, y + h + 6);   // 0.97.04: the Thornmother's roots / petals
   if (e.echo) drawEchoLabel(e, y + h + (e.def.subBar || e.def.pressureBar ? 30 : 10));   // 0.97.32: Wrathful Lords III (11g)
+}
+function drawVulnBadge(e, x, cy, open) {
+  const label = `×${Math.round(e.vuln * 100) / 100}`, total = open && e.def.vulnTime ? e.def.vulnTime(e) : 0, left = total ? clamp(total - (e.t || 0), 0, total) : 0;
+  const lw = measureW(label, open ? 16 : 14, open ? '900' : '800'), w = open ? 16 + lw + (total ? 44 : 0) : 34 + lw, h = 24, y = cy - h / 2;
+  if (open) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(x + w / 2, cy, 40, '255,200,90', 0.22 + 0.1 * Math.sin(AT * 10)); ctx.restore(); }
+  roundRectPath(ctx, x, y, w, h, 7); ctx.fillStyle = open ? 'rgba(58,36,8,0.95)' : 'rgba(26,24,40,0.95)'; ctx.fill();
+  ctx.lineWidth = 1.8; ctx.strokeStyle = open ? '#ffd36b' : 'rgba(205,200,228,0.85)'; ctx.stroke();
+  if (open) {
+    text(label, x + 8, cy + 1, 16, '#ffe9b0', 'left', '900');
+    if (total) {
+      text(left.toFixed(1) + 's', x + w - 7, cy + 1, 12, '#ffd36b', 'right', '800');
+      ctx.fillStyle = '#ffd36b'; ctx.fillRect(x + 5, y + h - 4, (w - 10) * (left / total), 2);   // the window drains
+    }
+  } else {   // a small shield, then the multiplier
+    const sx = x + 14, sy = cy;
+    ctx.beginPath(); ctx.moveTo(sx, sy - 7); ctx.lineTo(sx + 6, sy - 5); ctx.lineTo(sx + 5, sy + 2); ctx.lineTo(sx, sy + 7); ctx.lineTo(sx - 5, sy + 2); ctx.lineTo(sx - 6, sy - 5); ctx.closePath();
+    ctx.fillStyle = 'rgba(205,200,228,0.85)'; ctx.fill();
+    text(label, x + 26, cy + 1, 14, '#e4e1f2', 'left', '800');
+  }
 }
 // 0.97.02: the Kiln's Pressure, a thin gauge under its health bar (full = it overheats)
 function drawPressureBar(e, y) {

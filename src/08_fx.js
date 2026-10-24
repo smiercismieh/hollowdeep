@@ -31,9 +31,9 @@ function ringFx(x, y, r0, r1, life, color, width) {
   if (width >= 6 && r1 >= 60 && typeof depthBurst === 'function') depthBurst(x, y, r1 * 0.5, rgbFromHex(color), color);   // side view: slams and blasts get height (0.88)
 }
 function slashFx(x, y, ang, arc, rIn, rOut, life, heavy) { addP({ type: 'slash', x, y, ang, arc, rIn, rOut, life, heavy }); }
-function dmgText(x, y, amount, crit, color) {   // 0.97.55: one decimal at most (a Warded shield refills by fractions, so what got past it showed 7.428571…)
+function dmgText(x, y, amount, crit, color, size) {   // 0.97.58: size (optional): bigger in a boss's open window, smaller into armour   // 0.97.55: one decimal at most (a Warded shield refills by fractions, so what got past it showed 7.428571…)
   if (!opt('damageNumbers')) return;
-  G.texts.push({ x, y, vx: fxRand(-20, 20), vy: -70, life: 0.75, max: 0.75, text: String(Math.round(amount * 10) / 10), color: color || (crit ? '#ffd84d' : '#ffffff'), size: crit ? 28 : 18 });
+  G.texts.push({ x, y, vx: fxRand(-20, 20), vy: -70, life: 0.75, max: 0.75, text: String(Math.round(amount * 10) / 10), color: color || (crit ? '#ffd84d' : '#ffffff'), size: crit ? Math.max(28, size || 0) : size || 18 });
 }
 // Gameplay code must not truncate these arrays directly: it can run inside their own
 // update loops, whose in-place compaction (arr.length = w) would then re-extend the array

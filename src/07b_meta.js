@@ -60,6 +60,7 @@ const Save = {
           if (Number.isFinite(st.volume)) d.settings.volume = clamp(st.volume, 0, 1);
           for (const k of ['shake', 'damageNumbers', 'muted', 'tips']) if (typeof st[k] === 'boolean') d.settings[k] = st[k];
           if (FPS_CAPS.includes(st.fpsCap)) d.settings.fpsCap = st.fpsCap;   // 0.97.24
+          if (st.binds && typeof st.binds === 'object') d.settings.binds = sanitizeBinds(st.binds);   // 0.97.58: rebound controls (03)
           if (st.seen && typeof st.seen === 'object') for (const k in st.seen) if (st.seen[k] === true && TIPS[k]) d.settings.seen[k] = true;   // 0.97.19
         }
       }
@@ -77,7 +78,7 @@ const Save = {
 };
 // --- player settings (persisted inside the save) ---
 const FPS_CAPS = [0, 120, 60];   // 0.97.24: Settings > Frame cap (0 = off); applied as a whole divisor of the screen refresh (19_main)
-function defaultSettings() { return { volume: 1, shake: CONFIG.feel.screenshake, damageNumbers: CONFIG.feel.damageNumbers, muted: false, tips: true, seen: {}, fpsCap: 0 }; }   // 0.97.24: fpsCap 0 = off (FPS_CAPS)   // 0.97.19: tips (one-time notes for new players) and the ones already shown; kept in the settings so a progress reset does not show them again (0.97.07: no camera setting, side view only)
+function defaultSettings() { return { volume: 1, shake: CONFIG.feel.screenshake, damageNumbers: CONFIG.feel.damageNumbers, muted: false, tips: true, seen: {}, fpsCap: 0, binds: {} }; }   // 0.97.58: binds = the Controls screen's map ({} = defaults, 03_input)   // 0.97.24: fpsCap 0 = off (FPS_CAPS)   // 0.97.19: tips (one-time notes for new players) and the ones already shown; kept in the settings so a progress reset does not show them again (0.97.07: no camera setting, side view only)
 // 0.97.19 (Maciej): one-time tips for new players. A tip shows once (its id goes into settings.seen when it shows);
 // Settings has a switch for all tips and a button that shows them again. Panel tips (`panel: true`) sit on the floor
 // without pausing until the player leaves the room; 'swap' is the confirm panel on the first REPLACES pick.
@@ -97,6 +98,7 @@ const TIPS = {
     `You earn Shards by clearing chambers (more in elite chambers, ${CONFIG.forge.boss} for a boss).`,
     'They are lost when the run ends. Stand on the anvil to trade.'] },
   swap: { title: 'Swapping a slot boon' },
+  controls: { title: 'Controls' },   // 0.97.58: the Controls screen opens once on the first Begin (the title no longer shows the keys)
 };
 const DOOR_TIP = {
   boon: () => 'Boon: a new power for this run.',

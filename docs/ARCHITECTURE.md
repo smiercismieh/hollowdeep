@@ -7,7 +7,7 @@
 | 00_header.js | 18 | header comment, `'use strict'`, `VERSION` |
 | 01_config.js | 255 | **CONFIG**: every gameplay number, `COLORS`, biomes, bosses (`CONFIG.boss`, `CONFIG.kiln`), Cinderworks foes |
 | 02_utils.js | 72 | math helpers, mulberry32 `RNG` (0.97.46: state in `rng.s`, saved by the run snapshot), raycasts / line of sight |
-| 03_input.js | 73 | keyboard and mouse, global key handling (Esc, Enter, M, debug keys) |
+| 03_input.js | 200 | keyboard and mouse, global key handling (Esc, Enter, debug keys); 0.97.58: rebindable controls (`BIND_ACTIONS`, `binds` / `bindHits` / `bindHeld`, `setBind` / `resetBinds` / `sanitizeBinds`, `keyName` / `bindName` / `withKeys`, `Input.down`, `captureBind` for the Controls screen) |
 | 04_audio.js | 112 | WebAudio synthesized SFX: `Sfx.play(name)`, volume and mute |
 | 05_view.js | 21 | canvas, letterbox, devicePixelRatio |
 | 06_arena.js | 113 | walls, obstacle templates, `biomeDef()`, `BIOME_LOOK` (per-biome visuals), collision |
@@ -56,13 +56,14 @@
 | 16r_boss_king.js | 330 | **The Eclipsed King (0.97.01): AI + telegraphs + side-view pose** (`KING_ARENA`, `ENEMY_DEFS.king`, `inRend`, `drawKingTelegraphs` incl. the phase-3 floor darkening, `kingSidePose` feeding `drawKnightProfile` (16q, `KNIGHT_LOOK.king`), `drawKingSun`, `drawSunwaveShot`); guard via its own `blocks` (break -> `vuln` 1.5) |
 | 16s_art_thorn_parts.js | 100 | Side-view art for the Thornmother's parts (0.97.04): `drawThornRootProfile`, `drawBroodPodProfile`, `drawThornPetalProfile`; registers `PROFILE_ART`, `PROFILE_TOP`, `PROFILE_SCALE` |
 | 16t_art_pact.js | 150 | Pact art (0.97.23): `drawAffixGlyph`, `drawAffixGround` / `drawAffixFront` (called by `drawEnemy`: rings at the feet, glyph row over the health bar, shield bubble and bar, Mortar glow), `drawPactIcon` (8 modifiers), `drawTorchGlyph` |
-| 17a_ui_core_hud.js | 250 | text helpers, `UI.button`, How to play (`drawControlsVisual`: game loop chips, WASD / mouse / Space keycaps), HUD (0.88: one row in the bottom wall, `HUD_BOX`: HP / dash / special end at x = 640, boons in 17c start there) |
+| 17a_ui_core_hud.js | 330 | text helpers, `UI.button`, `drawHowToPlay` (title loop chips), HUD (one row in the bottom wall, `HUD_BOX`; 0.97.58: `drawHpBar` + skill bar `drawSkillIcon` / `skillState` / `skillGlyph` / `skillTooltip`, `HUD_FX` ready flashes; the slot boon recolours its icon), top corners |
 | 17b_ui_hub.js | 200 | hub screen, upgrade icons, `drawWeaponArt` (0.96: Blade / Bow / Staff card illustrations) |
 | 17c_ui_boons.js | 267 | boon icons and tooltip, sorted boon bar (slot boons first, 0.97.08) with the "+X" panel, boon pick screen (0.97.13: `drawBoonIconFam` family-colour icons, `drawTypePill`, `richWrap` / `drawRich` bold numbers and key terms; `SLOT_LABEL`, `drawReplaceBack` = the old boon's card behind a REPLACES card (0.97.11), replace note); 0.97.19: `?` help icons on card types (`CARD_HELP`, `helpIcon`, `drawHelpTip`), `choosePick` + `drawSwapConfirm` (first swap asks once) |
-| 17d_ui_screens.js | 184 | banner, toasts, title, settings (tips switch, "Show tips again"), pause, summary, cursor, `drawTip` (panel tips, 0.97.19) |
+| 17d_ui_screens.js | 300 | banner, toasts, title (0.97.58: loop chips, Begin, Settings / Controls), settings (tips switch, "Show tips again", Controls button), pause (0.97.58: menu left, `drawBuildView` right), summary, cursor, `drawTip` (panel tips, 0.97.19) |
 | 17e_ui_pact.js | 115 | Pact UI (0.97.23): `drawPactBox` (hub, replaces the record box once unlocked), `drawPactScreen` (modal over the hub, `G.pactOpen`; pips set ranks; Esc / Enter close), `drawPactHud` (badge + Deadline torch on the top-left wall), `pactSummaryLine` (pause), `WEAPON_NAMES`, `measureW` |
 | 17g_result.js | 45 | **Result card (0.97.33)**: `resultCard` (text lines from the summary, build and last run log), `resultHash`, `copyResult` (clipboard or a selected textarea) |
 | 17h_ui_goals.js | 60 | **Goals grid (0.97.34)**: `goalRows`, `goalBest`, `nextGoal` (also the line under Descend), `drawGoalsScreen` (modal from the Pact screen); 0.97.50: Feats page (`goalsPage`, `drawFeatsPage`) |
+| 17i_ui_controls.js | 125 | **0.97.58 (HD-042)**: the Controls screen (`openControls` / `closeControls` / `drawControls`, modal over title / hub / pause, `G.controlsOpen`, `G.rebind`), `beginFromTitle` (opens it once, tip `controls`), the pause build view `drawBuildView` |
 | 18_debug.js | 73 | `?debug=1` overlay and cheat keys |
 | 18b_lab.js | 300 | 0.97.26 the Lab (`?lab=1`): bench of fixed scenes (bot, god mode, real rendering, frame table), start from a stage with a generated or logged build; own log key, never banks |
 | 19_main.js | 140 | rAF loop (0.97.24: frame cap = every n-th animation frame, `screenHz` / `capDivisor`; the tick's JS share goes to the frame log), accumulator, hit-stop, state transitions, boot (skipped in `WIKI_MODE`), `window.HD` test hooks |

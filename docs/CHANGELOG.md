@@ -2,7 +2,32 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
-## 0.97.57 (night branch 2026-10-23: HD-012 bug pack, drawing and logging only; no gameplay change)
+## 0.97.57 (night branch## 0.97.58 (Maciej, 2026-10-24, HD-042 stage 1: UI rebuild; no gameplay change)
+- No gameplay change: no number, no `G.rng` draw; the Pact 0 replay against 0.97.54 passes. The bot never reads `Input`, so it plays as before.
+- **Rebindable controls** (03_input): `BIND_ACTIONS` (move ×4, attack, special, dash, mute, fullscreen; two keys each), `binds(id)` / `bindHits` / `bindHeld`,
+  `setBind` (a key taken from another action moves, toast), `resetBinds`, `sanitizeBinds` (settings `binds`, survives a progress reset), `keyName` / `bindName` /
+  `withKeys` (texts written with LMB / RMB). Keys are `e.code` with Shift / Control / Alt / Meta normalised; mouse buttons are `Mouse0`–`Mouse4`; `Input.down` holds both.
+  Esc, Enter, Backspace, Delete are fixed; menu keys (1 2 3, R, X, B, C) stay fixed. Arrows are the default second keys for moving. `Input.lmb` / `Input.rmb` now mean
+  "Attack / Special held" and are set each tick in `readHumanInput`; the HUD and Chromium's Keyboard Map API name AZERTY keys by their printed letter.
+- **Controls screen** (new `17i_ui_controls.js`): modal over the title, hub (Settings › Controls) or pause; click a cell, press a key or a mouse button; Reset to defaults;
+  the weapon's actions and the fixed keys on the right. It opens once on the first Begin (one-time tip `controls`). The title keeps only the loop chips (`drawHowToPlay`);
+  `drawControlsVisual`, `drawControlsList`, `bigKey`, `drawMouseGlyph` removed.
+- **Pause = the build** (`drawBuildView`): menu on the left (Resume, Restart, Controls, Settings, Abandon), the three slots with their skill icon, boon text and augments,
+  then passives and combos in three columns (icons only when more than fit; hover for the tooltip).
+- **Skill bar** (17a): `HUD_BOX` 663 / 54; HP (`drawHpBar`, framed, pulses red under 30%) + Attack / Special / Dash icons (`drawSkillIcon`, `skillState`, `skillGlyph`):
+  the bound key top-left, the slot boon only recolours the icon (family colour) with a rarity gem and augment pips top-right; Special and an empty Dash show a clockwise
+  sweep with the seconds and flash white when ready (`HUD_FX`); dash charges as pips; badges for Bloodrush stacks, Staff Charge (plus a bar), Volley arrows, Glyphs runes;
+  a charging bow shot fills a bar on Attack; hover = boon tooltip or the weapon's action. The dash recharge now includes `dashRechargeMult` (the old diamond ignored it).
+  The boon bar (17c) shows passives and combos only; boon cards draw the bound key (`drawSlotGlyph`: mouse / space bar / keycap), `slotLabel()` replaces `SLOT_LABEL`.
+- **Boss bar** (16d): 500 px wide; armour = steel hatching over the fill and a grey shield badge with ×N right of the bar; an open window = gold fill and frame and a gold
+  badge ×N with the seconds left and a draining line (`def.vulnTime(e)`: Kiln overheat, Thornmother uprooted / bared, King spent / guard broken). The hint above the left
+  end is 11 px and never reaches the name; Kiln / Thornmother armour labels lost their ×N (now in the badge). Damage numbers: `CONFIG.ui.dmgSizeOpen` 24 in a window,
+  `dmgSizeArmor` 15 into armour (`dmgText` size argument).
+- Regression: new "0.97.58 controls" check in a fresh page (defaults, first Begin, screens, real key / mouse rebinding, a run reads the bindings, cards, storage,
+  sanitize, reset, skill bar, pause build, boss bar); the HUD bar check uses passives / combos; the 0.97.57 bow / bolt check aims right on purpose (the sign of `vo.y`
+  depends on the aim, which used to come from earlier checks: it failed once the stale `Input.lmb` stopped holding the bow drawn).
+
+ 2026-10-23: HD-012 bug pack, drawing and logging only; no gameplay change)
 - No gameplay change: no number, no `G.rng` draw; the Pact 0 replay against 0.97.54 passes without moving `PACT0_BASE`.
 - #2 Bow: `drawBow` puts the string at rest in the drawn hand (`markPlayerMuzzle` in `drawWraithProfile`, `PLAYER_MUZZLE` / `playerMuzzle()` in 16k, kept off `G` and the player for the resume check), so the bow follows the arm in side view instead of the body centre + the top-down aim. Arrows carry `vo` (`playerShotVo`) and are drawn from the hand, easing onto the ground path over `SHOT_MERGE` (`playerShotOffset`); the release sparks start there too.
 - #23 Staff: bolts are drawn from the crystal (`markPlayerMuzzle(L * 0.89, 0)` in `drawStaffSide`), same `vo` / `playerShotOffset` path in `drawBolt`; the cast sparks start at the crystal.

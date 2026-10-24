@@ -142,9 +142,9 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Text on screen must never overflow its box. `fitText()` shrinks the font, then ellipsizes.
 - `titleText()` draws digits in the UI font, because Georgia's old-style numerals look uneven.
 - The floor is 40–1240 × 64–656 (`CONFIG.arena.floor`, thinned in 0.88). The strip 656–720 is wall and
-  holds the HUD (one row centred on x = 640, `HUD_BOX`: HP/dash/RMB left of centre, boons right).
-- Menus and overlays (title, hub, pause, boon pick, summary, settings) keep their content on the
-  floor (40–1240 × 64–656). Only utility buttons (Menu, Settings, Reset, Export) and the version
+  holds the HUD (one row centred on x = 640, `HUD_BOX`: HP + the skill bar left of centre, passive / combo boons right; 0.97.58).
+- Menus and overlays (title, hub, pause, boon pick, summary, settings, controls) keep their content on the
+  floor (40–1240 × 64–656). Only utility buttons (Menu, Settings, Controls, Reset, Export) and the version
   sit on the bottom wall strip; the only thing on the top wall is the hub's Ember bank (0.89, Maciej asked) and the in-run
   HUD corners. The regression suite checks every button.
 - The save key is `hollowdeep.save.v1`; the format version is `CONFIG.meta.saveVersion`. `Save.load()`
@@ -156,6 +156,10 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   at its moment; seen ids live in `settings.seen` (survive a progress reset), `tipOn` is false for the bot. Card picks from the UI go
   through `choosePick` (first REPLACES asks), tests and the bot call `pickBoon`. A new card type pill gets a `CARD_HELP` line.
   The door tip is built from the doors present (`DOOR_TIP`, a new reward kind needs a line); a panel opens away from the player (`CONFIG.ui.tipTopY` or the floor bottom).
+- Controls (0.97.58, HD-042): gameplay input reads bindings, never fixed keys: `bindHeld(id)` / `bindHits(id, code)` (03_input), `Input.lmb` / `Input.rmb` mean
+  Attack / Special held. A new rebindable action is a `BIND_ACTIONS` entry (+ `GAME_BINDS` if a run reads it); a text that names a key uses `bindName(id)`
+  (or `withKeys()` for texts written with LMB / RMB); Esc / Enter and the menu keys stay fixed. A slot boon only recolours its HUD skill icon (Maciej: same icons).
+  A boss window shows its seconds when the boss def has `vulnTime(e)` (the window's length; `e.t` counts up in it).
 - Python replace-patches: put literal `’` and `×` characters in the script; escaped forms don't match.
 - Never put a `//` comment in the middle of a CONFIG line: everything after it is silently dropped
   (0.81: it disabled the Stalker's pounce). Comments go at the end of the line.

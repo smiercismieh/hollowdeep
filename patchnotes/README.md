@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.58](v0.97.58.md) | UI stage 1: Controls screen with rebinding, pause shows the build, skill bar with cooldowns, boss bar shows the multiplier |
 | [0.97.57](v0.97.57.md) | Bug pack: bow in the hand, bolts from the crystal, Kiln rain from the chimneys, rings off the wall, door icons level, Lab variant, Copy result in the log |
 | [0.97.56](v0.97.56.md) | Bot personas and a finer run log (per hit, telegraphs, uptime); no gameplay change |
 | [0.97.55](v0.97.55.md) | Damage numbers rounded, see the boon behind a REPLACES card, Shockwave text per weapon, metres instead of px |

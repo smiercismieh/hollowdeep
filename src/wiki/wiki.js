@@ -385,7 +385,7 @@ const Wiki = (() => {
       return `<article class="boon" data-fam="${b.fam}" data-fam2="${b.fam2 || ''}" data-slot="${b.slot}" data-combo="${b.combo ? 1 : 0}">
         <canvas data-icon="${b.id}" data-rar="${b.combo ? 3 : 1}" width="112" height="112" aria-hidden="true"></canvas>
         <div style="min-width:0"><div class="head-row"><h3 style="font-size:18px">${esc(b.name)}</h3></div>
-          <div class="fam"><span style="color:${f.color}">${esc(f.name)}</span>${f2 ? ` + <span style="color:${f2.color}">${esc(f2.name)}</span>` : ''} · ${esc(SLOT_LABEL[b.slot] || b.slot)}</div>
+          <div class="fam"><span style="color:${f.color}">${esc(f.name)}</span>${f2 ? ` + <span style="color:${f2.color}">${esc(f2.name)}</span>` : ''} · ${esc(slotLabel(b.slot))}</div>
           <p class="flavor">${esc(b.flavor || '')}</p>${lines}${augs}</div></article>`;
     }).join('');
     return `<section id="boons"><h2>Boons</h2><p class="lede">${BOONS.length} boons: ${BOONS.filter(b => !b.combo).length} regular ones in ${fams.length} families and ${BOONS.filter(b => b.combo).length} combos. The descriptions are exactly the game texts; numbers that depend on rarity stand side by side in its colours: ${R.slice(0, 3).map(r => `<b style="color:${r.color}">${r.name}</b>`).join(' / ')}.</p>${rules}${filters}<div class="boons">${cards}</div></section>`;

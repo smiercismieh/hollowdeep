@@ -43,10 +43,11 @@ function drawTitle() {
   ctx.fillStyle = g; ctx.fillText('HOLLOWDEEP', 640, 126);
   ctx.restore();
   text('A nameless wraith claws its way up out of the Sunken Crypt.', 640, 184, 18, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE);
-  drawControlsVisual(640, 290, 0.84);   // how to play: smaller in 0.90 (Maciej: it took too much of the screen)
-  UI.button('begin', 520, 574, 240, 58, 'Begin', goHub, true);
+  drawHowToPlay(640, 300);   // 0.97.58 (Maciej, HD-042): only the loop; the keys live on the Controls screen (17i)
+  UI.button('begin', 520, 450, 240, 58, 'Begin', beginFromTitle, true);
   // utilities on the bottom wall strip, like the hub footer
   UI.button('settings0', 60, 671, 130, 34, 'Settings', openSettings);
+  UI.button('controls0', 200, 671, 130, 34, 'Controls', () => openControls());
   text('v' + VERSION, 1236, 688, 12, COLORS.uiDim, 'right', '700');
   if (Save.wasReset) {   // an incompatible older save was found: say so once
     UI.buttons.length = 0;
@@ -147,7 +148,7 @@ function drawSettings() {
   if (vol > 0) { roundRectPath(ctx, bx, vy - 4, bw * vol, 8, 4); ctx.fillStyle = COLORS.cyan; ctx.fill(); }
   circlePath(ctx, bx + bw * vol, vy, 9); ctx.fillStyle = '#dffcff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = COLORS.outline; ctx.stroke();
   text(`${Math.round(vol * 100)}%`, bx + bw + 20, vy + 1, 13, COLORS.uiDim, 'left', '700');
-  drawToggle('mute', lx, y + 166, 'Sound (M)', !opt('muted'), v => setOpt('muted', !v));
+  drawToggle('mute', lx, y + 166, `Sound (${bindName('mute')})`, !opt('muted'), v => setOpt('muted', !v));
   drawToggle('shake', lx, y + 216, 'Screen shake', opt('shake'), v => setOpt('shake', v));
   drawToggle('dmg', lx, y + 266, 'Damage numbers', opt('damageNumbers'), v => setOpt('damageNumbers', v));
   drawFrameCap(lx, y + 316);   // 0.97.24
@@ -155,24 +156,32 @@ function drawSettings() {
   const nSeen = Object.keys((Save.data && Save.data.settings.seen) || {}).length;
   if (nSeen) UI.button('resetTips', lx, y + 402, 210, 32, 'Show tips again', () => { resetTips(); toast('Tips will show again'); });
   else text('No tip shown yet', lx, y + 418, 12, COLORS.uiDim, 'left', '500');
-  drawToggle('fullscreen', lx, y + 470, 'Fullscreen (F)', isFullscreen(), () => toggleFullscreen());   // 0.97.43: Esc leaves it
-  UI.button('closeSettings', 540, y + h - 64, 200, 46, 'Done', () => { G.settingsOpen = false; }, true);
+  drawToggle('fullscreen', lx, y + 470, `Fullscreen (${bindName('fullscreen')})`, isFullscreen(), () => toggleFullscreen());   // 0.97.43: Esc leaves it
+  UI.button('controls1', 440, y + h - 64, 190, 46, 'Controls', () => openControls('settings'));   // 0.97.58: the hub reaches it from here
+  UI.button('closeSettings', 650, y + h - 64, 190, 46, 'Done', () => { G.settingsOpen = false; }, true);
   text(Save.persistent ? 'Saved automatically' : 'Storage is blocked: settings last until the tab closes', 640, y + h - 12, 11, COLORS.uiDim, 'center', '500');
 }
 
+// 0.97.58 (Maciej, HD-042): the menu on the left, the build on the right (17i); the keys moved to the Controls screen.
 function drawPause() {
-  ctx.fillStyle = 'rgba(6,4,14,0.74)'; ctx.fillRect(0, 0, 1280, 720);
-  text('PAUSED', 640, 108, 46, COLORS.ui, 'center', '700', FONT_TITLE);
-  text(`${biomeDef().name}  ·  Chamber ${G.chamber}  ·  ${G.kills} kills  ·  ${fmtTime(G.runTime)}`, 640, 148, 14, COLORS.uiDim, 'center', '500');
-  UI.button('resume', 540, 196, 200, 46, 'Resume', resumeGame, true);
-  UI.button('restart', 540, 252, 200, 46, 'Restart', startGame);
-  UI.button('settings2', 540, 308, 200, 46, 'Settings', openSettings);
-  UI.button('quit', 540, 364, 200, 46, 'Abandon Run', abandonRun);
-  text('Abandoning costs half of the Embers you carry, like falling.', 640, 428, 12, COLORS.uiDim, 'center', '500');
-  if (G.pactLevel) fitText(`Pact ${G.pactLevel}:  ${pactSummaryLine(G.pact)}`, 640, 452, 1100, 12, '#ffb8ad', 'center', '700');   // 0.97.23
+  ctx.fillStyle = 'rgba(6,4,14,0.8)'; ctx.fillRect(0, 0, 1280, 720);
+  const cx = 250;
+  text('PAUSED', cx, 112, 46, COLORS.ui, 'center', '700', FONT_TITLE);
+  fitText(`${biomeDef().name}  ·  Chamber ${G.chamber}  ·  ${G.kills} kills  ·  ${fmtTime(G.runTime)}`, cx, 152, 360, 14, COLORS.uiDim, 'center', '500');
+  UI.button('resume', cx - 100, 190, 200, 46, 'Resume', resumeGame, true);
+  UI.button('restart', cx - 100, 246, 200, 46, 'Restart', startGame);
+  UI.button('controls2', cx - 100, 302, 200, 46, 'Controls', () => openControls());
+  UI.button('settings2', cx - 100, 358, 200, 46, 'Settings', openSettings);
+  UI.button('quit', cx - 100, 414, 200, 46, 'Abandon Run', abandonRun);
+  ctx.font = `500 12px ${FONT_UI}`;
+  let y = 486;
+  for (const l of wrapLines('Abandoning costs half of the Embers you carry, like falling.', 360)) { text(l, cx, y, 12, COLORS.uiDim, 'center', '500'); y += 17; }
+  if (G.pactLevel) {   // 0.97.23
+    y += 8; ctx.font = `700 12px ${FONT_UI}`;
+    for (const l of wrapLines(`Pact ${G.pactLevel}:  ${pactSummaryLine(G.pact)}`, 360).slice(0, 4)) { text(l, cx, y, 12, '#ffb8ad', 'center', '700'); y += 17; }
+  }
   text('v' + VERSION, 1236, 688, 12, COLORS.uiDim, 'right', '700');   // same spot as the title and hub (the boon bar is hidden while paused)
-  // reference only: the same picture as on the title, smaller, under the menu
-  drawControlsVisual(640, 492, 0.8, 0.9, false);
+  drawBuildView(460, 76, 780, 572);   // 17i
 }
 
 // 0.97.47 (Maciej): one column top-down, each line its own row (the Pact and unlock lines overlapped), the boss times on

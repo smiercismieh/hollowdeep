@@ -42,6 +42,7 @@ ENEMY_DEFS.king = {
   phaseBanners: [['Sunfire', 'The sun still answers him'], ['Eclipse', 'The moon swallows the sun']],
   deathBanner: ['The Eclipsed King Falls', 'The last light goes out'], roarColor: '#ffcf6a', arena: () => KING_ARENA,
   vulnLabel: e => (e.spent ? 'SPENT' : 'GUARD BROKEN'),
+  vulnTime: e => (e.spent ? e.recT || 0 : e.state === 'stagger' && e.vuln > 1 ? CONFIG.king.guard.breakStun : 0),   // 0.97.58: the badge's timer
   flavor: 'He held the sun up for a thousand years. Now he only holds the sword.',
   init(e) {
     const K = CONFIG.king;

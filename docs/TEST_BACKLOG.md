@@ -7,6 +7,12 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.58: the first Begin on a fresh save opens the Controls screen once: right moment, or never unasked?
+- [ ] 0.97.58: rebind a few keys (also a mouse side button) and play a room; anything not responding, or a moved key doing something unexpected?
+- [ ] 0.97.58: skill bar in a fight: Special cooldown and the "ready" flash readable without looking away; the recoloured slot icon clear enough without the boon's own icon?
+- [ ] 0.97.58: pause in a long run: build readable, 10+ passives fit?
+- [ ] 0.97.58: bosses: do the armour / window badges and the gold bar tell you when to hit? Bigger window numbers too loud?
+- [ ] 0.97.58: anything on the HUD clashing with the bottom edge of the floor.
 - [ ] 0.97.57 (Lab, `?lab=1`): Play from a stage → From a logged run with a Glyphs / Volley run: the Variant toggle shows that variant.
 - [ ] 0.97.57: after a run, press Copy result, then export the log: the run shows `resultCopied 1` (logsum `night:` line).
 - [ ] 0.97.56 (no gameplay change; 2026-10-24: one Bow and one Staff · Glyphs run at P2 on 0.97.57 logged, Blade runs still missing): play any run as usual and export the log; plain Blade at Pact 0 helps the bot comparison most (D3), the 2 Drought II Blade runs below count too. Bow / Staff runs give the first ranged numbers since 0.97.23. Does the export feel bigger or slower?

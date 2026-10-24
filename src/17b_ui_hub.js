@@ -171,7 +171,7 @@ function drawHub() {
     drawWeaponArt(w.id, wx + 44, y + h / 2, 1, sel && !w.locked);   // 0.96: proper illustrations
     const V = CONFIG.variants.on && !w.locked ? variantOf(w.id) : null, vOn = V && chosenVariant(w.id) === V.id;   // 0.97.31: weapon variants (10b)
     text(w.name, wx + 84, y + (V ? 24 : 29), 20, '#ffffff', 'left', '700', FONT_TITLE);
-    fitText(vOn ? V.line : w.desc, wx + 84, y + (V ? 45 : 54), ww - 100, 12, vOn ? '#ffe08a' : COLORS.uiDim, 'left', '500');
+    fitText(vOn ? withKeys(V.line) : w.desc, wx + 84, y + (V ? 45 : 54), ww - 100, 12, vOn ? '#ffe08a' : COLORS.uiDim, 'left', '500');
     ctx.restore();
     if (V) {   // Base / variant switch on the card's bottom row
       const open = variantUnlocked(w.id), won = Pact.data && Pact.data.bestV && Pact.data.bestV[V.id];

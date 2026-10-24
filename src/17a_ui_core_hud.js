@@ -79,49 +79,6 @@ const WEAPON_HELP = {
 };
 function shownWeapon() { const w = (G.state === 'title' || G.state === 'hub') ? Save.data && Save.data.weapon : G.weapon; return WEAPON_HELP[w] ? w : 'blade'; }
 function specialCooldownBase() { return G.weapon === 'bow' ? CONFIG.bow.special.cooldown : G.weapon === 'staff' ? CONFIG.staff.rune.cooldown : CONFIG.blade.special.cooldown; }
-function controlsList() {
-  const H = WEAPON_HELP[shownWeapon()];
-  return [
-    ['W A S D', 'Move'], ['Mouse', 'Aim'],
-    ['LMB', H.lmb],
-    ['RMB', H.rmb],
-    ['Space / Shift', 'Dash · invulnerable, passes through foes'],
-    ['1 2 3 / R', 'Pick a boon / reroll'],
-    ['Esc', 'Pause'], ['M', 'Mute'],
-  ];
-}
-// Plain, panel-less list for the title screen: keys right-aligned, actions left-aligned,
-// the block as a whole centred on cx.
-function drawControlsList(cx, y, size = 14, row = 28, alpha = 1) {
-  const list = controlsList();
-  ctx.save(); ctx.globalAlpha *= alpha;
-  ctx.font = `700 11px ${FONT_UI}`;
-  const kws = list.map(([k]) => ctx.measureText(k).width + 12), kMax = Math.max(...kws);
-  ctx.font = `500 ${size}px ${FONT_UI}`;
-  const aMax = Math.max(...list.map(([, a]) => ctx.measureText(a).width));
-  const split = cx + (kMax - aMax) / 2;   // gap centre between the two columns
-  text('CONTROLS', cx, y, 12, COLORS.cyan, 'center', '800');
-  list.forEach(([k, a], i) => {
-    const yy = y + 30 + i * row;
-    keycap(k, split - 12 - kws[i], yy);
-    text(a, split + 12, yy + 1, size, COLORS.uiDim, 'left', '500');
-  });
-  ctx.restore();
-}
-
-// --- visual controls: glowing keycaps for WASD and Space, a mouse with lit buttons --------
-function bigKey(x, y, w, h, label, rgb, size = 15) {   // keycap centred at (x, y)
-  const pulse = 0.5 + 0.5 * Math.sin(AT * 2.2 + x * 0.013);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(x, y, Math.max(w, h) * 0.95, rgb, 0.16 + 0.08 * pulse); ctx.restore();
-  roundRectPath(ctx, x - w / 2, y - h / 2, w, h, 8);
-  ctx.fillStyle = '#0d0a1c'; ctx.fill();
-  ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(${rgb},${0.55 + 0.25 * pulse})`; ctx.stroke();
-  roundRectPath(ctx, x - w / 2 + 4, y - h / 2 + 3, w - 8, h - 10, 6);   // key top, lit from above
-  const g = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2);
-  g.addColorStop(0, `rgba(${rgb},0.22)`); g.addColorStop(1, `rgba(${rgb},0.06)`);
-  ctx.fillStyle = g; ctx.fill();
-  text(label, x, y - 2, size, '#ffffff', 'center', '800');
-}
 function mousePath(x, y0, w, h) {   // a mouse seen from above: narrower front, broad rounded back
   const hw = w / 2;
   ctx.beginPath();
@@ -134,93 +91,29 @@ function mousePath(x, y0, w, h) {   // a mouse seen from above: narrower front, 
   ctx.bezierCurveTo(x - hw * 0.86, y0 + h * 0.08, x - hw * 0.72, y0, x, y0);
   ctx.closePath();
 }
-// Mouse centred on x with its top at y0; left button cyan (LMB), right amber (RMB).
-// Returns the y of the button split, for callouts.
-function drawMouseGlyph(x, y0, w, h) {
-  const split = y0 + h * 0.44, pulse = 0.5 + 0.5 * Math.sin(AT * 2.2);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  glow(x - w * 0.25, y0 + h * 0.22, w * 0.85, '95,243,255', 0.2 + 0.1 * pulse);
-  glow(x + w * 0.25, y0 + h * 0.22, w * 0.85, '255,179,71', 0.2 + 0.1 * (1 - pulse));
-  ctx.restore();
-  mousePath(x, y0, w, h); ctx.fillStyle = '#0d0a1c'; ctx.fill();
-  ctx.save(); mousePath(x, y0, w, h); ctx.clip();
-  ctx.fillStyle = 'rgba(95,243,255,0.30)'; ctx.fillRect(x - w / 2, y0, w / 2 - 1, split - y0);
-  ctx.fillStyle = 'rgba(255,179,71,0.30)'; ctx.fillRect(x + 1, y0, w / 2 - 1, split - y0);
-  const g = ctx.createLinearGradient(0, split, 0, y0 + h);   // palm rest, lit from the front
-  g.addColorStop(0, 'rgba(235,231,255,0.07)'); g.addColorStop(1, 'rgba(235,231,255,0)');
-  ctx.fillStyle = g; ctx.fillRect(x - w / 2, split, w, h);
-  ctx.restore();
-  mousePath(x, y0, w, h); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(235,231,255,0.6)'; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x - w / 2, split); ctx.lineTo(x + w / 2, split); ctx.moveTo(x, y0); ctx.lineTo(x, split); ctx.stroke();
-  roundRectPath(ctx, x - 3, y0 + h * 0.1, 6, h * 0.16, 3); ctx.fillStyle = 'rgba(235,231,255,0.7)'; ctx.fill();   // wheel
-  const lx = w * 0.26, lyy = y0 + (split - y0) * 0.56;   // optical centre of each button (the front narrows)
-  text('LMB', x - lx, lyy, 10, '#bff9ff', 'center', '800');
-  text('RMB', x + lx, lyy, 10, '#ffd9a0', 'center', '800');
-  return split;
-}
-// The game loop and the key controls as a picture, centred on cx with its top at y; s scales
-// the block. Without the header (pause screen) only the controls are drawn and y is their top.
-function drawControlsVisual(cx, y, s = 1, alpha = 1, header = true) {
-  const H = WEAPON_HELP[shownWeapon()];
-  ctx.save(); ctx.translate(cx, y); ctx.scale(s, s); ctx.globalAlpha *= alpha;
-  let T = 0;
-  if (header) {
-    text('HOW TO PLAY', 0, 0, 18, COLORS.cyan, 'center', '800');
-    // the loop: fight -> collect Embers -> upgrade in the hub -> go again (one colour; notes under a step)
-    const steps = [['Fight through the chambers'], ['Collect Embers', 'bank them at the shrine · falling costs half'], ['Buy upgrades in the hub'], ['Descend stronger']];
-    ctx.font = `600 14px ${FONT_UI}`;
-    const ws = steps.map(([t]) => ctx.measureText(t).width + 28), arrow = 34;
-    let x = -(ws.reduce((a, b) => a + b, 0) + arrow * (steps.length - 1)) / 2;
-    const ly = 42;
-    steps.forEach(([t, note], i) => {
-      roundRectPath(ctx, x, ly - 14, ws[i], 28, 14);
-      ctx.fillStyle = 'rgba(95,243,255,0.07)'; ctx.fill();
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(95,243,255,0.35)'; ctx.stroke();
-      text(t, x + ws[i] / 2, ly + 1, 14, COLORS.ui, 'center', '600');
-      if (note) text(note, x + ws[i] / 2, ly + 27, 11, '#7f7a9c', 'center', '500');
-      x += ws[i];
-      if (i < steps.length - 1) {   // chevron between steps
-        const ax = x + arrow / 2;
-        ctx.beginPath(); ctx.moveTo(ax - 4, ly - 5); ctx.lineTo(ax + 2, ly); ctx.lineTo(ax - 4, ly + 5);
-        ctx.lineWidth = 2; ctx.strokeStyle = COLORS.uiDim; ctx.stroke();
-        x += arrow;
-      }
-    });
-    T = 92;
-  }
-  const K = 44, gap = 6, cyan = '95,243,255', keysH = 2 * K + gap, ly = T + keysH + 22;
-  // move: W A S D
-  const mx = -320;
-  bigKey(mx, T + K / 2, K, K, 'W', cyan);
-  for (let i = -1; i <= 1; i++) bigKey(mx + i * (K + gap), T + K * 1.5 + gap, K, K, 'ASD'[i + 1], cyan);
-  text('MOVE', mx, ly, 14, COLORS.ui, 'center', '800');
-  // attacks + aim: the mouse, callouts from each button
-  const mw = 66, split = drawMouseGlyph(0, T, mw, keysH), by = T + (split - T) * 0.5;
-  ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(191,249,255,0.45)';
-  ctx.beginPath(); ctx.moveTo(-mw * 0.38, by); ctx.lineTo(-54, by); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,217,160,0.45)';
-  ctx.beginPath(); ctx.moveTo(mw * 0.38, by); ctx.lineTo(54, by); ctx.stroke();
-  text(H.atk, -60, by - 9, 14, '#bff9ff', 'right', '800');
-  text(H.atkNote, -60, by + 9, 12, COLORS.uiDim, 'right', '500');
-  text('SPECIAL', 60, by - 9, 14, '#ffd9a0', 'left', '800');
-  text(H.spNote, 60, by + 9, 12, COLORS.uiDim, 'left', '500');
-  text('AIM', 0, ly, 14, COLORS.ui, 'center', '800');
-  text('with the mouse', 0, ly + 18, 12, COLORS.uiDim, 'center', '500');
-  // dash: Space
-  const sx = 330;
-  bigKey(sx, T + K * 1.5 + gap, 170, K, 'SPACE', cyan, 14);
-  text('DASH', sx, ly, 14, COLORS.ui, 'center', '800');
-  text('invulnerable, passes through foes', sx, ly + 18, 12, COLORS.uiDim, 'center', '500');
-  // the rest, small and in one line
-  const row = [['1 2 3', 'pick a boon'], ['R', 'reroll'], ['Esc', 'pause / resume'], ['M', 'mute']];
-  ctx.font = `700 11px ${FONT_UI}`;
-  const kw = row.map(([k]) => ctx.measureText(k).width + 12);
-  ctx.font = `500 12px ${FONT_UI}`;
-  const aw = row.map(([, a]) => ctx.measureText(a).width);
-  const total = row.reduce((t, _, i) => t + kw[i] + 7 + aw[i], 0) + 26 * (row.length - 1);
-  let x = -total / 2; const ry = ly + 48;
-  row.forEach(([k, a], i) => { keycap(k, x, ry); text(a, x + kw[i] + 7, ry + 1, 12, COLORS.uiDim, 'left', '500'); x += kw[i] + 7 + aw[i] + 26; });
-  ctx.restore();
+// The game loop as a row of chips, centred on cx (title screen). 0.97.58 (Maciej, HD-042): the keys moved to the Controls
+// screen (17i); the title keeps only the loop.
+function drawHowToPlay(cx, y) {
+  text('HOW TO PLAY', cx, y, 18, COLORS.cyan, 'center', '800');
+  const steps = [['Fight through the chambers'], ['Collect Embers', 'bank them at the shrine · falling costs half'], ['Buy upgrades in the hub'], ['Descend stronger']];
+  ctx.font = `600 14px ${FONT_UI}`;
+  const ws = steps.map(([t]) => ctx.measureText(t).width + 28), arrow = 34;
+  let x = cx - (ws.reduce((a, b) => a + b, 0) + arrow * (steps.length - 1)) / 2;
+  const ly = y + 42;
+  steps.forEach(([t, note], i) => {
+    roundRectPath(ctx, x, ly - 14, ws[i], 28, 14);
+    ctx.fillStyle = 'rgba(95,243,255,0.07)'; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(95,243,255,0.35)'; ctx.stroke();
+    text(t, x + ws[i] / 2, ly + 1, 14, COLORS.ui, 'center', '600');
+    if (note) text(note, x + ws[i] / 2, ly + 27, 11, '#7f7a9c', 'center', '500');
+    x += ws[i];
+    if (i < steps.length - 1) {   // chevron between steps
+      const ax = x + arrow / 2;
+      ctx.beginPath(); ctx.moveTo(ax - 4, ly - 5); ctx.lineTo(ax + 2, ly); ctx.lineTo(ax - 4, ly + 5);
+      ctx.lineWidth = 2; ctx.strokeStyle = COLORS.uiDim; ctx.stroke();
+      x += arrow;
+    }
+  });
 }
 
 // Ember count in a pill, right edge at xr (hub bank on the top wall)
@@ -238,84 +131,179 @@ function drawEmberPill(xr, cy, n, label) {
 function drawDiamond(x, y, s) { ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); }
 
 // The bottom wall strip runs from the ledge's outer stroke (~661) to the bottom (720).
-// 0.88: one row, HP | dash | special, right edge at the screen centre; the boon bar starts
-// just right of the centre (17c). Both boxes share HUD_BOX.
-const HUD_BOX = { y: 666, h: 46, cy: 689, mid: 640, gap: 8 };
+// 0.88: one row; the left box ends at the screen centre, the boon bar (17c) starts just right of it. Both share HUD_BOX.
+// 0.97.58 (Maciej, HD-042): the left box is HP + a skill bar: Attack / Special / Dash as square icons with the bound key
+// in the corner. The icon never changes; the slot boon only recolours it (its family), with rarity and augments on top.
+const HUD_BOX = { y: 663, h: 54, cy: 690, mid: 640, gap: 8 };
+const SKILL_S = 44, SKILL_GAP = 8, SKILL_BASE = '95,243,255';
+const SLOT_ACT = { Attack: 'attack', Special: 'special', Dash: 'dash' };
+const HUD_FX = { spPrev: 0, spMax: 1, spFlashAt: -9, dashPrev: 0, dashFlashAt: -9 };
+const slotBoonOf = slot => (G.boons && G.boons.length ? ownedInSlot(slot) : null);
+const skillRgb = b => (b ? FAMILIES[BOON_BY_ID[b.id].fam].rgb : SKILL_BASE);
+// the glyph, drawn around (0, 0) in a 44 px frame; stroke style already set
+function skillGlyph(slot, weapon, variant) {
+  ctx.beginPath();
+  if (slot === 'Attack') {
+    if (weapon === 'bow') {
+      const sx = -13 + 16 * Math.cos(1.0), sy = 16 * Math.sin(1.0);   // a D: the limb bows forward, the string is straight
+      ctx.arc(-13, 0, 16, -1.0, 1.0); ctx.stroke(); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(sx, -sy); ctx.lineTo(sx, sy); ctx.stroke(); ctx.lineWidth = 2.6; ctx.beginPath();
+      ctx.moveTo(-12, 0); ctx.lineTo(13, 0); ctx.moveTo(8, -4); ctx.lineTo(13, 0); ctx.lineTo(8, 4); ctx.moveTo(-12, 0); ctx.lineTo(-15, -3); ctx.moveTo(-12, 0); ctx.lineTo(-15, 3);
+    } else if (weapon === 'staff') {
+      ctx.moveTo(-10, 12); ctx.lineTo(4, -4); ctx.stroke();
+      ctx.beginPath(); ctx.arc(7, -7, 5, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(13, -14); ctx.lineTo(13, -10); ctx.moveTo(11, -12); ctx.lineTo(15, -12);
+    } else {   // the Blade: a sword, point up-right
+      ctx.moveTo(-5, 5); ctx.lineTo(11, -11); ctx.moveTo(-10, 0); ctx.lineTo(0, 10); ctx.moveTo(-5, 5); ctx.lineTo(-11, 11);
+    }
+  } else if (slot === 'Special') {
+    if (variant === 'volley') {   // arrows called back to you
+      for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * TAU / 3, c = Math.cos(a), sn = Math.sin(a), tx = c * 4, ty = sn * 4;
+        ctx.moveTo(c * 15, sn * 15); ctx.lineTo(tx, ty);
+        ctx.moveTo(tx + c * 5 - sn * 4, ty + sn * 5 + c * 4); ctx.lineTo(tx, ty); ctx.lineTo(tx + c * 5 + sn * 4, ty + sn * 5 - c * 4); }
+    } else if (variant === 'glyphs') {   // a trap rune
+      ctx.arc(0, 0, 11, 0, TAU); ctx.moveTo(-6, -6); ctx.lineTo(6, 6); ctx.moveTo(6, -6); ctx.lineTo(-6, 6);
+    } else if (weapon === 'bow') {   // fan of 3 arrows
+      for (let i = -1; i <= 1; i++) { const a = i * 0.45; ctx.moveTo(-10, 0); ctx.lineTo(-10 + Math.cos(a) * 22, Math.sin(a) * 22); }
+    } else if (weapon === 'staff') { ctx.stroke(); drawStaffHudGlyph(); return; }
+    else for (let i = 0; i < 3; i++) { const a0 = i * TAU / 3; ctx.moveTo(Math.cos(a0) * 12, Math.sin(a0) * 12); ctx.arc(0, 0, 12, a0, a0 + 1.4); }   // the spin
+  } else {   // Dash: double chevron with a streak
+    ctx.moveTo(-4, -9); ctx.lineTo(4, 0); ctx.lineTo(-4, 9); ctx.moveTo(5, -9); ctx.lineTo(13, 0); ctx.lineTo(5, 9);
+    ctx.moveTo(-14, -5); ctx.lineTo(-9, -5); ctx.moveTo(-16, 0); ctx.lineTo(-9, 0); ctx.moveTo(-14, 5); ctx.lineTo(-9, 5);
+  }
+  ctx.stroke();
+}
+// One skill icon, top-left at (x, y). o: boon (slot boon or null), cd (0..1 still to wait), cdText, flash (0..1), glow,
+// bar { k, rgb, full } along the bottom, pips { n, max, f } (dash charges), badge { t, c } bottom-right, key (false = none).
+function drawSkillIcon(slot, x, y, s, o = {}) {
+  const b = o.boon || null, rgb = skillRgb(b), cx = x + s / 2, cy = y + s / 2, r = 9, cool = (o.cd || 0) > 0;
+  if (o.glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(cx, cy, s * 0.95, rgb, o.glow); ctx.restore(); }
+  roundRectPath(ctx, x, y, s, s, r); ctx.fillStyle = '#0d0a1b'; ctx.fill();
+  const g = ctx.createLinearGradient(0, y, 0, y + s); g.addColorStop(0, `rgba(${rgb},${b ? 0.30 : 0.16})`); g.addColorStop(1, 'rgba(8,6,18,0)');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(s / 44, s / 44);
+  ctx.strokeStyle = `rgba(${tintRgb(rgb, 0.35)},${cool ? 0.45 : 1})`; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  skillGlyph(slot, o.weapon || G.weapon, o.variant !== undefined ? o.variant : G.variant);
+  ctx.restore();
+  if (o.bar && o.bar.k > 0) {   // a resource along the bottom edge (Staff Charge, a charging bow shot)
+    const bw = s - 12, bh = 3, bx = x + 6, by = y + s - 7;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = o.bar.full ? `rgba(255,245,230,${0.8 + 0.2 * Math.sin(AT * 8)})` : `rgb(${o.bar.rgb})`; ctx.fillRect(bx, by, bw * clamp(o.bar.k, 0, 1), bh);
+  }
+  if (o.pips) {   // dash charges: diamonds along the bottom, the one recharging fills up
+    const P = o.pips, step = 10, x0 = cx - (P.max - 1) * step / 2, yy = y + s - 7;
+    for (let i = 0; i < P.max; i++) {
+      drawDiamond(x0 + i * step, yy, 3.6); ctx.fillStyle = i < P.n ? `rgb(${tintRgb(rgb, 0.3)})` : i === P.n ? `rgba(${rgb},${0.15 + 0.5 * P.f})` : 'rgba(0,0,0,0.6)'; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(8,6,18,0.9)'; ctx.stroke();
+    }
+  }
+  if (cool) {   // what is left to wait, as a clockwise sweep, and the seconds
+    ctx.save(); roundRectPath(ctx, x, y, s, s, r); ctx.clip();
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, s, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(o.cd, 0, 1)); ctx.closePath();
+    ctx.fillStyle = 'rgba(4,2,10,0.62)'; ctx.fill(); ctx.restore();
+    if (o.cdText) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; text(o.cdText, cx, cy + 1, 15, '#ffffff', 'center', '800'); ctx.restore(); }
+  }
+  roundRectPath(ctx, x, y, s, s, r); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(${rgb},${cool ? 0.4 : 0.9})`; ctx.stroke();
+  if (o.flash > 0) {   // ready again: a white ring that grows and fades
+    const k = o.flash, e = (1 - k) * 7;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    roundRectPath(ctx, x - e, y - e, s + 2 * e, s + 2 * e, r + e); ctx.lineWidth = 2.5; ctx.strokeStyle = `rgba(255,255,255,${0.9 * k})`; ctx.stroke();
+    roundRectPath(ctx, x, y, s, s, r); ctx.fillStyle = `rgba(${rgb},${0.35 * k})`; ctx.fill();
+    ctx.restore();
+  }
+  if (b) {   // rarity gem and augment pips, top right
+    drawDiamond(x + s - 7, y + 7, 4); ctx.fillStyle = CONFIG.boons.rarities[b.rarity].color; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#0b0817'; ctx.stroke();
+    (b.augs || []).forEach((a, i) => { drawDiamond(x + s - 16 - i * 7, y + 7, 2.8); ctx.fillStyle = `rgb(${rgb})`; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#0b0817'; ctx.stroke(); });
+  }
+  if (o.badge) {   // a count, bottom right (Bloodrush stacks, Staff Charge, planted arrows, runes)
+    ctx.font = `800 11px ${FONT_UI}`; const bw = Math.max(16, ctx.measureText(o.badge.t).width + 8), bx = x + s - bw + 5, by = y + s - 9;
+    roundRectPath(ctx, bx, by, bw, 15, 7); ctx.fillStyle = '#0b0817'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = o.badge.c; ctx.stroke();
+    text(o.badge.t, bx + bw / 2, by + 8, 11, o.badge.c, 'center', '800');
+  }
+  if (o.key !== false) {   // the bound key, top left (it follows the Controls screen)
+    const k = bindName(SLOT_ACT[slot]); ctx.font = `800 10px ${FONT_UI}`;
+    const kw = clamp(ctx.measureText(k).width + 10, 18, 44), kx = x - 5, ky = y - 6;
+    roundRectPath(ctx, kx, ky, kw, 15, 5); ctx.fillStyle = '#0b0817'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(${rgb},0.75)`; ctx.stroke();
+    fitText(k, kx + kw / 2, ky + 8, kw - 4, 10, '#ffffff', 'center', '800');
+  }
+}
+// what the bar shows for each slot right now (also used by the pause screen without cooldowns)
+function skillState(slot) {
+  const p = G.player, o = { boon: slotBoonOf(slot) };
+  if (!p) return o;
+  if (slot === 'Attack') {
+    if (rushStacks() > 0) o.badge = { t: `×${rushStacks()}`, c: '#ffd36b' };   // Bloodrush
+    if (G.weapon === 'bow' && p.bow && p.bow.charging) { const k = p.bow.t / CONFIG.bow.chargeTime; o.bar = { k, rgb: '255,214,110', full: k >= 1 }; }
+  } else if (slot === 'Special') {
+    const cd = p.specialCd || 0;
+    if (cd > HUD_FX.spPrev + 0.05) HUD_FX.spMax = cd;   // a new cooldown started (any weapon, variant or boon)
+    if (HUD_FX.spPrev > 0 && cd <= 0) HUD_FX.spFlashAt = AT;
+    HUD_FX.spPrev = cd;
+    if (cd > 0) { o.cd = cd / Math.max(0.01, HUD_FX.spMax); o.cdText = cd >= 10 ? String(Math.ceil(cd)) : cd.toFixed(1); }
+    else o.glow = 0.16 + 0.07 * Math.sin(AT * 5);
+    if (G.weapon === 'staff' && G.variant !== 'glyphs' && p.staff) { const W = CONFIG.staff, c = p.staff.charge || 0; o.bar = { k: c / W.chargeMax, rgb: STAFF_RGB, full: c >= W.chargeMax }; if (c > 0) o.badge = { t: String(c), c: `rgb(${tintRgb(STAFF_RGB, 0.3)})` }; }
+    if (G.variant === 'volley' && G.planted && G.planted.length) o.badge = { t: String(G.planted.length), c: '#bff9ff' };
+    if (G.variant === 'glyphs' && G.runes) { const n = G.runes.filter(u => u.glyph).length; if (n) o.badge = { t: `${n}/${CONFIG.variants.glyphs.max}`, c: `rgb(${tintRgb(STAFF_RGB, 0.3)})` }; }
+  } else {
+    const n = p.dashCharges, max = p.maxDashCharges, full = CONFIG.dash.recharge * (G.stats.dashRechargeMult || 1), f = clamp(p.dashRechargeT / full, 0, 1);
+    if (HUD_FX.dashPrev === 0 && n > 0) HUD_FX.dashFlashAt = AT;
+    HUD_FX.dashPrev = n;
+    o.pips = { n, max, f };
+    if (n <= 0) { o.cd = 1 - f; o.cdText = ((1 - f) * full).toFixed(1); }
+  }
+  const fl = slot === 'Special' ? HUD_FX.spFlashAt : slot === 'Dash' ? HUD_FX.dashFlashAt : -9;
+  if (AT - fl < 0.4) o.flash = 1 - (AT - fl) / 0.4;
+  return o;
+}
+// a tooltip for a skill without a boon: what the action does with this weapon
+function skillTooltip(slot, x, y) {
+  const H = WEAPON_HELP[shownWeapon()], V = G.variant && VARIANT_BY_ID[G.variant];
+  const body = slot === 'Attack' ? H.atkNote : slot === 'Special' ? (V ? withKeys(V.line) : H.spNote) : 'invulnerable, passes through foes';
+  const title = `${slot === 'Attack' ? H.atk[0] + H.atk.slice(1).toLowerCase() : slot}  ·  ${bindName(SLOT_ACT[slot])}`;
+  const w = 280, h = 62, bx = clamp(x - w / 2, 10, 1270 - w), by = y - h - 10;
+  panel(bx, by, w, h, 10);
+  fitText(title, bx + 12, by + 20, w - 24, 14, '#ffffff', 'left', '700');
+  fitText(body, bx + 12, by + 42, w - 24, 12, COLORS.ui, 'left', '500');
+}
+// HP as a framed bar that matches the skill icons (dark frame, light rim; it pulses red when low)
+function drawHpBar(x, cy, w, p) {
+  const h = 22, y = cy - h / 2, low = p.hp / p.maxHp < 0.3;
+  roundRectPath(ctx, x, y, w, h, 7); ctx.fillStyle = '#0d0a1b'; ctx.fill();
+  const lagW = w * clamp(p.hpLag / p.maxHp, 0, 1), hpFill = w * clamp(p.hp / p.maxHp, 0, 1);
+  ctx.save(); roundRectPath(ctx, x, y, w, h, 7); ctx.clip();
+  if (lagW > 0) { ctx.fillStyle = 'rgba(255,225,225,0.7)'; ctx.fillRect(x, y, lagW, h); }
+  if (hpFill > 0) {
+    const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#ff7482'); g.addColorStop(1, '#b8123a');
+    ctx.fillStyle = g; ctx.fillRect(x, y, hpFill, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x, y + 3, hpFill, 4);
+  }
+  ctx.restore();
+  roundRectPath(ctx, x, y, w, h, 7); ctx.lineWidth = 2;
+  ctx.strokeStyle = low ? `rgba(255,90,110,${0.6 + 0.35 * Math.sin(AT * 7)})` : 'rgba(235,231,255,0.32)'; ctx.stroke();
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 3;
+  text(`${Math.max(0, Math.ceil(p.hp))} / ${p.maxHp}`, x + w / 2, cy + 1, 13, '#ffffff', 'center', '800');
+  ctx.restore();
+}
 function drawHUD() {
   const p = G.player; if (!p) return;
-  const cy = HUD_BOX.cy, pad = 14, sep = 20;
-  // measure the three blocks first
-  const hpW = 230;
-  const pips = upgradeTier('secondchance');
-  ctx.font = `700 11px ${FONT_UI}`;
-  const spaceW = ctx.measureText('SPACE').width + 12, rmbW = ctx.measureText('RMB').width + 12;
-  const dashW = 34 + p.maxDashCharges * 22 + (pips ? 8 + pips * 18 : 0) + 6 + spaceW + (G.stats.bloodrush ? 70 : 0);   // 0.97.12: room for RUSH ×N whenever Bloodrush is owned (it used to resize the box mid-fight)
-  const r = 18, specW = r * 2 + 8 + rmbW;
-  const w = pad * 2 + hpW + sep + dashW + sep + specW, x0 = HUD_BOX.mid - HUD_BOX.gap - w;
+  const cy = HUD_BOX.cy, pad = 12, hpW = 220, sep = 18;
+  const pips = upgradeTier('secondchance'), pipW = pips ? 8 + pips * 18 : 0;
+  const w = pad * 2 + hpW + pipW + sep + 3 * SKILL_S + 2 * SKILL_GAP, x0 = HUD_BOX.mid - HUD_BOX.gap - w;
   HUD_BOX.left = x0;   // the boon bar mirrors this margin on the right (17c)
   roundRectPath(ctx, x0, HUD_BOX.y, w, HUD_BOX.h, 12);
-  ctx.fillStyle = 'rgba(10,7,20,0.6)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(130,110,210,0.3)'; ctx.stroke();
-  // HP
-  const x = x0 + pad, y = cy - 9, h = 18;
-  roundRectPath(ctx, x, y, hpW, h, 6); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fill();
-  const lagW = hpW * clamp(p.hpLag / p.maxHp, 0, 1), hpFill = hpW * clamp(p.hp / p.maxHp, 0, 1);
-  if (lagW > 0) { roundRectPath(ctx, x, y, lagW, h, 6); ctx.fillStyle = 'rgba(255,225,225,0.75)'; ctx.fill(); }
-  if (hpFill > 0) {
-    roundRectPath(ctx, x, y, hpFill, h, 6);
-    const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#ff7482'); g.addColorStop(1, '#b8123a');
-    ctx.fillStyle = g; ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(x + 4, y + 3, Math.max(0, hpFill - 8), 4);
-  }
-  roundRectPath(ctx, x, y, hpW, h, 6); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(7,4,13,0.9)'; ctx.stroke();
-  text(`${Math.max(0, Math.ceil(p.hp))} / ${p.maxHp}`, x + hpW / 2, cy + 1, 12, '#ffffff', 'center', '700');
-  // dash charges
-  let dx = x + hpW + sep;
-  text('DASH', dx, cy + 1, 11, COLORS.uiDim, 'left', '700');
-  dx += 34;
-  for (let i = 0; i < p.maxDashCharges; i++) {
-    const cx = dx + 8 + i * 22;
-    drawDiamond(cx, cy, 8); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fill();
-    if (i < p.dashCharges) {
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(cx, cy, 16, '95,243,255', 0.35); ctx.restore();
-      drawDiamond(cx, cy, 8); ctx.fillStyle = COLORS.cyan; ctx.fill();
-    } else if (i === p.dashCharges) {
-      const f = p.dashRechargeT / CONFIG.dash.recharge;
-      ctx.save(); drawDiamond(cx, cy, 8); ctx.clip();
-      ctx.fillStyle = 'rgba(95,243,255,0.45)'; ctx.fillRect(cx - 8, cy + 8 - 16 * f, 16, 16 * f);
-      ctx.restore();
-    }
-    drawDiamond(cx, cy, 8); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(200,250,255,0.7)'; ctx.stroke();
-  }
-  dx += p.maxDashCharges * 22;
+  ctx.fillStyle = 'rgba(10,7,20,0.62)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(130,110,210,0.3)'; ctx.stroke();
+  drawHpBar(x0 + pad, cy, hpW, p);
   for (let i = 0; i < pips; i++) {   // Second Chance pips
-    const on = i < G.revivesLeft;
-    ctx.save(); ctx.globalAlpha = on ? 1 : 0.3; drawUpgradeIcon('secondchance', dx + 8 + 9 + i * 18, cy, 8, '255,214,110'); ctx.restore();
+    ctx.save(); ctx.globalAlpha = i < G.revivesLeft ? 1 : 0.3; drawUpgradeIcon('secondchance', x0 + pad + hpW + 8 + 9 + i * 18, cy, 8, '255,214,110'); ctx.restore();
   }
-  if (pips) dx += 8 + pips * 18;
-  dx += 6;
-  const kw = keycap('SPACE', dx, cy);
-  if (rushStacks() > 0) text(`RUSH ×${rushStacks()}`, dx + kw + 8, cy + 1, 11, '#ffd36b', 'left', '800');   // Bloodrush stacks
-  // special ring
-  const specMax = specialCooldownBase() * G.stats.specCdMult;
-  const cx = x0 + w - pad - rmbW - 8 - r;
-  circlePath(ctx, cx, cy, r); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fill();
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(0.78, 0.78); ctx.rotate(-AT * (p.specialCd > 0 ? 0 : 1.5));
-  ctx.strokeStyle = p.specialCd > 0 ? 'rgba(140,200,220,0.55)' : COLORS.cyan; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-  if (G.weapon === 'bow') { ctx.rotate(AT * (p.specialCd > 0 ? 0 : 1.5) - Math.PI / 2); for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(Math.cos(i * 0.45) * 12, Math.sin(i * 0.45) * 12); ctx.stroke(); } }
-  else if (G.weapon === 'staff') drawStaffHudGlyph();
-  else for (let i = 0; i < 3; i++) { ctx.rotate(TAU / 3); ctx.beginPath(); ctx.arc(0, 0, 13, 0, 1.4); ctx.stroke(); }
-  ctx.restore();
-  if (p.specialCd > 0) {
-    ctx.beginPath(); ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(p.specialCd / specMax, 0, 1)); ctx.closePath();
-    ctx.fillStyle = 'rgba(5,3,12,0.62)'; ctx.fill();
-    text(p.specialCd.toFixed(1), cx, cy + 1, 12, '#ffffff', 'center', '700');
-  } else {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(cx, cy, r + 12, '95,243,255', 0.25 + 0.1 * Math.sin(AT * 5)); ctx.restore();
+  let sx = x0 + pad + hpW + pipW + sep, hover = null;
+  const sy = cy - SKILL_S / 2;
+  for (const slot of ['Attack', 'Special', 'Dash']) {
+    const o = skillState(slot);
+    drawSkillIcon(slot, sx, sy, SKILL_S, o);
+    if (G.state === 'play' && Input.mouseX >= sx && Input.mouseX <= sx + SKILL_S && Input.mouseY >= sy && Input.mouseY <= sy + SKILL_S) hover = { slot, b: o.boon, x: sx + SKILL_S / 2 };
+    sx += SKILL_S + SKILL_GAP;
   }
-  circlePath(ctx, cx, cy, r); ctx.lineWidth = 2; ctx.strokeStyle = p.specialCd > 0 ? 'rgba(130,110,210,0.6)' : COLORS.cyan; ctx.stroke();
-  if (G.weapon === 'staff') drawStaffChargeArc(p, cx, cy, r);   // Charge for the next rune (0.96)
-  keycap('RMB', cx + r + 8, cy);
+  HUD_BOX.skills = { x: x0 + pad + hpW + pipW + sep, y: sy };
   // chamber info (top-left, over the wall; the top centre belongs to the doors)
   const room = G.room;
   const head = room.kind === 'fountain' ? 'REST FOUNTAIN' : room.kind === 'boss' ? biomeDef().gate : room.kind === 'interlude' ? 'THE THRESHOLD' : `CHAMBER ${G.chamber} / ${biomeDef().chambers}`;
@@ -341,5 +329,6 @@ function drawHUD() {
   if (G.lab) drawLabHud();   // 0.97.26 (18b)
   if (G.state !== 'boon' && G.state !== 'pause') drawBoonBar();   // the boon pick redraws it above its overlay; pause hides it (the version sits there)
   drawBossBar();
+  if (hover) { if (hover.b) boonTooltip(hover.b.id, hover.b.rarity, hover.b.mult, hover.x, HUD_BOX.y - 10, hover.b.augs); else skillTooltip(hover.slot, hover.x, HUD_BOX.y); }
 }
 

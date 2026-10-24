@@ -1625,7 +1625,7 @@ const check = (name, ok, info) => {
 
   // --- HUD (0.88): one row in the bottom wall, boons from the centre, outside click closes the box ----
   await page.evaluate(() => { const G = HD.G; HD.Save.reset(); HD.newRun(7); G.state = 'play'; HD.setGod(true); HD.setBot(false);
-    G.boons = HD.BOONS.filter(b => !b.combo).slice(0, 15).map((b, i) => ({ id: b.id, rarity: i % 3, mult: 1 })); recalcStats();
+    G.boons = HD.BOONS.filter(b => !isSlotted(b.id)).slice(0, 15).map((b, i) => ({ id: b.id, rarity: i % 3, mult: 1 })); recalcStats();   // 0.97.58: the bar holds passives and combos only
     HD.step(30); G.boonsExpanded = false; HD.renderOnce(); });
   const hud = await page.evaluate(() => { const F = HD.CONFIG.arena.floor, u = HD.G.boonUi;
     return { chip: u && u.chip, inStrip: !!u && u.chip.y >= F.y1 && u.chip.y + u.chip.h <= 720 && u.chip.x + u.chip.w <= F.x1 && u.chip.x >= 640 }; });
@@ -2021,7 +2021,8 @@ const check = (name, ok, info) => {
       HD.RunLog.store(keep); labCache.key = ''; Object.assign(L, { stage: 6, src: 'gen', run: 0, variant: 0, varFor: '' }); HD.Save.data.weapon = 'blade';
       // #2 / #23: arrows and bolts carry the drawn offset once the player has been drawn
       for (const w of ['bow', 'staff']) {
-        HD.Save.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1; HD.setWeapon(w); HD.newRun(5); G.state = 'play'; HD.setGod(true); HD.killAll(); HD.step(20);
+        HD.Save.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1; HD.setWeapon(w); HD.newRun(5); G.state = 'play'; HD.setGod(true); HD.killAll();
+        Input.mouseX = G.player.x + 300; Input.mouseY = G.player.y; HD.step(20);   // 0.97.58: aim right on purpose (the sign of vo.y depends on the aim; it used to come from earlier checks)
         const q = G.player; G.arrows.length = 0; HD.renderOnce();
         if (w === 'bow') fireArrow(q, 0); else fireBolt(q, 0);
         const a = G.arrows[G.arrows.length - 1]; r[w] = !!(a && a.vo && a.vo.y < 0);
@@ -2036,6 +2037,91 @@ const check = (name, ok, info) => {
       return r;
     });
     check('bug pack 0.97.57: Copy result counts in the filed run (#125); a Lab stage from a Glyphs run defaults to Glyphs, a base run to base, the toggle still overrides (#111); arrows / bolts drawn from the bow / crystal (#2, #23); Kiln rain from the chimneys (#3)', Object.values(bp).every(v => v === true), bp);
+  }
+
+  // --- 0.97.58 (Maciej, HD-042): rebindable controls, the Controls screen, the skill bar, pause = the build, the boss bar's multiplier ---
+  {
+    const cp = await ctx.newPage(); const cerr = [];
+    cp.on('pageerror', e => cerr.push(e.message));
+    await cp.goto(FILE + '?seed=5'); await cp.evaluate(() => localStorage.clear()); await cp.reload(); await cp.waitForTimeout(300);
+    const r = {};
+    // defaults and names
+    Object.assign(r, await cp.evaluate(() => ({ def: binds('dash').join() === 'Space,Shift' && binds('attack')[0] === 'Mouse0' && binds('up').join() === 'KeyW,ArrowUp',
+      names: keyName('Mouse2') === 'RMB' && keyName('Space') === 'SPACE' && keyName('ArrowUp') === '↑' && keyName(null) === '—' && keyName('Digit4') === '4' })));
+    // the first Begin opens the Controls screen once; title / pause / settings reach it; Esc closes; from Settings it returns there
+    Object.assign(r, await cp.evaluate(() => {
+      const G = HD.G, F = HD.CONFIG.arena.floor, o = {}; HD.setManual(true);
+      beginFromTitle(); HD.renderOnce(); o.first = G.state === 'hub' && G.controlsOpen && G.controlsFrom === 'first';
+      o.onFloor = UI.buttons.length === 20 && UI.buttons.every(b => b.x >= F.x0 && b.y >= F.y0 && b.x + b.w <= F.x1 && b.y + b.h <= F.y1);
+      closeControls(); HD.quitToTitle(); beginFromTitle(); o.once = !G.controlsOpen;
+      HD.quitToTitle(); HD.renderOnce(); const t = UI.buttons.find(b => b.x === 200 && b.y === 671); if (t) t.onClick(); HD.renderOnce(); o.title = G.controlsOpen; closeControls();
+      HD.goHub(); openSettings(); HD.renderOnce(); const s = UI.buttons.find(b => b.x === 440 && b.w === 190); if (s) s.onClick(); HD.renderOnce(); o.fromSettings = G.controlsOpen && !G.settingsOpen;
+      return o; }));
+    await cp.keyboard.press('Escape'); r.escBack = await cp.evaluate(() => !HD.G.controlsOpen && HD.G.settingsOpen);
+    await cp.evaluate(() => { HD.G.settingsOpen = false; });
+    // rebinding with real key / mouse events: Attack -> J, a key taken from another action moves, Enter is fixed, Backspace clears, a mouse button binds
+    await cp.evaluate(() => { openControls(); HD.G.rebind = { id: 'attack', slot: 0 }; }); await cp.keyboard.press('KeyJ');
+    await cp.evaluate(() => { HD.G.rebind = { id: 'dash', slot: 0 }; }); await cp.keyboard.press('KeyW');
+    await cp.evaluate(() => { HD.G.rebind = { id: 'mute', slot: 0 }; }); await cp.keyboard.press('Enter');
+    await cp.evaluate(() => { HD.G.rebind = { id: 'fullscreen', slot: 0 }; }); await cp.keyboard.press('Backspace');
+    await cp.evaluate(() => { HD.G.rebind = { id: 'special', slot: 1 }; }); await cp.mouse.click(640, 400, { button: 'middle' });
+    await cp.evaluate(() => { HD.G.rebind = { id: 'up', slot: 0 }; }); await cp.keyboard.press('KeyI');
+    Object.assign(r, await cp.evaluate(() => ({ attackJ: binds('attack')[0] === 'KeyJ', moved: binds('dash')[0] === 'KeyW' && !binds('up').includes('KeyW') && binds('up')[0] === 'KeyI',
+      fixed: binds('mute')[0] === 'KeyM', cleared: binds('fullscreen')[0] === null, mouse: binds('special')[1] === 'Mouse1', label: bindName('attack') === 'J' && slotLabel('Attack') === 'Attack (J)' && withKeys('Hold RMB') === 'Hold RMB',
+      noWait: !HD.G.rebind })));
+    // in a run: J attacks, the left button no longer does, I moves up, W dashes
+    await cp.evaluate(() => { closeControls(); HD.goHub(); const G = HD.G; HD.newRun(9); G.state = 'play'; HD.setGod(true); HD.setBot(false); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5); Input.attackAt = Input.dashAt = -1e9; });
+    await cp.mouse.move(900, 300); await cp.mouse.down(); r.lmbIdle = await cp.evaluate(() => { HD.step(1); return Input.attackAt < 0 && !Input.lmb; }); await cp.mouse.up();
+    await cp.keyboard.down('KeyJ'); r.jAttacks = await cp.evaluate(() => { const t = Input.attackAt; HD.step(1); return t > 0 && Input.lmb; }); await cp.keyboard.up('KeyJ');
+    await cp.keyboard.down('KeyI'); r.iMoves = await cp.evaluate(() => { HD.step(1); return Input.my === -1; }); await cp.keyboard.up('KeyI');
+    await cp.keyboard.press('KeyW'); r.wDashes = await cp.evaluate(() => Input.dashAt > 0);
+    // the cards and the skill bar follow the binding; storage keeps it; garbage is cleaned; Reset restores the defaults
+    Object.assign(r, await cp.evaluate(() => {
+      const G = HD.G, o = {}; let ex = null;
+      try { G.boonOffer = { cards: [{ id: 'searing_edge', rarity: 0, mult: 1 }, { id: 'cinder_burst', rarity: 0, mult: 1 }, { id: 'blazing_wake', rarity: 0, mult: 1 }], onDone: null, t: 5 }; G.state = 'boon'; HD.renderOnce(); } catch (e) { ex = String(e); }
+      G.boonOffer = null; G.state = 'play'; o.cards = !ex;
+      HD.Save.write(); HD.Save.load(); o.kept = binds('attack')[0] === 'KeyJ' && binds('special')[1] === 'Mouse1';
+      const c = sanitizeBinds({ up: ['Escape', 123], dash: ['KeyW', 'KeyW'], left: ['ShiftLeft', 'x'.repeat(40)], bogus: ['KeyQ'] });
+      o.sanitize = c.up.join() === ',' && c.dash.join() === 'KeyW,' && c.left[0] === 'Shift' && c.left[1] === null && !('bogus' in c) && c.attack[0] === 'Mouse0';
+      resetBinds(); o.reset = binds('attack')[0] === 'Mouse0' && binds('up')[0] === 'KeyW' && binds('dash').join() === 'Space,Shift';
+      return o; }));
+    // the skill bar: in the bottom wall strip, left of centre; a slot boon recolours its icon; the special flashes when it is ready again
+    Object.assign(r, await cp.evaluate(() => {
+      const G = HD.G, F = HD.CONFIG.arena.floor, o = {}; const p = G.player;
+      G.boons = [{ id: 'searing_edge', rarity: 1, mult: 1.6 }, { id: 'vitality', rarity: 0, mult: 1 }]; recalcStats(); HD.renderOnce();
+      o.strip = HUD_BOX.y >= F.y1 && HUD_BOX.y + HUD_BOX.h <= 720 && HUD_BOX.skills.x + 3 * SKILL_S + 2 * SKILL_GAP <= HUD_BOX.mid && HUD_BOX.left >= 0;
+      o.color = skillRgb(slotBoonOf('Attack')) === FAMILIES.ember.rgb && skillRgb(slotBoonOf('Special')) === SKILL_BASE;
+      o.barPassives = G.boonUi && !G.boonUi.chip;   // only Vitality in the boon bar
+      p.specialCd = 2; HD.renderOnce(); p.specialCd = 0; HD.renderOnce(); o.flash = HUD_FX.spFlashAt === AT;
+      p.dashCharges = 0; p.dashRechargeT = 0; const st = skillState('Dash'); o.dashCd = st.cd > 0.99 && /^\d+\.\d$/.test(st.cdText);
+      return o; }));
+    // pause = the build: a short list and a long build (icons only) render, every button on the floor
+    Object.assign(r, await cp.evaluate(() => {
+      const G = HD.G, F = HD.CONFIG.arena.floor, o = {}; let ex = null;
+      try {
+        G.state = 'pause'; HD.renderOnce(); o.pauseBtns = UI.buttons.length === 5 && UI.buttons.every(b => b.x >= F.x0 && b.y >= F.y0 && b.x + b.w <= F.x1 && b.y + b.h <= F.y1);
+        G.boons = HD.BOONS.filter(b => !isSlotted(b.id)).map(b => ({ id: b.id, rarity: b.combo ? 3 : 2, mult: 2.2 })).concat([{ id: 'cinder_burst', rarity: 2, mult: 2.2, augs: augsFor('cinder_burst').slice(0, 2).map(a => a.id) }, { id: 'heavy_hand', rarity: 0, mult: 1 }, { id: 'soul_drain', rarity: 1, mult: 1.6 }]);
+        recalcStats(); HD.renderOnce();
+      } catch (e) { ex = String(e); }
+      o.pauseLong = !ex; G.state = 'play';
+      return o; }));
+    // the boss bar: the window's length for the badge, bigger numbers in the window, smaller into armour
+    Object.assign(r, await cp.evaluate(() => {
+      const G = HD.G, o = {}; let ex = null;
+      try {
+        G.biome = 1; G.biomeCleared = 6; G.combatCleared = 6; enterRoom({ kind: 'boss' }); HD.step(400);
+        const k = G.enemies.find(e => e.def.boss); k.state = 'overheat'; k.t = 1; k.vuln = 2; HD.renderOnce();
+        o.vulnTime = k.def.vulnTime(k) === HD.CONFIG.kiln.overheat.time;
+        G.texts.length = 0; G.stats.critChance = 0; hitEnemy(k, 10, { kind: 'attack', kx: -Math.cos(k.face || 0), ky: 0, kb: 0 });
+        o.bigNum = G.texts.some(t => t.size === HD.CONFIG.ui.dmgSizeOpen);
+        k.state = 'idle'; k.vuln = HD.CONFIG.kiln.armor; HD.renderOnce();
+      } catch (e) { ex = String(e); }
+      o.bossBar = !ex;
+      return o; }));
+    r.errors = cerr.length ? cerr.slice(0, 2) : 0;
+    check('0.97.58 controls: defaults, the first Begin and the screens, rebinding by key / mouse (moves, fixed keys, clears), a run reads the bindings, cards / storage / sanitize / reset; skill bar, pause build, boss-bar multiplier',
+      Object.entries(r).every(([k, v]) => k === 'errors' ? v === 0 : v === true), r);
+    await cp.close();
   }
 
   // --- optional: balance table (mortal bot, perfect-ish dodging; optimistic vs. humans) -----

@@ -110,6 +110,9 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 130 | Side view | The Kiln's beams start at its body (the vents round it), not at a chimney; the ember rain flies from the chimneys since 0.97.57 (rest of #3). The beams are floor lanes that hurt along the ground from the body out, so drawing them from a chimney would show a different place than the one that hurts: FOR MACIEJ TO DECIDE whether to keep them as vent beams. | 0.85 | L |
 | 131 | Side view | Bow held in the drawing hand (0.97.57): aiming straight up the map lifts the hand to the hood, so the bow can cover the face for that moment. | 0.97.57 | L |
 | 132 | Tests | The D3 "calibration log" check failed once in the shared regression page (no swing-armour hit, `arm` 0) and passed on the rerun: state left by earlier checks changed the run. Moved to a fresh page in 0.97.57; other checks that play bot runs in the shared page could be order-dependent too. | 0.97.56 | L |
+| 133 | Controls | Opening an older build from `dist/versions/` rewrites the save with only the settings it knows: the 0.97.58 bindings go back to the defaults (as any newer setting would). | 0.97.58 | L |
+| 134 | Controls | Key names follow the keyboard layout only in Chromium (Keyboard Map API); other browsers name a letter by its QWERTY position. Browser shortcuts (Ctrl+W, Alt+F4) cannot be taken over; Ctrl / Alt alone can be bound. | 0.97.58 | L |
+| 135 | Codex | The Codex writes LMB / RMB in texts and does not read the player's bindings. | 0.97.58 | L |
 
 ## Fixed
 

@@ -59,6 +59,7 @@ _head.html
 17f_ui_forge.js
 17g_result.js
 17h_ui_goals.js
+17i_ui_controls.js
 18_debug.js
 18b_lab.js
 19_main.js

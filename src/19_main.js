@@ -90,8 +90,11 @@ function render(alpha) {
     if (G.state === 'dead' || G.state === 'complete') drawSummary();
   }
   if (G.state === 'play') { drawTip(); drawBanner(); }   // not over the pause menu (0.97.19: the tip panel under the banner)
-  if (G.settingsOpen && (G.state === 'title' || G.state === 'hub' || G.state === 'pause')) drawSettings();
+  const menu = G.state === 'title' || G.state === 'hub' || G.state === 'pause';
+  if (G.settingsOpen && menu) drawSettings();
   else G.settingsOpen = false;
+  if (G.controlsOpen && menu) drawControls();   // 0.97.58 (17i)
+  else { G.controlsOpen = false; G.rebind = null; }
   if (G.state !== 'dead' && G.state !== 'complete' && G.state !== 'boon' && G.state !== 'forge') drawToasts();
   if (DEBUG && G.state !== 'title') drawDebug();
   drawCursor();
