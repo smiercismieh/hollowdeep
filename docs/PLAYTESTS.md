@@ -87,6 +87,16 @@ Raw log exports (from 0.97.20): the `playtests/` folder in the project folder. R
 | 0.5 | Bow with upgrades | win (old 8-room run) | 4:30 | Warden 0:48 | After a few upgrades biome 1 was too easy, hence biome 2. |
 | 0.5 | Blade | win (8 rooms) | 8–9 min | Warden ~1:00–1:37 | Most picked boons: damage, dash damage, burn, HP on kill. |
 
+## Card text and freezes, 2026-10-24 (Maciej, no log)
+
+- A friend watching his stream said, unprompted, that the boon cards are hard to read (a lot of text running together). Card-text prototype: Maciej picked
+  variant 3 (headline + value rows + keyword colours), flavour off the cards, underlined keywords with rule tooltips, round values per rarity, one format everywhere,
+  icon B (obsidian + family ring). Decision 013.
+- Performance as he feels it: **freezes during hits**, worse with more foes on screen; turning off screen shake changed nothing. His logs (RTX 4080) show no long frames,
+  so the frames are drawn on time. Headless measurement (bot, Blade, biomes 1-3, 240 Hz frames through the real `tick`): the world is held by hit-stop for
+  5.6-6.2% of fight time, about 110-120 hit-stops per minute, about 25-30 per minute of 50 ms or more (taking a hit = 70 ms, the whole budget; two budget windows can
+  chain into 121 ms). Hypothesis (high confidence, to be confirmed by him with hit-stop off): the "freezes" are hit-stop, not rendering.
+
 ## HUD prototypes 2-4, 2026-10-24 (Maciej, no log; built in 0.97.61)
 
 - Glyph sheet: Gale Force and Second Wind looked poor; picked Gale Force A (sword in a gust); Second Wind: B (charges in a gust) closest, then asked
