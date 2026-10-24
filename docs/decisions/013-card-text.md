@@ -39,8 +39,8 @@ The cards show the same problems without a stream:
 ## How bonuses combine today (Maciej asked)
 
 - **Crit damage adds up.** A crit deals `critMult` (×2) + every crit bonus: High Voltage (Live Wire) +0.5, Fracture (Brittle, slowed foes only) +0.6.
-  With both, a crit on a slowed foe deals ×3.1. Today's texts say "×2.5 instead of ×2" and "×2.6 instead of ×2", which reads as "only the higher one counts":
-  the rewrite states them as "+0.5 crit damage" and "+0.6 crit damage vs slowed".
+  With both, a crit on a slowed foe deals ×3.1. The old texts said "×2.5 instead of ×2" and "×2.6 instead of ×2", which read as "only the higher one counts";
+  since 0.97.63 the cards show the real multiplier from what is owned (decision 8).
 - **Conditional damage bonuses multiply each other** (`damageMult`, 09_combat): attack / special damage × (1 + vs Burning) × (1 + vs slowed) × (1 + Last Stand)
   × special-only bonuses × Hollow Mark × hub Might. Kindled Spirit +19% and Brittle +15% on a Burning, slowed foe give ×1.19 × 1.15 = ×1.37, not +34%.
   The glossary should say so in one line.
@@ -50,9 +50,9 @@ The cards show the same problems without a stream:
 31 boons, 7 combos and 49 augments get a headline, rows and per-rarity values; the card face, tooltips, Codex and the "card texts" regression check change.
 About 2–3 sessions (board HD-024, L).
 
-## Value table (approved by Maciej 2026-10-24: "no noticeable difference in practice")
+## Value table (approved by Maciej 2026-10-24: "no noticeable difference in practice"; in the game since 0.97.63)
 
-Only boons whose values today are fractions, or whose card rounds a value the game uses exactly, change. Everything else keeps its numbers.
+Only boons whose values were fractions, or whose card rounds a value the game uses exactly, change. Everything else keeps its numbers.
 Values per rarity Common / Rare / Epic; "today" is the game's real value.
 
 | Boon | Value | Today | Proposed | Largest change |
@@ -71,4 +71,4 @@ Values per rarity Common / Rare / Epic; "today" is the game's real value.
 Ice Ward and Live Wire change at Common, so the plain game changes and the build moves `PACT0_BASE` to its own version.
 Augments and combos have no rarity scaling; their values stay (distances like 2.3 m come from pixel radii and are exact).
 
-The card build moves `PACT0_BASE`, so it goes on a branch first (CLAUDE.md: anything hard to undo) and Maciej merges it.
+Built in 0.97.63 on the branch `cards-0.97.63` (it moves `PACT0_BASE`); Maciej had it merged into `main` on 2026-10-25.
