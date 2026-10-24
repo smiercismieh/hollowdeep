@@ -178,7 +178,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.66';
+const VERSION = '0.97.67';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -353,7 +353,7 @@ const CONFIG = {
     // then costs `price` Embers once (council medians; guessed, linked to HD-007). Variants in `free` keep the old rule (the win alone opens them): Volley and Glyphs stay as they were.
     unlock: { 2: { pact: 2, price: 600 }, 3: { pact: 3, price: 1000 } },
     free: ['volley', 'glyphs', 'bastion'],   // Bastion (hidden) keeps the old rule too
-    names: { bastion: 'Bastion', volley: 'Volley', glyphs: 'Glyphs', rogue: 'Shade', maul: 'Maul' },   // display names (working; Maciej picks), ids stay
+    names: { bastion: 'Bastion', volley: 'Volley', glyphs: 'Glyphs', rogue: 'Shade', maul: 'Maul', summoner: 'Binder' },   // display names (working; Maciej picks), ids stay
     // 0.97.65 (decision 014, HD-020): melee II, the rogue. Two daggers (no swing armour), a backstab from behind a foe, Vanish = a decoy the crowd acts on. All guessed (council finals).
     rogue: {
       combo: [
@@ -372,6 +372,13 @@ const CONFIG = {
       slam: { dmg: 48, radius: 100, ahead: 40, knockback: 520, halfMult: 0.6, halfKnockback: 220, recovery: 0.32, recoveryMove: 0.35, shake: 0.4, hitstop: 0.1 },   // released between tapMax and full: a half slam (x0.6, not heavy)
       stagger: 0.8, immune: 2.5,   // a full slam: a non-boss foe reels (a wind-up starts over), then cannot be staggered again for immune s (a pale ring under it)
       quake: { count: 3, gap: 70, first: 60, delay: 0.15, dmg: 22, radius: 55, cooldown: 5 },   // Special: bursts in a line ahead; only the last is heavy
+    },
+    // 0.97.67 (decision 014, HD-022): magic III, the summoner. Bolts as the Staff; RMB spends all Charge to call a demon that fights beside you for a while.
+    // v1 rules (FOR MACIEJ TO DECIDE): foes ignore it, it takes no damage (a timer), it never blocks you, its kills drop Embers but trigger no on-kill boon or heal,
+    // its blows carry no boons or crits; it hits boss parts; bosses take bossMult. All numbers guessed.
+    summoner: {
+      cooldown: 9, place: 140,   // RMB: the demon appears toward the cursor (up to place px)
+      demon: { life: 5, lifePerCharge: 0.4, dmg: 14, dmgPerCharge: 0.5, speed: 250, radius: 13, reach: 34, windup: 0.22, rest: 0.45, knockback: 140, seek: 380, follow: 60, bossMult: 0.5 },   // full Charge (12): ~9.8 s, 20 per blow (~30 DPS)
     },
     volley: { damage: 14, interval: 0.3, maxPlanted: 6, life: 6, recallDamage: 12, recallSpeed: 1300, lift: 0.15, cooldown: 4, hitR: 12, knockback: 150 },   // 14 / 0.3 s = 47 DPS (base 45, calculated)
     glyphs: { max: 3, arm: 0.6, life: 10, cooldown: 2.5, trigger: 0.75 },   // trigger = share of the blast radius; guessed
@@ -2798,10 +2805,12 @@ function killEnemy(e, ang = 0) {
     if (v > 0) G.pickups.push({ kind: 'ember', x: e.x, y: e.y, px: e.x, py: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, value: v });
   }
   const p = G.player;
+  if (e.lastKind !== 'ally') {   // 0.97.67 (decision 014): a kill by the summoner's demon drops Embers but heals nothing and triggers no on-kill boon (10b)
   if (G.stats.healOnKill > 0 && p && !p.dead) healPlayer(G.stats.healOnKill * (G.stats.feast && p.hp < p.maxHp * AG().feast.below ? AG().feast.mult : 1), true);
   comboOnKill(e);
   boonOnKill(e);   // 0.97.08: Reaping
   augOnKill(e);
+  }
   if (e.def.onDeath) { const was = G.hurtSrc, wf = Calib.foe; G.hurtSrc = foeName(e) + ': death flare'; Calib.foe = null; e.def.onDeath(e); G.hurtSrc = was; Calib.foe = wf; }
   if (e.affixes) affixOnDeath(e);   // 0.97.23: Anointed (Volatile blast)
   if (e.def.boss) {   // the boss falls: everything else crumbles with it
@@ -4236,6 +4245,7 @@ function spinBurst(p) {
 const VARIANTS = [   // slot 2 / 3 (decision 014): a class has a base (slot 1, G.variant null) and up to two variants
   { id: 'bastion', weapon: 'blade', slot: 2, def: 'shield', name: CONFIG.variants.names.bastion, line: 'Hold RMB: shield. Raise it just in time: riposte.', long: 'Hold RMB to raise a shield in front: blows deal a quarter, shots stop; not from behind, not ground marks or blasts (red crossed circle). A blow in the first moment of raising is a perfect guard: a burst, the foe reels, shots fly back, the next swing crits.' },
   { id: 'maul', weapon: 'blade', slot: 3, def: 'heavy', name: CONFIG.variants.names.maul, line: 'Tap: jab. Hold: slam that staggers. RMB: quake.', long: 'Tap LMB for a quick jab. Hold LMB to wind a slam (you take half damage while winding); at full wind it lands by itself: a heavy blow in front that makes Brutes and other foes reel (then they shrug off staggers for a while). RMB: three ground bursts in a line.' },
+  { id: 'summoner', weapon: 'staff', slot: 3, def: 'ally', name: CONFIG.variants.names.summoner, line: 'RMB: spend Charge to call a demon.', long: 'Bolts as the Staff, building Charge. RMB spends all Charge to call a demon that fights beside you for a while: more Charge, a longer and harder-hitting demon. Foes ignore it; its kills drop Embers but trigger no on-kill boon.' },
   { id: 'volley', weapon: 'bow', slot: 2, def: 'range', name: CONFIG.variants.names.volley, line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
   { id: 'rogue', weapon: 'blade', slot: 2, def: 'decoy', name: CONFIG.variants.names.rogue, line: 'Two daggers. RMB: vanish, foes go for your decoy.', long: 'Two fast daggers, no swing armour; hits from behind a foe deal x1.5. RMB: vanish into smoke. Nearby foes go for the decoy you leave; shots, blasts and ground marks still hit you. Your first swing out of the shadow is a crit and counts as your Special (Special boons apply to it).' },
   { id: 'glyphs', weapon: 'staff', slot: 2, def: 'traps', name: CONFIG.variants.names.glyphs, line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
@@ -4306,6 +4316,7 @@ function variantSpecial(p, inp) {
   if (G.variant === 'bastion') { raiseGuard(p); return true; }
   if (G.variant === 'rogue') { startVanish(p); return true; }   // 0.97.65
   if (G.variant === 'maul') { startQuake(p); return true; }   // 0.97.66
+  if (G.variant === 'summoner') { summonDemon(p, inp); return true; }   // 0.97.67
   if (G.variant === 'volley') { startRecall(p); return true; }
   if (G.variant === 'glyphs') { castGlyph(p, inp); return true; }
   return false;
@@ -4728,6 +4739,96 @@ function drawMaulMarks(alpha) {
     ctx.beginPath(); ctx.ellipse(x, y, S.radius * u, S.radius * 0.42 * u, 0, 0, TAU); ctx.fillStyle = `rgba(255,230,176,${0.10 + 0.18 * u})`; ctx.fill();
   }
   ctx.restore();
+}
+
+// --- Binder, the summoner (0.97.67, decision 014, HD-022): magic III ---------------------------------------------------------
+// The demon is an ally in G.allies (none outside this variant): it seeks the nearest foe (boss parts too) within `seek` of you, walks to it,
+// winds `windup` s, strikes, rests. It never blocks you or foes, foes ignore it, it takes no damage and leaves when its time is up.
+// Its blows go through allyHit (no boons, crits, on-hit effects; bosses x bossMult); a kill by it sets lastKind 'ally', so killEnemy drops the
+// Embers but skips heals and on-kill boons. No G.rng draw (the target is the nearest; ties keep list order).
+const SC = () => CONFIG.variants.summoner;
+function summonDemon(p, inp) {
+  const S = SC(), D = S.demon, f = staffState(p), c = f.charge || 0;
+  augOnSpecial(p); boonOnSpecial(p);   // the Special slot answers the call
+  const a = Math.atan2(inp.aimY - p.y, inp.aimX - p.x), d = Math.min(S.place, dist(p.x, p.y, inp.aimX, inp.aimY));
+  let x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
+  const F = CONFIG.arena.floor; x = clamp(x, F.x0 + 20, F.x1 - 20); y = clamp(y, F.y0 + 20, F.y1 - 20);
+  if (!hasLoS(p.x, p.y, x, y)) { x = p.x; y = p.y; }
+  G.allies = G.allies || []; G.allies.length = 0;   // one demon at a time: a new call replaces it
+  G.allies.push({ x, y, px: x, py: y, vx: 0, vy: 0, r: D.radius, life: D.life + D.lifePerCharge * c, t: 0, dmg: D.dmg + D.dmgPerCharge * c, state: 'seek', st: 0, face: a, target: null, ally: true });
+  f.charge = 0; f.fullT = 0;
+  p.specialCd = S.cooldown * G.stats.specCdMult;
+  RunLog.ev('summon'); RunLog.ev('summonCharge', c);
+  ringFx(x, y, 6, 60, 0.4, '#ff6a8a', 5); dots(x, y - 14, 24, 200, '#ff8aa6', 0.6, 4, -40); Sfx.play('windup');
+}
+function allyTarget(a) {
+  const p = G.player, D = SC().demon; let best = null, bd = 1e9;
+  for (const e of G.enemies) {
+    if (e.dead || e.untargetable || e.airborne) continue;
+    if (dist(p.x, p.y, e.x, e.y) > D.seek + e.r) continue;
+    const d = dist(a.x, a.y, e.x, e.y); if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+function allyHit(e, dmg, kx, ky) {   // like envDamage (no boons, crits, on-hit effects), logged as 'ally'
+  if (e.dead || e.untargetable) return;
+  dmg = Math.max(1, Math.round(dmg * (e.def.boss ? SC().demon.bossMult : 1)));
+  e.hp -= dmg; e.flash = CONFIG.feel.enemyFlash; e.hurtT = 1.2; e.lastKind = 'ally';
+  if (!e.def.boss && !e.def.part) { const kb = SC().demon.knockback * (1 - (e.def.cfg.kbResist || 0)); e.kvx += kx * kb; e.kvy += ky * kb; }
+  RunLog.dealt(e, dmg, 'ally', {}, 1);
+  dmgText(e.x + fxRand(-6, 6), sideArtOn(e) ? lerp(profileTopY(e, e.y), e.y, 0.25) : e.y - e.r - 8, dmg, false, '#ff8aa6');
+  sparks(e.x - kx * e.r * 0.4, e.y - ky * e.r * 0.4, Math.atan2(ky, kx), 0.7, 7, 380, '#ff9ab0', 0.24, 2);
+  Sfx.play('hit');
+  if (e.def.boss) onBossDamaged(e);
+  if (e.hp <= 0) killEnemy(e, Math.atan2(ky, kx));
+}
+function updateAllies(dt) {
+  const D = SC().demon, p = G.player;
+  for (let i = G.allies.length - 1; i >= 0; i--) {
+    const a = G.allies[i];
+    a.px = a.x; a.py = a.y; a.t += dt; a.st += dt;
+    if (a.t >= a.life || !p || p.dead) { dots(a.x, a.y - 14, 18, 160, '#ff8aa6', 0.5, 3, -40); G.allies.splice(i, 1); continue; }
+    if (!a.target || a.target.dead || dist(p.x, p.y, a.target.x, a.target.y) > D.seek + a.target.r + 60) { a.target = allyTarget(a); if (a.state !== 'rest') { a.state = 'seek'; a.st = 0; } }
+    const e = a.target;
+    let tx = 0, ty = 0;
+    if (a.state === 'wind') {
+      if (e) a.face = Math.atan2(e.y - a.y, e.x - a.x);
+      if (a.st >= D.windup) {
+        if (e && !e.dead && dist(a.x, a.y, e.x, e.y) <= D.reach + e.r + a.r + 8) { const ang = Math.atan2(e.y - a.y, e.x - a.x); allyHit(e, a.dmg, Math.cos(ang), Math.sin(ang)); }
+        a.state = 'rest'; a.st = 0; a.swipe = 0.18;
+      }
+    } else if (a.state === 'rest') { if (a.st >= D.rest) { a.state = 'seek'; a.st = 0; } }
+    if (a.state === 'seek' || a.state === 'rest') {
+      const goal = e || p, want = e ? D.reach + e.r + a.r - 4 : D.follow, dx = goal.x - a.x, dy = goal.y - a.y, d = Math.hypot(dx, dy) || 1;
+      if (d > want) { tx = dx / d * D.speed; ty = dy / d * D.speed; a.face = Math.atan2(dy, dx); }
+      if (e && a.state === 'seek' && d <= D.reach + e.r + a.r) { a.state = 'wind'; a.st = 0; }
+    }
+    const k = 1 - Math.exp(-12 * dt);
+    a.vx += (tx - a.vx) * k; a.vy += (ty - a.vy) * k;
+    a.x += a.vx * dt; a.y += a.vy * dt;
+    collideWorld(a, a.r);
+    if (a.swipe > 0) a.swipe -= dt;
+  }
+}
+// side view: a small hovering imp, horns and glowing eyes, a claw swipe on the strike; fades in its last second
+function drawDemon(a, x, y) {
+  const left = a.life - a.t, k = clamp(left, 0, 1), bob = Math.sin(AT * 6 + a.r) * 2.5, s = a.r / 13 * 1.3;
+  ctx.save(); ctx.globalAlpha = 0.35 + 0.65 * k;
+  const fx = Math.cos(a.face) < 0 ? -1 : 1, by = y - 20 * s + bob;
+  ctx.globalCompositeOperation = 'lighter'; glow(x, by, 30 * s, '255,90,130', 0.25); ctx.globalCompositeOperation = 'source-over';
+  ctx.translate(x, by); ctx.scale(fx * s, s);
+  const wind = a.state === 'wind' ? clamp(a.st / SC().demon.windup, 0, 1) : 0;
+  ctx.rotate(-0.25 * wind);
+  ctx.beginPath(); ctx.ellipse(0, 0, 11, 13, 0, 0, TAU); ctx.fillStyle = '#5a1630'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = COLORS.outline; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-6, -10); ctx.quadraticCurveTo(-12, -20, -4, -24); ctx.quadraticCurveTo(-6, -17, -2, -12); ctx.closePath();
+  ctx.moveTo(6, -10); ctx.quadraticCurveTo(12, -20, 4, -24); ctx.quadraticCurveTo(6, -17, 2, -12); ctx.closePath(); ctx.fillStyle = '#e8d6c0'; ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-8, 10); ctx.lineTo(-12, 20); ctx.moveTo(8, 10); ctx.lineTo(10, 20); ctx.lineWidth = 3; ctx.strokeStyle = '#5a1630'; ctx.stroke();
+  ctx.fillStyle = '#ffd36b'; ctx.beginPath(); ctx.arc(3, -3, 2.2, 0, TAU); ctx.arc(8, -3, 2, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(9, 2); ctx.lineTo(17 + 4 * wind, -2 - 6 * wind); ctx.lineWidth = 3; ctx.strokeStyle = '#e8d6c0'; ctx.stroke();   // the claw arm, raised while it winds
+  ctx.restore();
+  if (a.swipe > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a.swipe / 0.18; ctx.beginPath(); ctx.arc(x, y - 18, 30 * s, a.face - 0.8, a.face + 0.8); ctx.lineWidth = 4; ctx.strokeStyle = '#ff9ab0'; ctx.stroke(); ctx.restore(); }
+  // its time left, a thin arc at the feet
+  ctx.save(); ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.ellipse(x, y + 2, a.r + 6, (a.r + 6) * 0.42, 0, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(left / a.life, 0, 1)); ctx.lineWidth = 2; ctx.strokeStyle = '#ff6a8a'; ctx.stroke(); ctx.restore();
 }
 // =====================================================================================
 // §11 ENEMIES — shared steering + per-type AI
@@ -6506,6 +6607,7 @@ function enterRoom(door, resumed) {
   clearRoomEntities(); G.duel = false;
   if (G.decoy) G.decoy = null; if (p && p.hidden) p.hidden = 0; if (p && p.ambushT) p.ambushT = 0;   // 0.97.65: the rogue's decoy and shadow end with the room
   if (p && (p.maul || p.quake || p.maulRec)) { p.maul = null; p.quake = null; p.maulRec = 0; }   // 0.97.66: the Maul's wind and quake end with the room
+  if (G.allies && G.allies.length) G.allies.length = 0;   // 0.97.67: the summoner's demon stays behind
   if (door.kind === 'interlude') { G.biome++; G.biomeCleared = 0; G.fountainsUsed = 0; initAmbient(); }
   G.exit = null; G.fade = 1;
   G.room = { kind: door.kind, reward: door.reward || null, phase: 'intro', t: 0 };
@@ -7372,6 +7474,7 @@ function update(dt) {
       updateProjectiles(dt); flushClears();
       updateArrows(dt); flushClears();
       if (G.variant === 'volley') updateVolley(dt);   // 0.97.31 (10b)
+      if (G.allies && G.allies.length) { updateAllies(dt); flushClears(); }   // 0.97.67: the summoner's demon (10b)
       updateRunes(dt); flushClears();
       updateHazards(dt); flushClears();
       updateRings(dt); flushClears();
@@ -9821,14 +9924,15 @@ function drawEntities(alpha) {
   const p = G.player;
   if (p && !p.dead) list.push({ o: p, x: ix(p, alpha), y: iy(p, alpha), pl: true });
   for (const e of G.enemies) list.push({ o: e, x: ix(e, alpha), y: iy(e, alpha), pl: false });
+  if (G.allies) for (const a of G.allies) list.push({ o: a, x: ix(a, alpha), y: iy(a, alpha), ally: true });   // 0.97.67: the summoner's demon (10b)
   ART_DETAIL = G.enemies.length <= 16;
-  for (const it of list) if (!sideArtOn(it.o) || it.o.airH > 0) drawShadow(it.x, it.y, it.o.r);   // side art draws its own shadow at the feet
+  for (const it of list) if (it.ally || !sideArtOn(it.o) || it.o.airH > 0) drawShadow(it.x, it.y, it.o.r);   // side art draws its own shadow at the feet
   // 0.97: the court's columns stand upright in side view, sorted with the bodies by their front edge
   if (G.arena && look().columns) for (const o of G.arena.obstacles) if (o.column) list.push({ col: o, y: o.y + o.h });
   list.sort((a, b) => a.y - b.y);
   drawCorpses();
   drawGhosts();
-  for (const it of list) { if (it.col) drawCourtColumn(it.col); else if (it.pl) drawPlayer(it.o, it.x, it.y); else drawEnemy(it.o, it.x, it.y); }
+  for (const it of list) { if (it.col) drawCourtColumn(it.col); else if (it.pl) drawPlayer(it.o, it.x, it.y); else if (it.ally) drawDemon(it.o, it.x, it.y); else drawEnemy(it.o, it.x, it.y); }
 }
 
 // Enemy shots (0.89 art). Bonecaller: a bone bolt with a pink head and fletching. Warden: a
@@ -16024,6 +16128,8 @@ const GLYPHS = (() => {
   G2.vanish = { p: P('M0,-15 C8,-15 12,-8 12,-1 C12,4 9,7 6,8 L6,4 C6,1 3,-1 0,-1 C-3,-1 -6,1 -6,4 L-6,8 C-9,7 -12,4 -12,-1 C-12,-8 -8,-15 0,-15 Z M-15,11 C-10,9 -5,13 0,11 C5,9 10,13 15,11 L15,14 C10,16 5,12 0,14 C-5,16 -10,12 -15,14 Z') };
   // 0.97.66 Maul: three cracks bursting up from a ground line (the quake)
   G2.quake = { p: P('M-16,12 L16,12 L16,15 L-16,15 Z M-12,10 L-9,-2 L-6,10 Z M-3,10 L1,-12 L5,10 Z M8,10 L11,-4 L14,10 Z') };
+  // 0.97.67 Binder: a horned head (the demon)
+  G2.demon = { p: P('M-13,-15 C-11,-8 -9,-6 -6,-5 C-3,-7 3,-7 6,-5 C9,-6 11,-8 13,-15 C15,-6 12,0 10,3 C10,10 5,15 0,15 C-5,15 -10,10 -10,3 C-12,0 -15,-6 -13,-15 Z M-6,2 L-2,4 L-6,6 Z M6,2 L2,4 L6,6 Z') };
   // statuses
   G2.drop = { p: P('M0,-15 C5,-7 11,-1 11,5 C11,11.5 6,15 0,15 C-6,15 -11,11.5 -11,5 C-11,-1 -5,-7 0,-15 Z') };
   G2.wing = { p: P('M-14,9 C-8,-6 3,-13 15,-13 C10,-9 10,-7 14,-5.5 C8,-3 8,-1 11.5,0.5 C5.5,2.5 4.5,5 7,6.5 C0,8.5 -7,10 -14,9 Z') };
@@ -16038,6 +16144,7 @@ function skillGlyphId(slot) {
   if (G.variant === 'glyphs') return 'trap';
   if (G.variant === 'rogue') return 'vanish';   // 0.97.65
   if (G.variant === 'maul') return 'quake';   // 0.97.66
+  if (G.variant === 'summoner') return 'demon';   // 0.97.67
   return G.weapon === 'bow' ? 'fan' : G.weapon === 'staff' ? 'rune' : 'spin';
 }
 function paintGlyph(g, style) {

@@ -16,6 +16,7 @@ function enterRoom(door, resumed) {
   clearRoomEntities(); G.duel = false;
   if (G.decoy) G.decoy = null; if (p && p.hidden) p.hidden = 0; if (p && p.ambushT) p.ambushT = 0;   // 0.97.65: the rogue's decoy and shadow end with the room
   if (p && (p.maul || p.quake || p.maulRec)) { p.maul = null; p.quake = null; p.maulRec = 0; }   // 0.97.66: the Maul's wind and quake end with the room
+  if (G.allies && G.allies.length) G.allies.length = 0;   // 0.97.67: the summoner's demon stays behind
   if (door.kind === 'interlude') { G.biome++; G.biomeCleared = 0; G.fountainsUsed = 0; initAmbient(); }
   G.exit = null; G.fade = 1;
   G.room = { kind: door.kind, reward: door.reward || null, phase: 'intro', t: 0 };

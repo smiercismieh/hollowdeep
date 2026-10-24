@@ -50,6 +50,7 @@ function update(dt) {
       updateProjectiles(dt); flushClears();
       updateArrows(dt); flushClears();
       if (G.variant === 'volley') updateVolley(dt);   // 0.97.31 (10b)
+      if (G.allies && G.allies.length) { updateAllies(dt); flushClears(); }   // 0.97.67: the summoner's demon (10b)
       updateRunes(dt); flushClears();
       updateHazards(dt); flushClears();
       updateRings(dt); flushClears();

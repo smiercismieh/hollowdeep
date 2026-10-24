@@ -125,6 +125,9 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 148 | Maul | The slam lands by itself at full wind; there is no way to hold it ready (on purpose in v1: simpler, readable). If Maciej wants to hold it, a `holdMax` is one CONFIG line plus the input branch. | 0.97.66 | L |
 | 149 | Maul | Bosses are never staggered by the slam (only damage and the usual heavy-hit interrupts); decision 014 left boss interrupts for later. | 0.97.66 | L |
 | 150 | Balance | Maul (bot, react 0.25, 3 seeds, P0): 2 wins of 3 vs the base Blade's 3 of 3, runs 17-20 min vs 15; ~110 staggers per run. n = 3: a hint, not evidence. | 0.97.66 | M |
+| 151 | Binder | The demon's blows ignore shields and armour multipliers (like the sunshafts' `envDamage`); bosses take x0.5 instead (e.g. the Kiln's shell does not stop it). | 0.97.67 | M |
+| 152 | Binder | The demon can be hidden behind foes it fights (small body); no outline yet. | 0.97.67 | L |
+| 153 | Balance | Binder (bot, react 0.25, 3 seeds, P0): 0 wins of 3 (all three died at the Thornmother) vs the base Staff's 2 of 3; it took less damage per room. n = 3; the bot calls the demon whenever Charge is half full. | 0.97.67 | M |
 
 ## Fixed
 

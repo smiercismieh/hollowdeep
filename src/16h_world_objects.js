@@ -627,14 +627,15 @@ function drawEntities(alpha) {
   const p = G.player;
   if (p && !p.dead) list.push({ o: p, x: ix(p, alpha), y: iy(p, alpha), pl: true });
   for (const e of G.enemies) list.push({ o: e, x: ix(e, alpha), y: iy(e, alpha), pl: false });
+  if (G.allies) for (const a of G.allies) list.push({ o: a, x: ix(a, alpha), y: iy(a, alpha), ally: true });   // 0.97.67: the summoner's demon (10b)
   ART_DETAIL = G.enemies.length <= 16;
-  for (const it of list) if (!sideArtOn(it.o) || it.o.airH > 0) drawShadow(it.x, it.y, it.o.r);   // side art draws its own shadow at the feet
+  for (const it of list) if (it.ally || !sideArtOn(it.o) || it.o.airH > 0) drawShadow(it.x, it.y, it.o.r);   // side art draws its own shadow at the feet
   // 0.97: the court's columns stand upright in side view, sorted with the bodies by their front edge
   if (G.arena && look().columns) for (const o of G.arena.obstacles) if (o.column) list.push({ col: o, y: o.y + o.h });
   list.sort((a, b) => a.y - b.y);
   drawCorpses();
   drawGhosts();
-  for (const it of list) { if (it.col) drawCourtColumn(it.col); else if (it.pl) drawPlayer(it.o, it.x, it.y); else drawEnemy(it.o, it.x, it.y); }
+  for (const it of list) { if (it.col) drawCourtColumn(it.col); else if (it.pl) drawPlayer(it.o, it.x, it.y); else if (it.ally) drawDemon(it.o, it.x, it.y); else drawEnemy(it.o, it.x, it.y); }
 }
 
 // Enemy shots (0.89 art). Bonecaller: a bone bolt with a pink head and fletching. Warden: a

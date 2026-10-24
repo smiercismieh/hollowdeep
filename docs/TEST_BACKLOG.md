@@ -7,6 +7,8 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.67: Binder (`?unlock=all`, Occultist → Binder): is building Charge for a demon a real choice against the base rune? Does the demon read in a crowd (its ring, the claw)?
+- [ ] 0.97.67: Binder: the demon is invulnerable and ignored by foes (v1): too safe? too weak (~30 DPS at full Charge)? Should its kills count for on-kill boons?
 - [ ] 0.97.66: Maul (`?unlock=all`, Duelist → Maul): does winding into a Brute's or an Elite's slam and staggering it feel like a read, or like a free win? Is the immunity ring visible enough?
 - [ ] 0.97.66: Maul: tap vs hold: does the jab ever come out when you wanted a slam (or the other way)? Does the slam area on the floor tell you where it will land?
 - [ ] 0.97.66: Maul: small fast foes (Husks, Swarmers): too slow to deal with? Quake useful?

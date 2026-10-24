@@ -255,3 +255,5 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Shade's decoy (0.97.65, 10b): while a foe acts on the decoy, `G.player` is a Proxy whose x / y / px / py are the decoy's (vx / vy 0) for that foe's
   `enemyThink`; a new foe that reads `G.player` works with it unchanged. Damage from inside a foe's update must go through `hurtPlayer` (or `hurtGround` for blasts,
   which the decoy rule treats as round): `decoyHurt` decides whether it also reaches the real player. Bosses act on it only in `*_w` / `*_c` states.
+- Allies (0.97.67, Binder's demon, 10b): `G.allies` holds player-side bodies (updated in 15_update, drawn in `drawEntities`); their damage goes through `allyHit`
+  (no boons, crits or on-hit effects) and a kill they make has `lastKind 'ally'`, which `killEnemy` uses to skip heals and on-kill effects. An ally never draws from `G.rng`.

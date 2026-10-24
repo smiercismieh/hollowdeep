@@ -171,7 +171,7 @@ const CONFIG = {
     // then costs `price` Embers once (council medians; guessed, linked to HD-007). Variants in `free` keep the old rule (the win alone opens them): Volley and Glyphs stay as they were.
     unlock: { 2: { pact: 2, price: 600 }, 3: { pact: 3, price: 1000 } },
     free: ['volley', 'glyphs', 'bastion'],   // Bastion (hidden) keeps the old rule too
-    names: { bastion: 'Bastion', volley: 'Volley', glyphs: 'Glyphs', rogue: 'Shade', maul: 'Maul' },   // display names (working; Maciej picks), ids stay
+    names: { bastion: 'Bastion', volley: 'Volley', glyphs: 'Glyphs', rogue: 'Shade', maul: 'Maul', summoner: 'Binder' },   // display names (working; Maciej picks), ids stay
     // 0.97.65 (decision 014, HD-020): melee II, the rogue. Two daggers (no swing armour), a backstab from behind a foe, Vanish = a decoy the crowd acts on. All guessed (council finals).
     rogue: {
       combo: [
@@ -190,6 +190,13 @@ const CONFIG = {
       slam: { dmg: 48, radius: 100, ahead: 40, knockback: 520, halfMult: 0.6, halfKnockback: 220, recovery: 0.32, recoveryMove: 0.35, shake: 0.4, hitstop: 0.1 },   // released between tapMax and full: a half slam (x0.6, not heavy)
       stagger: 0.8, immune: 2.5,   // a full slam: a non-boss foe reels (a wind-up starts over), then cannot be staggered again for immune s (a pale ring under it)
       quake: { count: 3, gap: 70, first: 60, delay: 0.15, dmg: 22, radius: 55, cooldown: 5 },   // Special: bursts in a line ahead; only the last is heavy
+    },
+    // 0.97.67 (decision 014, HD-022): magic III, the summoner. Bolts as the Staff; RMB spends all Charge to call a demon that fights beside you for a while.
+    // v1 rules (FOR MACIEJ TO DECIDE): foes ignore it, it takes no damage (a timer), it never blocks you, its kills drop Embers but trigger no on-kill boon or heal,
+    // its blows carry no boons or crits; it hits boss parts; bosses take bossMult. All numbers guessed.
+    summoner: {
+      cooldown: 9, place: 140,   // RMB: the demon appears toward the cursor (up to place px)
+      demon: { life: 5, lifePerCharge: 0.4, dmg: 14, dmgPerCharge: 0.5, speed: 250, radius: 13, reach: 34, windup: 0.22, rest: 0.45, knockback: 140, seek: 380, follow: 60, bossMult: 0.5 },   // full Charge (12): ~9.8 s, 20 per blow (~30 DPS)
     },
     volley: { damage: 14, interval: 0.3, maxPlanted: 6, life: 6, recallDamage: 12, recallSpeed: 1300, lift: 0.15, cooldown: 4, hitR: 12, knockback: 150 },   // 14 / 0.3 s = 47 DPS (base 45, calculated)
     glyphs: { max: 3, arm: 0.6, life: 10, cooldown: 2.5, trigger: 0.75 },   // trigger = share of the blast radius; guessed

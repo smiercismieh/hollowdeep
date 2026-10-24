@@ -1713,6 +1713,38 @@ const check = (name, ok, info) => {
 });
   check('Maul 0.97.66 (decision 014): a tap jabs; holding winds with armour x0.5 and the slam lands by itself, staggering a Brute in its wind-up once (then immune); an early release is a half slam; Quake hits in a line; the base Blade untouched', Object.values(maul).every(v => v === true), maul);
 
+  // --- 0.97.67 (decision 014, HD-022): magic III, Binder: a demon called with the Staff's Charge (ally AI v1) ---
+  const summ = await page.evaluate(() => {
+  const G = HD.G, C = HD.CONFIG, S = C.variants.summoner, D = S.demon, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false);
+  HD.Save.data.upgrades.sorcery = 1; HD.Pact.data.best.staff = { lv: 3, time: 900, ranks: {}, v: 't', date: '' }; HD.Save.data.vbought = { summoner: true };
+  HD.setWeapon('staff'); setVariant('staff', 'summoner'); HD.newRun(67); G.state = 'play'; r.on = G.variant === 'summoner';
+  const room = () => { HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5); }; room();
+  const p = G.player, inp = { mx: 0, my: 0, aimX: 900, aimY: 360, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+  const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+  const put = (t, x, y) => { const e = makeEnemy(t, x, y); e.age = 1; G.enemies.push(e); return e; };
+  const Y = [360, 300, 420, 240, 480, 560, 180].find(y => hasLoS(300, y, 800, y)); inp.aimY = Y;
+  p.x = p.px = 400; p.y = p.py = Y; p.hurtT = 0; p.invulnT = 0;
+  staffState(p).charge = 12; const rngBefore = G.rng.state !== undefined ? G.rng.state : null;
+  inp.specialAt = G.clock; HD.step(2);
+  const a = G.allies && G.allies[0];
+  r.summoned = !!a && staffState(p).charge === 0 && p.specialCd > 0 && Math.abs(a.life - (D.life + 12 * D.lifePerCharge)) < 1e-6 && Math.abs(a.dmg - (D.dmg + 12 * D.dmgPerCharge)) < 1e-6;
+  // it walks to a foe and strikes it; the foe's kill drops no on-kill heal; it never blocks the player
+  const h = put('husk', 600, Y); h.def = Object.assign({}, h.def, { update() {} }); const hh = h.hp;
+  HD.step(90); r.struck = h.hp < hh || h.dead; r.dealt = (RunLog.room.dealt && RunLog.room.dealt.ally) > 0;
+  G.stats.healOnKill = 5; p.hp = 50; const w = put('swarmer', a.x + 20, a.y); w.def = Object.assign({}, w.def, { update() {} }); w.hp = 1; HD.step(60);
+  r.killNoHeal = w.dead && w.lastKind === 'ally' && p.hp === 50; G.stats.healOnKill = 0;
+  const wb = makeEnemy('warden', 900, Y); wb.untargetable = false; const hb = wb.hp; allyHit(wb, 20, 1, 0); r.bossHalf = hb - wb.hp === Math.round(20 * D.bossMult);
+  // expires
+  HD.setGod(true);
+  HD.step(Math.ceil(60 * a.life) + 5); r.expired = G.allies.length === 0;
+  // a new room clears it
+  staffState(p).charge = 0; p.specialCd = 0; inp.specialAt = G.clock; HD.step(2); r.again = G.allies.length === 1; HD.enterRoom({ kind: 'combat' }); r.roomClears = G.allies.length === 0;
+  HD.setGod(false); HD.Bot.think = real; HD.setBot(false); setVariant('staff', null); HD.Save.reset(); HD.Pact.reset(); room();
+  r.plainGame = (HD.Save.data.upgrades.sorcery = 1, HD.setWeapon('staff'), HD.newRun(68), G.variant === null && !(G.allies && G.allies.length));
+  return r;
+});
+  check('Binder 0.97.67 (decision 014): RMB spends all Charge on a demon (life and damage scale with it); it walks to a foe and strikes (logged as ally damage); its kill drops no on-kill heal; bosses take half; it leaves when its time is up and with the room; the base Staff untouched', Object.values(summ).every(v => v === true), summ);
+
   // --- menus: every button on the floor, or (utilities) inside the bottom wall strip -----------
   const menus = await page.evaluate(() => {
     const G = HD.G, F = HD.CONFIG.arena.floor, out = {};
@@ -1824,7 +1856,7 @@ const check = (name, ok, info) => {
     const FP = () => {
       const G = HD.G, skip = new Set(['pauseAsk', 'tutorial', 'clock', 'toasts', 'resumes', 'particles', 'texts', 'ambient', 'fade', 'hsWindow', 'hsSpent', 'boonUi', 'hubFlash', 'state',
         'suspendAsk', 'suspendConfirm', 'player', 'stats', 'rng', 'ws', 'hover', 'sliderDrag', 'settingsOpen', 'resultMsg', 'shardFlash', 'bot', 'god', 'timeScale', 'labOpen',
-        'boonsExpanded', 'goalsOpen', 'noParry', 'hurtSrc', 'variantFirst', 'variantNew', 'hitstop', 'trauma', 'lastKillX', 'lastKillY', 'hubConfirm', 'weekOpen', 'pactOpen', 'classOpen', 'decoyPass', 'decoy', 'pactRecord', 'pactHover', 'weekBest', 'weekTry']);   // UI, feel, end-of-run and one-call flags
+        'boonsExpanded', 'goalsOpen', 'noParry', 'hurtSrc', 'variantFirst', 'variantNew', 'hitstop', 'trauma', 'lastKillX', 'lastKillY', 'hubConfirm', 'weekOpen', 'pactOpen', 'classOpen', 'decoyPass', 'decoy', 'allies', 'pactRecord', 'pactHover', 'weekBest', 'weekTry']);   // UI, feel, end-of-run and one-call flags
       const g = {};
       for (const k of Object.keys(G)) { if (skip.has(k)) continue; try { const s = JSON.stringify(G[k]); if (s !== undefined && s.length < 200000) g[k] = s; } catch (e) { /* not JSON-able */ } }
       const p = {}; for (const k in G.player) { const v = G.player[k]; if (k === 'hpLag' || k === 'hpLagDelay') continue; try { p[k] = JSON.stringify(v); } catch (e) { /* skip */ } }

@@ -207,10 +207,12 @@ function killEnemy(e, ang = 0) {
     if (v > 0) G.pickups.push({ kind: 'ember', x: e.x, y: e.y, px: e.x, py: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, value: v });
   }
   const p = G.player;
+  if (e.lastKind !== 'ally') {   // 0.97.67 (decision 014): a kill by the summoner's demon drops Embers but heals nothing and triggers no on-kill boon (10b)
   if (G.stats.healOnKill > 0 && p && !p.dead) healPlayer(G.stats.healOnKill * (G.stats.feast && p.hp < p.maxHp * AG().feast.below ? AG().feast.mult : 1), true);
   comboOnKill(e);
   boonOnKill(e);   // 0.97.08: Reaping
   augOnKill(e);
+  }
   if (e.def.onDeath) { const was = G.hurtSrc, wf = Calib.foe; G.hurtSrc = foeName(e) + ': death flare'; Calib.foe = null; e.def.onDeath(e); G.hurtSrc = was; Calib.foe = wf; }
   if (e.affixes) affixOnDeath(e);   // 0.97.23: Anointed (Volatile blast)
   if (e.def.boss) {   // the boss falls: everything else crumbles with it

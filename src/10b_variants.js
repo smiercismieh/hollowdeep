@@ -8,6 +8,7 @@
 const VARIANTS = [   // slot 2 / 3 (decision 014): a class has a base (slot 1, G.variant null) and up to two variants
   { id: 'bastion', weapon: 'blade', slot: 2, def: 'shield', name: CONFIG.variants.names.bastion, line: 'Hold RMB: shield. Raise it just in time: riposte.', long: 'Hold RMB to raise a shield in front: blows deal a quarter, shots stop; not from behind, not ground marks or blasts (red crossed circle). A blow in the first moment of raising is a perfect guard: a burst, the foe reels, shots fly back, the next swing crits.' },
   { id: 'maul', weapon: 'blade', slot: 3, def: 'heavy', name: CONFIG.variants.names.maul, line: 'Tap: jab. Hold: slam that staggers. RMB: quake.', long: 'Tap LMB for a quick jab. Hold LMB to wind a slam (you take half damage while winding); at full wind it lands by itself: a heavy blow in front that makes Brutes and other foes reel (then they shrug off staggers for a while). RMB: three ground bursts in a line.' },
+  { id: 'summoner', weapon: 'staff', slot: 3, def: 'ally', name: CONFIG.variants.names.summoner, line: 'RMB: spend Charge to call a demon.', long: 'Bolts as the Staff, building Charge. RMB spends all Charge to call a demon that fights beside you for a while: more Charge, a longer and harder-hitting demon. Foes ignore it; its kills drop Embers but trigger no on-kill boon.' },
   { id: 'volley', weapon: 'bow', slot: 2, def: 'range', name: CONFIG.variants.names.volley, line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
   { id: 'rogue', weapon: 'blade', slot: 2, def: 'decoy', name: CONFIG.variants.names.rogue, line: 'Two daggers. RMB: vanish, foes go for your decoy.', long: 'Two fast daggers, no swing armour; hits from behind a foe deal x1.5. RMB: vanish into smoke. Nearby foes go for the decoy you leave; shots, blasts and ground marks still hit you. Your first swing out of the shadow is a crit and counts as your Special (Special boons apply to it).' },
   { id: 'glyphs', weapon: 'staff', slot: 2, def: 'traps', name: CONFIG.variants.names.glyphs, line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
@@ -78,6 +79,7 @@ function variantSpecial(p, inp) {
   if (G.variant === 'bastion') { raiseGuard(p); return true; }
   if (G.variant === 'rogue') { startVanish(p); return true; }   // 0.97.65
   if (G.variant === 'maul') { startQuake(p); return true; }   // 0.97.66
+  if (G.variant === 'summoner') { summonDemon(p, inp); return true; }   // 0.97.67
   if (G.variant === 'volley') { startRecall(p); return true; }
   if (G.variant === 'glyphs') { castGlyph(p, inp); return true; }
   return false;
@@ -500,4 +502,94 @@ function drawMaulMarks(alpha) {
     ctx.beginPath(); ctx.ellipse(x, y, S.radius * u, S.radius * 0.42 * u, 0, 0, TAU); ctx.fillStyle = `rgba(255,230,176,${0.10 + 0.18 * u})`; ctx.fill();
   }
   ctx.restore();
+}
+
+// --- Binder, the summoner (0.97.67, decision 014, HD-022): magic III ---------------------------------------------------------
+// The demon is an ally in G.allies (none outside this variant): it seeks the nearest foe (boss parts too) within `seek` of you, walks to it,
+// winds `windup` s, strikes, rests. It never blocks you or foes, foes ignore it, it takes no damage and leaves when its time is up.
+// Its blows go through allyHit (no boons, crits, on-hit effects; bosses x bossMult); a kill by it sets lastKind 'ally', so killEnemy drops the
+// Embers but skips heals and on-kill boons. No G.rng draw (the target is the nearest; ties keep list order).
+const SC = () => CONFIG.variants.summoner;
+function summonDemon(p, inp) {
+  const S = SC(), D = S.demon, f = staffState(p), c = f.charge || 0;
+  augOnSpecial(p); boonOnSpecial(p);   // the Special slot answers the call
+  const a = Math.atan2(inp.aimY - p.y, inp.aimX - p.x), d = Math.min(S.place, dist(p.x, p.y, inp.aimX, inp.aimY));
+  let x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
+  const F = CONFIG.arena.floor; x = clamp(x, F.x0 + 20, F.x1 - 20); y = clamp(y, F.y0 + 20, F.y1 - 20);
+  if (!hasLoS(p.x, p.y, x, y)) { x = p.x; y = p.y; }
+  G.allies = G.allies || []; G.allies.length = 0;   // one demon at a time: a new call replaces it
+  G.allies.push({ x, y, px: x, py: y, vx: 0, vy: 0, r: D.radius, life: D.life + D.lifePerCharge * c, t: 0, dmg: D.dmg + D.dmgPerCharge * c, state: 'seek', st: 0, face: a, target: null, ally: true });
+  f.charge = 0; f.fullT = 0;
+  p.specialCd = S.cooldown * G.stats.specCdMult;
+  RunLog.ev('summon'); RunLog.ev('summonCharge', c);
+  ringFx(x, y, 6, 60, 0.4, '#ff6a8a', 5); dots(x, y - 14, 24, 200, '#ff8aa6', 0.6, 4, -40); Sfx.play('windup');
+}
+function allyTarget(a) {
+  const p = G.player, D = SC().demon; let best = null, bd = 1e9;
+  for (const e of G.enemies) {
+    if (e.dead || e.untargetable || e.airborne) continue;
+    if (dist(p.x, p.y, e.x, e.y) > D.seek + e.r) continue;
+    const d = dist(a.x, a.y, e.x, e.y); if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+function allyHit(e, dmg, kx, ky) {   // like envDamage (no boons, crits, on-hit effects), logged as 'ally'
+  if (e.dead || e.untargetable) return;
+  dmg = Math.max(1, Math.round(dmg * (e.def.boss ? SC().demon.bossMult : 1)));
+  e.hp -= dmg; e.flash = CONFIG.feel.enemyFlash; e.hurtT = 1.2; e.lastKind = 'ally';
+  if (!e.def.boss && !e.def.part) { const kb = SC().demon.knockback * (1 - (e.def.cfg.kbResist || 0)); e.kvx += kx * kb; e.kvy += ky * kb; }
+  RunLog.dealt(e, dmg, 'ally', {}, 1);
+  dmgText(e.x + fxRand(-6, 6), sideArtOn(e) ? lerp(profileTopY(e, e.y), e.y, 0.25) : e.y - e.r - 8, dmg, false, '#ff8aa6');
+  sparks(e.x - kx * e.r * 0.4, e.y - ky * e.r * 0.4, Math.atan2(ky, kx), 0.7, 7, 380, '#ff9ab0', 0.24, 2);
+  Sfx.play('hit');
+  if (e.def.boss) onBossDamaged(e);
+  if (e.hp <= 0) killEnemy(e, Math.atan2(ky, kx));
+}
+function updateAllies(dt) {
+  const D = SC().demon, p = G.player;
+  for (let i = G.allies.length - 1; i >= 0; i--) {
+    const a = G.allies[i];
+    a.px = a.x; a.py = a.y; a.t += dt; a.st += dt;
+    if (a.t >= a.life || !p || p.dead) { dots(a.x, a.y - 14, 18, 160, '#ff8aa6', 0.5, 3, -40); G.allies.splice(i, 1); continue; }
+    if (!a.target || a.target.dead || dist(p.x, p.y, a.target.x, a.target.y) > D.seek + a.target.r + 60) { a.target = allyTarget(a); if (a.state !== 'rest') { a.state = 'seek'; a.st = 0; } }
+    const e = a.target;
+    let tx = 0, ty = 0;
+    if (a.state === 'wind') {
+      if (e) a.face = Math.atan2(e.y - a.y, e.x - a.x);
+      if (a.st >= D.windup) {
+        if (e && !e.dead && dist(a.x, a.y, e.x, e.y) <= D.reach + e.r + a.r + 8) { const ang = Math.atan2(e.y - a.y, e.x - a.x); allyHit(e, a.dmg, Math.cos(ang), Math.sin(ang)); }
+        a.state = 'rest'; a.st = 0; a.swipe = 0.18;
+      }
+    } else if (a.state === 'rest') { if (a.st >= D.rest) { a.state = 'seek'; a.st = 0; } }
+    if (a.state === 'seek' || a.state === 'rest') {
+      const goal = e || p, want = e ? D.reach + e.r + a.r - 4 : D.follow, dx = goal.x - a.x, dy = goal.y - a.y, d = Math.hypot(dx, dy) || 1;
+      if (d > want) { tx = dx / d * D.speed; ty = dy / d * D.speed; a.face = Math.atan2(dy, dx); }
+      if (e && a.state === 'seek' && d <= D.reach + e.r + a.r) { a.state = 'wind'; a.st = 0; }
+    }
+    const k = 1 - Math.exp(-12 * dt);
+    a.vx += (tx - a.vx) * k; a.vy += (ty - a.vy) * k;
+    a.x += a.vx * dt; a.y += a.vy * dt;
+    collideWorld(a, a.r);
+    if (a.swipe > 0) a.swipe -= dt;
+  }
+}
+// side view: a small hovering imp, horns and glowing eyes, a claw swipe on the strike; fades in its last second
+function drawDemon(a, x, y) {
+  const left = a.life - a.t, k = clamp(left, 0, 1), bob = Math.sin(AT * 6 + a.r) * 2.5, s = a.r / 13 * 1.3;
+  ctx.save(); ctx.globalAlpha = 0.35 + 0.65 * k;
+  const fx = Math.cos(a.face) < 0 ? -1 : 1, by = y - 20 * s + bob;
+  ctx.globalCompositeOperation = 'lighter'; glow(x, by, 30 * s, '255,90,130', 0.25); ctx.globalCompositeOperation = 'source-over';
+  ctx.translate(x, by); ctx.scale(fx * s, s);
+  const wind = a.state === 'wind' ? clamp(a.st / SC().demon.windup, 0, 1) : 0;
+  ctx.rotate(-0.25 * wind);
+  ctx.beginPath(); ctx.ellipse(0, 0, 11, 13, 0, 0, TAU); ctx.fillStyle = '#5a1630'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = COLORS.outline; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-6, -10); ctx.quadraticCurveTo(-12, -20, -4, -24); ctx.quadraticCurveTo(-6, -17, -2, -12); ctx.closePath();
+  ctx.moveTo(6, -10); ctx.quadraticCurveTo(12, -20, 4, -24); ctx.quadraticCurveTo(6, -17, 2, -12); ctx.closePath(); ctx.fillStyle = '#e8d6c0'; ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-8, 10); ctx.lineTo(-12, 20); ctx.moveTo(8, 10); ctx.lineTo(10, 20); ctx.lineWidth = 3; ctx.strokeStyle = '#5a1630'; ctx.stroke();
+  ctx.fillStyle = '#ffd36b'; ctx.beginPath(); ctx.arc(3, -3, 2.2, 0, TAU); ctx.arc(8, -3, 2, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(9, 2); ctx.lineTo(17 + 4 * wind, -2 - 6 * wind); ctx.lineWidth = 3; ctx.strokeStyle = '#e8d6c0'; ctx.stroke();   // the claw arm, raised while it winds
+  ctx.restore();
+  if (a.swipe > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a.swipe / 0.18; ctx.beginPath(); ctx.arc(x, y - 18, 30 * s, a.face - 0.8, a.face + 0.8); ctx.lineWidth = 4; ctx.strokeStyle = '#ff9ab0'; ctx.stroke(); ctx.restore(); }
+  // its time left, a thin arc at the feet
+  ctx.save(); ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.ellipse(x, y + 2, a.r + 6, (a.r + 6) * 0.42, 0, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(left / a.life, 0, 1)); ctx.lineWidth = 2; ctx.strokeStyle = '#ff6a8a'; ctx.stroke(); ctx.restore();
 }

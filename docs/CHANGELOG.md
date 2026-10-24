@@ -2,6 +2,14 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.67 (HD-022, decision 014: magic variant III, Binder; branch `night/2026-10-25`, plain game unchanged)
+- New variant `summoner` (Occultist slot III, working name Binder, `CONFIG.variants.summoner`, numbers guessed): bolts as the Staff (Charge builds as usual); RMB `summonDemon` spends all Charge and places a demon toward the cursor (up to 140 px; in line of sight, else at your feet). Life 5 s + 0.4 s per Charge, damage 14 + 0.5 per Charge per blow (full Charge: ~9.8 s, 20 per blow, ~30 DPS). Cooldown 9 s. One demon at a time (a new call replaces it).
+- Ally AI (`G.allies`, `updateAllies`, none outside this variant): nearest foe within 380 px of you (boss parts included, nothing airborne), walk (250 px/s), wind 0.22 s, strike (reach 34), rest 0.45 s; follows you when nothing is in range. No body collision with you or foes; foes ignore it; it takes no damage. No `G.rng` draw.
+- `allyHit`: like `envDamage` (no boons, crits or on-hit effects), small knockback on non-bosses, bosses x0.5, logged as dealt `ally`. A kill by it sets `lastKind = 'ally'`: `killEnemy` still drops the Embers, but skips heal-on-kill, combo / boon / augment on-kill effects (the only change on the base path, guarded by that kind).
+- Drawing: a hovering imp (side view) sorted with the bodies, a claw swipe on the strike, a ring at its feet that runs down with its time. HUD glyph `demon`. The demon leaves with the room.
+- Log: `summon`, `summonCharge` (Charge spent), dealt `ally`.
+- Regression: new check "Binder 0.97.67"; the resume check skips `allies`.
+
 ## 0.97.66 (decision 014, council B2: melee variant III, the Maul; branch `night/2026-10-25`, plain game unchanged)
 - New variant `maul` (Duelist slot III, `CONFIG.variants.maul`, all numbers guessed): `updateMaulInput` replaces the Blade combo input. Tap LMB (< 0.15 s) = a jab (14, reach 82, arc 90; the jab table rides `bladeCombo()`). Hold = `p.maul` winds (0.5 s, shortened by attack speed); damage taken x0.5 and move x0.4 while winding (`hurtPlayer`, the armour rim shows); at full wind `maulSlam(p, true)` lands by itself: 48 damage, radius 100 around a point 40 px ahead, heavy (knockback 520); a non-boss foe it hits reels 0.8 s (`e.parryStun`, a wind-up starts over) and is then immune for 2.5 s (`e.maulImm`, a pale ring). Released between: a half slam (x0.6, not heavy). Recovery 0.32 s (move x0.35).
 - Special: Quake (`startQuake` / `updateMaul`): three bursts 70 px apart from 60 px ahead, 0.15 s apart, 22 damage, radius 55, Special hits; only the last is heavy. Cooldown 5 s. HUD glyph `quake`.
