@@ -162,7 +162,7 @@
   }
 
   // ---- right: the tree --------------------------------------------------------------------------------------------------------------------
-  const SX = 800, AX = 420, BX = 865, CW = 315, CH = 96, ROW0 = 296, PITCH = 132;
+  const SX = 800, AX = 420, BX = 875, CW = 305, CH = 96, ROW0 = 296, PITCH = 132;
   const tierCol = st => st === 'open' ? C.rgb : st === 'buy' ? C.goldRgb : C.lockRgb;
   function line(x0, y0, x1, y1, rgb, a, w, dash) { ctx.save(); if (dash) ctx.setLineDash(dash); ctx.strokeStyle = `rgba(${rgb},${a})`; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore(); }
   function fork(s, t, T, cy) {   // the tier's node on the spine: numeral, state, and below it the price or the condition
@@ -179,11 +179,11 @@
     ctx.fillStyle = 'rgb(14,12,30)'; ctx.fillRect(SX - lw / 2, cy - 40, lw, 15);
     text(lab, SX, cy - 32, 10, `rgba(${rgb},0.95)`, 'center', '800');
     if (st === 'buy') {   // "Unlock 🔥300": the verb, the ember icon of the Ember pill, the price (no word "Embers", no dot)
-      const bx = SX - 64, by = cy + 24, verb = VERBS[ST.verb], num = String(T.price);
-      UI.button('tb' + s + t, bx, by, 128, 28, '', () => { ST.states[t] = 'open'; }, true);
-      ctx.font = `700 16px ${FONT_UI}`; const vw = ctx.measureText(verb).width, nw = ctx.measureText(num).width, tw = vw + 10 + 14 + 3 + nw;
-      let x = SX - tw / 2; text(verb, x, by + 15, 16, '#ffffff', 'left', '700'); x += vw + 10;
-      drawRewardIcon('ember', x + 7, by + 14, 7); x += 17; text(num, x, by + 15, 16, '#ffc56b', 'left', '700');
+      const by = cy + 24, verb = VERBS[ST.verb], num = String(T.price);
+      ctx.font = `700 15px ${FONT_UI}`; const vw = ctx.measureText(verb).width, nw = ctx.measureText(num).width, tw = vw + 5 + 14 + 3 + nw, bw = Math.round(tw + 20);
+      UI.button('tb' + s + t, SX - bw / 2, by, bw, 28, '', () => { ST.states[t] = 'open'; }, true);   // sized to its text: room on both sides
+      let x = SX - tw / 2; text(verb, x, by + 15, 15, '#ffffff', 'left', '700'); x += vw + 5;
+      drawRewardIcon('ember', x + 7, by + 14, 7); x += 17; text(num, x, by + 15, 15, '#ffc56b', 'left', '700');
     }
     else if (st === 'locked') { ctx.fillStyle = 'rgb(14,12,30)'; ctx.fillRect(SX - 60, cy + 22, 120, 30); fitText(T.gate, SX, cy + 32, 118, 11, C.lock, 'center', '700'); fitText(`then ${T.price} Embers`, SX, cy + 46, 118, 10, 'rgba(201,168,255,0.7)', 'center', '600'); }
   }
@@ -242,6 +242,9 @@
     text('Esc or a click outside closes', 640, 648, 11, 'rgba(160,150,200,0.55)', 'center', '600');   // no Back button (Maciej): Esc or the backdrop
     ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(405, 166); ctx.lineTo(405, 616); ctx.stroke();
     drawVariants(); drawTree();
+    const close = () => { HD.G.classOpen = null; };   // a click on the backdrop closes the panel (pushed last: the panel's own buttons win)
+    UI.buttons.push({ x: 0, y: 0, w: 1280, h: y0, onClick: close }, { x: 0, y: y0 + H, w: 1280, h: 720 - y0 - H, onClick: close },
+      { x: 0, y: y0, w: x0, h: H, onClick: close }, { x: x0 + W, y: y0, w: 1280 - x0 - W, h: H, onClick: close });
   };
 
   // ---- toolbar ---------------------------------------------------------------------------------------------------------------------------
@@ -249,10 +252,11 @@
   const bar = document.createElement('div');
   Object.assign(bar.style, { position: 'fixed', left: '8px', top: '8px', zIndex: 20, display: 'flex', gap: '6px', alignItems: 'center', font: '600 13px system-ui, sans-serif',
     background: 'rgba(10,8,20,0.9)', color: '#e9e4ff', padding: '6px 8px', borderRadius: '8px', border: '1px solid #3a3550' });
+  ['mousedown', 'pointerdown', 'mouseup', 'click'].forEach(ev => bar.addEventListener(ev, e => e.stopPropagation()));   // toolbar clicks never reach the game
   const btn = (label, fn, on) => { const b = document.createElement('button'); b.textContent = label; Object.assign(b.style, { font: 'inherit', padding: '3px 8px', borderRadius: '6px', border: '1px solid #3a3550', background: on ? '#2b5f78' : '#1b1530', color: '#e9e4ff', cursor: 'pointer' }); b.onclick = () => { fn(); render(); }; return b; };
   function render() {
     bar.innerHTML = '';
-    bar.append('Icons:', btn(ST.ghost ? 'base ghost on' : 'base ghost off', () => { ST.ghost = !ST.ghost; }, ST.ghost));
+    bar.append('Base ghost:', btn('on', () => { ST.ghost = true; }, ST.ghost), btn('off', () => { ST.ghost = false; }, !ST.ghost));
     bar.append(' Blade tiers:', btn('open / buy / locked', () => { ST.states = ['open', 'buy', 'locked']; ST.pick = [0, null, null]; }, ST.states.join() === 'open,buy,locked'),
       btn('all open', () => { ST.states = ['open', 'open', 'open']; ST.pick = [0, 1, 0]; }, ST.states.join() === 'open,open,open'),
       btn('none open', () => { ST.states = ['buy', 'locked', 'locked']; ST.pick = [null, null, null]; }, ST.states.join() === 'buy,locked,locked'));
@@ -261,6 +265,6 @@
     if (window.HD && HD.renderOnce) HD.renderOnce();
   }
   document.addEventListener('keydown', e => { if (e.code === 'KeyH') bar.style.display = bar.style.display === 'none' ? 'flex' : 'none'; });
-  const start = () => { if (!window.HD || !HD.G || !Save.data) return setTimeout(start, 50); scene(); document.body.appendChild(bar); render(); setInterval(() => { if (!HD.G.classOpen) HD.G.classOpen = 'blade'; HD.renderOnce(); }, 100); };
+  const start = () => { if (!window.HD || !HD.G || !Save.data) return setTimeout(start, 50); scene(); document.body.appendChild(bar); render(); setInterval(() => HD.renderOnce(), 100); /* closed: the real hub; its Duelist card opens the panel again */ };
   start();
 })();
