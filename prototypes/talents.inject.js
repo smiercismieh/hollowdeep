@@ -36,7 +36,7 @@
       ['Defence', 'Take **half** damage while winding']] },
   };
   Object.assign(CARD_KW, { armour: '214,222,240', vanish: '190,140,255', stagger: '255,176,120' });   // would need CARD_GLOSS lines when built
-  const VERBS = ['Unlock', 'Learn', 'Awaken'];
+  const VERBS = ['Unlock', 'Learn', 'Awaken'];   // Maciej picked Unlock
   const ST = { verb: 0, ghost: true, sel: 1, states: ['open', 'buy', 'locked'], pick: [0, null, null] };
   const C = { gold: '#ffe08a', lock: '#c9a8ff', dim: COLORS.uiDim, rgb: '95,243,255', ph: '150,140,190', lockRgb: '190,150,255', goldRgb: '255,224,138' };
 
@@ -178,7 +178,13 @@
     ctx.font = `800 10px ${FONT_UI}`; const lw = ctx.measureText(lab).width + 12;
     ctx.fillStyle = 'rgb(14,12,30)'; ctx.fillRect(SX - lw / 2, cy - 40, lw, 15);
     text(lab, SX, cy - 32, 10, `rgba(${rgb},0.95)`, 'center', '800');
-    if (st === 'buy') UI.button('tb' + s + t, SX - 60, cy + 24, 120, 28, `${VERBS[ST.verb]}  ·  ${T.price}`, () => { ST.states[t] = 'open'; }, true);
+    if (st === 'buy') {   // "Unlock 🔥300": the verb, the ember icon of the Ember pill, the price (no word "Embers", no dot)
+      const bx = SX - 64, by = cy + 24, verb = VERBS[ST.verb], num = String(T.price);
+      UI.button('tb' + s + t, bx, by, 128, 28, '', () => { ST.states[t] = 'open'; }, true);
+      ctx.font = `700 16px ${FONT_UI}`; const vw = ctx.measureText(verb).width, nw = ctx.measureText(num).width, tw = vw + 10 + 14 + 3 + nw;
+      let x = SX - tw / 2; text(verb, x, by + 15, 16, '#ffffff', 'left', '700'); x += vw + 10;
+      drawRewardIcon('ember', x + 7, by + 14, 7); x += 17; text(num, x, by + 15, 16, '#ffc56b', 'left', '700');
+    }
     else if (st === 'locked') { ctx.fillStyle = 'rgb(14,12,30)'; ctx.fillRect(SX - 60, cy + 22, 120, 30); fitText(T.gate, SX, cy + 32, 118, 11, C.lock, 'center', '700'); fitText(`then ${T.price} Embers`, SX, cy + 46, 118, 10, 'rgba(201,168,255,0.7)', 'center', '600'); }
   }
   // the numbers: one line joined by " · " when it fits, else one part per line; a bold value never breaks
