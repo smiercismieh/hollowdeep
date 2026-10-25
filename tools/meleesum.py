@@ -16,7 +16,7 @@ kolega2 = friend2). Prints:
   7. fit table, one row per player (or bot persona) x weapon x biome x Pact: per run-biome means of damage and hits per combat
      room, clear s per combat room, boss fight s, uptime and the dodged share of telegraphs in range; mean, SD, min-max, n.
      Human runs and bot runs (--bot: tools/botbatch.js exports) go through the same function (biome_metrics).
-  8. (night 2026-10-23, --fit WHO:WEAPON:V1,V2) the verdict of decision 012 step 2: per biome the human mean against each bot persona's
+  8. (night 2026-10-23, --fit WHO:WEAPON[.VARIANT]:V1,V2; the variant and the borrowed threshold for n = 1 since D3 step 3, 2026-10-25) the verdict of decision 012 step 2: per biome the human mean against each bot persona's
      biome-mode runs, threshold 1 SD of the human runs (RMS over biomes of the per-biome SD); "fits" = damage and hits in >= 3 of 4 biomes.
 
 Damage classes (from the game code, 0.97.53; `hurtGround` = a guard can never meet it):
@@ -313,6 +313,7 @@ def calib(runs, pact):
         print(f"   {k[0]:14} {k[1]:6} {BIOMES.get(k[2], k[2]):6} P{k[3]} n {len(ms):3}  " + '  '.join(cells))
 
 # 8. bot vs human verdict (night 2026-10-23, D3 step 2; threshold approved by Maciej 2026-10-23)
+BORROW_THR = {'dmg': 3.9, 'hits': 0.31}   # d3 step 3: decision 012 step 2, Maciej's Blade runs 0.97.54-0.97.55 (approved threshold)
 FIT_COLS = [('dmg', 'dmg/room', 1), ('hits', 'hits/room', 2), ('clear', 'clear s', 1), ('boss', 'boss s', 0)]
 def fit_table(runs, bot_runs, spec):
     """Per biome: the human mean over his run-biomes (all Pact levels in the set pooled) against each bot persona's mean over its
@@ -320,15 +321,16 @@ def fit_table(runs, bot_runs, spec):
     A persona "fits" a biome on a metric when |bot - human| <= that SD; "fits overall" = damage AND hits fit in >= 3 of 4 biomes.
     Time (clear, boss) is shown and flagged but is not part of the verdict."""
     who, weapon, vs = spec.split(':'); vs = vs.split(',')
+    weapon, _, variant = weapon.partition('.')   # d3 step 3: WEAPON.VARIANT (e.g. staff.glyphs) compares runs of that variant only
     H = defaultdict(list)
     for r in runs:
-        if r['_who'] != who or r['weapon'] != weapon or r['v'] not in vs or r.get('variant') or r.get('week'): continue
+        if r['_who'] != who or r['weapon'] != weapon or r['v'] not in vs or (r.get('variant') or '') != variant or r.get('week'): continue
         for b in range(4):
             rs = [x for x in r['rooms'] if x.get('b') == b]
             if any(x.get('kind') == 'combat' for x in rs): H[b].append(biome_metrics(rs))
     B = defaultdict(lambda: defaultdict(list)); WIN = defaultdict(lambda: defaultdict(lambda: [0, 0]))
     for r in bot_runs:
-        if r['weapon'] != weapon or not r.get('_biome'): continue
+        if r['weapon'] != weapon or not r.get('_biome') or (variant and (r.get('variant') or '') != variant): continue
         b = r['_biome'] - 1; rs = [x for x in r['rooms'] if x.get('b') == b]
         w = WIN[r['_who']][b]; w[1] += 1; w[0] += r.get('_res') in ('cleared', 'win')
         if any(x.get('kind') == 'combat' for x in rs): B[r['_who']][b].append(biome_metrics(rs))
@@ -341,8 +343,11 @@ def fit_table(runs, bot_runs, spec):
         sds = [sd([m[c] for m in H[b] if m[c] is not None]) for b in sorted(H)]
         sds = [x for x in sds if x is not None]
         thr[c] = (sum(x * x for x in sds) / len(sds)) ** 0.5 if sds else None
+    borrowed = [c for c in thr if thr[c] is None and c in BORROW_THR]
+    for c in borrowed: thr[c] = BORROW_THR[c]   # d3 step 3: one run per biome has no SD; borrow the approved Blade threshold (step 2), flagged
     print(f"\n8. Fit verdict: {who} {weapon} {'/'.join(vs)} (n run-biomes per biome: " + ', '.join(f"{BIOMES[b]} {len(H[b])}" for b in sorted(H)) + ')')
-    print('   threshold = 1 SD of the human runs (RMS over biomes of the per-biome SD): ' + ', '.join(f"{c} ±{thr[c]:.{d}f}" for c, _, d in FIT_COLS if thr[c] is not None))
+    print('   threshold = 1 SD of the human runs (RMS over biomes of the per-biome SD): ' + ', '.join(f"{c} ±{thr[c]:.{d}f}" for c, _, d in FIT_COLS if thr[c] is not None)
+          + (f"   (BORROWED from the Blade fit of step 2 for {', '.join(borrowed)}: one human run per biome has no spread)" if borrowed else ''))
     hm = {b: {c: mean([m[c] for m in H[b] if m[c] is not None]) for c, _, _ in FIT_COLS} for b in H}
     print('   ' + f"{'':14} {'biome':6} {'n':>4} {'cleared':>8}  " + '  '.join(f"{l:>17}" for _, l, _ in FIT_COLS))
     for b in sorted(H):
@@ -354,7 +359,7 @@ def fit_table(runs, bot_runs, spec):
             for c, _, d in FIT_COLS:
                 v = mean([m[c] for m in ms if m[c] is not None])
                 if v is None or hm[b][c] is None: cells.append(f"{'-':>17}"); continue
-                diff = v - hm[b][c]; good = abs(diff) <= thr[c]
+                diff = v - hm[b][c]; good = thr[c] is not None and abs(diff) <= thr[c]
                 if good and c in ('dmg', 'hits'): ok[c] += 1
                 cells.append(f"{v:7.{d}f} ({diff:+6.{d}f}){'*' if good else ' '}")
             w = WIN[p][b]
