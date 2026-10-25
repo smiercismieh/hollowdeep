@@ -1,4 +1,4 @@
-// Prototype (HD-045, decision 015), round 4 (class name back on the left, a big variant medallion at the root, more room in the closed tabs). Round 3: Maciej 2026-10-25: C (one screen per class) wins; class name centred, no line under it;
+// Prototype (HD-045, decision 015), round 5 (no Back button, class name centred over the left column, price-button verb options); round 4 (class name back on the left, a big variant medallion at the root, more room in the closed tabs). Round 3: Maciej 2026-10-25: C (one screen per class) wins; class name centred, no line under it;
 // the selected variant's text formatted like the boon cards (decision 013), not a wall of text; the tree should look like a tree, with
 // more room between its parts; the locked / unpaid tier reads better. Built on the real game, so the screen is 1:1:
 //   python prototypes/game-proto.py prototypes/talents.inject.js <out.html>
@@ -36,7 +36,8 @@
       ['Defence', 'Take **half** damage while winding']] },
   };
   Object.assign(CARD_KW, { armour: '214,222,240', vanish: '190,140,255', stagger: '255,176,120' });   // would need CARD_GLOSS lines when built
-  const ST = { ghost: true, sel: 1, states: ['open', 'buy', 'locked'], pick: [0, null, null] };
+  const VERBS = ['Unlock', 'Learn', 'Awaken'];
+  const ST = { verb: 0, ghost: true, sel: 1, states: ['open', 'buy', 'locked'], pick: [0, null, null] };
   const C = { gold: '#ffe08a', lock: '#c9a8ff', dim: COLORS.uiDim, rgb: '95,243,255', ph: '150,140,190', lockRgb: '190,150,255', goldRgb: '255,224,138' };
 
   // ---- talent glyphs: a 44-unit box centred on 0,0, facing up; `col` is the carve colour (obsidianIcon calls this twice) ----------------
@@ -177,7 +178,7 @@
     ctx.font = `800 10px ${FONT_UI}`; const lw = ctx.measureText(lab).width + 12;
     ctx.fillStyle = 'rgb(14,12,30)'; ctx.fillRect(SX - lw / 2, cy - 40, lw, 15);
     text(lab, SX, cy - 32, 10, `rgba(${rgb},0.95)`, 'center', '800');
-    if (st === 'buy') UI.button('tb' + s + t, SX - 54, cy + 24, 108, 28, `Open  ·  ${T.price}`, () => { ST.states[t] = 'open'; }, true);
+    if (st === 'buy') UI.button('tb' + s + t, SX - 60, cy + 24, 120, 28, `${VERBS[ST.verb]}  ·  ${T.price}`, () => { ST.states[t] = 'open'; }, true);
     else if (st === 'locked') { ctx.fillStyle = 'rgb(14,12,30)'; ctx.fillRect(SX - 60, cy + 22, 120, 30); fitText(T.gate, SX, cy + 32, 118, 11, C.lock, 'center', '700'); fitText(`then ${T.price} Embers`, SX, cy + 46, 118, 10, 'rgba(201,168,255,0.7)', 'center', '600'); }
   }
   // the numbers: one line joined by " · " when it fits, else one part per line; a bold value never breaks
@@ -230,9 +231,9 @@
     UI.buttons.length = 0;
     ctx.fillStyle = 'rgba(4,2,10,0.82)'; ctx.fillRect(0, 0, 1280, 720);
     roundRectPath(ctx, x0, y0, W, H, 16); ctx.fillStyle = 'rgba(14,12,30,0.98)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(95,243,255,0.45)'; ctx.stroke();
-    titleText('DUELIST', 226, 132, 32, '#e9fdff', 'left');
+    titleText('DUELIST', LX + LW / 2, 132, 32, '#e9fdff', 'center');   // centred on the left column
     drawEmberPill(x0 + W - 30, y0 + 40, 2400, 'EMBERS');
-    UI.button('cback', 100, 106, 104, 34, '‹  Back', () => {});
+    text('Esc or a click outside closes', 640, 648, 11, 'rgba(160,150,200,0.55)', 'center', '600');   // no Back button (Maciej): Esc or the backdrop
     ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(405, 166); ctx.lineTo(405, 616); ctx.stroke();
     drawVariants(); drawTree();
   };
@@ -249,6 +250,7 @@
     bar.append(' Blade tiers:', btn('open / buy / locked', () => { ST.states = ['open', 'buy', 'locked']; ST.pick = [0, null, null]; }, ST.states.join() === 'open,buy,locked'),
       btn('all open', () => { ST.states = ['open', 'open', 'open']; ST.pick = [0, 1, 0]; }, ST.states.join() === 'open,open,open'),
       btn('none open', () => { ST.states = ['buy', 'locked', 'locked']; ST.pick = [null, null, null]; }, ST.states.join() === 'buy,locked,locked'));
+    bar.append(' Price button:', ...VERBS.map((v, i) => btn(v, () => { ST.verb = i; }, ST.verb === i)));
     bar.append(' (H hides)');
     if (window.HD && HD.renderOnce) HD.renderOnce();
   }
