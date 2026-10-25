@@ -5,7 +5,7 @@
 - **Checkpoint 07:30Z (09:30 Warsaw):** build with class layer + hub + unlocks + both melee variants (a, b), ALL PASSED, full docs;
   then SendUserMessage (Polish): what is in it, how to play the new variants, commit hash, `git merge --ff-only` command.
   If a/b are not ready: say what is ready and what is missing.
-- heartbeat_handled: 6
+- heartbeat_handled: 7
 - Heartbeat ids (send_later, k = 1..13, due start + k h, 23:38Z ... 11:38Z): trig_01GLwFRNpBUk1Gwm3Vggwxwj, trig_013NP9DgmSBqeCzknSBWBtJz, trig_01M5gg689DVLoQkPBuhNuszB,
   trig_01Gu86njxmFTeC4WHmMjVbnS, trig_013Ca2UEsAFytiFZK3J9ZSFR, trig_0189pJq5rGneeGWzH7TcRAq1, trig_01ESi7GAwWo3KtvecKEh4QHF, trig_01VMJDVTHyvDi3P5bNfzf8aQ,
   trig_01TMjFSmLoigJbgDDrLeKE65, trig_01JVvsVbAagj43iEqSYfyMVk, trig_01WAiNaAxv1xEJSsgZ1v3Nnr (11), trig_01FBGGgAKdTtZCArF5N1Pzm8 (12), trig_01AxHnGExh5j63wmutHqt7QS (13).
@@ -83,3 +83,4 @@ Send dist/hollowdeep.html and dist/hollowdeep-wiki.html (at the checkpoint and a
 | 4 | 02:38 | 03:38 | ignored duplicate |
 | 5 | 03:38 | 03:38 | nudge: resumed from the Next list (step 5, class stats) |
 | 6 | 04:38 | 04:38 | on time; nothing left in scope, waiting for the 07:30Z checkpoint |
+| 7 | 05:38 | 05:38 | on time; waiting for the 07:30Z checkpoint |
