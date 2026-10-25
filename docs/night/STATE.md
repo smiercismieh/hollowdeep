@@ -66,9 +66,10 @@ Send dist/hollowdeep.html and dist/hollowdeep-wiki.html (at the checkpoint and a
 
 ## Next
 
-1. (done) 0.97.66 committed.
-2. Checkpoint note at 07:30Z (send_later trig_014xoQBeLJ781XhYSgE6RQ5d reminds; heartbeat 9 at 07:38Z as backup). checkpoint_sent: no
-6. Boons x new variants list for HD-023 (Shade: Shockwave excluded; Maul: Shockwave text "Full slams"); board cards; report.
+1. Report written (`docs/night/2026-10-25.md`); board cards updated (HD-044 playtest, HD-020/021/022/029 playtest, HD-017 decide, notes on 007/019/023, meta 0.97.69).
+2. At 07:30Z: checkpoint note (SendUserMessage, Polish) + SendUserFile dist/hollowdeep.html and dist/hollowdeep-wiki.html; then the final summary,
+   mark the night done here, delete heartbeats 9-13 and the checkpoint reminder if unused. checkpoint_sent: no
+3. If time is left before 07:30Z: nothing else is in scope; do not start new systems.
 
 ## Heartbeats
 
