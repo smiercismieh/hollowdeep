@@ -93,3 +93,14 @@ Nothing is built. When built: talents behind "none" + a CONFIG list; the room sp
 - Right: the tree as a spine from a big variant medallion, one fork per tier (the fork carries the state: open, price, or condition), A and B cards on either side
   with an icon (obsidian frame, a glyph of the rule, the base shape as a dashed ghost; the ghost may be dropped).
 - The price button reads "Unlock" + the ember icon + the price, sized to its text.
+
+## Maciej's answers (2026-10-25 18:48)
+
+1. **Embers:** one payment per tier, 300 / 600 / 1 000; both choices open together, switching free.
+2. **Gates:** tier 1 = any win with that variant; tier 2 = a win at **Pact 6**; tier 3 = a win at **Pact 8** (he asked whether 6 and 8 sit too close; open, see below).
+3. **Blade tier 3 B:** Footwork Guard stays for now.
+4. **Order:** step by step: the boon room split first (its own build), then the talent frame with tier 1, then tiers 2-3.
+
+Open on the gates (session note, not decided): with any win / 6 / 8 the step from tier 1 to tier 2 is +6 Pact levels and from tier 2 to tier 3 only +2, so the
+ladder between Pact 1 and 5 gives nothing; any win / 4 / 8 (the council's tier 2) spaces them evenly. Feats need Pact ≥ 8, so "Pact 8 or a feat" would only
+add a lost run with a clean boss kill as a way in.
