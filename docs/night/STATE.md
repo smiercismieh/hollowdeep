@@ -64,6 +64,8 @@ Send dist/hollowdeep.html and dist/hollowdeep-wiki.html (at the checkpoint and a
 
 - Build 0.97.69: class stats as a Lab-only proposal, ALL PASSED (93 checks).
 
+- Build 0.97.70: Shade daggers 12 -> 15 after the god-mode boss check, ALL PASSED. Report updated (boss times per variant). Board: meta 0.97.70, HD-020 note.
+
 ## Next
 
 1. Report written (`docs/night/2026-10-25.md`); board cards updated (HD-044 playtest, HD-020/021/022/029 playtest, HD-017 decide, notes on 007/019/023, meta 0.97.69).
