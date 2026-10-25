@@ -1,4 +1,4 @@
-// Prototype (HD-045, decision 015), round 3. Maciej 2026-10-25: C (one screen per class) wins; class name centred, no line under it;
+// Prototype (HD-045, decision 015), round 4 (class name back on the left, a big variant medallion at the root, more room in the closed tabs). Round 3: Maciej 2026-10-25: C (one screen per class) wins; class name centred, no line under it;
 // the selected variant's text formatted like the boon cards (decision 013), not a wall of text; the tree should look like a tree, with
 // more room between its parts; the locked / unpaid tier reads better. Built on the real game, so the screen is 1:1:
 //   python prototypes/game-proto.py prototypes/talents.inject.js <out.html>
@@ -134,7 +134,7 @@
     roundRectPath(ctx, LX, y, LW, h, 12); ctx.fillStyle = 'rgba(30,70,90,0.55)'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = COLORS.cyan; ctx.stroke();
     text(tabLabel(s), x, y + 20, 10, COLORS.cyan, 'left', '800');
     titleText(vname(s), x, y + 50, 26, '#ffffff', 'left');
-    variantArt(slotV(s), LX + LW - 40, y + 38, 0.6, true);
+    // no medallion here: the big one sits at the root of the tree
     cardDraw(hl, x, y + 78, 19, 'left');
     rows.forEach(r => { text(r.label.toUpperCase(), x, r.y, 10, '#7fd8e8', 'left', '800'); cardDraw(r.L, x, r.y + 16, 17, 'left'); });
     const by = y + h - 44;
@@ -144,13 +144,13 @@
     return h;
   }
   function closedTab(s, y) {
-    const h = 50, x = LX + 16;
+    const h = 58, x = LX + 16;
     roundRectPath(ctx, LX, y, LW, h, 12); ctx.fillStyle = 'rgba(18,13,34,0.92)'; ctx.fill(); ctx.lineWidth = 1.5;
     ctx.strokeStyle = vstate(s) === 'locked' ? 'rgba(190,140,255,0.4)' : 'rgba(130,110,210,0.45)'; ctx.stroke();
     ctx.save(); if (vstate(s) === 'locked') ctx.globalAlpha = 0.6;
-    text(tabLabel(s), x, y + 16, 10, vstate(s) === 'locked' ? C.lock : COLORS.uiDim, 'left', '800');
-    titleText(vname(s), x, y + 38, 19, '#ffffff', 'left');
-    variantArt(slotV(s), LX + LW - 32, y + 25, 0.4, false);
+    text(tabLabel(s), x, y + 19, 10, vstate(s) === 'locked' ? C.lock : COLORS.uiDim, 'left', '800');
+    titleText(vname(s), x, y + 40, 19, '#ffffff', 'left');
+    variantArt(slotV(s), LX + LW - 34, y + 29, 0.46, false);
     ctx.restore();
     UI.buttons.push({ x: LX, y, w: LW, h, onClick: () => { ST.sel = s; } });
     return h;
@@ -205,11 +205,11 @@
   function drawTree() {
     const s = ST.sel, T3 = treeOf(s);
     text('TALENTS', AX, 176, 11, COLORS.cyan, 'left', '800');
-    fitText('one per tier, or none  ·  switch any time between runs', AX + 66, 176, 300, 11, C.dim, 'left', '600');
+    fitText('one per tier, or none  ·  switch any time', AX + 66, 176, 270, 11, C.dim, 'left', '600');
     fitText(s === 1 ? 'Runs 41  ·  Wins 9  ·  Best: Pact 2 in 24:10' : 'Runs 0  ·  Wins 0  ·  No win yet', BX + CW, 176, 300, 11, s === 1 ? C.gold : C.dim, 'right', '700');
-    const rootY = 214;
+    const rootY = 186;
     // spine first, under everything
-    let prevY = rootY + 20;
+    let prevY = rootY + 40;
     T3.forEach((T, t) => {
       const cy = ROW0 + t * PITCH, st = tst(s, t), rgb = tierCol(st);
       line(SX, prevY, SX, cy - 15, rgb, st === 'open' ? 0.7 : 0.45, st === 'open' ? 2.5 : 1.6, st === 'open' ? null : [5, 5]);
@@ -220,7 +220,7 @@
         else line(x0, cy, x1, cy, rgb, st === 'open' ? 0.35 : 0.4, 1.4, st === 'open' ? null : [4, 4]);
       });
     });
-    variantArt(slotV(s), SX, rootY, 0.55, true);
+    variantArt(slotV(s), SX, rootY, 1.2, true);
     T3.forEach((T, t) => { const cy = ROW0 + t * PITCH; card(s, t, T.opts[0], 0, cy); card(s, t, T.opts[1], 1, cy); fork(s, t, T, cy); });
   }
 
@@ -230,7 +230,7 @@
     UI.buttons.length = 0;
     ctx.fillStyle = 'rgba(4,2,10,0.82)'; ctx.fillRect(0, 0, 1280, 720);
     roundRectPath(ctx, x0, y0, W, H, 16); ctx.fillStyle = 'rgba(14,12,30,0.98)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(95,243,255,0.45)'; ctx.stroke();
-    titleText('DUELIST', 640, 130, 32, '#e9fdff', 'center');
+    titleText('DUELIST', 226, 132, 32, '#e9fdff', 'left');
     drawEmberPill(x0 + W - 30, y0 + 40, 2400, 'EMBERS');
     UI.button('cback', 100, 106, 104, 34, '‹  Back', () => {});
     ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(405, 166); ctx.lineTo(405, 616); ctx.stroke();
