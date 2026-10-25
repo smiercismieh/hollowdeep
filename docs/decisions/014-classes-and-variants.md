@@ -116,6 +116,19 @@ logs of four new variants. If bodies ever differ, per variant as part of its rul
 (melee +20 max HP, guessed) in `CONFIG.classes.stats` with `on: false`, and the Lab's "Class stats" chip tries it in a Lab run (FOR MACIEJ TO DECIDE).
 Turning it on for everyone would move `PACT0_BASE` and bump `CONFIG.week.ruleset`.
 
+## Boons × the new variants (point 5, checked 2026-10-25 night against the code)
+
+| Slot | Shade (rogue) | Maul | Binder (summoner) | Downpour (rain) |
+|---|---|---|---|---|
+| Attack boons (Searing Edge, Frostbite, Static Strike, Gale Force, Heavy Hand) | fit (5 slashes a second: on-hit boons proc often; watch Static Strike) | fit (jab + slam are attacks; Gale Force shortens the wind) | fit (bolts as the Staff) | fit (arrows as the Bow) |
+| Special boons (Cinder Burst, Hoarfrost, Overcharge, Updraft, Reaping) | fit: the ambush swing is a Special hit (said in the variant text); Updraft / Cold Snap / Discharge / Cyclone fire on the vanish | fit (Quake bursts are Special hits) | **Cinder Burst, Hoarfrost, Reaping do nothing** (the demon's claws carry no boons); Overcharge, Updraft, Discharge, Cold Snap, Cyclone work | fit (every rain tick is a Special hit) |
+| Dash and Passive boons | fit | fit | fit | fit |
+| Augments | **Shockwave** never offered (no heavy swing; `noVariants`, the 0.97.55 rule) | Shockwave reads "Full slams" (card + desc) | Smoulder, Firebrand, Glacial Edge, Execution, Grim Harvest come only with the dead boons above | fit |
+
+Copy fixed tonight: Shade's variant text ("counts as your Special"), Shockwave for the Maul. Senseless pairs (for HD-023, no rebuild, Maciej's rule):
+Binder × Cinder Burst / Hoarfrost / Reaping (+ their damage augments). Options for later: let the demon's claws count as Special hits (then the council's
+"no boons on the demon" goes), or keep those three boons out of Binder's offers (a boon-level version of the 0.97.55 augment rule).
+
 ## What the playtest must show (gates)
 
 - Hub: can Maciej find and switch variants without help; does "In development" / the lock line read; does Equip-then-Descend stay one click away.
