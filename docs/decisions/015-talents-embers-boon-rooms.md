@@ -83,3 +83,13 @@ Quick Hands must not raise hits into the King's guard (his riposte was 208 of 42
 ## How to undo
 
 Nothing is built. When built: talents behind "none" + a CONFIG list; the room split behind `CONFIG.boons.doors.on`.
+
+## The screen (Maciej, 2026-10-25, prototype approved after 6 rounds)
+
+`prototypes/talents.inject.js` (commit 738954d) is the approved layout; its drawing code moves into `src/` when the talent frame is built.
+- One screen per class (no extra panel): the class name centred over the variant column; no Back button (Esc or a click on the backdrop closes it; the backdrop click is new).
+- Left: the variants as an accordion; the open one reads like a boon card (decision 013): a headline, then Attack / Special / Defence, then Equip or its unlock condition.
+  New keywords armour, vanish, stagger need `CARD_GLOSS` lines; a fit check like the card one (at most 3 sections, 2 lines each).
+- Right: the tree as a spine from a big variant medallion, one fork per tier (the fork carries the state: open, price, or condition), A and B cards on either side
+  with an icon (obsidian frame, a glyph of the rule, the base shape as a dashed ghost; the ghost may be dropped).
+- The price button reads "Unlock" + the ember icon + the price, sized to its text.
