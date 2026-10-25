@@ -254,14 +254,14 @@ function weights(rows, md) {
   const byCell = new Map(); for (const r of rows) (byCell.get(r.cell) || byCell.set(r.cell, []).get(r.cell)).push(r);
   for (const [cell, rs] of byCell) {
     console.log(`\nweights ${cell} (per Pact point; ranks 1 and 3 pooled; ± = 95%)`);
-    console.log(md ? '| modifier | cost | win pp/pt | logit/pt | score/pt | drain %/pt | lin z (logit) |\n|---|---|---|---|---|---|---|' : '  modifier     cost   win pp/pt      logit/pt        score/pt        drain/pt     lin z');
+    console.log(md ? '| modifier | cost | win pp/pt | logit/pt | score/pt | drain %/pt | no-vault d ln P/pt | lin z (logit) |\n|---|---|---|---|---|---|---|---|' : '  modifier     cost   win pp/pt      logit/pt        score/pt        drain/pt        no-vault dlnP   lin z');
     const W = {};
     for (const id of Object.keys(PACT_COST)) {
       const one = rs.filter(r => Object.keys(r.pk).length === 1 && r.pk[id]); if (!one.length) continue;
       const g = key => pool(one.map(r => r.per[key] && { m: r.per[key].m, s: se(r.per[key]) }).filter(Boolean));
       const L = pool(one.map(r => ({ m: r.dl, s: r.sl / 1.96 }))), r1 = one.find(r => r.pk[id] === 1), r3 = one.find(r => r.pk[id] === 3);
       const z = r1 && r3 ? (r1.dl - r3.dl) / Math.hypot(r1.sl / 1.96, r3.sl / 1.96) : NaN;
-      W[id] = L; const c = [id, PACT_COST[id], f(g('win'), 1, 100), f(L), f(g('score')), f(g('drain'), 2), isNaN(z) ? '-' : z.toFixed(1)];
+      W[id] = L; const c = [id, PACT_COST[id], f(g('win'), 1, 100), f(L), f(g('score')), f(g('drain'), 2), f(pool(one.filter(r => r.noVault).map(r => ({ m: r.noVault.dln, s: r.noVault.h / 1.96 }))), 3), isNaN(z) ? '-' : z.toFixed(1)];
       console.log(md ? `| ${c.join(' | ')} |` : '  ' + c.map((x, i) => String(x).padEnd(i ? 15 : 12)).join(' '));
     }
     for (const r of rs.filter(r => Object.keys(r.pk).length > 1)) {
