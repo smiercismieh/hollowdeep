@@ -1,28 +1,43 @@
-// Prototype (HD-045, decision 015), round 2 (Maciej 2026-10-25: B reads better, but too many nested screens; give each talent a picture,
-// one variant drawn for real, placeholders for the rest). Built on the real game, so the screen is 1:1:
+// Prototype (HD-045, decision 015), round 3. Maciej 2026-10-25: C (one screen per class) wins; class name centred, no line under it;
+// the selected variant's text formatted like the boon cards (decision 013), not a wall of text; the tree should look like a tree, with
+// more room between its parts; the locked / unpaid tier reads better. Built on the real game, so the screen is 1:1:
 //   python prototypes/game-proto.py prototypes/talents.inject.js <out.html>
-// Toolbar: layout B / C, base ghost on the icons, tier states; H hides it.
-//   B = today's class panel + "Talents ›" under each variant: a second panel for one variant (two levels deep: hub → class → talents)
-//   C = one screen per class: the variants as a column on the left, the selected variant and its tree on the right (one level: hub → class)
-// Icons: the game's obsidian frame (17j obsidianIcon) with a carved glyph that sketches the rule; with "ghost" on, the base shape is drawn dashed
-// behind the new one, so the trade-off is visible. Only the base Blade's six are drawn; the other variants get numbered placeholders.
-// Data: the base-Blade tree of decision 015 (all numbers guessed). Nothing here is game code yet.
+// Left: the variants as an accordion (the selected one open: headline + Attack / Special / Defence, its Equip / unlock). Right: the tree,
+// a spine from the variant down through one fork per tier; the fork node carries the tier's state (open, price to pay, condition).
+// Icons: the game's obsidian frame (17j obsidianIcon) with a carved glyph that sketches the rule; "ghost" draws the base shape dashed behind it.
+// Only the base Blade is drawn; Shade and Maul get placeholders. Toolbar: ghost, tier states; H hides it. Numbers: decision 015, all guessed.
 (() => {
   const BLADE = [
-    { axis: 'Attack shape', gate: 'Any win as Duelist · Blade', price: 300, opts: [
-      { id: 'longEdge', name: 'Long Edge', line: 'Longer reach, narrower swing', rows: [['Reach', '88 → 102'], ['Arc', '130° → 90°']] },
-      { id: 'quickHands', name: 'Quick Hands', line: 'Faster swings, lighter hits', rows: [['Swing speed', '+20%'], ['Damage per hit', '−17%']] }] },
-    { axis: 'Special', gate: 'Win at Pact 4 as Duelist · Blade', price: 600, opts: [
-      { id: 'rootedSpin', name: 'Rooted Spin', line: 'Spin where you stand', rows: [['Lunge', 'none'], ['Radius', '90 → 110']] },
-      { id: 'piercingLunge', name: 'Piercing Lunge', line: 'The lunge cuts through', rows: [['Lunge damage', '20 on its path'], ['Radius', '90 → 70']] }] },
-    { axis: 'Armour or feet', gate: 'Win at Pact 6 as Duelist · Blade, or a Duelist feat', price: 1000, opts: [
-      { id: 'lightFeet', name: 'Light Feet', line: 'Move while you swing, no armour', rows: [['Move while swinging', '×0.35 → ×0.65'], ['Swing armour', 'off']] },
-      { id: 'footworkGuard', name: 'Footwork Guard', line: 'Armour after a dash, not in a swing', rows: [['Armour ×0.6', '0.25 s after a dash'], ['Swing armour', 'off']] }] },
+    { axis: 'Attack shape', gate: 'Any win', price: 300, opts: [
+      { id: 'longEdge', name: 'Long Edge', line: 'Longer reach, narrower swing', nums: ['Reach **88 → 102**', 'Arc **130° → 90°**'] },
+      { id: 'quickHands', name: 'Quick Hands', line: 'Faster swings, lighter hits', nums: ['Swings **+20%** faster', 'Damage **−17%**'] }] },
+    { axis: 'Special', gate: 'Win at Pact 4', price: 600, opts: [
+      { id: 'rootedSpin', name: 'Rooted Spin', line: 'Spin where you stand', nums: ['No lunge', 'Radius **90 → 110**'] },
+      { id: 'piercingLunge', name: 'Piercing Lunge', line: 'The lunge cuts through', nums: ['Lunge hits **20** on its path', 'Radius **90 → 70**'] }] },
+    { axis: 'Armour or feet', gate: 'Pact 6 win or a feat', price: 1000, opts: [
+      { id: 'lightFeet', name: 'Light Feet', line: 'Move while you swing, no armour', nums: ['Move while swinging **×0.35 → ×0.65**'] },
+      { id: 'footworkGuard', name: 'Footwork Guard', line: 'Armour after a dash, not in a swing', nums: ['[Armour|armour] **0.25 s** after a dash'] }] },
   ];
-  const placeholderTree = vname => BLADE.map((T, t) => ({ axis: T.axis, gate: T.gate.replace('Blade', vname), price: T.price, ph: true,
-    opts: [0, 1].map(i => ({ id: null, name: `${['I', 'II', 'III'][t]} · ${'AB'[i]}`, line: 'Not designed yet: after a playtest of this variant', rows: [] })) }));
-  const ST = { layout: 'C', ghost: true, sel: 1, screen: 'class', states: ['open', 'buy', 'locked'], pick: [0, null, null] };
-  const C = { gold: '#ffe08a', lock: '#c9a8ff', dim: COLORS.uiDim, rgb: '95,243,255', ph: '150,140,190' };
+  const placeholderTree = () => BLADE.map((T, t) => ({ axis: T.axis, gate: T.gate, price: T.price, ph: true,
+    opts: [0, 1].map(i => ({ id: null, name: `Talent ${['I', 'II', 'III'][t]}${'AB'[i]}`, line: 'After a playtest of this variant', nums: [] })) }));
+  // the variant texts in the card format of decision 013: a headline, then labelled rows; [word|kw] = keyword (prototype keywords added below)
+  const VTEXT = {
+    1: { head: 'Wide sweeps, [armour|armour] while you swing', rows: [
+      ['Attack', '3-hit combo with a wide arc; the 3rd hit lunges and knocks back'],
+      ['Special', 'Lunge to the cursor, then a spinning burst'],
+      ['Defence', 'Take **40%** less damage while swinging']] },
+    2: { head: 'Strike from behind, then [vanish|vanish]', rows: [
+      ['Attack', 'Two fast daggers; **×1.5** damage from behind a foe'],
+      ['Special', '[Vanish|vanish]: nearby foes chase your decoy. The first swing out is a [crit|crit]'],
+      ['Defence', 'No swing armour; shots, blasts and ground marks still hit you']] },
+    3: { head: 'Wind up, then [stagger|stagger] them', rows: [
+      ['Attack', 'Tap: a quick jab. Hold: a slam that [staggers|stagger]; at full wind it lands by itself'],
+      ['Special', 'Three ground bursts in a line'],
+      ['Defence', 'Take **half** damage while winding']] },
+  };
+  Object.assign(CARD_KW, { armour: '214,222,240', vanish: '190,140,255', stagger: '255,176,120' });   // would need CARD_GLOSS lines when built
+  const ST = { ghost: true, sel: 1, states: ['open', 'buy', 'locked'], pick: [0, null, null] };
+  const C = { gold: '#ffe08a', lock: '#c9a8ff', dim: COLORS.uiDim, rgb: '95,243,255', ph: '150,140,190', lockRgb: '190,150,255', goldRgb: '255,224,138' };
 
   // ---- talent glyphs: a 44-unit box centred on 0,0, facing up; `col` is the carve colour (obsidianIcon calls this twice) ----------------
   const R = Math.PI / 180;
@@ -76,7 +91,7 @@
     const ph = !o.id, rgb = ph ? C.ph : C.rgb;
     obsidianIcon(x, y, s, rgb, false, col => {
       ctx.save(); ctx.scale(s / 52, s / 52);
-      if (ph) { ctx.font = `800 17px ${FONT_UI}`; ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.name.replace(' · ', ''), 0, 1); }
+      if (ph) { ctx.font = `800 17px ${FONT_UI}`; ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.name.replace('Talent ', ''), 0, 1); }
       else ICON[o.id](col);
       ctx.restore();
     }, dim);
@@ -91,107 +106,136 @@
     titleText(V.name[0], 0, 9 * s, 26 * s, `rgb(${C.ph})`, 'center'); ctx.restore();
   }
 
-  // ---- shared bits -------------------------------------------------------------------------------------------------------------------------
-  const W0 = 'blade', slotV = s => s === 1 ? null : variantInSlot(W0, s);
-  const vstate = s => s === 1 ? 'equipped' : s === 2 ? 'open' : 'locked';   // the prototype's fixed states: Blade on, Shade bought, Maul locked
-  const treeOf = s => s === 1 ? BLADE : placeholderTree(slotV(s).name);
-  const tst = (s, t) => s === 1 ? ST.states[t] : 'locked';   // a placeholder tree shows its gates only
-  function panel(title, sub) {
+  // a medallion for a variant without art yet (Shade, Maul): its initial in a dashed ring
+  function variantArt(V, x, y, s, sel) {
+    if (!V) return drawWeaponArt('blade', x, y, s, sel);
+    ctx.save(); ctx.translate(x, y);
+    const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 34 * s); g.addColorStop(0, `rgba(${C.ph},${sel ? 0.24 : 0.12})`); g.addColorStop(1, `rgba(${C.ph},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 34 * s, 0, 7); ctx.fill();
+    ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${C.ph},0.5)`; ctx.beginPath(); ctx.arc(0, 0, 24 * s, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    titleText(V.name[0], 0, 9 * s, 26 * s, `rgb(${C.ph})`, 'center'); ctx.restore();
+  }
+  const slotV = s => s === 1 ? null : variantInSlot('blade', s);
+  const vname = s => slotV(s) ? slotV(s).name : 'Blade';
+  const vstate = s => s === 1 ? 'equipped' : s === 2 ? 'owned' : 'locked';   // fixed for the prototype: Blade on, Shade bought, Maul locked
+  const treeOf = s => s === 1 ? BLADE : placeholderTree();
+  const tst = (s, t) => s === 1 ? ST.states[t] : 'locked';
+
+  // ---- left: the variants as an accordion ------------------------------------------------------------------------------------------------
+  const LX = 100, LW = 290;
+  function tabLabel(s) { return `${s === 1 ? 'BASE' : `VARIANT ${s === 2 ? 'II' : 'III'}`}  ·  ${vstate(s).toUpperCase()}`; }
+  function openTab(s, y, measure) {   // the selected variant: name, headline, Attack / Special / Defence, its action; returns the height
+    const T = VTEXT[s], w = LW - 32, x = LX + 16;
+    const hl = cardWrap(cardSegs(T.head, 15, '#f1edff', 600, 700), w);
+    let yy = y + 78 + hl.length * 19 + 6;
+    const rows = T.rows.map(([label, txt]) => { const L = cardWrap(cardSegs(txt, 13, COLORS.ui, 500, 700), w); const r = { label, L, y: yy }; yy += 15 + L.length * 17 + 7; return r; });
+    const h = yy - y + (vstate(s) === 'locked' ? 62 : 44);
+    if (measure) return h;
+    roundRectPath(ctx, LX, y, LW, h, 12); ctx.fillStyle = 'rgba(30,70,90,0.55)'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = COLORS.cyan; ctx.stroke();
+    text(tabLabel(s), x, y + 20, 10, COLORS.cyan, 'left', '800');
+    titleText(vname(s), x, y + 50, 26, '#ffffff', 'left');
+    variantArt(slotV(s), LX + LW - 40, y + 38, 0.6, true);
+    cardDraw(hl, x, y + 78, 19, 'left');
+    rows.forEach(r => { text(r.label.toUpperCase(), x, r.y, 10, '#7fd8e8', 'left', '800'); cardDraw(r.L, x, r.y + 16, 17, 'left'); });
+    const by = y + h - 44;
+    if (vstate(s) === 'equipped') text('EQUIPPED', LX + LW / 2, by + 18, 14, COLORS.cyan, 'center', '800');
+    else if (vstate(s) === 'owned') UI.button('veq', x, by, w, 34, 'Equip', () => {}, true);
+    else { fitText('Win at Pact 3 as Duelist', LX + LW / 2, by + 8, w, 13, C.lock, 'center', '800'); fitText('then 1000 Embers unlock it', LX + LW / 2, by + 28, w, 12, 'rgba(201,168,255,0.75)', 'center', '600'); }
+    return h;
+  }
+  function closedTab(s, y) {
+    const h = 50, x = LX + 16;
+    roundRectPath(ctx, LX, y, LW, h, 12); ctx.fillStyle = 'rgba(18,13,34,0.92)'; ctx.fill(); ctx.lineWidth = 1.5;
+    ctx.strokeStyle = vstate(s) === 'locked' ? 'rgba(190,140,255,0.4)' : 'rgba(130,110,210,0.45)'; ctx.stroke();
+    ctx.save(); if (vstate(s) === 'locked') ctx.globalAlpha = 0.6;
+    text(tabLabel(s), x, y + 16, 10, vstate(s) === 'locked' ? C.lock : COLORS.uiDim, 'left', '800');
+    titleText(vname(s), x, y + 38, 19, '#ffffff', 'left');
+    variantArt(slotV(s), LX + LW - 32, y + 25, 0.4, false);
+    ctx.restore();
+    UI.buttons.push({ x: LX, y, w: LW, h, onClick: () => { ST.sel = s; } });
+    return h;
+  }
+  function drawVariants() {
+    let y = 160;
+    for (let s = 1; s <= 3; s++) y += (s === ST.sel ? openTab(s, y) : closedTab(s, y)) + 8;
+  }
+
+  // ---- right: the tree --------------------------------------------------------------------------------------------------------------------
+  const SX = 800, AX = 420, BX = 865, CW = 315, CH = 96, ROW0 = 296, PITCH = 132;
+  const tierCol = st => st === 'open' ? C.rgb : st === 'buy' ? C.goldRgb : C.lockRgb;
+  function line(x0, y0, x1, y1, rgb, a, w, dash) { ctx.save(); if (dash) ctx.setLineDash(dash); ctx.strokeStyle = `rgba(${rgb},${a})`; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore(); }
+  function fork(s, t, T, cy) {   // the tier's node on the spine: numeral, state, and below it the price or the condition
+    const st = tst(s, t), rgb = tierCol(st);
+    ctx.save(); ctx.translate(SX, cy); ctx.rotate(Math.PI / 4);
+    roundRectPath(ctx, -14, -14, 28, 28, 5); ctx.fillStyle = '#0b0918'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(${rgb},${st === 'locked' ? 0.7 : 0.95})`; ctx.stroke();
+    ctx.restore();
+    if (st === 'locked') {   // a small padlock
+      ctx.fillStyle = `rgb(${rgb})`; ctx.fillRect(SX - 6, cy - 2, 12, 9);
+      ctx.strokeStyle = `rgb(${rgb})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(SX, cy - 3, 4, Math.PI, 0); ctx.stroke();
+    } else text(['I', 'II', 'III'][t], SX, cy + 1, 13, `rgb(${rgb})`, 'center', '800');
+    const lab = `${['I', 'II', 'III'][t]}  ·  ${T.axis.toUpperCase()}`;
+    ctx.font = `800 10px ${FONT_UI}`; const lw = ctx.measureText(lab).width + 12;
+    ctx.fillStyle = 'rgb(14,12,30)'; ctx.fillRect(SX - lw / 2, cy - 40, lw, 15);
+    text(lab, SX, cy - 32, 10, `rgba(${rgb},0.95)`, 'center', '800');
+    if (st === 'buy') UI.button('tb' + s + t, SX - 54, cy + 24, 108, 28, `Open  ·  ${T.price}`, () => { ST.states[t] = 'open'; }, true);
+    else if (st === 'locked') { ctx.fillStyle = 'rgb(14,12,30)'; ctx.fillRect(SX - 60, cy + 22, 120, 30); fitText(T.gate, SX, cy + 32, 118, 11, C.lock, 'center', '700'); fitText(`then ${T.price} Embers`, SX, cy + 46, 118, 10, 'rgba(201,168,255,0.7)', 'center', '600'); }
+  }
+  // the numbers: one line joined by " · " when it fits, else one part per line; a bold value never breaks
+  function numLines(parts, w) {
+    const nb = parts.map(p => p.replace(/\*\*(.+?)\*\*/g, (m, v) => `**${v.replace(/ /g, '\u00a0')}**`));
+    const one = cardWrap(cardSegs(nb.join('  ·  '), 12, COLORS.uiDim, 600, 800), w);
+    if (one.length === 1) return one;
+    return nb.flatMap(p => cardWrap(cardSegs(p, 12, COLORS.uiDim, 600, 800), w)).slice(0, 2);
+  }
+  function card(s, t, o, i, cy) {   // A on the left (icon at the spine side), B on the right; the text runs away from the spine
+    const st = tst(s, t), open = st === 'open' && !!o.id, on = open && ST.pick[t] === i, left = i === 0, buy = st === 'buy';
+    const x = left ? AX : BX, y = cy - CH / 2, isz = 62, ix = left ? x + CW - 14 - isz : x + 14;
+    roundRectPath(ctx, x, y, CW, CH, 12);
+    ctx.fillStyle = on ? 'rgba(30,70,90,0.9)' : open ? 'rgba(24,18,44,0.95)' : 'rgba(18,13,34,0.6)'; ctx.fill();
+    ctx.lineWidth = on ? 2.4 : 1.2; ctx.strokeStyle = on ? COLORS.cyan : open ? 'rgba(130,110,210,0.5)' : buy ? 'rgba(255,224,138,0.35)' : 'rgba(255,255,255,0.08)'; ctx.stroke();
+    talentIcon(o, ix, cy - isz / 2, isz, !open && !buy);
+    const tx = left ? ix - 14 : ix + isz + 14, tw = left ? tx - x - 14 : x + CW - 14 - tx, al = left ? 'right' : 'left';
+    ctx.save(); if (!open) ctx.globalAlpha = buy ? 0.85 : 0.55;
+    titleText(o.name, tx, cy - 20, 18, o.id ? '#ffffff' : COLORS.uiDim, al);
+    fitText(o.line, tx, cy + 1, tw, 13, o.id ? '#9fe7ff' : COLORS.uiDim, al, '700');
+    if (o.nums.length) cardDraw(numLines(o.nums, tw), tx, cy + 21, 16, al);
+    ctx.restore();
+    if (open) UI.buttons.push({ x, y, w: CW, h: CH, onClick: () => { ST.pick[t] = ST.pick[t] === i ? null : i; } });
+  }
+  function drawTree() {
+    const s = ST.sel, T3 = treeOf(s);
+    text('TALENTS', AX, 176, 11, COLORS.cyan, 'left', '800');
+    fitText('one per tier, or none  ·  switch any time between runs', AX + 66, 176, 300, 11, C.dim, 'left', '600');
+    fitText(s === 1 ? 'Runs 41  ·  Wins 9  ·  Best: Pact 2 in 24:10' : 'Runs 0  ·  Wins 0  ·  No win yet', BX + CW, 176, 300, 11, s === 1 ? C.gold : C.dim, 'right', '700');
+    const rootY = 214;
+    // spine first, under everything
+    let prevY = rootY + 20;
+    T3.forEach((T, t) => {
+      const cy = ROW0 + t * PITCH, st = tst(s, t), rgb = tierCol(st);
+      line(SX, prevY, SX, cy - 15, rgb, st === 'open' ? 0.7 : 0.45, st === 'open' ? 2.5 : 1.6, st === 'open' ? null : [5, 5]);
+      prevY = cy + 15;
+      [0, 1].forEach(i => {   // branches to the two cards
+        const on = st === 'open' && ST.pick[t] === i, x1 = i === 0 ? AX + CW : BX, x0 = i === 0 ? SX - 15 : SX + 15;
+        if (on) { ctx.save(); ctx.shadowColor = COLORS.cyan; ctx.shadowBlur = 10; line(x0, cy, x1, cy, C.rgb, 1, 3); ctx.restore(); }
+        else line(x0, cy, x1, cy, rgb, st === 'open' ? 0.35 : 0.4, 1.4, st === 'open' ? null : [4, 4]);
+      });
+    });
+    variantArt(slotV(s), SX, rootY, 0.55, true);
+    T3.forEach((T, t) => { const cy = ROW0 + t * PITCH; card(s, t, T.opts[0], 0, cy); card(s, t, T.opts[1], 1, cy); fork(s, t, T, cy); });
+  }
+
+  // ---- the panel ---------------------------------------------------------------------------------------------------------------------------
+  drawClassPanel = function () {   // replaced for the prototype only
     const x0 = 70, y0 = 84, W = 1140, H = 552;
     UI.buttons.length = 0;
     ctx.fillStyle = 'rgba(4,2,10,0.82)'; ctx.fillRect(0, 0, 1280, 720);
     roundRectPath(ctx, x0, y0, W, H, 16); ctx.fillStyle = 'rgba(14,12,30,0.98)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(95,243,255,0.45)'; ctx.stroke();
-    titleText(title, x0 + 30, y0 + 44, 30, '#e9fdff', 'left');
-    text(sub, x0 + 30, y0 + 70, 13, COLORS.uiDim, 'left', '500');
+    titleText('DUELIST', 640, 130, 32, '#e9fdff', 'center');
     drawEmberPill(x0 + W - 30, y0 + 40, 2400, 'EMBERS');
-  }
-  function tierHead(s, t, T, x, y, w) {
-    const st = tst(s, t), n = ['I', 'II', 'III'][t];
-    text(`TIER ${n}  ·  ${T.axis.toUpperCase()}`, x, y, 11, st === 'locked' ? C.lock : COLORS.cyan, 'left', '800');
-    if (st === 'locked') fitText(T.gate, x + w, y, w * 0.62, 11, C.lock, 'right', '700');
-    else if (st === 'buy') fitText(`Open both for ${T.price} Embers`, x + w, y, w * 0.62, 11, C.gold, 'right', '800');
-    else fitText(ST.pick[t] === null ? 'Pick one or none · switch any time' : 'Switch any time', x + w, y, w * 0.62, 11, C.dim, 'right', '600');
-  }
-  // one talent card: icon on the left, name, one line, the numbers
-  function talentCard(s, t, o, i, x, y, w, h, isz) {
-    const st = tst(s, t), can = st === 'open' && !!o.id, on = can && s === 1 && ST.pick[t] === i;
-    roundRectPath(ctx, x, y, w, h, 10);
-    ctx.fillStyle = on ? 'rgba(30,70,90,0.9)' : can ? 'rgba(24,18,44,0.95)' : 'rgba(18,13,34,0.7)'; ctx.fill();
-    ctx.lineWidth = on ? 2.2 : 1.2; ctx.strokeStyle = on ? COLORS.cyan : can ? 'rgba(130,110,210,0.5)' : 'rgba(255,255,255,0.10)'; ctx.stroke();
-    const ip = (h - isz) / 2;
-    talentIcon(o, x + ip, y + ip, isz, !can && !on);
-    const tx = x + ip * 2 + isz, tw = x + w - 14 - tx;
-    ctx.save(); if (!can) ctx.globalAlpha = 0.55;
-    titleText(o.name, tx, y + 26, 18, o.id ? '#ffffff' : COLORS.uiDim, 'left');
-    fitText(o.line, tx, y + 46, tw, 13, o.id ? '#9fe7ff' : COLORS.uiDim, 'left', '700');
-    o.rows.forEach(([k, v], j) => { const ry = y + 66 + j * 17; if (ry > y + h - 6) return; fitText(k, tx, ry, tw * 0.5, 12, COLORS.uiDim, 'left', '600'); fitText(v, tx + tw, ry, tw * 0.48, 12, '#ffffff', 'right', '800'); });
-    ctx.restore();
-    if (on) text('CHOSEN', x + w - 12, y + 20, 10, COLORS.cyan, 'right', '800');
-    if (can && s === 1) UI.buttons.push({ x, y, w, h, onClick: () => { ST.pick[t] = ST.pick[t] === i ? null : i; } });
-  }
-  function tree(s, x, y, W, pitch, ch, isz) {   // three tiers × two cards, "or" / the price between them
-    const T3 = treeOf(s), gap = 70, cw = (W - gap) / 2;
-    T3.forEach((T, t) => {
-      const ty = y + t * pitch, cy = ty + 12, st = tst(s, t);
-      tierHead(s, t, T, x, ty, W);
-      talentCard(s, t, T.opts[0], 0, x, cy, cw, ch, isz); talentCard(s, t, T.opts[1], 1, x + cw + gap, cy, cw, ch, isz);
-      const mx = x + W / 2, my = cy + ch / 2;
-      if (st === 'buy' && !T.ph) { text('Open both', mx, my - 20, 10, C.gold, 'center', '800'); UI.button('tb' + s + t, mx - 32, my - 13, 64, 28, `${T.price}`, () => { ST.states[t] = 'open'; }, true); }
-      else text('or', mx, my + 4, 13, C.dim, 'center', '700');
-    });
-  }
-
-  // ---- layout C: one screen per class --------------------------------------------------------------------------------------------------
-  function drawC() {
-    panel('DUELIST', 'Blade  ·  pick a variant on the left; its talents are on the right');
-    const lx = 100, lw = 270, ty0 = 172, th = 118, tg = 12;
-    for (let s = 1; s <= 3; s++) {
-      const V = slotV(s), y = ty0 + (s - 1) * (th + tg), sel = ST.sel === s, vs = vstate(s);
-      roundRectPath(ctx, lx, y, lw, th, 12);
-      ctx.fillStyle = sel ? 'rgba(30,70,90,0.85)' : 'rgba(18,13,34,0.92)'; ctx.fill();
-      ctx.lineWidth = sel ? 2.5 : 1.5; ctx.strokeStyle = sel ? COLORS.cyan : vs === 'locked' ? 'rgba(190,140,255,0.4)' : 'rgba(130,110,210,0.45)'; ctx.stroke();
-      ctx.save(); if (vs === 'locked') ctx.globalAlpha = 0.6;
-      variantArt(W0, V, lx + lw - 46, y + 50, 0.75, sel);
-      text(s === 1 ? 'BASE' : `VARIANT ${s === 2 ? 'II' : 'III'}`, lx + 16, y + 22, 11, sel ? COLORS.cyan : COLORS.uiDim, 'left', '800');
-      titleText(V ? V.name : 'Blade', lx + 16, y + 52, 22, '#ffffff', 'left');
-      fitText(V ? VAR_DEF[V.def] : BASE_DEF[W0], lx + 16, y + 74, lw - 100, 11, '#9fe7ff', 'left', '700');
-      ctx.restore();
-      fitText(vs === 'equipped' ? 'EQUIPPED' : vs === 'open' ? 'Owned' : 'Win at Pact 3 as Duelist, then 1000 Embers', lx + 16, y + 100, lw - 32, 11,
-        vs === 'equipped' ? COLORS.cyan : vs === 'open' ? COLORS.ui : C.lock, 'left', '800');
-      UI.buttons.push({ x: lx, y, w: lw, h: th, onClick: () => { ST.sel = s; } });
-    }
-    UI.button('cback', lx, 580, lw, 42, 'Back', () => {}, true);
-    // the selected variant
-    const s = ST.sel, V = slotV(s), vs = vstate(s), rx = 400, rw = 780;
-    ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(386, 172); ctx.lineTo(386, 622); ctx.stroke();
-    titleText(V ? V.name : 'Blade', rx, 196, 26, '#ffffff', 'left');
-    ctx.font = `500 13px ${FONT_UI}`;
-    const LL = wrapLines(withKeys(V ? V.long : BASE_LONG[W0]), rw - 270);
-    LL.slice(0, 2).forEach((l, i) => text(i === 1 && LL.length > 2 ? l.replace(/[\s,;.]*$/, '…') : l, rx, 220 + i * 18, 13, COLORS.ui, 'left', '500'));
-    if (vs === 'equipped') text('EQUIPPED', rx + rw, 192, 14, COLORS.cyan, 'right', '800');
-    else if (vs === 'open') UI.button('ceq', rx + rw - 170, 172, 170, 34, 'Equip', () => {});
-    else fitText('Locked', rx + rw, 192, 170, 14, C.lock, 'right', '800');
-    fitText(s === 1 ? 'Runs 41  ·  Wins 9  ·  Best: Pact 2 in 24:10' : 'Runs 0  ·  Wins 0  ·  No victory yet', rx + rw, 220, 250, 11, s === 1 ? C.gold : COLORS.uiDim, 'right', '700');
-    tree(s, rx, 270, rw, 118, 92, 64);
-  }
-  // ---- layout B: today's class panel → "Talents ›" → one variant's panel --------------------------------------------------------------------
-  const ORIG = drawClassPanel;
-  function drawB(w) {
-    if (ST.screen === 'class') {
-      ORIG(w);
-      for (let s = 1; s <= 3; s++) {   // the record strip under each card gets the door into the tree
-        const cx = 100 + (s - 1) * 370, sy = 184 + 312 + 10;
-        UI.button('tal' + s, cx + 352 - 100, sy + 18, 88, 28, 'Talents ›', () => { ST.sel = s; ST.screen = 'talents'; }, s === 1);
-      }
-      text('two levels: hub → class → talents', 640, 652, 12, C.dim, 'center', '600');
-      return;
-    }
-    const s = ST.sel, V = slotV(s);
-    panel(`${(V ? V.name : 'Blade').toUpperCase()}  ·  TALENTS`, 'Duelist  ·  one pick per tier, or none; switch any time between runs. No stats, only trade-offs.');
-    tree(s, 100, 186, 1080, 126, 102, 76);
-    UI.button('tback', 980, 578, 200, 42, 'Back', () => { ST.screen = 'class'; }, true);
-  }
-  drawClassPanel = function (w) { if (ST.layout === 'C') drawC(); else drawB(w); };   // replaced for the prototype only
+    UI.button('cback', 100, 106, 104, 34, '‹  Back', () => {});
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(405, 166); ctx.lineTo(405, 616); ctx.stroke();
+    drawVariants(); drawTree();
+  };
 
   // ---- toolbar ---------------------------------------------------------------------------------------------------------------------------
   function scene() { HD.setManual(true); HD.Save.reset(); HD.Save.data.embers = 2400; HD.goHub(); HD.G.classOpen = 'blade'; }
@@ -201,15 +245,14 @@
   const btn = (label, fn, on) => { const b = document.createElement('button'); b.textContent = label; Object.assign(b.style, { font: 'inherit', padding: '3px 8px', borderRadius: '6px', border: '1px solid #3a3550', background: on ? '#2b5f78' : '#1b1530', color: '#e9e4ff', cursor: 'pointer' }); b.onclick = () => { fn(); render(); }; return b; };
   function render() {
     bar.innerHTML = '';
-    bar.append('Layout:', btn('B two panels', () => { ST.layout = 'B'; ST.screen = 'class'; }, ST.layout === 'B'), btn('C one screen', () => { ST.layout = 'C'; }, ST.layout === 'C'));
-    bar.append(' Icons:', btn(ST.ghost ? 'base ghost on' : 'base ghost off', () => { ST.ghost = !ST.ghost; }, ST.ghost));
+    bar.append('Icons:', btn(ST.ghost ? 'base ghost on' : 'base ghost off', () => { ST.ghost = !ST.ghost; }, ST.ghost));
     bar.append(' Blade tiers:', btn('open / buy / locked', () => { ST.states = ['open', 'buy', 'locked']; ST.pick = [0, null, null]; }, ST.states.join() === 'open,buy,locked'),
-      btn('all open', () => { ST.states = ['open', 'open', 'open']; ST.pick = [0, 1, 0]; }, ST.states.join() === 'open,open,open'));
+      btn('all open', () => { ST.states = ['open', 'open', 'open']; ST.pick = [0, 1, 0]; }, ST.states.join() === 'open,open,open'),
+      btn('none open', () => { ST.states = ['buy', 'locked', 'locked']; ST.pick = [null, null, null]; }, ST.states.join() === 'buy,locked,locked'));
     bar.append(' (H hides)');
     if (window.HD && HD.renderOnce) HD.renderOnce();
   }
   document.addEventListener('keydown', e => { if (e.code === 'KeyH') bar.style.display = bar.style.display === 'none' ? 'flex' : 'none'; });
-  document.addEventListener('mouseup', () => setTimeout(render, 0));
   const start = () => { if (!window.HD || !HD.G || !Save.data) return setTimeout(start, 50); scene(); document.body.appendChild(bar); render(); setInterval(() => { if (!HD.G.classOpen) HD.G.classOpen = 'blade'; HD.renderOnce(); }, 100); };
   start();
 })();
