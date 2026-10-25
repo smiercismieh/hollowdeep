@@ -161,7 +161,11 @@ const CONFIG = {
 
   // 0.97.64 (decision 014, Maciej): three classes with stable ids, each bound to today's weapon (G.weapon stays blade / bow / staff in the code and the logs).
   // Display names are working names until Maciej picks a set (council: A = Duelist / Ranger / Occultist first by points; B and Iga's set in decision 014).
-  classes: { order: ['melee', 'ranged', 'magic'], weapon: { melee: 'blade', ranged: 'bow', magic: 'staff' }, names: { melee: 'Duelist', ranged: 'Ranger', magic: 'Occultist' } },
+  classes: { order: ['melee', 'ranged', 'magic'], weapon: { melee: 'blade', ranged: 'bow', magic: 'staff' }, names: { melee: 'Duelist', ranged: 'Ranger', magic: 'Occultist' },
+    // 0.97.69 (decision 014): class stats. Council 7 of 7: not now (melee meets target A; vertical power; moves PACT0_BASE). A PROPOSAL to try in the Lab only
+    // (its "Class stats" chip): melee +20 max HP (~2.3 rooms of melee room damage, computed), ranged / magic unchanged; move speed unchanged. on: true would change
+    // the plain game for every run (then move PACT0_BASE and bump CONFIG.week.ruleset). Guessed.
+    stats: { on: false, melee: { hp: 20, move: 1 }, ranged: { hp: 0, move: 1 }, magic: { hp: 0, move: 1 } } },
 
   // 0.97.31 (night decision 002, build F): one weapon variant each, rules not numbers (10b_variants.js). Base weapons untouched.
   variants: {

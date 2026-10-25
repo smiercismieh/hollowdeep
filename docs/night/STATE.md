@@ -62,11 +62,12 @@ Send dist/hollowdeep.html and dist/hollowdeep-wiki.html (at the checkpoint and a
 
 - Build 0.97.68: Downpour (rain), ALL PASSED (92 checks). Bot: rain 1/3, base Bow 1/3.
 
+- Build 0.97.69: class stats as a Lab-only proposal, ALL PASSED (93 checks).
+
 ## Next
 
 1. (done) 0.97.66 committed.
 2. Checkpoint note at 07:30Z (send_later trig_014xoQBeLJ781XhYSgE6RQ5d reminds; heartbeat 9 at 07:38Z as backup). checkpoint_sent: no
-5. Class stats: council 7/7 no -> proposal + Lab switch (small build), not a plain-game change.
 6. Boons x new variants list for HD-023 (Shade: Shockwave excluded; Maul: Shockwave text "Full slams"); board cards; report.
 
 ## Heartbeats

@@ -1773,6 +1773,18 @@ const check = (name, ok, info) => {
 });
   check('Downpour 0.97.68 (decision 014): RMB marks a spot (capped at range); nothing lands during the delay; then every tick hits each foe in the ring as a Special hit, nothing outside; the mark ends with its time and with the room; the base Bow untouched', Object.values(rain).every(v => v === true), rain);
 
+  // --- 0.97.69 (decision 014): class stats are a Lab-only proposal (off in normal runs) ---
+  const cstats = await page.evaluate(() => {
+  const G = HD.G, C = HD.CONFIG, r = {}; HD.Save.reset(); HD.Pact.reset();
+  const st = HD.LAB_STAGES[0];
+  HD.labStart({ mode: 'play', stage: st, weapon: 'blade', hp: 1, classStats: true }); r.labOn = G.player.maxHp === C.player.maxHp + C.classes.stats.melee.hp && !!G.lab;
+  HD.labStart({ mode: 'play', stage: st, weapon: 'blade', hp: 1 }); r.labOff = G.player.maxHp === C.player.maxHp;
+  HD.goHub(); HD.setWeapon('blade'); HD.newRun(70); r.normalOff = !G.lab && G.player.maxHp === C.player.maxHp && C.classes.stats.on === false;
+  HD.Save.reset(); HD.goHub();
+  return r;
+});
+  check('class stats 0.97.69 (decision 014): the Lab chip adds the melee HP proposal to a Lab run; a Lab run without it and every normal run keep the plain body (CONFIG.classes.stats.on false)', Object.values(cstats).every(v => v === true), cstats);
+
   // --- menus: every button on the floor, or (utilities) inside the bottom wall strip -----------
   const menus = await page.evaluate(() => {
     const G = HD.G, F = HD.CONFIG.arena.floor, out = {};

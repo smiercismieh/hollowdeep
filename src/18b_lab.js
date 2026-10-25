@@ -29,6 +29,7 @@ function labStart(opts) {
   if (opts.scene) Object.assign(G.lab.info, { scene: opts.scene, bench: Lab.bench && Lab.bench.started, quick: Lab.bench && Lab.bench.kind === 'quick' ? 1 : 0, kind: Lab.bench ? Lab.bench.kind : '' });
   if (opts.tint) G.lab.info.tint = opts.tint;   // 0.97.28: tint mode override (Tint A/B, or the Lab screen's choice)
   if (opts.variant) G.lab.info.variant = opts.variant;   // 0.97.35: a weapon variant
+  if (opts.classStats) G.lab.info.classStats = 1;   // 0.97.69: the class stats proposal (decision 014)
   G.lab.info.src = opts.build ? 'fixed' : opts.run ? `run ${opts.run.date}` : 'generated';
   if (opts.mode === 'bench') { G.god = true; G.bot = true; G.lab.botSet = true; Bot.rng = new RNG(99); Bot.strafe = 1; Bot.strafeT = 0; }
   const keepU = Save.data.upgrades;
@@ -268,10 +269,12 @@ function drawLabScreen() {
   fitText(`Weapon: ${WEAPON_NAMES[weapon] || weapon} (pick it in the hub)  ·  Upgrades: ${S.src === 'run' ? 'as in that run' : 'yours now'}`, rx, y + 266, U.x + U.w - 30 - rx, 12, COLORS.ui, 'left', '600');
   fitText(lv ? `Pact ${lv} (from the Pact screen): ${pactSummaryLine(Pact.data.ranks)}` : 'Pact 0 (set ranks on the Pact screen; they apply here even while it is locked)', rx, y + 284, U.x + U.w - 30 - rx, 12, lv ? '#ffb8ad' : COLORS.uiDim, 'left', '600');
   const can = S.src === 'gen' || runs.length;
-  UI.button('labStart', bx, y + 298, bw, 40, can ? 'Start' : 'No run to rebuild', () => {
+  const csw = Math.round(bw * 0.38);   // 0.97.69 (decision 014): class stats, a proposal to try in the Lab only (never in a normal run while CONFIG.classes.stats.on is false)
+  labChip(bx + bw - csw, y + 298, csw, 40, `Class stats: ${S.cstats ? 'on' : 'off'}`, !!S.cstats, () => { S.cstats = !S.cstats; });
+  UI.button('labStart', bx, y + 298, bw - csw - 8, 40, can ? 'Start' : 'No run to rebuild', () => {
     if (!can) return;
     const r = S.src === 'run' ? runs[S.run] : null;
-    labStart({ mode: 'play', stage: st, weapon, hp: CONFIG.lab.hp[S.hp], run: r, upgrades: r && r.upgrades && typeof r.upgrades === 'object' ? Object.assign({}, r.upgrades) : undefined, tint: S.tint ? TINT_MODES[S.tint] : undefined, variant: S.variant && LVS[S.variant - 1] ? LVS[S.variant - 1].id : undefined });
+    labStart({ mode: 'play', stage: st, weapon, hp: CONFIG.lab.hp[S.hp], run: r, upgrades: r && r.upgrades && typeof r.upgrades === 'object' ? Object.assign({}, r.upgrades) : undefined, tint: S.tint ? TINT_MODES[S.tint] : undefined, variant: S.variant && LVS[S.variant - 1] ? LVS[S.variant - 1].id : undefined, classStats: !!S.cstats || undefined });
   }, can);
   text('Tint', rx, y + 363, 12, COLORS.uiDim, 'left', '700');   // 0.97.28: frost / burn tint mode for Lab stages (to judge the look of each)
   TINT_MODES.forEach((m, i) => labChip(bx + i * (bw + 8) / 4, y + 346, (bw + 8) / 4 - 8, 30, TINT_LABEL[m], S.tint === i, () => { S.tint = i; }));

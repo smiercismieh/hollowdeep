@@ -2,6 +2,12 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.69 (decision 014, point 3: class stats; branch `night/2026-10-25`, plain game unchanged)
+- The council voted 7 of 7 against class stats for now, so they are not built into the game. `CONFIG.classes.stats` holds the proposal (melee +20 max HP, ranged / magic and move speed unchanged; guessed) with `on: false`.
+- `classStatsFor(w)` (07b) applies it in `applyMeta` only when `on` is true or a Lab run asks for it (`G.lab.opts.classStats`); never in the Weekly Descent. With `on: false` a normal run is the plain game to the bit.
+- Lab: a "Class stats: off / on" chip beside Start (the Start button is narrower); the Lab run info records `classStats: 1`.
+- Regression: new check "class stats 0.97.69".
+
 ## 0.97.68 (HD-021, decision 014: ranged variant III, Downpour; branch `night/2026-10-25`, plain game unchanged)
 - New variant `rain` (Ranger slot III, working name Downpour, `CONFIG.variants.rain`, numbers guessed): LMB as the Bow (tap / charged piercing shot); RMB `castRain` marks the cursor spot (capped at 380 px, no line of sight needed); after 0.6 s arrows rain for 1.2 s in a ring of radius 85: every 0.15 s each foe inside takes an 8-damage Special hit (`updateRains`: boons and crits as any Special hit, small knockback). Cooldown 6 s. `G.rains` (none outside this variant) ends with the room.
 - Drawing (floor layer): a dashed ring that fills during the delay, then falling shafts (visual `fxRand` only). HUD glyph `rain`.

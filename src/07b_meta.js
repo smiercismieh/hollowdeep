@@ -138,6 +138,7 @@ function setWeapon(w) {
   Save.data.weapon = w; Save.write(); Sfx.play('ui');
 }
 // Copies the permanent upgrades into the run (called by newRun).
+const classStatsFor = w => (CONFIG.classes.stats.on || (G.lab && G.lab.opts && G.lab.opts.classStats)) && !G.week ? CONFIG.classes.stats[weaponClass(w)] || null : null;
 function applyMeta() {
   const M = CONFIG.meta, t = upgradeTier;
   G.metaHp = t('vigor') * M.vigorHp;
@@ -149,6 +150,8 @@ function applyMeta() {
   G.banishes = G.banishMax = t('exile') * M.exileBanish; G.banished = [];   // 0.97.29: Exile
   G.weapon = G.week ? G.week.weapon : G.lab && G.lab.opts.weapon ? G.lab.opts.weapon : weaponUnlocked(Save.data.weapon) ? Save.data.weapon : 'blade';   // 0.97.26: a Lab run names its weapon
   G.variant = G.week ? null : G.lab ? (G.lab.opts.variant && VARIANT_BY_ID[G.lab.opts.variant] && VARIANT_BY_ID[G.lab.opts.variant].weapon === G.weapon ? G.lab.opts.variant : null) : chosenVariant(G.weapon);   // 0.97.31: weapon variant (10b); 0.97.35: in the Lab only when a stage asks for it
+  const cs = classStatsFor(G.weapon);   // 0.97.69 (decision 014): class stats, off in normal runs (CONFIG.classes.stats.on false); the Lab can try them
+  if (cs) { G.metaHp += cs.hp; G.metaMove *= cs.move; }
 }
 // Moves the run's Embers into the bank exactly once per run (death, victory or abandon).
 function bankRun(victory) {

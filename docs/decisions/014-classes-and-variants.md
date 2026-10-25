@@ -112,7 +112,9 @@ radius" without per-foe code; it can be a little generous for wide blasts whose 
 
 7 of 7: **no**, not tonight. Melee meets target A (0 deaths in 8 runs on 0.97.52+, HP at boss entry 97-99%, computed); +20 HP would be ~2.3 rooms of
 buffer at 8.6 damage per room (computed) with no measured need; stats are vertical power, move `PACT0_BASE` and the Weekly ruleset and confound the first
-logs of four new variants. If bodies ever differ, per variant as part of its rules (Rafał, Iga). **Not built**; a proposal only (FOR MACIEJ TO DECIDE).
+logs of four new variants. If bodies ever differ, per variant as part of its rules (Rafał, Iga). **Not built into the game**: 0.97.69 keeps the proposal
+(melee +20 max HP, guessed) in `CONFIG.classes.stats` with `on: false`, and the Lab's "Class stats" chip tries it in a Lab run (FOR MACIEJ TO DECIDE).
+Turning it on for everyone would move `PACT0_BASE` and bump `CONFIG.week.ruleset`.
 
 ## What the playtest must show (gates)
 
