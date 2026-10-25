@@ -219,3 +219,115 @@ curve) and from its own error mix (Brute slams, death flares). Pact modifiers th
 Brutes, Anointed affixes on elites, Wrathful Lords on bosses) would get weights that describe the bot's weak spots, not his. Before step 3:
 his next 0.97.56+ runs (uptime, telegraphs dodged, tell-to-hit) to check the persona on fields it was not fitted on, and at least a few human
 runs at higher Pact ranks (where he can lose) to check the win side.
+
+## Step 3 result (2026-10-25)
+
+Branch `d3/2026-10-25`, game code 0.97.63 untouched (tools only: `tools/botbatch.js`, `tools/meleesum.py`, described in their headers).
+Full tables, grid and metric definitions: [012b-d3-step3-tables.md](012b-d3-step3-tables.md). **Every number below is computed** from
+7008 bot runs (headless Chromium) unless marked *guessed*; the cost proposals are judgement and marked as such.
+
+### What was run
+
+- Pilot (computed): 360 full runs (20 seeds × 3 weapons × 2 personas × P0 / Hard Hits III / Wrathful Lords III): ~2 s per run per core at
+  2 jobs; win rate at n = 20 has a ±20 pp interval, so the run score (continuous, 0–6) and HP drain carry the weights, not win rate alone.
+  Biome mode was not cheaper per useful number (a modifier acts over the whole run, and the Vault defect below is in it too).
+- Persona check on Maciej's 0.97.57 runs (Bow P2 and Staff·Glyphs P2, one run each, not used in the step 2 fit), biome mode, 15 seeds per biome:
+  expert and m05 "fit" on damage and hits (4/4 Bow, 3/3 Staff) but the test is weak: one human run per biome (threshold borrowed from the Blade
+  fit, flagged in `meleesum.py`) and he took 0 damage in most biomes. The win side does **not** fit: the bot clears the Vault (Thornmother) with
+  the Bow 4/15, with the Staff 11–12/15; he cleared it both times. A third persona m05u40 (uptime 0.4, Maciej's measured Bow uptime 0.39) was tried
+  and fits 1/4 (takes 2–3× his damage or more, clears rooms 4–16 s slower); it was left out of the grid.
+- Grid: expert and m05 × Blade (20 Pact sets × 72 seeds) and × Bow / Staff (17 sets × 48 seeds; reduced from 72 to stay near the 5–6 h budget),
+  same seeds in every cell, `--check` determinism SAME twice.
+
+### P0 baseline (computed, full runs)
+
+| persona | Blade | Bow | Staff |
+|---|---|---|---|
+| expert | 88% [78–93], score 5.28 | 29% [18–43], 3.55 | 50% [36–64], 4.30 |
+| m05 | 61% [50–72], 4.55 | 15% [7–27], 2.77 | 31% [20–45], 3.65 |
+
+The ranged runs lose mostly at the Vault boss, which Maciej clears: their win rates are a floor set by a bot defect, not a difficulty measure.
+Of the 816 runs per ranged cell, 403 (m05 Bow), 458 (expert Bow) and 488 (m05 Staff) end at the Thornmother, and in those fights her roots
+deal 74–82% of the damage taken ("root reply" another 9–12%; computed from the per-source damage of the boss room). The bot's root dodge is the defect.
+
+### Weights: run score lost per Pact point (ranks 1 and 3 pooled, ± = 95%; computed)
+
+| modifier (cost) | m05 Blade | m05 Bow | m05 Staff | expert Blade | expert Bow | expert Staff |
+|---|---|---|---|---|---|---|
+| Hard Hits (1) | −0.43 ±0.10 | −0.16 ±0.11 | −0.25 ±0.12 | −0.11 ±0.06 | −0.13 ±0.11 | −0.34 ±0.14 |
+| Relentless (1) | −0.21 ±0.13 | −0.05 ±0.16 | +0.01 ±0.22 | +0.02 ±0.08 | −0.04 ±0.17 | −0.03 ±0.20 |
+| Horde (1) | −0.17 ±0.16 | −0.27 ±0.23 | −0.10 ±0.19 | +0.01 ±0.10 | −0.31 ±0.19 | −0.13 ±0.19 |
+| Anointed (2) | −0.06 ±0.06 | +0.01 ±0.09 | +0.03 ±0.10 | −0.00 ±0.05 | +0.03 ±0.10 | −0.10 ±0.09 |
+| Drought (1) | −0.52 ±0.10 | −0.09 ±0.10 | −0.16 ±0.09 | −0.13 ±0.05 | −0.10 ±0.09 | −0.16 ±0.09 |
+| Scarce Gifts (1) | −0.43 ±0.12 | −0.09 ±0.15 | −0.17 ±0.16 | −0.13 ±0.09 | −0.16 ±0.15 | −0.27 ±0.17 |
+| Deadline (1) | −0.01 ±0.03 | −0.18 ±0.09 | −0.04 ±0.07 | +0.01 ±0.02 | −0.15 ±0.09 | −0.08 ±0.11 |
+| Wrathful Lords (2) | −0.18 ±0.06 | −0.08 ±0.08 | −0.12 ±0.08 | −0.05 ±0.04 | −0.10 ±0.09 | −0.10 ±0.09 |
+
+Win rate per point (m05 Blade, the one cell away from both ceiling and floor): Drought −16.6 ±4.2 pp, Scarce −15.1 ±4.9, Hard Hits −12.5 ±4.3,
+Wrathful Lords −5.2 ±2.2, Relentless −5.0 ±5.1, Anointed −1.0 ±2.6, Horde −0.4 ±5.6, Deadline 0.0. Other cells in 012b.
+
+- **Linearity:** rank 1 and rank 3 per point agree in all 48 modifier × cell pairs (|z| ≤ 2.0; computed). Low power: a 2× difference between
+  ranks would often pass. Wrathful Lords III adds echoes (a new mechanic), and its per-point loss still matches rank I.
+- **Combos are additive** within the noise (Blade, computed): observed log-odds −1.25 / −0.89 / −1.32 (m05) against the sum of singles
+  −1.67 / −1.14 / −1.65; the expert cells agree too. So a Pact level is a usable sum, at least up to 9 points.
+- **Deadline is ~0 for the Blade bot** because it clears a biome in well under 240 s (rooms ~20 s); with the Bow (rooms ~27 s) it bites.
+  Its weight is therefore a weight on clear speed, and the bot clears Blade rooms 15–25% faster than Maciej (step 2): for him Deadline is
+  probably dearer than here (*guessed*, direction only).
+
+### Today's costs against the measured weights
+
+Score lost per rank, mean over the 6 cells, divided by the mean of the cost-1 modifiers (= "rank-1-equivalent cost"; computed from the table):
+Hard Hits 1.54, Wrathful Lords 1.36, Scarce 1.35, Drought 1.25, Horde 1.05, Deadline 0.49, Relentless 0.32, Anointed 0.19
+(m05 alone: 1.52 / 1.37 / 1.25 / 1.39 / 0.98 / 0.42 / 0.45 / 0.07).
+
+Read: the ratio between the strongest and the weakest modifier is 5–8×; integer costs 1 and 2 cannot express it. What the bot data supports:
+
+1. **Anointed (cost 2) gives almost nothing to the bot**: ~0 in 4 of 6 cells, small in m05 Blade (−0.06 ±0.06), real only in expert Staff (−0.10 ±0.09); Anointed III (6 points) leaves expert Blade at 88% and m05 Blade at 57% (P0 61%). At cost 2 it is the cheapest way up the Pact. Maciej's own runs fit
+   that (3 wins of 3 at Anointed I), but Anointed is one of the weights the bot fit is weakest on (see below).
+2. **Wrathful Lords (cost 2)**: per rank ≈ 1.4 cost-1 modifiers, so cost 2 slightly overpays; within the noise it is defensible.
+3. **Hard Hits, Scarce, Drought (cost 1)** cost the bot the most per rank: by the data they are the underpriced ones.
+4. **Relentless and Deadline (cost 1)** are weak for the bot; cost 1 is the floor, so they cannot go lower.
+
+**FOR MACIEJ TO DECIDE** (proposals, not built; judgement on computed weights):
+- A, minimal: Anointed 2 → 1, nothing else. The clearest finding (4 of 6 cells at ~0, none large). Pact max drops 30 → 27.
+- B, rescale to costs 1 / 2: Relentless, Deadline, Anointed = 1; Horde, Drought, Scarce, Lords = 2; Hard Hits = 2 (3 would follow the m05
+  Blade cell only). Changes every Pact level and the Ember bonus per point (`emberPerPoint`), so Pact records and Feats would need a reset or a note.
+- C, wait: keep the costs until his runs below exist; the bot weights are the most uncertain exactly for Anointed and Horde.
+  Recommendation: **C, then A**. B moves too much on a bot that does not match him on the win side.
+
+### HD-004 / decision 011 question 6: does range pay less on the Pact?
+
+No clean answer (computed, interpretation mine):
+- Total sensitivity (sum of score/pt × cost × 3 ranks, i.e. all modifiers maxed): m05 Blade −6.8, Bow −2.9, Staff −2.7; expert Blade −1.3,
+  Bow −3.1, Staff −4.2. The two personas disagree on the sign of Blade vs range: m05 Blade loses most, expert Blade least (it sits at an 88%
+  ceiling, score 5.28 of 6, little room to fall); m05 Bow sits at a 15% floor (dies at the Vault anyway). Both are measurement limits, not balance.
+- What is consistent is the **profile**: the Blade pays for sustain (Drought, Scarce, Hard Hits: it takes hits in melee and lives on heals);
+  the Bow pays for crowds and time (Horde: drain +1.6 / +0.8 % max HP per room per point, the largest drain anywhere; Deadline −0.15 to −0.18 per
+  point, ~0 on the Blade); the Staff sits in between, Hard Hits and Scarce first.
+- So "range costs less on the Pact" holds for the m05 persona and for sustain modifiers; it does not hold for Horde and Deadline, where the Bow
+  pays more. A per-weapon Pact cost would need the ranged Vault defect fixed first.
+
+### What is uncertain and why
+
+- **Least certain: Hard Hits, Horde, Anointed, Wrathful Lords** (decision 012 "Biggest risk"). The bot dies at different things than Maciej
+  (Brute slams, the King, ranged deaths at the Thornmother's roots), and these four act exactly there. Their weights describe the bot's weak spots.
+- The fit is on damage and hits, never on wins: Maciej's win side is 8 wins of 8 (Blade 6, Bow 1, Staff·Glyphs 1). Nothing calibrates a loss.
+- Bow and Staff: the bot's Vault defect sets their win rates; use the score and the no-Vault columns (012b), and even those are thin (n = 48).
+- The Bow persona attacks with uptime 0.86–0.90 against his 0.39 and still fits on damage; the persona that matches his uptime does not fit.
+  The bot's Bow plays differently from his, so the Bow weights are the weakest of the three weapons.
+- Hub upgrades fixed at `arsenal 1, sorcery 1`; his saves have more. Pact weights at full hub upgrades may be smaller (*guessed*).
+
+### Runs from Maciej that would make this non-preliminary
+
+On 0.97.63 or later (the game is the same as the grid's), base weapons (no variant), exported log (`Export log`):
+1. **Blade, P0, 3 runs**: there are no Blade runs with the 0.97.56 calibration fields yet (uptime, telegraphs dodged) to check m05 on fields it was not fitted on.
+2. **Blade at a heavy rank, 3 runs each of Drought III and Hard Hits III** (3 points each, the strongest bot weights): the first runs where he can
+   lose, so the win side gets any calibration. Bot m05 wins these 8% / 22% (P0 61%); expert 75% / 75% (P0 88%).
+3. **Bow and Staff, base, P0, 3 runs each**: his ranged runs so far are 1 Bow (P2) and 1 Staff·Glyphs (P2); a threshold needs at least 3 per weapon.
+4. **Anointed III (6 points), 2–3 runs, any weapon**: the bot says it is nearly free; that is the cost-change question A.
+Minimum: items 1–3 = 15 runs. With item 4, ~18.
+
+### Next steps (proposed)
+
+- Bot: the ranged deaths at the Thornmother's roots (card HD-050) before any per-weapon weight is trusted.
+- After his runs: rerun `--fit` for Bow and Staff with n ≥ 3, compare his Drought III / Hard Hits III results with the bot's, then decide A / B / C.

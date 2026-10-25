@@ -36,7 +36,7 @@
 //     --weights         with --analyze: one weight per modifier (ranks 1 and 3 pooled by inverse variance), a linearity z (rank 1 vs 3)
 //                       and each combo's observed log-odds against the sum of its single weights
 //   Run score (full runs): bosses killed + (died at a boss: share of its HP removed) + (won: 1 + share of max HP left after the
-//   King), so 0-5, defined for every run (a win is 4 + 1 + margin); it keeps measuring at the ceiling, where win rate cannot.
+//   King), so 0-6, defined for every run (a win is 4 + 1 + margin); it keeps measuring at the ceiling, where win rate cannot.
 //   Drain: per room reached (hpIn - hpOut) / maxHp in %, so healing (Drought) and Deadline count; the death room counts in full.
 //   Damage in biomes 1-2: combat rooms of crypt and cinder only, which almost every run reaches (later rooms are censored by deaths).
 //
@@ -96,7 +96,7 @@ async function play(browser, job) {
       Object.assign(HD.Save.data.upgrades, job.run.upgrades && typeof job.run.upgrades === 'object' ? job.run.upgrades : {});
       HD.Save.data.stats.wins = Object.keys(job.pact).length ? 1 : 0;
       for (const k in job.pact) HD.setPactRank(k, job.pact[k]);
-      if (job.variant) { (HD.Pact.data.best || (HD.Pact.data.best = {}))[job.weapon] = { lv: HD.CONFIG.variants.unlockPact }; (HD.Save.data.variants || (HD.Save.data.variants = {}))[job.weapon] = job.variant; }   // step 3: --with-variants (unlocked as by a win at the gate, then the hub's choice)
+      if (job.variant) { (HD.Pact.data.best || (HD.Pact.data.best = {}))[job.weapon] = { lv: 30 }; (HD.Save.data.variants || (HD.Save.data.variants = {}))[job.weapon] = job.variant; }   // step 3: --with-variants (unlocked as by a win above any gate, then the hub's choice; 0.97.64 replaced unlockPact with per-slot gates and an Ember price: check the hub path after the merge)
       HD.setWeapon(job.weapon); HD.newRun(job.seed); G.state = 'play';
     } else if (job.mode === 'stage') {
       const b = job.biome - 1;
