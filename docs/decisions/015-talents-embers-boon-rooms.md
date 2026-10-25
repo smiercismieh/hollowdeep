@@ -1,0 +1,85 @@
+# Decision 015: talent trees per variant, the Ember sink, two kinds of boon rooms (2026-10-25)
+
+Brief: `docs/decisions/briefs/015-talents-embers-boon-rooms.md`. Council: 7 personas, two rounds (the round-1 summary was given to every persona in round 2).
+**Design only, nothing built.** Board: HD-045 (talents), HD-007 (Embers), HD-026 (boon rooms). Every choice below is a proposal; the open ones are in
+"FOR MACIEJ TO DECIDE".
+
+## Unanimous (7 of 7)
+
+- **A talent is a sidegrade in a choice pair**: each tier offers A, B or none; switching is free in the hub between runs. **No stat nodes** (decision 009's 7/7 rule:
+  +X% flattens the Pact ladder, ~1-2 Pact points per +10%, guessed).
+- **Shape 3 tiers × 2, base variants first** (Blade, Bow, Staff: 18 talents). The four new variants get trees only after a human has played them.
+- **One axis per tier** (Rafał, adopted by all): tier 1 the attack's shape / tempo, tier 2 the Special, tier 3 armour vs movement. The brief's example touched the
+  swing armour on two tiers (pay once, collect twice); that is gone.
+- **Where:** normal runs and the Pact; **off in the Weekly; free in the Lab**; records, the result card and the run log name the talents (so the "> 60% of runs =
+  dominant" rule of 009 can be checked). "None" chosen = every hook returns early (the Pact 0 replay stays valid).
+- **Drop Bulwark Swings** (armour ×0.45: rewards face-tanking and swinging into the King's guard, the opposite of decision 011). **Tier 2 is good as briefed.**
+- **Split the boon rooms; upgrade doors may lift to Epic** (Marta moved from Rare-only in round 2); about **1/3 of boon doors**; **as its own build behind a CONFIG
+  switch** (it changes the plain game: `PACT0_BASE` and the Weekly ruleset move); **log which door is picked before any tuning** (the simulation assigns doors at
+  random; real players pick the better door, so the real effect is probably a small power gain: Tomasz guesses +0.3-0.6 mass at Pact 0).
+
+## Final votes on the open points
+
+| Persona | Embers | Tier 1 gate | Tier 2 gate | Tier 3 gate | Upgrade door | Owned before an upgrade door | Quick Hands fix | Long Edge fix |
+|---|---|---|---|---|---|---|---|---|
+| Ola (casual) | no | 3 boss kills | any win | feat or Pact 4 | Epic | 3 | damage cost | arc |
+| Kuba (roguelite) | no | any win | Pact 4 | feat or Pact 8 | Epic | 3 | damage cost | close range |
+| Marta (soulslike) | no | any win | Pact 4 | feat or Pact 8 | Epic | 3 | hit 3 no stagger | arc |
+| Tomasz (systems) | per tier | any win | Pact 4 | Pact 6 or feat | Epic | 3 | damage cost | arc |
+| Agnieszka (producer) | per tier | any win | Pact 4 | Pact 6 or feat | Epic | 3 | damage cost | drop it |
+| Rafał (combat) | per tier | 3 boss kills | Pact 4 | Pact 6 or feat | Epic | 3 | hit 3 no stagger | arc |
+| Iga (progression) | per tier | 3 boss kills | Pact 4 | feat or Pact 8 | Epic | 4 | replace | speed |
+
+Tallies: **Embers: one payment per tier opens both choices, switching free (4) vs no Embers (3)**; tier 1 **any win (4)** vs 3 boss kills in lost runs too (3);
+tier 2 **Pact 4 (6)**; tier 3 feat or Pact 8 (3) vs **Pact 6 or a feat (3)** vs feat or Pact 4 (1): median **Pact 6 or a feat** (feats need Pact ≥ 8, so for Maciej
+"a feat" alone is Pact 8, which nobody can test yet, #104); Quick Hands **pays with damage per hit (4)**; Long Edge **pays with its arc (4)**.
+
+## The proposal (what a build would do)
+
+**Talents (HD-045)**
+- Three tiers per variant, base variants first. A tier opens when its gate is met **and** its price is paid once; both choices of the tier open together; switching
+  between A, B and none is free.
+- Gates (read from the Pact records, which already hold the best win per weapon and per variant, so wins from before 0.97.64 count):
+  tier 1 = any win with that variant, tier 2 = a win at Pact 4 with it, tier 3 = a win at Pact 6 with it or any feat of its class.
+- Prices (guessed, HD-007): **300 / 600 / 1 000 Embers per tier**: 5 700 for the three base variants, 17 100 for all nine (≈ 4 / 12 wins at Pact 2, computed).
+  The gate does the pacing; the price is a sink for future income (Tomasz: Maciej has ~38 000 Embers idle, owner split of the logged wins unverified).
+- `?unlock=all` opens every tier for tests, like the variants.
+- Every talent: one CONFIG block, a one-line card text (Ola: "Longer reach, narrower swing"), the numbers on hover; zero-net-power checked with paired bot runs
+  (boss time-to-kill and damage per room within ±10%, Tomasz) and a human pick rate ≤ 60% over time.
+
+**The base Blade tree (corrected, all numbers guessed)**
+
+| Tier (axis) | A | B |
+|---|---|---|
+| 1 (attack shape) | **Long Edge**: "Longer reach, narrower swing": combo range 88 → 102, arc 130° → 90° (swept area about the same, computed) | **Quick Hands**: "Faster swings, lighter hits": swings 20% faster, damage per hit −17% (DPS ×1.04, computed; the gain is on-hit procs) |
+| 2 (Special) | **Rooted Spin**: "Spin where you stand": no lunge, radius 90 → 110 (+49% area, computed) | **Piercing Lunge**: "The lunge cuts through": the lunge hits everything on its path (20), spin radius 90 → 70 (−40% area) |
+| 3 (armour vs feet) | **Light Feet**: "Move while you swing, no armour": move while attacking ×0.35 → ×0.65, swing armour off | **Footwork Guard** (Tomasz): "Armour after a dash, not in a swing": the ×0.6 armour moves from swings to 0.25 s after a dash |
+
+Tier 3 B had no majority. Alternatives from the round: Planted Finisher (armour only on hit 3, ×0.4; Kuba), Recovery Step (a free short step after the finisher,
+armour ×0.8; Iga), Short Steps (dash distance −25%, dash recharge −25%; Agnieszka). Two suggestions do not work as written: **Cancel Step / Clean Break** ("a dash
+cancels a swing") is already true today (the dash has top priority and cancels anything, `updatePlayer`).
+
+Checks before any Blade talent ships (Rafał, Marta): re-run `meleesum` on the Warden / Kiln bands with Long Edge (reach 102 must not open the 011 bands; the arc pays);
+Quick Hands must not raise hits into the King's guard (his riposte was 208 of 423 Blade damage in three fights).
+
+**Boon rooms (HD-026)**
+- A boon door is either a **new-boon door** (new boons and REPLACES; upgrade 10% and augment 10% per offer, **no Epic roll** there: Marta's condition) or an
+  **upgrade door** (upgrades of owned boons, Common → Rare and Rare → Epic, and augments).
+- About **1/3 of boon doors** are upgrade doors, and only once the player owns **≥ 3 upgradeable boons** (Iga: 4). The door icon and its tip say which kind it is.
+- Simulated (computed, random door assignment): mass unchanged (+0.01 ± 0.16), ~1.5 boons move from Rare to Epic, −0.4 passives, −0.1 combos per run.
+- Its own build behind `CONFIG.boons.doors.on`, moving `PACT0_BASE` and the Weekly ruleset; `RunLog.ev` for the door picked; a door-choice model in `offersim` before tuning.
+  Gate (Marta): Pact 0 mass does not rise once real door picks are logged.
+
+## FOR MACIEJ TO DECIDE
+
+1. **Embers for talents:** one payment per tier (4 votes) or none, Embers buying boon bans / cosmetics / Codex pages instead (3 votes, and decision 009's 4:3 against
+   paying per talent). This is the HD-007 question.
+2. **Gates:** tier 1 any win (4) or 3 boss kills counted in lost runs too (3, "a bad evening still moves something"); tier 3 Pact 6 or a feat, or feat or Pact 8.
+3. **The Blade tree:** the table above, and tier 3 B (Footwork Guard or one of the alternatives).
+4. **Boon rooms:** split as above (upgrade doors to Epic, 1/3, from 3 owned boons)? This partly reverses 0.97.22's "Epic is rare" by making Epic a door you choose.
+5. Order of builds (Agnieszka): the talent screen prototype → the boon room split (own build, moves `PACT0_BASE`) → the talent frame with tier 1 for the base variants →
+   tiers 2-3. Never the room split and talents in one build.
+
+## How to undo
+
+Nothing is built. When built: talents behind "none" + a CONFIG list; the room split behind `CONFIG.boons.doors.on`.
