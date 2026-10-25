@@ -1,5 +1,7 @@
 # Night 2026-10-25: working state
 
+**NIGHT DONE (07:31Z):** every step finished; the checkpoint note and the final summary were sent together; heartbeats 9-13 deleted. Delete this file at the merge.
+
 - Branch: `night/2026-10-25` from `origin/main` 72ecf003 (v0.97.63 + docs).
 - Start: 2026-10-24T22:38Z (00:38 Warsaw). Budget: 12 h wall clock, ends 2026-10-25T10:38Z (12:38 Warsaw).
 - **Checkpoint 07:30Z (09:30 Warsaw):** build with class layer + hub + unlocks + both melee variants (a, b), ALL PASSED, full docs;
@@ -70,7 +72,7 @@ Send dist/hollowdeep.html and dist/hollowdeep-wiki.html (at the checkpoint and a
 
 1. Report written (`docs/night/2026-10-25.md`); board cards updated (HD-044 playtest, HD-020/021/022/029 playtest, HD-017 decide, notes on 007/019/023, meta 0.97.69).
 2. At 07:30Z: checkpoint note (SendUserMessage, Polish) + SendUserFile dist/hollowdeep.html and dist/hollowdeep-wiki.html; then the final summary,
-   mark the night done here, delete heartbeats 9-13 and the checkpoint reminder if unused. checkpoint_sent: no
+   mark the night done here, delete heartbeats 9-13 and the checkpoint reminder if unused. checkpoint_sent: yes (07:31Z, with the final summary)
 3. If time is left before 07:30Z: nothing else is in scope; do not start new systems.
 
 ## Heartbeats
