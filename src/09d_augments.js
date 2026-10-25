@@ -166,10 +166,10 @@ const augsFor = boonId => AUGMENTS.filter(a => a.boon === boonId);
 const augFits = a => (!a.weapons || a.weapons.includes(G.weapon)) && !(a.noVariants && a.noVariants.includes(G.variant));   // 0.97.55: an augment that does nothing with this weapon / variant is never offered
 
 // One augment for an offer (or null): any augment of an owned boon not taken yet and not just shown.
-function rollAugment(exclude = [], force = false) {   // force (0.97.16): no chance roll (thin-pool fill)
+function rollAugment(exclude = [], force = false, chance = CONFIG.boons.augmentChance) {   // force (0.97.16): no chance roll (thin-pool fill); chance (0.97.72): the new-boon offer's lower rate
   const opts = [];
   for (const b of G.boons) for (const a of augsFor(b.id)) if (!(b.augs || []).includes(a.id) && !exclude.includes(a.id) && augFits(a)) opts.push(a);
-  if (!opts.length || (!force && !G.rng.chance(CONFIG.boons.augmentChance + (G.metaAug || 0)))) return null;
+  if (!opts.length || (!force && !G.rng.chance(chance + (G.metaAug || 0)))) return null;
   return opts[Math.floor(G.rng.next() * opts.length)];
 }
 function applyAugments(s) {

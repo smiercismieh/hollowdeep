@@ -20,6 +20,10 @@
 //            is dropped only when no Passive is left to drop).
 //   atCap    how the pick model values a new Passive / counted combo while the limit is full: "same" = as today (the weights
 //            were fitted without a limit, so the simulated player ignores the cost), "swap" = like a REPLACES card (W.swap).
+// Boon doors (0.97.72, HD-026): with CONFIG.boons.doors.on an offer is an upgrade door's offer when the player owns doors.minOwned boons that can rise
+//   and a door roll says so: "sim": { "upP": p } = the share of those eligible offers that come from an upgrade door (default doors.upShare = doors
+//   assigned at random, no model of which door a player picks; upP 1 = always the upgrade door when eligible, 0 = never). Today's game is
+//   '{"name":"0.97.71","doors":{"on":false}}' (a variant's "doors" object is merged into CONFIG.boons.doors). The door roll has its own seed stream.
 //   Every variant uses the same game seeds and pick seeds per run index, so the table "paired vs the first variant" gives
 //   per-run differences with a 95% interval (normal approximation; picks diverge after the first different pick).
 // Limits: no synergy (a swap or augment that fits the build is not worth more), no rerolls / skips; mass = sum of
@@ -57,7 +61,7 @@ if (!sched.length) { console.error('no won runs from 0.97.20+ in playtests/'); p
   for (const v of VARIANTS) {
     const r = await page.evaluate(({ v, sched, W, RUNS }) => {
       const G = HD.G, B = HD.CONFIG.boons, keep = JSON.parse(JSON.stringify(B));
-      for (const k in v) if (k !== 'name' && k !== 'mults' && k !== 'sim') B[k] = v[k];
+      for (const k in v) if (k !== 'name' && k !== 'mults' && k !== 'sim') B[k] = k === 'doors' ? Object.assign({}, B.doors, v.doors) : v[k];
       if (v.mults) v.mults.forEach((m, i) => { B.rarities[i].mult = m; });
       const S = v.sim || null, isCombo = id => !!BOON_BY_ID[id].combo, isPas = id => !isCombo(id) && !B.slots.includes(BOON_BY_ID[id].slot);
       const counted = id => isPas(id) || (S && S.combos && isCombo(id));
@@ -65,13 +69,16 @@ if (!sched.length) { console.error('no won runs from 0.97.20+ in playtests/'); p
       const kindOf = c => c.aug ? 'aug' : c.rarity === 3 ? 'combo' : c.replaces ? 'swap' : c.upgrade !== undefined ? 'up' : B.slots.includes(BOON_BY_ID[c.id].slot) ? 'newS' : 'newP';
       let s = 7; const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
       const runs = [];
-      const a = { offers: 0, rep: 0, comboShown: 0, comboTaken: 0, drops: 0, pas: 0, cmb: 0, newP: 0, newS: 0, up: 0, aug: 0, augFill: 0, swap: 0, combo: 0, C: 0, R: 0, E: 0, mass: 0, augs: 0 };
+      const a = { elig: 0, upDoors: 0, offers: 0, rep: 0, comboShown: 0, comboTaken: 0, drops: 0, pas: 0, cmb: 0, newP: 0, newS: 0, up: 0, aug: 0, augFill: 0, swap: 0, combo: 0, C: 0, R: 0, E: 0, mass: 0, augs: 0 };
       for (let run = 0; run < RUNS; run++) {
         HD.Save.reset(); HD.setWeapon(['blade', 'bow', 'staff'][run % 3]); HD.newRun(1000 + run); G.state = 'play'; HD.setGod(true); HD.setBot(false);
         G.boons = []; G.boonCd = {}; G.boonRej = {}; recalcStats(); s = 7 + run * 7919;
-        const rr = { cs: 0, ct: 0, dr: 0 };
+        const rr = { cs: 0, ct: 0, dr: 0 }; let ds = 11 + run * 104729; const drnd = () => { ds = (ds * 1103515245 + 12345) % 2147483648; return ds / 2147483648; };
         for (const d of sched[run % sched.length]) {
-          G.combatCleared = d; openBoonPick(null);
+          G.combatCleared = d;
+          const elig = B.doors && B.doors.on && upgradableOwned().length >= B.doors.minOwned, upP = S && S.upP !== undefined ? S.upP : (B.doors ? B.doors.upShare : 0);
+          const door = elig && drnd() < upP ? 'upgrade' : undefined; if (elig) a.elig++; if (door) a.upDoors++;
+          openBoonPick(null, door);
           const o = G.boonOffer; if (!o) { G.state = 'play'; continue; }
           a.offers++; a.rep += o.cards.filter(c => c.replaces).length;
           const full = S && S.cap && nCounted() >= S.cap;
@@ -98,7 +105,7 @@ if (!sched.length) { console.error('no won runs from 0.97.20+ in playtests/'); p
       for (const k in B) if (!(k in keep)) delete B[k];   // keys a variant added (they used to leak into the next variant)
       for (const k in keep) B[k] = keep[k];
       const f = x => (x / RUNS).toFixed(2);
-      const line = `${v.name} | ${f(a.newP + a.newS)} | ${f(a.up)} | ${f(a.aug)} (${f(a.augFill)}) | ${f(a.swap)} | ${f(a.combo)} | ${(a.rep / a.offers).toFixed(2)} | ${f(a.C)} / ${f(a.R)} / ${f(a.E)} | ${f(a.mass)} | ${f(a.augs)} | ${f(a.pas)} / ${f(a.cmb)} | ${a.comboShown ? (100 * a.comboTaken / a.comboShown).toFixed(0) + '%' : '-'} | ${f(a.drops)}`;
+      const line = `${v.name} [upgrade-door offers ${f(a.upDoors)}, eligible ${f(a.elig)}] | ${f(a.newP + a.newS)} | ${f(a.up)} | ${f(a.aug)} (${f(a.augFill)}) | ${f(a.swap)} | ${f(a.combo)} | ${(a.rep / a.offers).toFixed(2)} | ${f(a.C)} / ${f(a.R)} / ${f(a.E)} | ${f(a.mass)} | ${f(a.augs)} | ${f(a.pas)} / ${f(a.cmb)} | ${a.comboShown ? (100 * a.comboTaken / a.comboShown).toFixed(0) + '%' : '-'} | ${f(a.drops)}`;
       return { line, runs };
     }, { v, sched, W: MODEL, RUNS });
     console.log(r.line); per.push({ name: v.name, runs: r.runs });

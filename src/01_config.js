@@ -146,7 +146,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
-  week: { key: 'hollowdeep.week.v1', ruleset: 6,
+  week: { key: 'hollowdeep.week.v1', ruleset: 7,   // 7: 0.97.72 boon door split (HD-026)
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -396,6 +396,11 @@ const CONFIG = {
     upgradeChance: 0.3,   // 0.82: per boon pick, one card may upgrade a boon you own (one rarity step)
     upgradeMax: 1,   // 0.97.22 (Maciej, option E): the upgrade roll (upgradeChance) and thin-pool fills lift Common to Rare only
     epicUpgradeChance: 0.15,   // 0.97.24 (Maciej): when the Common roll gives nothing, a Rare boon you own may come back as Epic with this chance per offer (never from a fill)
+    // 0.97.72 (HD-026, decision 015, Maciej): two kinds of boon doors. A boon door becomes an upgrade door with upShare once the player owns
+    // minOwned boons that can still rise (not Epic, not combo); an upgrade door offers only upgrades (Common -> Rare, Rare -> Epic) and augments.
+    // Every other offer (new-boon door, Threshold, Forge) rolls its upgrade (Common -> Rare only, no Epic roll) and its augment at the lower rates below.
+    // on: false = the 0.97.71 doors and offers exactly (the regression suite replays it against 0.97.63).
+    doors: { on: true, upShare: 0.33, minOwned: 3, newUpgradeChance: 0.1, newAugChance: 0.1 },
     comboChance: 0.25,   // 0.82: 0.4 -> 0.25. Per boon pick, when at least one combo is ready: one of the 3 cards becomes a combo
     combo: {
       thermalShock: { damage: 25, radius: 60, cooldown: 2 },

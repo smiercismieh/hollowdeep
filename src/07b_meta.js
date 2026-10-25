@@ -106,7 +106,8 @@ const TIPS = {
   controls: { title: 'Controls' },   // 0.97.60: the first-run hints (move, attack, special, dash; 17i); seen once all four are done
 };
 const DOOR_TIP = {
-  boon: () => 'Boon: a new power for this run.',
+  boon: () => CONFIG.boons.doors.on ? 'Boon: a new power for this run (now and then an upgrade).' : 'Boon: a new power for this run.',
+  upgrade: () => 'Upgrade: raise an owned boon (Common to Rare, Rare to Epic) or add an augment.',   // 0.97.72 (HD-026)
   embers: () => 'Embers: spent in the hub on upgrades between runs.',
   maxhp: R => `Max HP: +${R.maxHpGain} max HP for this run, healed at once.`,
   heal: R => `Heal: restores ${Math.round(R.healPct * 100)}% of your max HP.`,

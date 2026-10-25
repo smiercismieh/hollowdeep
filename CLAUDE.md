@@ -208,6 +208,9 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   new boon there replaces the owned one (`markReplace`) and gets as many of its own augments as the old one had (0.97.16, `card.carry`); keep one boon per family per slot.
   A slot boon needs at least 2 augments, or a swap can't carry them. 0.97.22 (Maciej): the upgrade roll and fills lift Common to Rare only (`upgradeMax`); 0.97.24: a Rare comes back as Epic
   only through `epicUpgradeChance` (0.15, never a fill); REPLACES shows in every offer again (`replaceChance` 1), but a slot whose swaps were turned down `slotRejectLimit` times rests `slotCooldown` offers. Before changing offer rules, compare variants with `tools/offersim.js`. Passive numbers live in `CONFIG.boons.passive` (0.97.16). Passive and Combo are unlimited.
+  0.97.72 (HD-026): boon doors split (`CONFIG.boons.doors`): an upgrade door is `reward: 'upgrade'` and opens `openBoonPick(onDone, 'upgrade')` (`rollUpgradeOffer`);
+  other offers read `doors.newUpgradeChance` / `newAugChance` instead of `upgradeChance` / `epicUpgradeChance` / `augmentChance` while `doors.on`, so a test of the old rules sets it false.
+  A new door reward kind needs `REWARD_RGB`, a `drawRewardIcon` case, `doorLabel`, `DOOR_TIP` and an `applyReward` case.
   A new special effect hooks `boonOnSpecial` / `boonOnKill` (09b, `e.lastKind` = what killed it), a dash one `dashEffects`.
 - Card texts (0.97.14, Maciej): the action is the subject ("Attacks slow…", "Special deals…", "Dash drains…"); never "hit(s)";
   damage to the player is "take damage"; "crit" / "crit chance", "untouchable", "Burn: X per second", "set off chain lightning".
@@ -228,7 +231,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   `drawTelegraphs`; `def.subBar(e, y)` draws extra HUD under the boss bar.
 - The Pact (0.97.23, `07d_pact.js`): read ranks in a run with `pr(id)` (from `G.pact`, all 0 while locked), never from `Pact.data`.
   Rank 0 must be the plain game to the bit: no changed number, no extra `G.rng` draw (the regression suite replays seeds
-  against the archive named by `PACT0_BASE`, now 0.97.63 (decisions 007, 010, 011, 013); a build that changes the plain game on purpose moves it to its own version). Ranks and records live in their own key `hollowdeep.pact.v1`
+  against the archive named by `PACT0_BASE`, now 0.97.72 (decisions 007, 010, 011, 013, 015; with `CONFIG.boons.doors.on` false it still replays 0.97.63); a build that changes the plain game on purpose moves it to its own version). Ranks and records live in their own key `hollowdeep.pact.v1`
   (an older build rewrites the save with only the fields it knows); 'Erase all progress' clears it, a `saveVersion` reset must not.
   A new Pact modifier needs a `PACT` entry (max, cost, desc fitting one row of the Pact screen), its numbers in `CONFIG.pact`,
   a Codex row (automatic) and a line in the "pact" regression check. A new affix: `AFFIXES` + `CONFIG.pact.affix` + a glyph in `drawAffixGlyph`.

@@ -2,7 +2,7 @@
 
 **Working with git (since 2026-10-15):** the source of truth is `main` on GitHub; sessions push builds themselves (night sessions to a branch), the folder on the PC is updated by `aktualizuj.bat`. Rules: CLAUDE.md, "Working on your own".
 
-**Version:** 0.97.71 (2026-10-25): text fixes from the HUD / Pact audit (HD-046, decision 016). Before it: night 2026-10-25 (0.97.64-0.97.70, decision 014): classes and the class panel, Shade, Maul, Binder, Downpour, class stats in the Lab only, Shade's daggers 12 → 15. Then 0.97.63 readable boon cards (HD-024, decision 013),
+**Version:** 0.97.72 (2026-10-25): two kinds of boon doors, new boon and upgrade (HD-026, decision 015; moves PACT0_BASE). Before it: 0.97.71 text fixes from the HUD / Pact audit (HD-046, decision 016); night 2026-10-25 (0.97.64-0.97.70, decision 014): classes and the class panel, Shade, Maul, Binder, Downpour, class stats in the Lab only, Shade's daggers 12 → 15. Then 0.97.63 readable boon cards (HD-024, decision 013),
 bottom bar without boxes, first-run hints above the bar (HD-042), 0.97.58–0.97.60 controls, pause build view, new skill bar. Every build: `docs/CHANGELOG.md` and `patchnotes/`.
 
 Gameplay loop (separate thread, 2026-10-10: boon slots, the Pact, economy; top view removed in 0.97.07): `docs/LOOP_PLAN.md`. Build B (slots) done in 0.97.08 (fixes up to 0.97.15), checked in 4 runs (`PLAYTESTS.md`). Build C done in 0.97.16 (Maciej's decisions 2026-10-11: passives lighter, about −25%; a swap carries augments; cooldown for turned-down boons + filling a thin pool), playtest on 0.97.20 (3 wins by Maciej + a friend, `PLAYTESTS.md`): dead passives better, swaps unchanged, 9 of 11 boons at Epic. Correction 2026-10-14: the passive cut mostly held (−21% against a −25% target), the problem is that rarity means nothing. Maciej's decision (2026-10-14): option E + REPLACES cards with a 50% chance, done in 0.97.22. Build D (the Pact) done in 0.97.23 (Maciej's decisions 2026-10-14 in `LOOP_PLAN.md`). Next: playtest of 0.97.22 / 0.97.23 (Pact 0 still measures rarity), then D.2 (Wrathful Lords III) or E (hub and economy).
@@ -32,7 +32,9 @@ Patch notes for Maciej (one file per version, English since 0.97.48): the `patch
   - Gloaming Court (0.97): Oathknight (guard + riposte), Dusk Lancer (thrust across the room), Crescent Adept (returning crescent), Sunsworn Champion (duel mini-boss); plus Gilded Brute / Elite Gilded Brute / Eclipse Hexer. Fewer foes, each more dangerous (about 4 in room 1, 7–8 in room 6). Sunshafts: fields of light wander around the room and flare every few seconds (hurts the player and foes);
   - crypt foes in biomes 2–3 have a biome variant (colours, name, detail; behaviour unchanged).
 - **Slots (0.97.08):** Attack (LMB), Special (RMB) and Dash hold one boon each (5 per slot, one from each family); Passive (9, including Second Wind) and Combo without a limit. A boon for an occupied slot replaces the owned one (REPLACES card): the higher rarity stays, the new one gets as many of its own augments as the old one had (0.97.16, the card lists them), a taken Combo stays.
-- **Offers (0.97.24):** a REPLACES card in every offer (at most 1), but swaps for a slot turned down 2 times = the slot rests from swaps for 4 offers; upgrade Common → Rare 30% per offer, and when it doesn't come up, an owned Rare can return as Epic (15%).
+- **Boon doors (0.97.72, `CONFIG.boons.doors`):** once 3 owned boons can still rise (not Epic), a boon door is an upgrade door with 33%: its offer = 3 owned boons, each one rarity
+  step up (Common → Rare, Rare → Epic) or an augment; violet door, double chevron. Every other offer: upgrade 10% (Common → Rare only), augment 10%, no Epic roll. Door picks logged.
+- **Offers (0.97.24, rules with `doors.on` false):** a REPLACES card in every offer (at most 1), but swaps for a slot turned down 2 times = the slot rests from swaps for 4 offers; upgrade Common → Rare 30% per offer, and when it doesn't come up, an owned Rare can return as Epic (15%).
 - **Offers (0.97.16):** a boon shown and not taken 2 times doesn't appear for 4 offers; when fewer than 3 fresh boons are left, the free places get an upgrade or an augment (without a chance roll). **0.97.22:** an offer shows a REPLACES card with a 50% chance (otherwise another card in its place).
 - **Boons:** 24 boons in 5 families (0.97.08: new Hoarfrost, Updraft, Reaping, Soul Drain), with rarities and reroll (free, a number per run), plus 7 combo boons (Combo rarity, 25% per pick after collecting the ingredients). An owned Common boon can return as an upgrade to Rare (30% per pick; since 0.97.22 upgrades and fills don't give Epic, Epic only from a new boon rolled as Epic, a swap keeps it). Since 0.94 augments (since 0.95: 25% per pick, one card): they change how an owned boon works, don't depend on rarity; 49 (Ember 9, other boons 2 each; combo boons without augments).
 - **Burn (0.94):** stacks – every source (Searing Edge, Blazing Wake, Cinder Burst, Arc Furnace, Funeral Pyre) has its own burn and duration; the strongest deals 100%, every next one 50%, at most 4 count. Since 0.95 every stack ticks separately (its own number, source colour).
@@ -53,6 +55,7 @@ The development board (CLAUDE.md, "Development board") is the index: one card pe
 says where things stand; the reasoning of older threads is in `docs/STATUS_HISTORY.md` (the backlog as it stood on 2026-10-25), the decisions in `docs/decisions/`.
 
 **Waiting for Maciej's playtest** (items in `TEST_BACKLOG.md`):
+- HD-026 / decision 015 (0.97.72): two kinds of boon doors; then HD-045 (talent frame, tier 1).
 - HD-024 / decision 013 (0.97.63): readable boon cards, keyword rules on hover, round values per rarity.
 - HD-043 (0.97.62): small hit-stops off (the "freezes" in crowds). Open behind it: render interpolation of effects and animations for high-refresh
   screens (the sim runs at 60 Hz, only body positions are interpolated), only if he still sees uneven motion.
@@ -69,7 +72,7 @@ cannot answer), D3 step 3 (Pact modifier weights from the bot; decision 012: his
 economy, hub upgrade rebuild into run-changing effects (`STATUS_HISTORY.md`, items 2-4; KNOWN_ISSUES "Balance" rows).
 
 **Later** (cards in the board's inbox): weapon names by fighting style, a look per weapon variant, third variants (rogue, rain of arrows, curses + demon),
-boons that depend on weapon and variant, two kinds of boon rooms ("new boon" / "upgrade"), new effect animations, readiness for release (gamepad, accessibility, saves),
+boons that depend on weapon and variant, new effect animations, readiness for release (gamepad, accessibility, saves),
 research R-002 (ranged threat readability) and R-007 (sound), side view with more than 2 directions.
 
 ## Known limitations

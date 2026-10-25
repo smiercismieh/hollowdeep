@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.72](v0.97.72.md) | Two kinds of boon doors: new boon and upgrade (violet, Rare → Epic or an augment); new-boon offers upgrade / augment at 10% |
 | [0.97.71](v0.97.71.md) | Text fixes from the HUD / Pact audit: variants' own Attack notes, "untouchable" for the dash, goal lock lines keep their capitals |
 | [0.97.70](v0.97.70.md) | Shade's daggers 12 → 15 damage after the night's bot check (bosses took 1.5-2.7× the Blade's time) |
 | [0.97.69](v0.97.69.md) | Class stats as a Lab-only proposal (melee +20 max HP), off in normal runs |

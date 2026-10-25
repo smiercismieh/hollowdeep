@@ -2,6 +2,21 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.72 (HD-026, decision 015: two kinds of boon doors; moves PACT0_BASE)
+- `CONFIG.boons.doors` (on by default): a boon door becomes an **upgrade door** with `upShare` 0.33 once the player owns `minOwned` 3 boons that can still rise
+  (`upgradableOwned`, 09b; not Epic, not combo). `makeDoors` draws for it only when eligible.
+- The upgrade door's offer (`rollUpgradeOffer`, 09b; `openBoonPick(onDone, 'upgrade')`, `G.boonOffer.door`): 3 different owned boons, each one rarity step up
+  (Common → Rare, Rare → Epic) or one of its augments; a reroll keeps the door and puts the boons already shown last.
+- Every other offer (new-boon door, Threshold, Forge): upgrade 10% (`newUpgradeChance`, Common → Rare only, no Epic roll), augment 10% (`newAugChance`, +Augury;
+  `rollAugment` takes a chance). With `doors.on` false the 0.97.71 rules run unchanged.
+- Door art: `REWARD_RGB.upgrade` (Epic violet), the icon of prototype B (violet orb, double chevron; `drawRewardIcon('upgrade')`), plate "Upgrade · rarity or augment",
+  `DOOR_TIP.upgrade` and a new boon line ("now and then an upgrade"). The bot takes a boon door first, then an upgrade door.
+- Run log: `ev 'door:<taken>|<offered sorted>'` on each door choice with a boon or upgrade door, `door: 'upgrade'` on its pick. `logsum.py`: a "doors" line per run and a
+  "BOON DOORS" total. `offersim.js`: a variant's `doors` object is merged, `"sim": { "upP": p }` sets the share of eligible offers from an upgrade door (own seed stream).
+- `PACT0_BASE` → 0.97.72, `CONFIG.week.ruleset` 6 → 7. Regression: new check "boon doors (0.97.72)", a replay of 0.97.63 with the doors off; the three older offer
+  checks run with the doors off; the class stats check reads the Lab chip as a difference (the generated build can hold max HP now).
+- `prototypes/game-proto.py` gives a prototype an in-memory localStorage (a file:// prototype shared Chrome's storage with the game).
+
 ## 0.97.71 (HD-046, decision 016: the bugs of the HUD / Pact text audit; plain game unchanged)
 - A variant may carry its own Attack note (`VARIANTS[].atkNote`, `attackNote(H, V)` in 10b): the HUD skill tooltip, the pause build view and the Controls screen no longer say "hold: charge ×2, pierces" for Volley (no charge) or "hold: 3-hit combo" for Shade / the Maul.
 - The dash reads "untouchable, passes through foes" (`DASH_NOTE`), decision 013's keyword, instead of "invulnerable".

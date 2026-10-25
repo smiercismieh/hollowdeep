@@ -164,7 +164,7 @@ const Bot = {
     else if (G.room.phase === 'open') {
       if (G.fountain && !G.fountain.used) goTo(G.fountain.x, G.fountain.y);
       else if (G.doors.length) {
-        const d = G.doors.find(x => x.reward === 'boon') || G.doors.find(x => x.kind === 'boss') || G.doors[0];
+        const d = G.doors.find(x => x.reward === 'boon') || G.doors.find(x => x.reward === 'upgrade') || G.doors.find(x => x.kind === 'boss') || G.doors[0];
         goTo(d.x, FLOOR.y0);
       }
     } else goTo(640, 420);

@@ -34,6 +34,8 @@ const RunLog = {
     if (G.doors && G.doors.length) {
       r.doors = G.doors.map(d => d.kind === 'combat' ? (d.reward || 'none') : d.kind);
       r.took = G.doors.indexOf(door);
+      // 0.97.72 (HD-026): a door choice with a boon or upgrade door in it, as 'door:<taken>|<offered, sorted>' (logsum.py counts them)
+      if (r.doors.some(k => k === 'boon' || k === 'upgrade') && r.took >= 0) this.ev('door:' + r.doors[r.took] + '|' + r.doors.slice().sort().join('+'));
     }
     this.closeRoom();
   },
@@ -203,7 +205,8 @@ const RunLog = {
   rerolled() { if (this.cur) this.cur.rerolls++; },
   pick(cards, i) {
     if (!this.cur) return;
-    this.cur.picks.push({ room: this.cur.rooms.length - 1, b: G.biome, offered: cards.map(c => (c.fill ? '*' : '') + (c.aug ? c.id + '/' + c.aug + ':A' : c.id + ':' + 'CREX'[c.rarity] + (c.upgrade !== undefined ? '+' : '') + (c.replaces ? '>' + c.replaces + (c.carry && c.carry.length ? '^' + c.carry.length : '') : ''))), took: i });   // '+' = upgrade of an owned boon, 'id/aug:A', '^n' = augments carried by a swap, leading '*' = thin-pool fill (0.97.16) = augment (0.94), '>old' = replaces the slot's boon (0.97.08)
+    const door = G.boonOffer && G.boonOffer.door;   // 0.97.72: 'upgrade' = the offer of an upgrade door
+    this.cur.picks.push({ room: this.cur.rooms.length - 1, b: G.biome, ...(door ? { door } : {}), offered: cards.map(c => (c.fill ? '*' : '') + (c.aug ? c.id + '/' + c.aug + ':A' : c.id + ':' + 'CREX'[c.rarity] + (c.upgrade !== undefined ? '+' : '') + (c.replaces ? '>' + c.replaces + (c.carry && c.carry.length ? '^' + c.carry.length : '') : ''))), took: i });   // '+' = upgrade of an owned boon, 'id/aug:A', '^n' = augments carried by a swap, leading '*' = thin-pool fill (0.97.16) = augment (0.94), '>old' = replaces the slot's boon (0.97.08)
     this.checkpoint();
   },
   end(result) {

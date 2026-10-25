@@ -109,3 +109,32 @@ add a lost run with a clean boss kill as a way in.
 
 - **Gates final: any win with the variant / a win at Pact 4 / a win at Pact 8** (evenly spaced; replaces Pact 6 / 8 above).
 - **No ghost on the talent icons** (the dashed base shape said nothing at icon size): plain glyphs only; removed from the prototype.
+
+## Built: boon rooms in 0.97.72 (HD-026, Maciej 2026-10-25 19:04)
+
+- `CONFIG.boons.doors` = `{ on: true, upShare: 0.33, minOwned: 3, newUpgradeChance: 0.1, newAugChance: 0.1 }`. A boon door becomes an upgrade door with `upShare`
+  once the player owns `minOwned` boons that can still rise (not Epic, not combo); no extra `G.rng` draw before that.
+- Upgrade door offer (`rollUpgradeOffer`, 09b): up to 3 different owned boons, each one rarity step up (Rare → Epic too) or one of its augments (even pick when both fit).
+  No new boons, no REPLACES, no combos (the brief did not give combos to either door; they stay with the new-boon offer).
+- Every other offer (new-boon door, the Threshold's boon, the Forge's boon) rolls an upgrade at 10% (Common → Rare only, no Epic roll) and an augment at 10% (+ Augury);
+  thin-pool fills unchanged.
+- Icon: Maciej chose prototype B (the boon orb in the Epic violet with a double chevron; violet arch, keystone and plate); the new-boon door keeps today's icon.
+- Logged: `ev 'door:<taken>|<offered>'` on every door choice with a boon or upgrade door, `door: 'upgrade'` on the upgrade door's pick; `logsum.py` prints both and a total.
+- `PACT0_BASE` → 0.97.72, `CONFIG.week.ruleset` 6 → 7; with `doors.on` false the build replays 0.97.63 to the bit (regression check).
+
+`offersim` before the build (computed; the real offer code; Maciej's pick model of 0.97.20; every logged offer counts as a door, so the Threshold / Forge offers are
+treated as doors too; no model of which door a player picks, so the rows bracket it; mass = sum of rarity multipliers, which counts a new Common (+1.0) above an
+upgrade (+0.6), so it undervalues upgrades):
+
+| Variant (900 runs each, same seeds) | upgrade-door offers / run | upgrades | augments | end Common / Rare / Epic | mass | passives / combos at end | paired Δ mass | paired Δ combos |
+|---|---|---|---|---|---|---|---|---|
+| 0.97.71 (`doors.on` false) | 0 | 4.77 | 5.10 | 0.17 / 6.80 / 3.73 | 19.27 | 7.80 / 2.35 | – | – |
+| split, doors at random (upShare 0.33, the build) | 6.4 of 19.6 eligible | 5.19 | 5.27 | 0.57 / 5.64 / 4.42 | 19.32 | 7.73 / 1.91 | +0.06 ± 0.14 | −0.45 ± 0.10 |
+| split, the player never takes an upgrade door | 0 | 3.56 | 5.43 | 0.26 / 8.67 / 2.22 | 19.01 | 8.24 / 2.66 | −0.25 ± 0.12 | +0.31 ± 0.11 |
+| split, upgrade door in 66% of eligible offers | 11.4 | 6.13 | 6.65 | 0.57 / 3.13 / 5.57 | 17.84 | 6.42 / 1.11 | −1.43 ± 0.17 | −1.24 ± 0.10 |
+| split, upgrade door whenever eligible | 13.1 | 6.69 | 7.22 | 0.33 / 2.15 / 5.95 | 16.87 | 5.63 / 0.93 | −2.40 ± 0.17 | −1.43 ± 0.10 |
+
+Reading: at random door picks the split keeps mass (+0.06 ± 0.14, as the council's run) and moves ~1.2 boons from Rare to Epic, but **combos fall by about a fifth
+(2.35 → 1.91 per run)** because an upgrade door never offers one; that was not in the council's numbers (its harness gave −0.1). The more often a player takes the
+upgrade door, the fewer passives and combos a run ends with. Marta's gate stands: read the real door picks (`logsum.py`, "BOON DOORS") before any tuning.
+

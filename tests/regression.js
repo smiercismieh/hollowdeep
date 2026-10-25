@@ -905,7 +905,7 @@ const check = (name, ok, info) => {
 
   // --- augments (0.94): offered for owned boons only, one per offer, picked onto the boon, effects ----
   const aug = await page.evaluate(() => {
-    const G = HD.G, B = HD.CONFIG.boons; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(53); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    const G = HD.G, B = HD.CONFIG.boons; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(53); G.state = 'play'; HD.setGod(true); HD.setBot(false);   HD.CONFIG.boons.doors.on = false;   // 0.97.72 (HD-026): these are the rules of every offer with the door split off
     enterRoom({ kind: 'combat', reward: null }); HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(2);
     const keep = [B.augmentChance, B.upgradeChance, B.comboChance]; B.augmentChance = 1; B.upgradeChance = 0; B.comboChance = 0;
     const res = {}, give = list => { G.boons = list.map(([id, augs]) => ({ id, rarity: 0, mult: 1, augs: augs || [] })); recalcStats(); G.stats.critChance = 0; };
@@ -945,6 +945,7 @@ const check = (name, ok, info) => {
     hitEnemy(a, 5, { kind: 'special', kx: 1, ky: 0, kb: 0 }); res.smoulder = a.burn.src.cinder.dps + ',' + a.burn.src.cinder.t; res.brand = !!(b2.burn && b2.burn.src.cinder);
     HD.killAll(); HD.step(2);
     [B.augmentChance, B.upgradeChance, B.comboChance] = keep;
+    HD.CONFIG.boons.doors.on = true;   // 0.97.72: back to the door split
     return res;
   });
   check('augments: one card per offer for owned boons only, reroll-exclude, picked onto the boon, all 9 Ember effects fire',
@@ -1094,7 +1095,7 @@ const check = (name, ok, info) => {
 
   // --- boon upgrades (0.82): an owned boon comes back one rarity higher ------------------------
   const upg = await page.evaluate(() => {
-    const G = HD.G, CB = HD.CONFIG.boons; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(43); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    const G = HD.G, CB = HD.CONFIG.boons; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(43); G.state = 'play'; HD.setGod(true); HD.setBot(false);   HD.CONFIG.boons.doors.on = false;   // 0.97.72 (HD-026): these are the rules of every offer with the door split off
     G.boons = [{ id: 'heavy_hand', rarity: 0, mult: 1 }, { id: 'vitality', rarity: 1, mult: 1.6 }, { id: 'ice_ward', rarity: 2, mult: 2.2 }]; recalcStats();
     const keepU = CB.upgradeChance, keepC = CB.comboChance; CB.upgradeChance = 1; CB.comboChance = 0;
     let ups = 0, bad = 0;
@@ -1107,10 +1108,58 @@ const check = (name, ok, info) => {
     G.boonOffer = { cards: [{ id: 'vitality', rarity: 2, mult: 2.2, upgrade: 1 }], onDone: null, t: 1 }; HD.pickBoon(0);
     const healed = Math.round(p.hp - hp0);
     CB.upgradeChance = keepU; CB.comboChance = keepC;
+    HD.CONFIG.boons.doors.on = true;   // 0.97.72: back to the door split
     return { ups, bad, count: hh.length, rarity: hh[0] && hh[0].rarity, dmg: +(G.stats.atkDmg / dmg0).toFixed(3), n: G.boons.length, healed, healWant: Math.round(HD.CONFIG.boons.passive.vitality * 0.6) };
   });
   check('boon upgrades: an owned boon below upgradeMax (0.97.22: Common) offered one step up, picking upgrades in place',
     upg.ups === 40 && upg.bad === 0 && upg.count === 1 && upg.rarity === 1 && upg.dmg === +(1.4 / 1.25).toFixed(3) && upg.n === 3 && upg.healed === upg.healWant, upg);
+
+  // --- 0.97.72 (HD-026, decision 015): two kinds of boon doors ---
+  const bd = await page.evaluate(() => {
+    const G = HD.G, CB = HD.CONFIG.boons, D = CB.doors, R = CB.rarities, r = {}; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(72); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    r.on = D.on === true;
+    const doorShare = () => { let b = 0, u = 0; for (let i = 0; i < 600; i++) { G.room.kind = 'combat'; G.chamber = 2; G.biomeCleared = 2; for (const d of makeDoors()) { if (d.reward === 'boon') b++; if (d.reward === 'upgrade') u++; } } return { b, u }; };
+    // fewer than minOwned boons that can rise: no upgrade door (an Epic and a combo do not count)
+    G.boons = [{ id: 'heavy_hand', rarity: 0, mult: 1 }, { id: 'vitality', rarity: 1, mult: R[1].mult }, { id: 'ice_ward', rarity: 2, mult: R[2].mult }]; recalcStats();
+    r.none = doorShare().u === 0;
+    G.boons.push({ id: 'fleet_foot', rarity: 0, mult: 1 }); recalcStats();
+    const sh = doorShare(); r.share = +(sh.u / (sh.b + sh.u)).toFixed(2); r.shareOk = Math.abs(r.share - D.upShare) < 0.08;
+    // the upgrade door's offer: 3 different owned boons, each one step up (Rare -> Epic too) or an augment; never a new boon or combo
+    let bad = 0, epic = 0, ups = 0, augs = 0;
+    for (let i = 0; i < 300; i++) {
+      const cs = rollOffers([], 'upgrade');
+      if (cs.length !== 3 || new Set(cs.map(c => c.id)).size !== 3) bad++;
+      for (const c of cs) {
+        const o = G.boons.find(b => b.id === c.id);
+        if (!o) { bad++; continue; }
+        if (c.upgrade !== undefined) { ups++; if (c.rarity !== o.rarity + 1 || c.upgrade !== o.rarity || o.rarity >= 2) bad++; if (c.rarity === 2) epic++; }
+        else if (c.aug) { augs++; if (AUG_BY_ID[c.aug].boon !== c.id) bad++; }
+        else bad++;
+      }
+    }
+    r.up = { bad, epic: epic > 0, ups, augs }; r.upOk = bad === 0 && epic > 0 && ups > 200 && augs > 200;
+    // a new-boon offer: upgrade ~newUpgradeChance (Common -> Rare only), augment ~newAugChance
+    let nUp = 0, nEpic = 0, nAug = 0, nRolls = 2000; const keepC = CB.comboChance; CB.comboChance = 0;
+    for (let i = 0; i < nRolls; i++) for (const c of rollOffers()) { if (c.fill) continue; if (c.upgrade !== undefined) { nUp++; if (c.rarity === 2) nEpic++; } if (c.aug) nAug++; }
+    r.newRates = [+(nUp / nRolls).toFixed(3), nEpic, +(nAug / nRolls).toFixed(3)];
+    r.newOk = Math.abs(nUp / nRolls - D.newUpgradeChance) < 0.03 && nEpic === 0 && Math.abs(nAug / nRolls - D.newAugChance) < 0.03;
+    // switched off: the 0.97.71 rules (no upgrade doors, the Epic roll is back)
+    D.on = false; let offEpic = 0; for (let i = 0; i < 2000; i++) for (const c of rollOffers()) if (c.upgrade === 1) offEpic++;
+    r.off = doorShare().u === 0 && offEpic > 0; D.on = true; CB.comboChance = keepC;
+    // the reward opens the upgrade offer, a reroll keeps it, the run log names it and the door choice
+    G.rerolls = 2; G.room.reward = 'upgrade'; applyReward('upgrade');
+    r.open = G.state === 'boon' && G.boonOffer.door === 'upgrade' && G.boonOffer.cards.every(c => c.upgrade !== undefined || c.aug);
+    HD.rerollBoons(); r.reroll = G.boonOffer.door === 'upgrade' && G.boonOffer.cards.length === 3 && G.boonOffer.cards.every(c => c.upgrade !== undefined || c.aug);
+    HD.pickBoon(0); const pk = HD.RunLog.cur.picks[HD.RunLog.cur.picks.length - 1]; r.logPick = pk.door === 'upgrade';
+    G.state = 'play'; G.room.phase = 'open';
+    G.doors = [{ x: 300, kind: 'combat', reward: 'upgrade' }, { x: 640, kind: 'combat', reward: 'boon' }, { x: 980, kind: 'combat', reward: 'heal' }];
+    const room = HD.RunLog.room; enterRoom(G.doors[0]); r.logDoor = !!(room.ev && room.ev['door:upgrade|boon+heal+upgrade'] === 1) && room.took === 0;
+    // the door art, plate and tip line
+    r.art = REWARD_RGB.upgrade === '199,125,255' && doorLabel('upgrade') === 'Upgrade · rarity or augment' && typeof DOOR_TIP.upgrade === 'function';
+    return r;
+  });
+  check('boon doors (0.97.72, HD-026): upgrade doors only from 3 owned boons that can rise, ~1/3 of boon doors; their offer = 3 owned boons up (Rare -> Epic too) or augmented; new-boon offers upgrade / augment ~10%, no Epic; off = old rules; reward, reroll, run log, art',
+    bd.on && bd.none && bd.shareOk && bd.upOk && bd.newOk && bd.off && bd.open && bd.reroll && bd.logPick && bd.logDoor && bd.art, bd);
 
   // --- 0.97.16 build C: Passive values from CONFIG, turned-down boons sit out, a thin pool fills with upgrades / augments ---
   const bc = await page.evaluate(() => {
@@ -1151,7 +1200,7 @@ const check = (name, ok, info) => {
 
   // --- 0.97.22 (Maciej): upgrades lift Common to Rare only (Epic only from a boon rolled Epic); REPLACES shown with a chance ---
   const e22 = await page.evaluate(() => {
-    const G = HD.G, B = HD.CONFIG.boons, R = B.rarities, r = {}; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(122); G.state = 'play'; HD.setGod(true); HD.setBot(false);
+    const G = HD.G, B = HD.CONFIG.boons, R = B.rarities, r = {}; HD.Save.reset(); HD.setWeapon('blade'); HD.newRun(122); G.state = 'play'; HD.setGod(true); HD.setBot(false);   HD.CONFIG.boons.doors.on = false;   // 0.97.72 (HD-026): these are the rules of every offer with the door split off
     const keep = { u: B.upgradeChance, c: B.comboChance, p: B.replaceChance };
     B.upgradeChance = 1; B.comboChance = 0; G.boonCd = {}; G.boonRej = {};
     // regular upgrade roll: only the Common boon comes back as an upgrade, and only to Rare
@@ -1192,6 +1241,7 @@ const check = (name, ok, info) => {
     for (let i = 0; i < N; i++) for (const c of rollOffers()) if (c.upgrade !== undefined) { if (c.upgrade === 1 && c.rarity === 2 && !c.fill) epics++; else wrong++; }
     r.epic = +(epics / N).toFixed(3); r.epicOk = Math.abs(epics / N - B.epicUpgradeChance) < 0.03 && wrong === 0;
     B.upgradeChance = keep.u; B.comboChance = keep.c;
+    HD.CONFIG.boons.doors.on = true;   // 0.97.72: back to the door split
     return r;
   });
   check('0.97.22-24: the Common roll and thin-pool fills lift Common to Rare only; Rare -> Epic only by epicUpgradeChance (never a fill); REPLACES with replaceChance; a slot whose swaps are turned down rests',
@@ -1529,24 +1579,29 @@ const check = (name, ok, info) => {
 
   // Pact 0 replays a seed exactly like the last build before the Pact (needs the archived build; skipped without it).
   // A later build that changes the plain game ON PURPOSE (balance, offers) moves PACT0_BASE to its own archive.
-  const PACT0_BASE = '0.97.63';   // 0.97.63 (decision 013: round values per rarity, Ice Ward / Live Wire at Common); 0.97.24 changed the offer rules (Maciej); 0.97.48 (decision 007), 0.97.52 (decision 010) and 0.97.54 (decision 011) the Blade / boss triggers, so the plain game moved on
+  const PACT0_BASE = '0.97.72';   // 0.97.72 (HD-026: two kinds of boon doors; with CONFIG.boons.doors.on false the build still replays 0.97.63, checked below); 0.97.63 (decision 013: round values per rarity, Ice Ward / Live Wire at Common); 0.97.24 changed the offer rules (Maciej); 0.97.48 (decision 007), 0.97.52 (decision 010) and 0.97.54 (decision 011) the Blade / boss triggers, so the plain game moved on
   const arch = path.resolve(__dirname, '..', 'dist', 'versions', `hollowdeep-v${PACT0_BASE}.html`);
   if (fs.existsSync(arch)) {
-    const traceOf = async (file, unlock) => {
+    const traceOf = async (file, unlock, doorsOff) => {
       const pg = await ctx.newPage(); await pg.goto('file://' + file + '?seed=5'); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(200);
-      const t = await pg.evaluate(unlock => {
-        const G = HD.G; HD.setManual(true); let h = '';
+      const t = await pg.evaluate(([unlock, doorsOff]) => {
+        const G = HD.G; HD.setManual(true); let h = ''; if (doorsOff) HD.CONFIG.boons.doors.on = false;
         for (const [w, seed] of [['blade', 11], ['bow', 12], ['staff', 13]]) {
           HD.Save.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1; if (unlock) HD.Save.data.stats.wins = 2;
           HD.setWeapon(w); HD.newRun(seed); G.state = 'play'; HD.setGod(w !== 'bow'); HD.setBot(true);
           for (let i = 0; i < 9000; i += 300) { HD.step(300); if (G.state === 'boon') HD.pickBoon(0); const p = G.player; h += [G.state, G.combatCleared, G.kills, p.x.toFixed(2), p.y.toFixed(2), p.hp.toFixed(2), G.enemies.reduce((s, e) => s + e.x + e.hp, 0).toFixed(2)].join(',') + ';'; if (G.state === 'dead') break; }
         }
         return h;
-      }, unlock);
+      }, [unlock, doorsOff]);
       await pg.close(); return t;
     };
     const t0 = await traceOf(arch, false), t1 = await traceOf(path.resolve(__dirname, '..', 'dist', 'hollowdeep.html'), true);
     check(`pact 0: the same seeds and bot play exactly as in ${PACT0_BASE} (3 weapons, 150 s each)`, t0 === t1 && t0.length > 100, { len: t0.length });
+    const old = path.resolve(__dirname, '..', 'dist', 'versions', 'hollowdeep-v0.97.63.html');   // 0.97.72: the door split switched off is the old game to the bit
+    if (fs.existsSync(old)) {
+      const o0 = await traceOf(old, false), o1 = await traceOf(path.resolve(__dirname, '..', 'dist', 'hollowdeep.html'), true, true);
+      check('pact 0, boon doors off (CONFIG.boons.doors.on false): the same seeds and bot play exactly as in 0.97.63', o0 === o1 && o0.length > 100, { len: o0.length });
+    }
   } else console.log(`SKIP  pact 0 replay against ${PACT0_BASE} (${arch} not here)`);
 
   // --- 0.97.27: frost / burn / dying tint exact again (offscreen pass, the 0.97.25 outline fill showed pixel steps); the outline scan still sees a see-through body ---
@@ -1777,8 +1832,10 @@ const check = (name, ok, info) => {
   const cstats = await page.evaluate(() => {
   const G = HD.G, C = HD.CONFIG, r = {}; HD.Save.reset(); HD.Pact.reset();
   const st = HD.LAB_STAGES[0];
-  HD.labStart({ mode: 'play', stage: st, weapon: 'blade', hp: 1, classStats: true }); r.labOn = G.player.maxHp === C.player.maxHp + C.classes.stats.melee.hp && !!G.lab;
-  HD.labStart({ mode: 'play', stage: st, weapon: 'blade', hp: 1 }); r.labOff = G.player.maxHp === C.player.maxHp;
+  // 0.97.72: the stage's generated build may hold max HP of its own (Vitality, a max HP door), so the chip is checked as the difference
+  HD.labStart({ mode: 'play', stage: st, weapon: 'blade', hp: 1, classStats: true }); const hpOn = G.player.maxHp, labOn = !!G.lab;
+  HD.labStart({ mode: 'play', stage: st, weapon: 'blade', hp: 1 }); const hpOff = G.player.maxHp;
+  r.labOn = labOn && hpOn - hpOff === C.classes.stats.melee.hp; r.labOff = hpOff === C.player.maxHp + (G.bonusMaxHp || 0) + G.stats.maxHpBonus + (G.metaHp || 0);
   HD.goHub(); HD.setWeapon('blade'); HD.newRun(70); r.normalOff = !G.lab && G.player.maxHp === C.player.maxHp && C.classes.stats.on === false;
   HD.Save.reset(); HD.goHub();
   return r;

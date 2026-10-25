@@ -7,6 +7,10 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.72: upgrade door (violet, double chevron): can you tell it from the boon door at a glance, in every biome (the Court's violet frame too)?
+- [ ] 0.97.72: when a boon door and an upgrade door stand side by side: is it a real choice (which did you take, why)? Export the log after the runs (`logsum.py` counts the picks).
+- [ ] 0.97.72: the upgrade door's offer: 3 of your boons up or augmented; worth a room? Does Rare → Epic from a door feel earned or too easy?
+- [ ] 0.97.72: new-boon offers now rarely show an upgrade / augment (10% each): do you miss them? Fewer combos per run (simulated 2.35 → 1.91): noticeable?
 - [ ] 0.97.71: Volley / Shade / Maul: hover the Attack icon, open the pause build view and Controls: does the Attack line describe the variant you hold?
 - [ ] 0.97.70: Shade at 15 damage per slash: still too weak against bosses (especially the King's guard), or about right?
 - [ ] 0.97.69: Lab (`?lab=1`): the "Class stats: on" chip, a Duelist stage (base or Shade): does +20 max HP change how melee feels, or only the numbers? (decision 014: the council says not needed)

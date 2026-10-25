@@ -1,5 +1,5 @@
 // --- doors, rewards, pickups, fountain, fires, hazards, rings --------------------------
-const REWARD_RGB = { boon: '255,214,110', maxhp: '255,90,110', heal: '255,120,150', embers: '255,170,70', fountain: '120,240,255', boss: '255,60,80', ember: '255,170,70', interlude: '255,140,60', exit: '255,236,190' };
+const REWARD_RGB = { boon: '255,214,110', upgrade: '199,125,255', maxhp: '255,90,110', heal: '255,120,150', embers: '255,170,70', fountain: '120,240,255', boss: '255,60,80', ember: '255,170,70', interlude: '255,140,60', exit: '255,236,190' };
 function drawRewardIcon(kind, x, y, s) {
   ctx.save(); ctx.translate(x, y);
   ctx.lineWidth = Math.max(1.5, s * 0.12); ctx.strokeStyle = COLORS.outline; ctx.lineJoin = 'round';
@@ -19,6 +19,18 @@ function drawRewardIcon(kind, x, y, s) {
       ctx.beginPath();
       for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? s * 0.18 : s * 0.55; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
       ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'upgrade': { // 0.97.72 (HD-026, Maciej chose B): the boon orb in the Epic violet with a white double chevron
+      const g = ctx.createRadialGradient(-s * 0.3, -s * 0.3, 1, 0, 0, s);
+      g.addColorStop(0, '#f4e6ff'); g.addColorStop(0.5, '#c77dff'); g.addColorStop(1, '#5a2a9a');
+      circlePath(ctx, 0, 0, s * 0.85); ctx.fillStyle = g; ctx.fill(); ctx.stroke();
+      ctx.lineCap = 'round';
+      const chev = y => { ctx.beginPath(); ctx.moveTo(-s * 0.42, y + s * 0.34); ctx.lineTo(0, y); ctx.lineTo(s * 0.42, y + s * 0.34); };
+      for (const [y, a] of [[-s * 0.42, 1], [s * 0.02, 0.85]]) {
+        chev(y); ctx.lineWidth = Math.max(3, s * 0.34); ctx.strokeStyle = COLORS.outline; ctx.stroke();
+        chev(y); ctx.lineWidth = Math.max(1.8, s * 0.2); ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.stroke();
+      }
       break;
     }
     case 'maxhp': // crimson heart, gold rim, bold plus (distinct from the plain Heal heart)
@@ -139,6 +151,7 @@ function doorLabel(kind) {
   const R = CONFIG.run;
   switch (kind) {
     case 'boon': return 'Boon · a new power';
+    case 'upgrade': return 'Upgrade · rarity or augment';   // 0.97.72 (HD-026)
     case 'maxhp': return `Max HP +${R.maxHpGain}`;
     case 'heal': return `Heal ${Math.round(R.healPct * 100)}%`;
     case 'embers': return 'Embers · for the hub';

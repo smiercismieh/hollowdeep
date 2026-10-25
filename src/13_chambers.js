@@ -91,8 +91,11 @@ function makeDoors() {
       if (used.has(k)) wgt *= 0.15;     // prefer distinct rewards per door set
       weights.push([k, wgt]);
     }
-    const r = G.rng.weighted(weights);
+    let r = G.rng.weighted(weights);
     used.add(r);
+    // 0.97.72 (HD-026): a boon door may be an upgrade door (only once enough owned boons can rise; no extra draw before that)
+    const D = CONFIG.boons.doors;
+    if (r === 'boon' && D.on && upgradableOwned().length >= D.minOwned && G.rng.chance(D.upShare)) r = 'upgrade';
     doors.push({ x: xs[i], kind: 'combat', reward: r });
   }
   return doors;
@@ -173,6 +176,7 @@ function applyReward(kind) {
   const R = CONFIG.run, p = G.player;
   switch (kind) {
     case 'boon': openBoonPick(openDoors); return;
+    case 'upgrade': openBoonPick(openDoors, 'upgrade'); return;   // 0.97.72 (HD-026)
     case 'maxhp': G.bonusMaxHp = (G.bonusMaxHp || 0) + R.maxHpGain; recalcStats(); healPlayer(R.maxHpGain, false, true); toast(`+${R.maxHpGain} max HP`); break;
     case 'heal': healPlayer(Math.round(p.maxHp * R.healPct)); break;
     case 'embers': { const n = R.embersBonusBase + R.embersBonusPerChamber * G.combatCleared; G.runEmbers += n; toast(`+${n} Embers`); Sfx.play('pickup'); break; }

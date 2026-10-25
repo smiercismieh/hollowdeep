@@ -67,6 +67,7 @@ def main(paths, full=False):
             for r in json.load(f).get('runs', []):
                 runs[r['date']] = r
     bench = [r for r in runs.values() if (r.get('lab') or {}).get('mode') == 'bench']   # 0.97.26: Lab bench scenes, as a table at the end
+    DOORS = {}   # 0.97.72 (HD-026): door choices with an upgrade door in them, over every run
     for r in sorted(runs.values(), key=lambda r: r['date']):
         if r.get('time', 0) < 30 or r in bench:
             continue   # quick quits / abandons
@@ -172,8 +173,47 @@ def main(paths, full=False):
             print(f"     taken: {', '.join(f'{k} {v}' for k, v in sorted(kinds.items()))}")
             print(f"     end: rarity {' '.join(f'{k}{v}' for k, v in sorted(rar.items()))} (C/R/E/X=combo), augments {augs}, "
                   f"max HP at bosses {[x.get('maxHp') for x in bosses]}, healed {heal}")
+        door_block(r, DOORS)
         perf_block(r, full)
+    if DOORS:
+        print('\n== BOON DOORS (0.97.72+, every run above): when an upgrade door stood next to a boon door, which was taken')
+        for k in sorted(DOORS):
+            print(f"   {k}: {DOORS[k]}")
     bench_table(bench, full)
+
+def door_block(r, tot):
+    # 0.97.72 (HD-026): 'door:<taken>|<offered, sorted>' events (room left) and the upgrade door's offers (picks with door 'upgrade')
+    both = {}; seen = {}
+    for x in r['rooms']:
+        for k, v in (x.get('ev') or {}).items():
+            if not k.startswith('door:'):
+                continue
+            took, offered = k[5:].split('|')
+            kinds = offered.split('+')
+            if 'upgrade' in kinds:
+                seen['with an upgrade door'] = seen.get('with an upgrade door', 0) + v
+                if 'boon' in kinds:
+                    both[took] = both.get(took, 0) + v
+            if took in ('boon', 'upgrade'):
+                seen['took ' + took] = seen.get('took ' + took, 0) + v
+    ups = [pk for pk in (r.get('picks') or []) if pk.get('door') == 'upgrade']
+    if not seen and not ups:
+        return
+    line = f"   doors: {', '.join(f'{k} {v}' for k, v in sorted(seen.items()))}"
+    if both:
+        line += f"; boon door AND upgrade door on offer: took {', '.join(f'{k} {v}' for k, v in sorted(both.items()))}"
+        for k, v in both.items():
+            tot['boon + upgrade on offer, took ' + k] = tot.get('boon + upgrade on offer, took ' + k, 0) + v
+    print(line)
+    if ups:
+        kinds = {}
+        for pk in ups:
+            t = pk.get('took', -1)
+            c = pk['offered'][t] if t >= 0 else ''
+            k = 'skip' if t < 0 else 'augment' if ':A' in c else ('Rare -> Epic' if c.split(':')[1].startswith('E') else 'Common -> Rare') if '+' in c else 'other'
+            kinds[k] = kinds.get(k, 0) + 1
+            tot['upgrade door offer, took ' + k] = tot.get('upgrade door offer, took ' + k, 0) + 1
+        print(f"     upgrade door offers {len(ups)}: took {', '.join(f'{k} {v}' for k, v in sorted(kinds.items()))}")
 
 def bench_table(bench, full):
     sessions = {}

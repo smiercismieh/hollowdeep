@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.71';
+const VERSION = '0.97.72';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -181,7 +181,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
-  week: { key: 'hollowdeep.week.v1', ruleset: 6,
+  week: { key: 'hollowdeep.week.v1', ruleset: 7,   // 7: 0.97.72 boon door split (HD-026)
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -431,6 +431,11 @@ const CONFIG = {
     upgradeChance: 0.3,   // 0.82: per boon pick, one card may upgrade a boon you own (one rarity step)
     upgradeMax: 1,   // 0.97.22 (Maciej, option E): the upgrade roll (upgradeChance) and thin-pool fills lift Common to Rare only
     epicUpgradeChance: 0.15,   // 0.97.24 (Maciej): when the Common roll gives nothing, a Rare boon you own may come back as Epic with this chance per offer (never from a fill)
+    // 0.97.72 (HD-026, decision 015, Maciej): two kinds of boon doors. A boon door becomes an upgrade door with upShare once the player owns
+    // minOwned boons that can still rise (not Epic, not combo); an upgrade door offers only upgrades (Common -> Rare, Rare -> Epic) and augments.
+    // Every other offer (new-boon door, Threshold, Forge) rolls its upgrade (Common -> Rare only, no Epic roll) and its augment at the lower rates below.
+    // on: false = the 0.97.71 doors and offers exactly (the regression suite replays it against 0.97.63).
+    doors: { on: true, upShare: 0.33, minOwned: 3, newUpgradeChance: 0.1, newAugChance: 0.1 },
     comboChance: 0.25,   // 0.82: 0.4 -> 0.25. Per boon pick, when at least one combo is ready: one of the 3 cards becomes a combo
     combo: {
       thermalShock: { damage: 25, radius: 60, cooldown: 2 },
@@ -1455,7 +1460,8 @@ const TIPS = {
   controls: { title: 'Controls' },   // 0.97.60: the first-run hints (move, attack, special, dash; 17i); seen once all four are done
 };
 const DOOR_TIP = {
-  boon: () => 'Boon: a new power for this run.',
+  boon: () => CONFIG.boons.doors.on ? 'Boon: a new power for this run (now and then an upgrade).' : 'Boon: a new power for this run.',
+  upgrade: () => 'Upgrade: raise an owned boon (Common to Rare, Rare to Epic) or add an augment.',   // 0.97.72 (HD-026)
   embers: () => 'Embers: spent in the hub on upgrades between runs.',
   maxhp: R => `Max HP: +${R.maxHpGain} max HP for this run, healed at once.`,
   heal: R => `Heal: restores ${Math.round(R.healPct * 100)}% of your max HP.`,
@@ -1597,6 +1603,8 @@ const RunLog = {
     if (G.doors && G.doors.length) {
       r.doors = G.doors.map(d => d.kind === 'combat' ? (d.reward || 'none') : d.kind);
       r.took = G.doors.indexOf(door);
+      // 0.97.72 (HD-026): a door choice with a boon or upgrade door in it, as 'door:<taken>|<offered, sorted>' (logsum.py counts them)
+      if (r.doors.some(k => k === 'boon' || k === 'upgrade') && r.took >= 0) this.ev('door:' + r.doors[r.took] + '|' + r.doors.slice().sort().join('+'));
     }
     this.closeRoom();
   },
@@ -1766,7 +1774,8 @@ const RunLog = {
   rerolled() { if (this.cur) this.cur.rerolls++; },
   pick(cards, i) {
     if (!this.cur) return;
-    this.cur.picks.push({ room: this.cur.rooms.length - 1, b: G.biome, offered: cards.map(c => (c.fill ? '*' : '') + (c.aug ? c.id + '/' + c.aug + ':A' : c.id + ':' + 'CREX'[c.rarity] + (c.upgrade !== undefined ? '+' : '') + (c.replaces ? '>' + c.replaces + (c.carry && c.carry.length ? '^' + c.carry.length : '') : ''))), took: i });   // '+' = upgrade of an owned boon, 'id/aug:A', '^n' = augments carried by a swap, leading '*' = thin-pool fill (0.97.16) = augment (0.94), '>old' = replaces the slot's boon (0.97.08)
+    const door = G.boonOffer && G.boonOffer.door;   // 0.97.72: 'upgrade' = the offer of an upgrade door
+    this.cur.picks.push({ room: this.cur.rooms.length - 1, b: G.biome, ...(door ? { door } : {}), offered: cards.map(c => (c.fill ? '*' : '') + (c.aug ? c.id + '/' + c.aug + ':A' : c.id + ':' + 'CREX'[c.rarity] + (c.upgrade !== undefined ? '+' : '') + (c.replaces ? '>' + c.replaces + (c.carry && c.carry.length ? '^' + c.carry.length : '') : ''))), took: i });   // '+' = upgrade of an owned boon, 'id/aug:A', '^n' = augments carried by a swap, leading '*' = thin-pool fill (0.97.16) = augment (0.94), '>old' = replaces the slot's boon (0.97.08)
     this.checkpoint();
   },
   end(result) {
@@ -2913,7 +2922,29 @@ function fillCard(picks, exclude) {
   const own = G.boons.find(b => b.id === aug.boon);
   return { id: own.id, rarity: own.rarity, mult: own.mult, aug: aug.id, fill: true };
 }
-function rollOffers(exclude = []) {
+// 0.97.72 (HD-026): owned boons that can still rise one rarity step (an upgrade door needs CONFIG.boons.doors.minOwned of them)
+const upgradableOwned = () => G.boons.filter(o => !BOON_BY_ID[o.id].combo && o.rarity < 2);
+// 0.97.72 (HD-026): the upgrade door's offer: up to 3 different owned boons, each as an upgrade (one rarity step, Rare -> Epic too) or an augment
+// (an even pick when both fit). On a reroll the boons on screen go last, so a small build still fills the screen. No combos, no new boons.
+function rollUpgradeOffer(exclude = []) {
+  const RR = CONFIG.boons.rarities, opts = [];
+  for (const b of G.boons) {
+    if (BOON_BY_ID[b.id].combo) continue;
+    const augs = augsFor(b.id).filter(a => !(b.augs || []).includes(a.id) && !exclude.includes(a.id) && augFits(a));
+    if (b.rarity < 2 || augs.length) opts.push({ b, augs, seen: exclude.includes(b.id) });
+  }
+  const pool = opts.filter(o => !o.seen), back = opts.filter(o => o.seen), picks = [];
+  while (picks.length < 3 && (pool.length || back.length)) {
+    const src = pool.length ? pool : back, o = src.splice(Math.floor(G.rng.next() * src.length), 1)[0], b = o.b;
+    const up = b.rarity < 2 && (!o.augs.length || G.rng.chance(0.5));
+    if (up) picks.push({ id: b.id, rarity: b.rarity + 1, mult: RR[b.rarity + 1].mult, upgrade: b.rarity });
+    else picks.push({ id: b.id, rarity: b.rarity, mult: b.mult, aug: o.augs[Math.floor(G.rng.next() * o.augs.length)].id });
+  }
+  return picks;
+}
+function rollOffers(exclude = [], door) {
+  const D = CONFIG.boons.doors;
+  if (D.on && door === 'upgrade') return rollUpgradeOffer(exclude);
   const taken = new Set(G.boons.map(b => b.id)), cd = G.boonCd || {};
   // fresh: not owned, not on this screen (reroll), not sitting out after being turned down (0.97.16)
   const ban = G.banished || [];   // 0.97.29: Exile
@@ -2953,8 +2984,8 @@ function rollOffers(exclude = []) {
   const upgradable = G.boons.filter(o => o.rarity < CONFIG.boons.upgradeMax && !exclude.includes(o.id) && !picks.some(c => c.id === o.id && c.upgrade !== undefined));
   let upSlot = -1;
   let upO = null;
-  if (upgradable.length && G.rng.chance(CONFIG.boons.upgradeChance)) upO = upgradable[Math.floor(G.rng.next() * upgradable.length)];
-  else if (CONFIG.boons.epicUpgradeChance > 0) {   // 0.97.24 (Maciej): Rare -> Epic with its own, lower chance (never from a thin-pool fill)
+  if (upgradable.length && G.rng.chance(D.on ? D.newUpgradeChance : CONFIG.boons.upgradeChance)) upO = upgradable[Math.floor(G.rng.next() * upgradable.length)];
+  else if (!D.on && CONFIG.boons.epicUpgradeChance > 0) {   // 0.97.72: with the door split, Epic comes from upgrade doors only   // 0.97.24 (Maciej): Rare -> Epic with its own, lower chance (never from a thin-pool fill)
     const rares = G.boons.filter(o => o.rarity === 1 && !exclude.includes(o.id) && !picks.some(c => c.id === o.id && c.upgrade !== undefined));
     if (rares.length && G.rng.chance(CONFIG.boons.epicUpgradeChance)) upO = rares[Math.floor(G.rng.next() * rares.length)];
   }
@@ -2965,7 +2996,7 @@ function rollOffers(exclude = []) {
   }
   // 0.94: an augment for a boon you own may take another slot
   let augSlot = -1;
-  const aug = rollAugment(exclude.concat(picks.filter(c => c.aug).map(c => c.aug)));
+  const aug = rollAugment(exclude.concat(picks.filter(c => c.aug).map(c => c.aug)), false, D.on ? D.newAugChance : CONFIG.boons.augmentChance);
   if (aug) {
     const own = G.boons.find(b => b.id === aug.boon);
     augSlot = free([upSlot]);
@@ -2999,15 +3030,16 @@ function noteRejected(cards, took) {
     if (rej[c.id] >= B.rejectLimit) { rej[c.id] = 0; cd[c.id] = B.rejectCooldown + 1; RunLog.ev('sitOut:' + c.id); }   // +1: this offer's tick
   });
 }
-function openBoonPick(onDone) {
+function openBoonPick(onDone, door) {   // door (0.97.72): 'upgrade' = the upgrade door's offer (CONFIG.boons.doors)
   const cd = G.boonCd || {};
   for (const k in cd) if (cd[k] > 0) cd[k]--;   // 0.97.16: one offer less to sit out
   const scd = G.slotCd || {}; for (const k in scd) if (scd[k] > 0) scd[k]--;   // 0.97.24: slots resting from swaps
-  const cards = withOffer(rollOffers);   // 0.97.36: the week's offer stream (07e)
+  const cards = withOffer(() => rollOffers([], door));   // 0.97.36: the week's offer stream (07e)
   if (!cards.length) { // every boon taken: compensate with embers
     G.runEmbers += CONFIG.boons.skipEmbers; toast(`All boons claimed: +${CONFIG.boons.skipEmbers} Embers`); if (onDone) onDone(); return;
   }
   G.boonOffer = { cards, onDone, t: 0 };
+  if (door === 'upgrade') G.boonOffer.door = door;
   G.state = 'boon';
   Input.clear();
   Sfx.play('boonOpen');
@@ -3017,7 +3049,7 @@ function rerollBoons() {
   if (!G.boonOffer || G.rerolls <= 0) return;
   G.rerolls--;
   RunLog.rerolled();
-  G.boonOffer.cards = withOffer(() => rollOffers(G.boonOffer.cards.flatMap(c => c.aug ? [c.id, c.aug] : [c.id])));   // 0.97.36
+  G.boonOffer.cards = withOffer(() => rollOffers(G.boonOffer.cards.flatMap(c => c.aug ? [c.id, c.aug] : [c.id]), G.boonOffer.door));   // 0.97.36
   G.boonOffer.t = 0;
   Sfx.play('ui');
 }
@@ -3423,10 +3455,10 @@ const augsFor = boonId => AUGMENTS.filter(a => a.boon === boonId);
 const augFits = a => (!a.weapons || a.weapons.includes(G.weapon)) && !(a.noVariants && a.noVariants.includes(G.variant));   // 0.97.55: an augment that does nothing with this weapon / variant is never offered
 
 // One augment for an offer (or null): any augment of an owned boon not taken yet and not just shown.
-function rollAugment(exclude = [], force = false) {   // force (0.97.16): no chance roll (thin-pool fill)
+function rollAugment(exclude = [], force = false, chance = CONFIG.boons.augmentChance) {   // force (0.97.16): no chance roll (thin-pool fill); chance (0.97.72): the new-boon offer's lower rate
   const opts = [];
   for (const b of G.boons) for (const a of augsFor(b.id)) if (!(b.augs || []).includes(a.id) && !exclude.includes(a.id) && augFits(a)) opts.push(a);
-  if (!opts.length || (!force && !G.rng.chance(CONFIG.boons.augmentChance + (G.metaAug || 0)))) return null;
+  if (!opts.length || (!force && !G.rng.chance(chance + (G.metaAug || 0)))) return null;
   return opts[Math.floor(G.rng.next() * opts.length)];
 }
 function applyAugments(s) {
@@ -6597,8 +6629,11 @@ function makeDoors() {
       if (used.has(k)) wgt *= 0.15;     // prefer distinct rewards per door set
       weights.push([k, wgt]);
     }
-    const r = G.rng.weighted(weights);
+    let r = G.rng.weighted(weights);
     used.add(r);
+    // 0.97.72 (HD-026): a boon door may be an upgrade door (only once enough owned boons can rise; no extra draw before that)
+    const D = CONFIG.boons.doors;
+    if (r === 'boon' && D.on && upgradableOwned().length >= D.minOwned && G.rng.chance(D.upShare)) r = 'upgrade';
     doors.push({ x: xs[i], kind: 'combat', reward: r });
   }
   return doors;
@@ -6679,6 +6714,7 @@ function applyReward(kind) {
   const R = CONFIG.run, p = G.player;
   switch (kind) {
     case 'boon': openBoonPick(openDoors); return;
+    case 'upgrade': openBoonPick(openDoors, 'upgrade'); return;   // 0.97.72 (HD-026)
     case 'maxhp': G.bonusMaxHp = (G.bonusMaxHp || 0) + R.maxHpGain; recalcStats(); healPlayer(R.maxHpGain, false, true); toast(`+${R.maxHpGain} max HP`); break;
     case 'heal': healPlayer(Math.round(p.maxHp * R.healPct)); break;
     case 'embers': { const n = R.embersBonusBase + R.embersBonusPerChamber * G.combatCleared; G.runEmbers += n; toast(`+${n} Embers`); Sfx.play('pickup'); break; }
@@ -7165,7 +7201,7 @@ const Bot = {
     else if (G.room.phase === 'open') {
       if (G.fountain && !G.fountain.used) goTo(G.fountain.x, G.fountain.y);
       else if (G.doors.length) {
-        const d = G.doors.find(x => x.reward === 'boon') || G.doors.find(x => x.kind === 'boss') || G.doors[0];
+        const d = G.doors.find(x => x.reward === 'boon') || G.doors.find(x => x.reward === 'upgrade') || G.doors.find(x => x.kind === 'boss') || G.doors[0];
         goTo(d.x, FLOOR.y0);
       }
     } else goTo(640, 420);
@@ -9213,7 +9249,7 @@ function drawEnemy(e, x, y) {
 }
 
 // --- doors, rewards, pickups, fountain, fires, hazards, rings --------------------------
-const REWARD_RGB = { boon: '255,214,110', maxhp: '255,90,110', heal: '255,120,150', embers: '255,170,70', fountain: '120,240,255', boss: '255,60,80', ember: '255,170,70', interlude: '255,140,60', exit: '255,236,190' };
+const REWARD_RGB = { boon: '255,214,110', upgrade: '199,125,255', maxhp: '255,90,110', heal: '255,120,150', embers: '255,170,70', fountain: '120,240,255', boss: '255,60,80', ember: '255,170,70', interlude: '255,140,60', exit: '255,236,190' };
 function drawRewardIcon(kind, x, y, s) {
   ctx.save(); ctx.translate(x, y);
   ctx.lineWidth = Math.max(1.5, s * 0.12); ctx.strokeStyle = COLORS.outline; ctx.lineJoin = 'round';
@@ -9233,6 +9269,18 @@ function drawRewardIcon(kind, x, y, s) {
       ctx.beginPath();
       for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? s * 0.18 : s * 0.55; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
       ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'upgrade': { // 0.97.72 (HD-026, Maciej chose B): the boon orb in the Epic violet with a white double chevron
+      const g = ctx.createRadialGradient(-s * 0.3, -s * 0.3, 1, 0, 0, s);
+      g.addColorStop(0, '#f4e6ff'); g.addColorStop(0.5, '#c77dff'); g.addColorStop(1, '#5a2a9a');
+      circlePath(ctx, 0, 0, s * 0.85); ctx.fillStyle = g; ctx.fill(); ctx.stroke();
+      ctx.lineCap = 'round';
+      const chev = y => { ctx.beginPath(); ctx.moveTo(-s * 0.42, y + s * 0.34); ctx.lineTo(0, y); ctx.lineTo(s * 0.42, y + s * 0.34); };
+      for (const [y, a] of [[-s * 0.42, 1], [s * 0.02, 0.85]]) {
+        chev(y); ctx.lineWidth = Math.max(3, s * 0.34); ctx.strokeStyle = COLORS.outline; ctx.stroke();
+        chev(y); ctx.lineWidth = Math.max(1.8, s * 0.2); ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.stroke();
+      }
       break;
     }
     case 'maxhp': // crimson heart, gold rim, bold plus (distinct from the plain Heal heart)
@@ -9353,6 +9401,7 @@ function doorLabel(kind) {
   const R = CONFIG.run;
   switch (kind) {
     case 'boon': return 'Boon · a new power';
+    case 'upgrade': return 'Upgrade · rarity or augment';   // 0.97.72 (HD-026)
     case 'maxhp': return `Max HP +${R.maxHpGain}`;
     case 'heal': return `Heal ${Math.round(R.healPct * 100)}%`;
     case 'embers': return 'Embers · for the hub';
