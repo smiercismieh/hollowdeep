@@ -36,7 +36,8 @@ Unanimous (7 of 7): **no class stats tonight**; **B2 Maul** as the second melee 
 1. **Names** (Maciej picks): A Duelist / Ranger / Occultist (3 first + 4 second places), B Sellsword / Wayfinder / Ashcaller (3 first), Iga's
    Warrior / Ranger / Occultist (1 first + 3 second). Objections recorded: "Duelist" means one target and reads wrong on a Maul (Iga, Rafał, Ola in round 2);
    "Vanguard" promises a tank (dropped); "Hexwright" reads like the Hexer foe; "Ashcaller" ties magic to fire and sounds like Bonecaller / Flarecaster;
-   renaming the weapons (Longblade / Recurve / Emberstaff) costs a string sweep and pins a weapon to one variant. **Built: A as working names** (most points),
+   renaming the weapons (Longblade / Recurve / Emberstaff) costs a string sweep and pins a weapon to one variant. **Found after the vote:** "Ashcaller" is
+   already the Bonecaller's name in Cinderworks (`11d_foe_variants.js`), so set B needs another magic name. **Built: A as working names** (most points),
    weapon names unchanged; every name is one CONFIG line.
 2. **The strip under the variant cards**: filled now with the variant's own record and the next unlock (4: Kuba, Tomasz, Rafał, Iga) vs left unlabelled
    (3: Ola, Marta, Agnieszka). **Built: filled, with no "Talents" label** (everyone agreed an empty "Talents" label looks broken).
