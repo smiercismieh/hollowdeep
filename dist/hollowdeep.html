@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.69';
+const VERSION = '0.97.70';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -214,10 +214,10 @@ const CONFIG = {
     // 0.97.65 (decision 014, HD-020): melee II, the rogue. Two daggers (no swing armour), a backstab from behind a foe, Vanish = a decoy the crowd acts on. All guessed (council finals).
     rogue: {
       combo: [
-        { dmg: 12, windup: 0.04, active: 0.04, recovery: 0.12, arcDeg: 110, range: 64, knockback: 60, lunge: 0, hitstop: 0, shake: 0.05 },
-        { dmg: 12, windup: 0.04, active: 0.04, recovery: 0.12, arcDeg: 110, range: 64, knockback: 60, lunge: 0, hitstop: 0, shake: 0.05 },
+        { dmg: 15, windup: 0.04, active: 0.04, recovery: 0.12, arcDeg: 110, range: 64, knockback: 60, lunge: 0, hitstop: 0, shake: 0.05 },   // 0.97.70: 12 -> 15 (night bot check: bosses 1.5-2.7x slower than the Blade at 12; guessed)
+        { dmg: 15, windup: 0.04, active: 0.04, recovery: 0.12, arcDeg: 110, range: 64, knockback: 60, lunge: 0, hitstop: 0, shake: 0.05 },
       ],
-      comboWindow: 0.25, moveMult: 0.7, bladeLen: 0.62,   // alternating slashes, ~0.2 s each (paper ~60 DPS); moving while slashing x0.7
+      comboWindow: 0.25, moveMult: 0.7, bladeLen: 0.62,   // alternating slashes, ~0.2 s each (paper ~75 DPS since 0.97.70, the Blade ~73); moving while slashing x0.7
       backstab: 1.5, backDeg: 110,   // a hit on a foe whose facing is more than backDeg off the direction to you: x1.5 (never with the ambush crit: the larger applies)
       vanish: { dur: 1.4, cooldown: 6, radius: 220, moveMult: 1.15, notice: 0.3, ambushWindow: 0.5, hitPad: 10, coneDeg: 60 },   // radius: non-boss foes that lose you; notice: the first foe hit finds you after this; ambush: the first swing within the vanish or this long after crits; hitPad / coneDeg: when an attack on the decoy also reaches you (decision 014, implementation note)
     },   // display names (working; Maciej picks), ids stay

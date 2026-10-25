@@ -7,6 +7,7 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.70: Shade at 15 damage per slash: still too weak against bosses (especially the King's guard), or about right?
 - [ ] 0.97.69: Lab (`?lab=1`): the "Class stats: on" chip, a Duelist stage (base or Shade): does +20 max HP change how melee feels, or only the numbers? (decision 014: the council says not needed)
 - [ ] 0.97.68: Downpour (`?unlock=all`, Ranger → Downpour): does the delay make you place it ahead of foes (a read), or does it simply always land? Is the ring readable as yours (cyan), never mistaken for a foe's mark?
 - [ ] 0.97.67: Binder (`?unlock=all`, Occultist → Binder): is building Charge for a demon a real choice against the base rune? Does the demon read in a crowd (its ring, the claw)?

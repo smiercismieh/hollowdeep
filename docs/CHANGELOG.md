@@ -2,6 +2,10 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.70 (decision 014, Shade tuning; branch `night/2026-10-25`, plain game unchanged)
+- `CONFIG.variants.rogue.combo` damage 12 → 15 per slash (paper ~75 DPS, the Blade ~73; guessed). Why: in god-mode bot runs at Pact 21 (seed 205) Shade took 81 / 125 / 316 / >300 s on the four bosses against the Blade's 54 / 99 / 118 / 124 s (the backstab almost never lands on a boss, which the council's ~74 DPS estimate assumed at 20% of hits); with 15: 48 / 64 / 100 / 200 s. Normal bot runs (react 0.25, P0, seeds 101-109): wins 3/9 → 5/9 (Blade 7/9), wins in 17-19 min (Blade 14-17).
+- Nothing else changed; the base Blade is untouched.
+
 ## 0.97.69 (decision 014, point 3: class stats; branch `night/2026-10-25`, plain game unchanged)
 - The council voted 7 of 7 against class stats for now, so they are not built into the game. `CONFIG.classes.stats` holds the proposal (melee +20 max HP, ranged / magic and move speed unchanged; guessed) with `on: false`.
 - `classStatsFor(w)` (07b) applies it in `applyMeta` only when `on` is true or a Lab run asks for it (`G.lab.opts.classStats`); never in the Weekly Descent. With `on: false` a normal run is the plain game to the bit.

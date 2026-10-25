@@ -76,6 +76,8 @@ Unanimous (7 of 7): **no class stats tonight**; **B2 Maul** as the second melee 
 ### Melee rogue (variant II, "Shade", working name)
 
 - Two daggers: LMB alternating slashes, 12 damage each, about 0.2 s per slash (paper ~60 DPS), reach ~64 px, arc 110°, no swing armour.
+  **0.97.70: 12 → 15** after the bot check (bosses took 1.5-2.7× the Blade's time at 12: the backstab almost never lands on a boss, so the council's ~74 DPS,
+  which assumed backstabs on 20% of hits, did not hold there).
 - Backstab ×1.5: a hit on a foe that faces away from you (> 110° off its facing). Outside the vanish this is rare (foes turn at 8-12 rad/s, Rafał: a skill window
   during a locked wind-up or on the slow-turning Bulwark).
 - Vanish (RMB, cd 6 s): smoke leaves a decoy where you stand; for 1.4 s every non-boss foe within 220 px loses you and acts on the decoy (walks to it, attacks it,

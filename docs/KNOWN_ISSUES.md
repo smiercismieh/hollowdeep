@@ -132,6 +132,7 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 
 ## Fixed
 
+- 0.97.70: Shade's daggers were too weak against bosses for the bot (12 → 15; the "Balance" row of 0.97.65 stays open until Maciej's runs).
 - 0.97.63: #137 boon cards and the Codex drew icons in the old round style (now the obsidian icon with a family ring, decision 013).
 - 2026-10-24 (Maciej, no build): #139 closed as "not a problem" (hints skipped after quitting a run during them and resuming it; the next new run shows them).
 - 0.97.61: #136 passive and combo icons shared one glyph per slot type (now a glyph per boon and combo, `17k_boon_glyphs.js`).
