@@ -178,7 +178,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.70';
+const VERSION = '0.97.71';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -4253,16 +4253,18 @@ function spinBurst(p) {
 //   Staff · Glyphs: RMB sets a trap rune (max 3) that erupts when a foe steps in.
 const VARIANTS = [   // slot 2 / 3 (decision 014): a class has a base (slot 1, G.variant null) and up to two variants
   { id: 'bastion', weapon: 'blade', slot: 2, def: 'shield', name: CONFIG.variants.names.bastion, line: 'Hold RMB: shield. Raise it just in time: riposte.', long: 'Hold RMB to raise a shield in front: blows deal a quarter, shots stop; not from behind, not ground marks or blasts (red crossed circle). A blow in the first moment of raising is a perfect guard: a burst, the foe reels, shots fly back, the next swing crits.' },
-  { id: 'maul', weapon: 'blade', slot: 3, def: 'heavy', name: CONFIG.variants.names.maul, line: 'Tap: jab. Hold: slam that staggers. RMB: quake.', long: 'Tap LMB for a quick jab. Hold LMB to wind a slam (you take half damage while winding); at full wind it lands by itself: a heavy blow in front that makes Brutes and other foes reel (then they shrug off staggers for a while). RMB: three ground bursts in a line.' },
+  { id: 'maul', weapon: 'blade', slot: 3, def: 'heavy', name: CONFIG.variants.names.maul, atkNote: 'tap: jab · hold: slam that staggers', line: 'Tap: jab. Hold: slam that staggers. RMB: quake.', long: 'Tap LMB for a quick jab. Hold LMB to wind a slam (you take half damage while winding); at full wind it lands by itself: a heavy blow in front that makes Brutes and other foes reel (then they shrug off staggers for a while). RMB: three ground bursts in a line.' },
   { id: 'summoner', weapon: 'staff', slot: 3, def: 'ally', name: CONFIG.variants.names.summoner, line: 'RMB: spend Charge to call a demon.', long: 'Bolts as the Staff, building Charge. RMB spends all Charge to call a demon that fights beside you for a while: more Charge, a longer and harder-hitting demon. Foes ignore it; its kills drop Embers but trigger no on-kill boon.' },
   { id: 'rain', weapon: 'bow', slot: 3, def: 'area', name: CONFIG.variants.names.rain, line: 'RMB: arrows rain on a spot after a moment.', long: 'Shoots as the Bow (tap, or hold for a piercing shot). RMB marks a spot near the cursor: after a short delay arrows rain there for a moment, hurting every foe inside the ring.' },
-  { id: 'volley', weapon: 'bow', slot: 2, def: 'range', name: CONFIG.variants.names.volley, line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
-  { id: 'rogue', weapon: 'blade', slot: 2, def: 'decoy', name: CONFIG.variants.names.rogue, line: 'Two daggers. RMB: vanish, foes go for your decoy.', long: 'Two fast daggers, no swing armour; hits from behind a foe deal x1.5. RMB: vanish into smoke. Nearby foes go for the decoy you leave; shots, blasts and ground marks still hit you. Your first swing out of the shadow is a crit and counts as your Special (Special boons apply to it).' },
+  { id: 'volley', weapon: 'bow', slot: 2, def: 'range', name: CONFIG.variants.names.volley, atkNote: 'quick shots stay where they land', line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
+  { id: 'rogue', weapon: 'blade', slot: 2, def: 'decoy', name: CONFIG.variants.names.rogue, atkNote: 'alternating dagger slashes', line: 'Two daggers. RMB: vanish, foes go for your decoy.', long: 'Two fast daggers, no swing armour; hits from behind a foe deal x1.5. RMB: vanish into smoke. Nearby foes go for the decoy you leave; shots, blasts and ground marks still hit you. Your first swing out of the shadow is a crit and counts as your Special (Special boons apply to it).' },
   { id: 'glyphs', weapon: 'staff', slot: 2, def: 'traps', name: CONFIG.variants.names.glyphs, line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
 ];
 const VARIANT_BY_ID = Object.fromEntries(VARIANTS.map(v => [v.id, v]));
 const VARIANT_ALIAS = { riposte: 'bastion' };   // 0.97.53: a saved Riposte choice reads as Bastion
 const VC = () => CONFIG.variants;
+const attackNote = (H, V) => (V && V.atkNote) || H.atkNote;   // 0.97.71 (decision 016, B1): a variant's own Attack note (Volley, Shade, Maul)
+const DASH_NOTE = 'untouchable, passes through foes';   // 0.97.71 (decision 016, B3): decision 013's keyword, not "invulnerable"
 // --- classes (0.97.64, decision 014): stable ids melee / ranged / magic over today's weapons -----------------------------
 const CLASS_IDS = () => CONFIG.classes.order;
 const classWeapon = c => CONFIG.classes.weapon[c];
@@ -15883,7 +15885,7 @@ function goalRows() {
   const rows = [];
   for (const w of PACT_WEAPONS) {
     rows.push({ w, v: null, name: WEAPON_NAMES[w], open: weaponUnlocked(w), why: weaponUnlocked(w) ? '' : `needs ${UPGRADES.find(u => u.id === WEAPON_UNLOCK[w]).name}` });
-    if (CONFIG.variants.on) for (const V of variantsOf(w)) rows.push({ w, v: V.id, name: `${WEAPON_NAMES[w]} · ${V.name}`, open: variantOpen(V.id), why: variantOpen(V.id) ? '' : variantLockText(V.id).toLowerCase() });   // 0.97.64: every variant of the class
+    if (CONFIG.variants.on) for (const V of variantsOf(w)) rows.push({ w, v: V.id, name: `${WEAPON_NAMES[w]} · ${V.name}`, open: variantOpen(V.id), why: variantOpen(V.id) ? '' : variantLockText(V.id) });   // 0.97.71 (decision 016, B2): no lower-casing (proper nouns)   // 0.97.64: every variant of the class
   }
   return rows;
 }
@@ -15977,7 +15979,7 @@ function beginFromTitle() { goHub(); }
 // is done; nothing waits or pauses. They use the tip id 'controls' (seen once done; Settings > "Show tips again" brings them back). -----
 const TUTORIAL = [
   { id: 'move', keys: () => ['up', 'left', 'down', 'right'].map(a => keyName(binds(a)[0] || binds(a)[1])), label: () => 'Move' },
-  { id: 'attack', keys: () => [bindName('attack')], label: () => { const H = WEAPON_HELP[shownWeapon()]; return `${H.atk[0] + H.atk.slice(1).toLowerCase()}  \u00b7  ${H.atkNote}`; } },
+  { id: 'attack', keys: () => [bindName('attack')], label: () => { const H = WEAPON_HELP[shownWeapon()], V = G.variant && VARIANT_BY_ID[G.variant]; return `${H.atk[0] + H.atk.slice(1).toLowerCase()}  \u00b7  ${attackNote(H, V)}`; } },
   { id: 'special', keys: () => [bindName('special')], label: () => { const V = G.variant && VARIANT_BY_ID[G.variant]; return `Special  \u00b7  ${V ? withKeys(V.line) : WEAPON_HELP[shownWeapon()].spNote}`; } },
   { id: 'dash', keys: () => [bindName('dash')], label: () => 'Dash  \u00b7  untouchable, passes through foes' },
 ];
@@ -16065,7 +16067,7 @@ function drawControls() {
   fitText(`WITH THE ${WEAPON_NAMES[wpn].toUpperCase()}${V ? ' · ' + V.name.toUpperCase() : ''}`, rx, ry, rw, 11, COLORS.cyan, 'left', '800');
   ry += 26;
   ctx.font = `500 12px ${FONT_UI}`;
-  for (const [act, label, body] of [['attack', 'Attack', H.atkNote], ['special', 'Special', V ? withKeys(V.line) : H.spNote], ['dash', 'Dash', 'invulnerable, passes through foes']]) {
+  for (const [act, label, body] of [['attack', 'Attack', attackNote(H, V)], ['special', 'Special', V ? withKeys(V.line) : H.spNote], ['dash', 'Dash', DASH_NOTE]]) {
     fitText(`${label}  ·  ${bindName(act)}`, rx, ry, rw, 14, '#ffffff', 'left', '700'); ry += 18;
     for (const l of wrapLines(body, rw).slice(0, 2)) { text(l, rx, ry, 12, COLORS.uiDim, 'left', '500'); ry += 16; }
     ry += 8;
@@ -16091,7 +16093,7 @@ function drawBuildView(x, y, w, h) {
   const tx = x + pad + SKILL_S + 18, tw = x + w - pad - tx;
   for (const slot of ['Attack', 'Special', 'Dash']) {
     const o = skillState(slot), b = o.boon, top = ry;
-    const note = slot === 'Attack' ? H.atkNote : slot === 'Special' ? (V ? withKeys(V.line) : H.spNote) : 'invulnerable, passes through foes';
+    const note = slot === 'Attack' ? attackNote(H, V) : slot === 'Special' ? (V ? withKeys(V.line) : H.spNote) : DASH_NOTE;
     fitText(`${slot.toUpperCase()}  ·  ${note}`, tx, ry + 6, tw, 11, COLORS.uiDim, 'left', '700');
     ry += 26;
     if (b) {
@@ -16339,7 +16341,7 @@ function drawSkillIcon(slot, x, y, s, o = {}, key = true) {
 // a tooltip for a skill without a boon: what the action does with this weapon
 function skillTooltip(slot, x, y) {
   const H = WEAPON_HELP[shownWeapon()], V = G.variant && VARIANT_BY_ID[G.variant];
-  const body = slot === 'Attack' ? H.atkNote : slot === 'Special' ? (V ? withKeys(V.line) : H.spNote) : 'invulnerable, passes through foes';
+  const body = slot === 'Attack' ? attackNote(H, V) : slot === 'Special' ? (V ? withKeys(V.line) : H.spNote) : DASH_NOTE;
   const title = `${slot === 'Attack' ? H.atk[0] + H.atk.slice(1).toLowerCase() : slot}  ·  ${bindName(SLOT_ACT[slot])}`;
   const w = 280, h = 62, bx = clamp(x - w / 2, 10, 1270 - w), by = y - h - 10;
   panel(bx, by, w, h, 10);

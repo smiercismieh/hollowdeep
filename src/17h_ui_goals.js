@@ -9,7 +9,7 @@ function goalRows() {
   const rows = [];
   for (const w of PACT_WEAPONS) {
     rows.push({ w, v: null, name: WEAPON_NAMES[w], open: weaponUnlocked(w), why: weaponUnlocked(w) ? '' : `needs ${UPGRADES.find(u => u.id === WEAPON_UNLOCK[w]).name}` });
-    if (CONFIG.variants.on) for (const V of variantsOf(w)) rows.push({ w, v: V.id, name: `${WEAPON_NAMES[w]} · ${V.name}`, open: variantOpen(V.id), why: variantOpen(V.id) ? '' : variantLockText(V.id).toLowerCase() });   // 0.97.64: every variant of the class
+    if (CONFIG.variants.on) for (const V of variantsOf(w)) rows.push({ w, v: V.id, name: `${WEAPON_NAMES[w]} · ${V.name}`, open: variantOpen(V.id), why: variantOpen(V.id) ? '' : variantLockText(V.id) });   // 0.97.71 (decision 016, B2): no lower-casing (proper nouns)   // 0.97.64: every variant of the class
   }
   return rows;
 }

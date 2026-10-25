@@ -1785,6 +1785,21 @@ const check = (name, ok, info) => {
 });
   check('class stats 0.97.69 (decision 014): the Lab chip adds the melee HP proposal to a Lab run; a Lab run without it and every normal run keep the plain body (CONFIG.classes.stats.on false)', Object.values(cstats).every(v => v === true), cstats);
 
+  // --- 0.97.71 (decision 016): HUD / Pact text bugs: a variant's own Attack note, no lower-cased lock lines, "untouchable" for the dash ---
+  const audit = await page.evaluate(() => {
+    const r = {}, W = WEAPON_HELP;
+    r.volleyNote = attackNote(W.bow, VARIANT_BY_ID.volley) !== W.bow.atkNote && !/charge/i.test(attackNote(W.bow, VARIANT_BY_ID.volley));
+    r.rogueNote = !/3-hit/.test(attackNote(W.blade, VARIANT_BY_ID.rogue)) && !/3-hit/.test(attackNote(W.blade, VARIANT_BY_ID.maul));
+    r.baseNote = attackNote(W.blade, null) === W.blade.atkNote && attackNote(W.staff, VARIANT_BY_ID.glyphs) === W.staff.atkNote;
+    r.dash = /untouchable/.test(DASH_NOTE) && !/invulnerable/.test(DASH_NOTE);
+    HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1;
+    const rows = HD.goalRows().filter(x => !x.open && x.v);
+    r.lockCase = rows.length > 0 && rows.every(x => /Pact|Embers/.test(x.why));
+    HD.Save.reset();
+    return r;
+  });
+  check('text audit 0.97.71 (decision 016): variants carry their own Attack note (Volley has no charge, Shade / Maul no 3-hit combo); the dash reads "untouchable"; goal lock lines keep their capitals', Object.values(audit).every(v => v === true), audit);
+
   // --- menus: every button on the floor, or (utilities) inside the bottom wall strip -----------
   const menus = await page.evaluate(() => {
     const G = HD.G, F = HD.CONFIG.arena.floor, out = {};

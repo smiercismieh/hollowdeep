@@ -15,7 +15,7 @@ function beginFromTitle() { goHub(); }
 // is done; nothing waits or pauses. They use the tip id 'controls' (seen once done; Settings > "Show tips again" brings them back). -----
 const TUTORIAL = [
   { id: 'move', keys: () => ['up', 'left', 'down', 'right'].map(a => keyName(binds(a)[0] || binds(a)[1])), label: () => 'Move' },
-  { id: 'attack', keys: () => [bindName('attack')], label: () => { const H = WEAPON_HELP[shownWeapon()]; return `${H.atk[0] + H.atk.slice(1).toLowerCase()}  \u00b7  ${H.atkNote}`; } },
+  { id: 'attack', keys: () => [bindName('attack')], label: () => { const H = WEAPON_HELP[shownWeapon()], V = G.variant && VARIANT_BY_ID[G.variant]; return `${H.atk[0] + H.atk.slice(1).toLowerCase()}  \u00b7  ${attackNote(H, V)}`; } },
   { id: 'special', keys: () => [bindName('special')], label: () => { const V = G.variant && VARIANT_BY_ID[G.variant]; return `Special  \u00b7  ${V ? withKeys(V.line) : WEAPON_HELP[shownWeapon()].spNote}`; } },
   { id: 'dash', keys: () => [bindName('dash')], label: () => 'Dash  \u00b7  untouchable, passes through foes' },
 ];
@@ -103,7 +103,7 @@ function drawControls() {
   fitText(`WITH THE ${WEAPON_NAMES[wpn].toUpperCase()}${V ? ' · ' + V.name.toUpperCase() : ''}`, rx, ry, rw, 11, COLORS.cyan, 'left', '800');
   ry += 26;
   ctx.font = `500 12px ${FONT_UI}`;
-  for (const [act, label, body] of [['attack', 'Attack', H.atkNote], ['special', 'Special', V ? withKeys(V.line) : H.spNote], ['dash', 'Dash', 'invulnerable, passes through foes']]) {
+  for (const [act, label, body] of [['attack', 'Attack', attackNote(H, V)], ['special', 'Special', V ? withKeys(V.line) : H.spNote], ['dash', 'Dash', DASH_NOTE]]) {
     fitText(`${label}  ·  ${bindName(act)}`, rx, ry, rw, 14, '#ffffff', 'left', '700'); ry += 18;
     for (const l of wrapLines(body, rw).slice(0, 2)) { text(l, rx, ry, 12, COLORS.uiDim, 'left', '500'); ry += 16; }
     ry += 8;
@@ -129,7 +129,7 @@ function drawBuildView(x, y, w, h) {
   const tx = x + pad + SKILL_S + 18, tw = x + w - pad - tx;
   for (const slot of ['Attack', 'Special', 'Dash']) {
     const o = skillState(slot), b = o.boon, top = ry;
-    const note = slot === 'Attack' ? H.atkNote : slot === 'Special' ? (V ? withKeys(V.line) : H.spNote) : 'invulnerable, passes through foes';
+    const note = slot === 'Attack' ? attackNote(H, V) : slot === 'Special' ? (V ? withKeys(V.line) : H.spNote) : DASH_NOTE;
     fitText(`${slot.toUpperCase()}  ·  ${note}`, tx, ry + 6, tw, 11, COLORS.uiDim, 'left', '700');
     ry += 26;
     if (b) {

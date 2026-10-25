@@ -2,6 +2,13 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.71 (HD-046, decision 016: the bugs of the HUD / Pact text audit; plain game unchanged)
+- A variant may carry its own Attack note (`VARIANTS[].atkNote`, `attackNote(H, V)` in 10b): the HUD skill tooltip, the pause build view and the Controls screen no longer say "hold: charge ×2, pierces" for Volley (no charge) or "hold: 3-hit combo" for Shade / the Maul.
+- The dash reads "untouchable, passes through foes" (`DASH_NOTE`), decision 013's keyword, instead of "invulnerable".
+- Goals grid: the lock lines of variants keep their capitals (0.97.64 lower-cased them: "win at pact 3 as duelist").
+- STATUS: the Pact multiplies banked Embers by 1 + 0.05 × level (0.97.42), not 0.1.
+- Regression: new check "text audit 0.97.71". The audit's other findings (consistency, naming) wait for Maciej (decision 016).
+
 ## 0.97.70 (decision 014, Shade tuning; branch `night/2026-10-25`, plain game unchanged)
 - `CONFIG.variants.rogue.combo` damage 12 → 15 per slash (paper ~75 DPS, the Blade ~73; guessed). Why: in god-mode bot runs at Pact 21 (seed 205) Shade took 81 / 125 / 316 / >300 s on the four bosses against the Blade's 54 / 99 / 118 / 124 s (the backstab almost never lands on a boss, which the council's ~74 DPS estimate assumed at 20% of hits); with 15: 48 / 64 / 100 / 200 s. Normal bot runs (react 0.25, P0, seeds 101-109): wins 3/9 → 5/9 (Blade 7/9), wins in 17-19 min (Blade 14-17).
 - Nothing else changed; the base Blade is untouched.
