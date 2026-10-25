@@ -19,6 +19,7 @@ then one build (0.97.60).
 - **Game code, not memory.** Copy the drawing code from `src/` (e.g. `17j_hud_bar.js`) into the template so what he
   approves is what gets built; when a prototype is approved, its code moves back into `src/` with only the needed changes.
 - **A screen of the game itself:** `python prototypes/game-proto.py <inject.js> <out.html>` injects one script into `dist/hollowdeep.html`
+  (since HD-026 with an in-memory localStorage, so opening it from file:// never touches his save, Pact records or run log; `--real-storage` turns that off)
   (set up the scene with `HD.*`, replace a drawing function with variants, add a toolbar). Cheapest true-scale prototype of a whole screen.
 - Fill a template: `python prototypes/build.py <template.html> <out.html> KEY=file ...` (an image becomes a data URI,
   a `.json` file is inserted as is, for `__KEY__` placeholders).
@@ -32,3 +33,4 @@ then one build (0.97.60).
 | `cards-text.inject.js` + `cards-text.py` | HD-024: card text variants (today / shorter prose / headline + value rows / rows + keyword colours), icon B; `python prototypes/cards-text.py <out.html>` | none: the game itself |
 | `cards-sheet.inject.js` + `card-text.data.js` + `cards-sheet.py` | HD-024: review sheet of every boon, combo and augment card in the decision-013 format, drawn by the game's card face at game scale; flags texts that do not fit. `_cardface.py` is shared with cards-text.py | none: the game itself |
 | `talents.inject.js` (game-proto) | HD-045 / decision 015, round 5 (no Back button, class name centred over the variants, a big variant medallion at the tree root, price-button verbs): one screen per class (Maciej chose C): variants as an accordion on the left (the open one in the card format of decision 013: headline + Attack / Special / Defence), the tree on the right as a spine with one fork per tier (fork = state: open, price, or condition); talent icons in the obsidian frame with the base shape as a dashed ghost (base Blade drawn, the rest placeholders) | none: the game itself |
+| `doors.inject.js` (game-proto) | HD-026 / decision 015: the two kinds of boon doors; upgrade-door icon A (gold orb + double chevron) / B (violet orb + double chevron) / C (violet gem + chevron) / D (today's orb + violet arrow badge), new-boon icon today or with a + badge, plates and the door tip lines, three door sets, four biomes, open / closed | none: the game itself |
