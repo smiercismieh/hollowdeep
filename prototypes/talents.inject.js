@@ -37,7 +37,8 @@
   };
   Object.assign(CARD_KW, { armour: '214,222,240', vanish: '190,140,255', stagger: '255,176,120' });   // would need CARD_GLOSS lines when built
   const VERBS = ['Unlock', 'Learn', 'Awaken'];   // Maciej picked Unlock
-  const ST = { verb: 0, ghost: true, sel: 1, states: ['open', 'buy', 'locked'], pick: [0, null, null] };
+  const ST = { verb: 0, ghost: false,   // Maciej 2026-10-25: no ghost (it showed nothing at icon size)
+    sel: 1, states: ['open', 'buy', 'locked'], pick: [0, null, null] };
   const C = { gold: '#ffe08a', lock: '#c9a8ff', dim: COLORS.uiDim, rgb: '95,243,255', ph: '150,140,190', lockRgb: '190,150,255', goldRgb: '255,224,138' };
 
   // ---- talent glyphs: a 44-unit box centred on 0,0, facing up; `col` is the carve colour (obsidianIcon calls this twice) ----------------
@@ -256,7 +257,6 @@
   const btn = (label, fn, on) => { const b = document.createElement('button'); b.textContent = label; Object.assign(b.style, { font: 'inherit', padding: '3px 8px', borderRadius: '6px', border: '1px solid #3a3550', background: on ? '#2b5f78' : '#1b1530', color: '#e9e4ff', cursor: 'pointer' }); b.onclick = () => { fn(); render(); }; return b; };
   function render() {
     bar.innerHTML = '';
-    bar.append('Base ghost:', btn('on', () => { ST.ghost = true; }, ST.ghost), btn('off', () => { ST.ghost = false; }, !ST.ghost));
     bar.append(' Blade tiers:', btn('open / buy / locked', () => { ST.states = ['open', 'buy', 'locked']; ST.pick = [0, null, null]; }, ST.states.join() === 'open,buy,locked'),
       btn('all open', () => { ST.states = ['open', 'open', 'open']; ST.pick = [0, 1, 0]; }, ST.states.join() === 'open,open,open'),
       btn('none open', () => { ST.states = ['buy', 'locked', 'locked']; ST.pick = [null, null, null]; }, ST.states.join() === 'buy,locked,locked'));

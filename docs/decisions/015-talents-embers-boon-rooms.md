@@ -104,3 +104,8 @@ Nothing is built. When built: talents behind "none" + a CONFIG list; the room sp
 Open on the gates (session note, not decided): with any win / 6 / 8 the step from tier 1 to tier 2 is +6 Pact levels and from tier 2 to tier 3 only +2, so the
 ladder between Pact 1 and 5 gives nothing; any win / 4 / 8 (the council's tier 2) spaces them evenly. Feats need Pact ≥ 8, so "Pact 8 or a feat" would only
 add a lost run with a clean boss kill as a way in.
+
+## Maciej, 2026-10-25 18:51
+
+- **Gates final: any win with the variant / a win at Pact 4 / a win at Pact 8** (evenly spaced; replaces Pact 6 / 8 above).
+- **No ghost on the talent icons** (the dashed base shape said nothing at icon size): plain glyphs only; removed from the prototype.
