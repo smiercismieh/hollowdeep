@@ -7,8 +7,7 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
-- [ ] 0.97.72: upgrade door (violet, double chevron): can you tell it from the boon door at a glance, in every biome (the Court's violet frame too)?
-- [ ] 0.97.72: when a boon door and an upgrade door stand side by side: is it a real choice (which did you take, why)? Export the log after the runs (`logsum.py` counts the picks).
+- [ ] 0.97.72: export the log after more runs: `logsum.py` "BOON DOORS" counts which door was taken when both stood side by side (Maciej, 2026-10-26: log after more runs).
 - [ ] 0.97.72: the upgrade door's offer: 3 of your boons up or augmented; worth a room? Does Rare → Epic from a door feel earned or too easy?
 - [ ] 0.97.72: new-boon offers now rarely show an upgrade / augment (10% each): do you miss them? Fewer combos per run (simulated 2.35 → 1.91): noticeable?
 - [ ] 0.97.71: Volley / Shade / Maul: hover the Attack icon, open the pause build view and Controls: does the Attack line describe the variant you hold?
@@ -84,6 +83,9 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 - [ ] Meta goals (0.97.34 / 0.97.37 / 0.97.42): do the goal grid and the "Next goal" line under Descend give you a reason for the next run, or just sit there? With Embers ×1.05 per Pact point, is anything (record, goals, feats) pulling you above Pact 2? (Board HD-006, HD-007.)
 
 ## Checked
+
+- [checked] 0.97.72 upgrade door vs boon door at a glance: Maciej, 2026-10-26: yes, they are distinguishable.
+- [checked] 0.97.72 boon door next to an upgrade door: Maciej, 2026-10-26: a real choice; which one depends on the stage of the run. The log will show the split.
 
 - [checked] 0.97.60 dash mark under the feet and statuses beside HP: Maciej, 2026-10-24: OK. Obsidian: OK (felt smaller in the prototype: the artifact drew at about half size).
 - [checked] 0.97.60 first-run hints: Maciej unsure about hints that follow the character; options (a fixed place, holding the first wave) proposed in chat, his decision.

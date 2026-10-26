@@ -128,9 +128,9 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 151 | Binder | The demon's blows ignore shields and armour multipliers (like the sunshafts' `envDamage`); bosses take x0.5 instead (e.g. the Kiln's shell does not stop it). | 0.97.67 | M |
 | 152 | Binder | The demon can be hidden behind foes it fights (small body); no outline yet. | 0.97.67 | L |
 | 153 | Balance | Binder (bot, react 0.25, 3 seeds, P0): 0 wins of 3 (all three died at the Thornmother) vs the base Staff's 2 of 3; it took less damage per room. n = 3; the bot calls the demon whenever Charge is half full. | 0.97.67 | M |
-| 155 | Boon doors | The upgrade door's offer screen still says "Choose a Boon" (no title of its own); a UI change, so a prototype first. | 0.97.72 | L |
-| 156 | Balance | Boon doors (offersim, computed): fewer combos per run (2.35 → 1.91 at random door picks; 1.11 if the upgrade door is taken in 2 of 3 eligible offers), Epic +0.7, mass unchanged at random picks and lower the more upgrade doors are taken. Real door picks not logged yet. | 0.97.72 | M |
-| 157 | Bot | The bot takes a boon door before an upgrade door, so bot batches barely test upgrade doors. | 0.97.72 | L |
+| 155 | Boon doors | The upgrade door's offer screen still says "Choose a Boon" (no title of its own). Maciej, 2026-10-26: a copy change, no prototype needed; do it together with another task, not as a build of its own. | 0.97.72 | L |
+| 156 | Balance | Boon doors (offersim, computed): fewer combos per run (2.35 → 1.91 at random door picks; 1.11 if the upgrade door is taken in 2 of 3 eligible offers), Epic +0.7, mass unchanged at random picks and lower the more upgrade doors are taken. Real door picks not logged yet. Maciej, 2026-10-26: measure from his logs, then conclude. | 0.97.72 | M |
+| 157 | Bot | The bot takes a boon door before an upgrade door, so bot batches barely test upgrade doors. Maciej, 2026-10-26: calibrate its door choice once the logs hold enough real picks. | 0.97.72 | L |
 | 154 | Balance | Downpour adds safe area damage to the ranged class; decision 011 warned this widens the gap to melee unless range gets a cost (HD-004). Bot (3 seeds, P0): 1 of 3 wins, like the base Bow's 1 of 3 (both lose at the Thornmother). | 0.97.68 | M |
 
 ## Fixed
