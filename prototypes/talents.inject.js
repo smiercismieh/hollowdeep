@@ -14,7 +14,7 @@
     { axis: 'Special', gate: 'Win at Pact 4', price: 600, opts: [
       { id: 'rootedSpin', name: 'Rooted Spin', line: 'Spin where you stand', nums: ['No lunge', 'Radius **90 → 110**'] },
       { id: 'piercingLunge', name: 'Piercing Lunge', line: 'The lunge cuts through', nums: ['Lunge hits **20** on its path', 'Radius **90 → 70**'] }] },
-    { axis: 'Armour or feet', gate: 'Pact 6 win or a feat', price: 1000, opts: [
+    { axis: 'Armour or feet', gate: 'Win at Pact 8', price: 1000, opts: [
       { id: 'lightFeet', name: 'Light Feet', line: 'Move while you swing, no armour', nums: ['Move while swinging **×0.35 → ×0.65**'] },
       { id: 'footworkGuard', name: 'Footwork Guard', line: 'Armour after a dash, not in a swing', nums: ['[Armour|armour] **0.25 s** after a dash'] }] },
   ];

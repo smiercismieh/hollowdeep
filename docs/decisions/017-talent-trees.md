@@ -200,7 +200,7 @@ cd 9 s (so it is up almost all the time, computed), ×0.5 to bosses, its blows c
 | 1 A | Marking Bolts | The demon goes for your mark | the demon attacks the foe your bolts last hit (within its 380 px leash); bolts 7 → 6 | −14% bolt damage | `allyTarget` prefers `G.lastBoltHit` (an id, set in `boltImpact`) |
 | 1 B | Spike Bolts | Bolts pierce one foe | each bolt pierces one foe; 7 → 5 | −29% on one target; +43% when two stand in line (computed) | bolt copy: `pierce` 1 |
 | 2 A | Greater Demon | A bigger, slower demon | blow 20 → 32 (full); wind 0.22 → 0.4 s, rest 0.45 → 0.6 s; heavy **vs non-boss foes only**, at most once per foe per 2.5 s, never a boss's `onHit`; life ×0.8 (9.8 → 7.8 s) | per cooldown 269 → 250 damage (−7%, computed) | `SC()` copy; `allyHit` takes `heavy` and calls `e.def.onHit` for non-boss foes with a per-foe clock |
-| 2 B | Twin Imps | Two small, short-lived imps | two demons, each blow ×0.5 (10 full), each lives ×0.7 (6.9 s full) | uptime 9.8 → 6.9 s of 9 (computed) | `summonDemon` pushes two (replace `G.allies.length = 0` with a per-summon clear); `allyTarget` prefers a different foe for the second |
+| 2 B | Bound Strikes | The demon carries your Special | the demon's first blow after each summon counts as your Special hit (Special boons apply, so Cinder Burst, Hoarfrost and Reaping work for Binder); demon life ×0.6 (9.8 → 5.9 s full) | uptime 9.8 → 5.9 s of 9 (computed) | the first blow per summon goes through `hitEnemy(e, dmg, { kind: 'special' })` instead of `allyHit`; life from the `SC()` copy |
 | 3 A | Blood Bond | The demon takes half your wounds | while the demon lives, half of each hit you take drains its life instead (1 s per 8 damage, guessed) | demon uptime | `armorNow` (×0.5) + drain the ally's `life`; no demon = full damage |
 | 3 B | Soul Swap | Dash to swap with the demon | a dash aimed within 30° of the demon (≤ 200 px) swaps your places, untouchable the whole way; each swap −3 s of its life | demon life | `startDash`: angle test, move `p` and the ally, line of sight + floor clamps |
 
@@ -215,7 +215,7 @@ The frame (accessors for every reader, `armorNow`, `G.tal`, save, log, texts, re
 Smoke, Quick / Deep Wind, Fault Line, Rolling Wind, Longshot, Quick Draw, Wide / Tight Fan, Skirmisher, Close Quarters, Through-Shot, Barbed Return, Long Rain,
 Stormrunner, Lance, Scatter, Snap Rune, Strafing Casts, Repelling / Drawing Bolts, Mine Field, Fleet Glyphs, Spike Bolts, Long Edge, Quick Hands, Light Feet.
 Medium: Piercing Lunge, Rooted Spin, Footwork Guard, Smoke Cloak, Shadow Run, Epicentre, Anchored Wind, Deflecting Draw, Focal Recall, Tripwire, Arrow Step, Pinning Draw,
-Quick Nock, Homing Storm, Rain Cloak, Echo Rune, Charge Ward, Chain Glyphs, Warding Glyphs, Marking Bolts, Greater Demon, Twin Imps, Blood Bond, Soul Swap.
+Quick Nock, Homing Storm, Rain Cloak, Echo Rune, Charge Ward, Chain Glyphs, Warding Glyphs, Marking Bolts, Greater Demon, Bound Strikes, Blood Bond, Soul Swap.
 Order (decision 015 + this round): frame + tier 1 of all nine (after HD-026's playtest), then tiers 2-3 of the bases, then tiers 2-3 of each new variant (FOR MACIEJ 3).
 
 ## Open (said honestly)
@@ -245,3 +245,21 @@ Order (decision 015 + this round): frame + tier 1 of all nine (after HD-026's pl
 
 Nothing is built. When built: each talent behind `G.tal` (none = the plain variant), its numbers in `CONFIG.talents`; a single talent can be removed from the
 tree without a save reset (an unknown id reads as none).
+
+## Maciej's answers (2026-10-26 11:30)
+
+1. **Bow charge: fix the base first** (the council's recommendation): only a full draw is a charged shot. Its own build before the talents (moves
+   `PACT0_BASE`, bumps the Weekly ruleset; HD-051, #158). The Bow / Downpour trees use the "after the fix" numbers.
+2. **Blade tree: as the council recommends:** Quick Hands and Long Edge on hits 1-2 only (hit 3 unchanged); Piercing Lunge: a foe takes the path hit or the spin, never both.
+3. **Build tiers 2-3 at once**, for every variant (not only the bases, not after a human win): "a wider field to test gameplay". This overrides the council's
+   6 : 1 for waiting; the trees of the four unplayed variants get corrected after the playtest, as decided this morning.
+4. **Records: per variant rather than per talent** ("not sure"). Session note: per-variant records already exist (`Pact.data.bestV`: best win per variant;
+   `Save.data.vprog`: runs and wins, shown under each variant card). Proposed as the cheap middle: the record also stores the talents it was won with
+   (`rec.tal`), shown on the variant's card; no per-talent goal grid. Not decided.
+5. **Binder tier 2 B: "git"**, read as yes to Kuba's **Bound Strikes** (the demon's first blow per summon carries your Special boons; demon life ×0.6),
+   replacing Twin Imps (table above updated). If "git" meant Twin Imps, it is one table row to swap back.
+6. **Rules 1-6: adopted for now**, to be edited later.
+7. **Prototype gate text:** fixed in `prototypes/talents.inject.js` ("Win at Pact 8").
+
+Build plan after these answers: (1) the Bow charge fix, its own build; (2) the talent frame with all three tiers of all nine variants. The frame is L and the
+54 talents together are about XL (the cost table above, guessed), so (2) spans several sessions; the order inside it: frame + every tier 1, then tiers 2-3.
