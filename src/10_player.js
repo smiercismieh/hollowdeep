@@ -168,6 +168,7 @@ function updateBowInput(p, inp, dt) {
   if (p.dash || p.spec) { b.charging = false; return; }
   // Charging may begin while the draw cooldown runs, so a full-charge cycle takes chargeTime
   // (0.8 s for 2x damage) and matches tap-fire DPS; the charged shot's edge is pierce + knockback.
+  // 0.97.73 (HD-051): a release before full fires a plain tap arrow (the linear partial charge made press-hold-0.4 s the best rhythm).
   if (b.release !== undefined) {                       // released during cooldown: fire as soon as possible
     if (p.bowCd <= 0) { fireArrow(p, b.release); b.release = undefined; }
     return;
@@ -177,7 +178,7 @@ function updateBowInput(p, inp, dt) {
     b.t += dt * atkSpeedNow();
     if (before < W.chargeTime && b.t >= W.chargeTime) { Sfx.play('bowReady'); ringFx(p.x, p.y, 6, 26, 0.2, '#bff8ff', 3); }
     if (!inp.lmb) {
-      const k = clamp(b.t / W.chargeTime, 0, 1);
+      const k = W.partialCharge ? clamp(b.t / W.chargeTime, 0, 1) : b.t >= W.chargeTime ? 1 : 0;   // 0.97.73 (HD-051): only a full draw is charged
       b.charging = false; inp.attackAt = -1e9;
       if (p.bowCd <= 0) fireArrow(p, k); else b.release = k;
     }

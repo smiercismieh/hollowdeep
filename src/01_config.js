@@ -97,6 +97,7 @@ const CONFIG = {
 
   bow: {
     damage: 18, interval: 0.4, chargeTime: 0.8, chargeMult: 2,    // tap every 0.4 s; hold up to 2x over 0.8 s
+    partialCharge: false,   // 0.97.73 (decision 017, HD-051, Maciej): only a full draw is a charged shot; a release before chargeTime fires a plain tap arrow. true = the old linear charge (press-hold-0.4 s gave 27 per 0.4 s = 67.5 paper DPS vs 45)
     speed: 950, life: 0.75, hitR: 5, moveMultCharging: 0.55,
     knockback: 150, chargedKnockback: 340, chargedPierce: 99,     // a full charge pierces every foe in its line
     special: { count: 3, spread: 0.26, damage: 22, cooldown: 4, knockback: 220 },
@@ -146,7 +147,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
-  week: { key: 'hollowdeep.week.v1', ruleset: 7,   // 7: 0.97.72 boon door split (HD-026)
+  week: { key: 'hollowdeep.week.v1', ruleset: 8,   // 8: 0.97.73 Bow full-draw-only charge (HD-051); 7: 0.97.72 boon door split (HD-026)
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },

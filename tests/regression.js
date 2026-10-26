@@ -262,6 +262,25 @@ const check = (name, ok, info) => {
     return r;
   });
   check('variants 0.97.31: locked until a Pact 2 win, saved; Bastion (0.97.53): a perfect guard takes nothing (not a ground mark), a held shield chips, lowering waits, the next swing is a Special crit; Volley plants up to 6 and recalls them through foes; Glyphs: max 3, erupt on a foe, fade', Object.values(vari).every(v => v === true), vari);
+  // --- 0.97.73 (HD-051, decision 017): only a full draw is a charged shot; a release before full is a plain tap arrow ---
+  const bowq = await page.evaluate(() => {
+    const G = HD.G, r = {}, W = HD.CONFIG.bow; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.setGod(false);
+    setVariant('bow', null);
+    const inp = { mx: 0, my: 0, aimX: 1100, aimY: 400, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+    const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+    HD.setWeapon('bow'); HD.newRun(61); G.state = 'play'; HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5);
+    const p = G.player; p.x = 300; p.y = 400; p.bowCd = 0;
+    const shot = n => { G.arrows.length = 0; p.bowCd = 0; inp.lmb = true; HD.step(n); inp.lmb = false; HD.step(1); const a = G.arrows[G.arrows.length - 1]; return a ? { dmg: a.dmg, full: a.full } : null; };
+    const half = shot(Math.round(W.chargeTime * 0.5 * 60)), full = shot(Math.round(W.chargeTime * 60) + 3);
+    r.half = !!half && Math.abs(half.dmg - W.damage) < 1e-6 && !half.full;
+    r.full = !!full && Math.abs(full.dmg - W.damage * W.chargeMult) < 1e-6 && full.full;
+    W.partialCharge = true; const lin = shot(Math.round(W.chargeTime * 0.5 * 60)); W.partialCharge = false;
+    r.oldLinear = !!lin && lin.dmg > W.damage * 1.3 && lin.dmg < W.damage * 1.7;
+    HD.Bot.think = real; HD.setBot(false); HD.Save.reset(); HD.Pact.reset();
+    r._ = [half, full, lin];
+    return r;
+  });
+  check('bow 0.97.73 (HD-051): a release before a full draw fires a plain tap arrow (no partial charge); a full draw is x2 and pierces; partialCharge true restores the old linear charge', ['half', 'full', 'oldLinear'].every(k => bowq[k] === true), bowq);
   // --- 0.97.53 (decision 010): Blade · Bastion: shield in front, chip / shot block, perfect guard (burst, stagger, reflect), behind not blocked, re-raise cooldown, tells ---
   const bast = await page.evaluate(() => {
     const G = HD.G, r = {}, B = HD.CONFIG.variants.bastion; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1;
@@ -1579,7 +1598,7 @@ const check = (name, ok, info) => {
 
   // Pact 0 replays a seed exactly like the last build before the Pact (needs the archived build; skipped without it).
   // A later build that changes the plain game ON PURPOSE (balance, offers) moves PACT0_BASE to its own archive.
-  const PACT0_BASE = '0.97.72';   // 0.97.72 (HD-026: two kinds of boon doors; with CONFIG.boons.doors.on false the build still replays 0.97.63, checked below); 0.97.63 (decision 013: round values per rarity, Ice Ward / Live Wire at Common); 0.97.24 changed the offer rules (Maciej); 0.97.48 (decision 007), 0.97.52 (decision 010) and 0.97.54 (decision 011) the Blade / boss triggers, so the plain game moved on
+  const PACT0_BASE = '0.97.72';   // 0.97.73 (HD-051: only a full Bow draw is a charged shot) changes no bot run (the bot always draws fully), so the base stays at 0.97.72; 0.97.72 (HD-026: two kinds of boon doors; with CONFIG.boons.doors.on false the build still replays 0.97.63, checked below); 0.97.63 (decision 013: round values per rarity, Ice Ward / Live Wire at Common); 0.97.24 changed the offer rules (Maciej); 0.97.48 (decision 007), 0.97.52 (decision 010) and 0.97.54 (decision 011) the Blade / boss triggers, so the plain game moved on
   const arch = path.resolve(__dirname, '..', 'dist', 'versions', `hollowdeep-v${PACT0_BASE}.html`);
   if (fs.existsSync(arch)) {
     const traceOf = async (file, unlock, doorsOff) => {

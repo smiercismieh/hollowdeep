@@ -261,5 +261,7 @@ tree without a save reset (an unknown id reads as none).
 6. **Rules 1-6: adopted for now**, to be edited later.
 7. **Prototype gate text:** fixed in `prototypes/talents.inject.js` ("Win at Pact 8").
 
+Built: **0.97.73** fixes the Bow charge (`CONFIG.bow.partialCharge` false; HD-051).
+
 Build plan after these answers: (1) the Bow charge fix, its own build; (2) the talent frame with all three tiers of all nine variants. The frame is L and the
 54 talents together are about XL (the cost table above, guessed), so (2) spans several sessions; the order inside it: frame + every tier 1, then tiers 2-3.

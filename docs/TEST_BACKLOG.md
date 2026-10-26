@@ -7,6 +7,7 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.73: Bow at Pact 0-2: does the Bow feel weaker without half-draw damage? Which rhythm do you play now (taps, full draws, mixed)? Is the full-draw moment (ring, sound) readable enough?
 - [ ] 0.97.72: export the log after more runs: `logsum.py` "BOON DOORS" counts which door was taken when both stood side by side (Maciej, 2026-10-26: log after more runs).
 - [ ] 0.97.72: the upgrade door's offer: 3 of your boons up or augmented; worth a room? Does Rare → Epic from a door feel earned or too easy?
 - [ ] 0.97.72: new-boon offers now rarely show an upgrade / augment (10% each): do you miss them? Fewer combos per run (simulated 2.35 → 1.91): noticeable?

@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.72';
+const VERSION = '0.97.73';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -132,6 +132,7 @@ const CONFIG = {
 
   bow: {
     damage: 18, interval: 0.4, chargeTime: 0.8, chargeMult: 2,    // tap every 0.4 s; hold up to 2x over 0.8 s
+    partialCharge: false,   // 0.97.73 (decision 017, HD-051, Maciej): only a full draw is a charged shot; a release before chargeTime fires a plain tap arrow. true = the old linear charge (press-hold-0.4 s gave 27 per 0.4 s = 67.5 paper DPS vs 45)
     speed: 950, life: 0.75, hitR: 5, moveMultCharging: 0.55,
     knockback: 150, chargedKnockback: 340, chargedPierce: 99,     // a full charge pierces every foe in its line
     special: { count: 3, spread: 0.26, damage: 22, cooldown: 4, knockback: 220 },
@@ -181,7 +182,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
-  week: { key: 'hollowdeep.week.v1', ruleset: 7,   // 7: 0.97.72 boon door split (HD-026)
+  week: { key: 'hollowdeep.week.v1', ruleset: 8,   // 8: 0.97.73 Bow full-draw-only charge (HD-051); 7: 0.97.72 boon door split (HD-026)
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -3815,6 +3816,7 @@ function updateBowInput(p, inp, dt) {
   if (p.dash || p.spec) { b.charging = false; return; }
   // Charging may begin while the draw cooldown runs, so a full-charge cycle takes chargeTime
   // (0.8 s for 2x damage) and matches tap-fire DPS; the charged shot's edge is pierce + knockback.
+  // 0.97.73 (HD-051): a release before full fires a plain tap arrow (the linear partial charge made press-hold-0.4 s the best rhythm).
   if (b.release !== undefined) {                       // released during cooldown: fire as soon as possible
     if (p.bowCd <= 0) { fireArrow(p, b.release); b.release = undefined; }
     return;
@@ -3824,7 +3826,7 @@ function updateBowInput(p, inp, dt) {
     b.t += dt * atkSpeedNow();
     if (before < W.chargeTime && b.t >= W.chargeTime) { Sfx.play('bowReady'); ringFx(p.x, p.y, 6, 26, 0.2, '#bff8ff', 3); }
     if (!inp.lmb) {
-      const k = clamp(b.t / W.chargeTime, 0, 1);
+      const k = W.partialCharge ? clamp(b.t / W.chargeTime, 0, 1) : b.t >= W.chargeTime ? 1 : 0;   // 0.97.73 (HD-051): only a full draw is charged
       b.charging = false; inp.attackAt = -1e9;
       if (p.bowCd <= 0) fireArrow(p, k); else b.release = k;
     }

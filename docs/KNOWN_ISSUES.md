@@ -132,10 +132,10 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 156 | Balance | Boon doors (offersim, computed): fewer combos per run (2.35 → 1.91 at random door picks; 1.11 if the upgrade door is taken in 2 of 3 eligible offers), Epic +0.7, mass unchanged at random picks and lower the more upgrade doors are taken. Real door picks not logged yet. Maciej, 2026-10-26: measure from his logs, then conclude. | 0.97.72 | M |
 | 157 | Bot | The bot takes a boon door before an upgrade door, so bot batches barely test upgrade doors. Maciej, 2026-10-26: calibrate its door choice once the logs hold enough real picks. | 0.97.72 | L |
 | 154 | Balance | Downpour adds safe area damage to the ranged class; decision 011 warned this widens the gap to melee unless range gets a cost (HD-004). Bot (3 seeds, P0): 1 of 3 wins, like the base Bow's 1 of 3 (both lose at the Thornmother). | 0.97.68 | M |
-| 158 | Bow | The charge grows linearly and runs during the 0.4 s shot cooldown, so press-hold-0.4 s-release (27 per 0.4 s = 67.5 paper DPS) beats both tapping and full draws (45); the code comment says a full cycle "matches tap-fire DPS". Found by the council of decision 017 (computed from `updateBowInput` / `fireArrow`). Downpour shares it. FOR MACIEJ (decision 017, question 1): fixing it changes the plain game. | base Bow (before 0.97) | M |
 
 ## Fixed
 
+- 0.97.73: #158 the Bow's linear partial charge (press-hold-0.4 s gave 67.5 paper DPS vs 45): only a full draw is a charged shot now (`CONFIG.bow.partialCharge` false).
 - 0.97.71: the Attack note ignored the variant (Volley "charge", Shade / Maul "3-hit combo"); the dash said "invulnerable" (keyword: untouchable); goal lock lines were lower-cased (all decision 016).
 - 0.97.70: Shade's daggers were too weak against bosses for the bot (12 → 15; the "Balance" row of 0.97.65 stays open until Maciej's runs).
 - 0.97.63: #137 boon cards and the Codex drew icons in the old round style (now the obsidian icon with a family ring, decision 013).

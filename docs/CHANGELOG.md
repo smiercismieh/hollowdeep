@@ -2,6 +2,13 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.73 (HD-051, decision 017: only a full Bow draw is a charged shot)
+- `updateBowInput` (10_player): a release before `chargeTime` fires a plain tap arrow (18, no pierce, not heavy); a full draw stays ×2, pierces every foe, heavy.
+  The old linear partial charge (charging runs during the 0.4 s shot cooldown) made press-hold-0.4 s-release the best rhythm: 27 per 0.4 s = 67.5 paper DPS
+  against 45 for taps or full draws (computed; found by the decision 017 council, #158). Downpour shares the Bow's attack; Volley has no charge.
+- `CONFIG.bow.partialCharge` (false) restores the old rule. Regression check "bow 0.97.73". Weekly ruleset 7 → 8.
+- `PACT0_BASE` stays 0.97.72: the bot always draws fully, so every replayed bot run is bit-identical (the full suite passed against 0.97.72 with the change in).
+
 ## 0.97.72 (HD-026, decision 015: two kinds of boon doors; moves PACT0_BASE)
 - `CONFIG.boons.doors` (on by default): a boon door becomes an **upgrade door** with `upShare` 0.33 once the player owns `minOwned` 3 boons that can still rise
   (`upgradableOwned`, 09b; not Epic, not combo). `makeDoors` draws for it only when eligible.
