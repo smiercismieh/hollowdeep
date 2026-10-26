@@ -14,7 +14,7 @@ const SUSPEND_KEYS = [
   'seed', 'time', 'runTime', 'kills', 'bossDefeatT', 'bossTime', 'chamber', 'combatCleared', 'runEmbers', 'emberFrac', 'fountainsUsed',
   'biome', 'biomeCleared', 'bossesSlain', 'bossTimes', 'embersShrine', 'embersKept', 'embersLost', 'embersPact',
   'boons', 'boonRej', 'boonCd', 'slotRej', 'slotCd', 'fortifyHp', 'rerolls', 'bonusMaxHp', 'shards', 'banished', 'banishes', 'banishMax',
-  'metaHp', 'metaDmg', 'metaMove', 'metaDashRecharge', 'revivesLeft', 'metaAug', 'weapon', 'variant',
+  'metaHp', 'metaDmg', 'metaMove', 'metaDashRecharge', 'revivesLeft', 'metaAug', 'weapon', 'variant', 'tal',
   'pact', 'pactLevel', 'deadline', 'week', 'offerN', 'room', 'nextId', 'resumes', 'lastShotSlot',
   'wave', 'waveCount', 'waveBudgets', 'budget', 'carry', 'eliteWave', 'waveDelay', 'waveTimer',   // set per combat room; kept as they were for the rooms in between
 ];

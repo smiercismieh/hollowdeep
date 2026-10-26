@@ -17,6 +17,8 @@ const VARIANTS = [   // slot 2 / 3 (decision 014): a class has a base (slot 1, G
 const VARIANT_BY_ID = Object.fromEntries(VARIANTS.map(v => [v.id, v]));
 const VARIANT_ALIAS = { riposte: 'bastion' };   // 0.97.53: a saved Riposte choice reads as Bastion
 const VC = () => CONFIG.variants;
+const VO = () => talCfg('volley');   // 0.97.74: Volley / Glyphs numbers through the talent copy (10c)
+const GLC = () => talCfg('glyphs');
 const attackNote = (H, V) => (V && V.atkNote) || H.atkNote;   // 0.97.71 (decision 016, B1): a variant's own Attack note (Volley, Shade, Maul)
 const DASH_NOTE = 'untouchable, passes through foes';   // 0.97.71 (decision 016, B3): decision 013's keyword, not "invulnerable"
 // --- classes (0.97.64, decision 014): stable ids melee / ranged / magic over today's weapons -----------------------------
@@ -84,7 +86,7 @@ function variantSpecial(p, inp) {
   if (G.variant === 'maul') { startQuake(p); return true; }   // 0.97.66
   if (G.variant === 'summoner') { summonDemon(p, inp); return true; }   // 0.97.67
   if (G.variant === 'rain') { castRain(p, inp); return true; }   // 0.97.68
-  if (G.variant === 'volley') { startRecall(p); return true; }
+  if (G.variant === 'volley') { startRecall(p, inp); return true; }
   if (G.variant === 'glyphs') { castGlyph(p, inp); return true; }
   return false;
 }
@@ -189,31 +191,32 @@ function hurtGround(dmg, x, y) { G.noParry = true; const r = hurtPlayer(dmg, x, 
 
 // --- Volley --------------------------------------------------------------------------------
 function updateVolleyInput(p, inp, dt) {
-  const V = VC().volley;
+  const V = VO();
   p.bowCd = Math.max(0, (p.bowCd || 0) - dt);
   if (p.dash || p.spec || p.bowCd > 0) return;
   if (inp.lmb || G.clock - inp.attackAt <= CONFIG.blade.inputBuffer) {
     inp.attackAt = -1e9;
-    spawnArrow(p, p.aim, V.damage * augAttackStart(p), 'attack', 0, false, V.knockback);
-    G.arrows[G.arrows.length - 1].plant = true;
+    spawnArrow(p, p.aim, V.damage * augAttackStart(p), 'attack', V.pierce || 0, false, V.knockback);
+    const na = G.arrows[G.arrows.length - 1]; na.plant = true; if (V.flight) na.life = V.flight;   // 0.97.74: Close Quarters / Through-Shot (10c)
     p.bowCd = V.interval / atkSpeedNow();
     p.kvx -= Math.cos(p.aim) * 30; p.kvy -= Math.sin(p.aim) * 30;
     Sfx.play('bowShot');
   }
 }
 function plantArrow(a) {   // from updateArrows when a Volley arrow stops (hit, wall, end of flight)
-  const F = CONFIG.arena.floor, V = VC().volley;
+  const F = CONFIG.arena.floor, V = VO();
   const sp = Math.hypot(a.vx, a.vy) || 1;
   let x = a.x, y = a.y;
   for (let k = 0; k < 8 && pointInRects(x, y); k++) { x -= a.vx / sp * 6; y -= a.vy / sp * 6; }
   G.planted.push({ x: clamp(x, F.x0 + 6, F.x1 - 6), y: clamp(y, F.y0 + 6, F.y1 - 6), a: Math.atan2(a.vy, a.vx), t: 0, life: V.life });
   if (G.planted.length > V.maxPlanted) G.planted.shift();
 }
-function startRecall(p) {
+function startRecall(p, inp) {
   if (!G.planted.length) return;   // nothing to call back: no cooldown spent
-  const V = VC().volley;
+  const V = VO();
   augOnSpecial(p); boonOnSpecial(p);
-  for (const q of G.planted) G.recalls.push({ x: q.x, y: q.y, px: q.x, py: q.y, t: -V.lift, hit: new Set() });
+  const foc = V.focal && inp ? { x: inp.aimX, y: inp.aimY } : null;   // 0.97.74: Focal Recall flies to the cursor spot
+  for (const q of G.planted) G.recalls.push({ x: q.x, y: q.y, px: q.x, py: q.y, t: -V.lift, hit: new Set(), tx: foc ? foc.x : undefined, ty: foc ? foc.y : undefined });
   G.planted.length = 0;
   p.specialCd = V.cooldown * G.stats.specCdMult;
   RunLog.ev('recall');
@@ -221,7 +224,8 @@ function startRecall(p) {
 }
 function updateVolley(dt) {
   if (!G.planted || (!G.planted.length && !G.recalls.length)) return;
-  const V = VC().volley, p = G.player;
+  if (G.tal) talVolleyTick();   // 0.97.74: Tripwire, Shaft breaks (10c)
+  const V = VO(), p = G.player;
   let w = 0;
   for (const q of G.planted) { q.t += dt; if (q.t < q.life) G.planted[w++] = q; }
   G.planted.length = w;
@@ -229,14 +233,15 @@ function updateVolley(dt) {
   for (const r of G.recalls) {
     r.px = r.x; r.py = r.y; r.t += dt;
     if (r.t < 0 || !p) { G.recalls[w++] = r; continue; }   // the telegraph line first
-    const dx = p.x - r.x, dy = p.y - r.y, d = Math.hypot(dx, dy) || 1, step = V.recallSpeed * dt;
+    const gx = r.tx !== undefined ? r.tx : p.x, gy = r.ty !== undefined ? r.ty : p.y;   // 0.97.74: Focal Recall
+    const dx = gx - r.x, dy = gy - r.y, d = Math.hypot(dx, dy) || 1, step = V.recallSpeed * dt;
     const ux = dx / d, uy = dy / d;
-    let done = d <= step + p.r;
+    let done = d <= step + (r.tx !== undefined ? 8 : p.r);
     for (let s = 0; s < 2; s++) {
       r.x += ux * step / 2; r.y += uy * step / 2;
       for (const e of G.enemies) {
         if (e.dead || e.untargetable || e.airborne || r.hit.has(e.id)) continue;
-        if (dist2(r.x, r.y, e.x, e.y) < (e.r + V.hitR) ** 2) { r.hit.add(e.id); hitEnemy(e, V.recallDamage, { kind: 'special', kx: ux, ky: uy, kb: V.knockback, shake: 0.04 }); }
+        if (dist2(r.x, r.y, e.x, e.y) < (e.r + V.hitR) ** 2) { r.hit.add(e.id); hitEnemy(e, V.recallDamage, { kind: 'special', kx: ux, ky: uy, kb: V.knockback, shake: 0.04 }); if (V.barbed) { done = true; break; } }   // 0.97.74: Barbed Return stops in its first foe
       }
     }
     r.ux = ux; r.uy = uy;
@@ -255,7 +260,8 @@ function drawVariantFx(alpha) {   // floor layer: planted arrows, recalls, the R
     ctx.restore();
   }
   if (!G.planted || (!G.planted.length && !G.recalls.length)) return;
-  const V = VC().volley;
+  const V = VO();
+  if (tal('tripwire')) talDrawTripwires();   // 0.97.74 (10c)
   ctx.save(); ctx.lineCap = 'round';
   for (const q of G.planted) {   // stands upright in the floor: white shaft, cyan fletching, a soft floor ring (never red: not a foe's shot)
     const fade = clamp((q.life - q.t) / 1, 0.25, 1), lean = Math.cos(q.a) * 7;
@@ -268,9 +274,10 @@ function drawVariantFx(alpha) {   // floor layer: planted arrows, recalls, the R
   }
   ctx.globalAlpha = 1;
   for (const r of G.recalls) {
-    if (r.t < 0 && p) {   // telegraph: a thin line to you
+    if (r.t < 0 && p) {   // telegraph: a thin line to you (or to the Focal Recall spot)
+      const lx = r.tx !== undefined ? r.tx : p.x, ly = r.ty !== undefined ? r.ty : p.y;
       ctx.strokeStyle = `rgba(160,245,255,${0.35 + 0.4 * (1 + r.t / V.lift)})`; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(r.x, r.y - 12); ctx.lineTo(p.x, p.y - 12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r.x, r.y - 12); ctx.lineTo(lx, ly - 12); ctx.stroke();
       continue;
     }
     const x = ix(r, alpha), y = iy(r, alpha) - 12, ux = r.ux || 0, uy = r.uy || 0;
@@ -285,11 +292,12 @@ function drawVariantFx(alpha) {   // floor layer: planted arrows, recalls, the R
 
 // --- Glyphs --------------------------------------------------------------------------------
 function castGlyph(p, inp) {
-  const R = CONFIG.staff.rune, Gl = VC().glyphs, f = staffState(p), at = runeSpot(p, inp.aimX, inp.aimY), rs = runeStats(f.charge);
+  const R = CONFIG.staff.rune, Gl = GLC(), f = staffState(p), at = runeSpot(p, inp.aimX, inp.aimY), rs = runeStats(f.charge);
   augOnSpecial(p); boonOnSpecial(p);
   const mine = G.runes.filter(u => u.glyph);
   if (mine.length >= Gl.max) G.runes.splice(G.runes.indexOf(mine[0]), 1);   // the oldest makes room
-  G.runes.push({ x: at.x, y: at.y, t: 0, delay: Gl.arm, life: Gl.life, glyph: true, charge: f.charge, r: rs.r, dmg: rs.dmg, full: rs.full, seed: fxRand(0, TAU) });
+  G.runes.push({ x: at.x, y: at.y, t: 0, delay: Gl.arm, life: Gl.life, glyph: true, charge: f.charge, r: rs.r * (Gl.radius || 1), dmg: rs.dmg, full: rs.full, seed: fxRand(0, TAU) });   // 0.97.74: Mine Field radius
+  if (tal('fleetGlyphs')) talBoost(p, talN('fleetGlyphs').move, talN('fleetGlyphs').dur);
   f.charge = 0; f.n = 0; f.cd = Math.max(f.cd, CONFIG.staff.recovery * 0.5); f.castT = 0.28;
   p.specialCd = Gl.cooldown * G.stats.specCdMult;
   ringFx(at.x, at.y, rs.r * 0.3, rs.r, 0.25, rs.full ? '#f0e0ff' : '#b88cff', 3);
@@ -299,12 +307,14 @@ function castGlyph(p, inp) {
 // from updateRunes: true = keep the glyph
 function updateGlyph(u, dt) {
   u.t += dt;
+  if (u.broken) { RunLog.ev('glyphWard'); return false; }   // 0.97.74: Warding Glyphs (broken by a shot, no eruption)
   if (u.t >= u.life) { RunLog.ev('glyphFade'); return false; }
   if (u.t < u.delay) return true;
-  const tr = u.r * VC().glyphs.trigger;
+  if (u.fuse !== undefined) { u.fuse -= dt; if (u.fuse <= 0) { runeBlast(u, CONFIG.staff.rune); RunLog.ev('glyphChain'); return false; } return true; }   // 0.97.74: Chain Glyphs
+  const tr = u.r * GLC().trigger;
   for (const e of G.enemies) {
     if (e.dead || e.airborne || e.untargetable || e.def.part) continue;
-    if (dist2(u.x, u.y, e.x, e.y) < (tr + e.r) ** 2) { runeBlast(u, CONFIG.staff.rune); RunLog.ev('glyphBlast'); return false; }
+    if (dist2(u.x, u.y, e.x, e.y) < (tr + e.r) ** 2) { runeBlast(u, CONFIG.staff.rune); RunLog.ev('glyphBlast'); if (tal('chainGlyphs')) talChainGlyphs(u); return false; }
   }
   return true;
 }
@@ -317,7 +327,7 @@ function updateGlyph(u, dt) {
 // the real you; an attack that lands on the decoy reaches you only when you stand as close to its source and, for a blow, in its cone (decoyHurt).
 // Taking damage ends the shadow and every foe finds you after `notice` s; a foe you hit finds you after `notice` s; the others keep the decoy.
 // The first swing out of the shadow (or within ambushWindow after it ran out) is an ambush: a Special crit, never also a backstab.
-const RG = () => CONFIG.variants.rogue;
+const RG = () => talCfg('rogue');   // 0.97.74: the talent copy (10c); CONFIG.variants.rogue when no talent is picked
 let DECOY_PROXY = null;
 const DECOY_KEYS = { x: 1, y: 1, px: 1, py: 1, vx: 2, vy: 2 };
 const DECOY_PROXY_H = {
@@ -432,7 +442,7 @@ function drawRogueMarks(alpha) {   // "?" over a foe that acts on the decoy, "!"
 // Tap LMB: a jab (the jab table rides the Blade's attack code). Hold: p.maul winds; at full wind the slam lands by itself (heavy: interrupts
 // wind-ups like hit 3) and a non-boss foe reels `stagger` s (e.parryStun, a wind-up starts over), then is immune `immune` s (e.maulImm, a ring).
 // Released before full: a half slam (x0.6, not heavy). Damage taken x0.5 while winding (hurtPlayer). Special: Quake, bursts in a line ahead.
-const MC = () => CONFIG.variants.maul;
+const MC = () => talCfg('maul');   // 0.97.74: talent copy (10c)
 function updateMaulInput(p, inp, dt) {
   const M = MC();
   if (p.maulRec > 0) return;
@@ -445,6 +455,12 @@ function updateMaulInput(p, inp, dt) {
   }
   if (inp.lmb || G.clock - inp.attackAt <= CONFIG.blade.inputBuffer) { p.maul = { t: 0 }; inp.attackAt = -1e9; Sfx.play('windup'); }
 }
+function maulStagger(e) {   // a full slam (or Epicentre): a non-boss foe reels, then shrugs off staggers for a while
+  const M = MC();
+  if (e.dead || e.def.boss || e.def.part || e.maulImm > G.clock) return;
+  e.parryStun = M.stagger; e.vx = e.vy = 0; if (e.state === 'windup') e.t = 0;
+  e.maulImm = G.clock + M.stagger + M.immune; RunLog.ev('stagger');
+}
 function maulSlam(p, full) {
   const M = MC(), S = M.slam, dir = p.aim, cx = p.x + Math.cos(dir) * S.ahead, cy = p.y + Math.sin(dir) * S.ahead;
   let any = false;
@@ -453,12 +469,9 @@ function maulSlam(p, full) {
     const d = dist(cx, cy, e.x, e.y);
     if (d > S.radius + e.r || !hasLoS(p.x, p.y, e.x, e.y)) continue;
     const a = Math.atan2(e.y - cy, e.x - cx);
-    hitEnemy(e, S.dmg * (full ? 1 : S.halfMult), { kind: 'attack', kx: Math.cos(a), ky: Math.sin(a), kb: full ? S.knockback : S.halfKnockback, shake: full ? S.shake : 0.15, hitstop: full ? S.hitstop : 0, heavy: full });
+    hitEnemy(e, S.dmg * (full ? 1 : S.halfMult), { kind: 'attack', kx: Math.cos(a), ky: Math.sin(a), kb: full ? S.knockback : S.halfKnockback, shake: full ? S.shake : 0.15, hitstop: full ? S.hitstop : 0, heavy: full && !S.light });   // 0.97.74: Quick Wind's slam is not heavy (decision 017)
     any = true;
-    if (full && !e.dead && !e.def.boss && !e.def.part && !(e.maulImm > G.clock)) {
-      e.parryStun = M.stagger; e.vx = e.vy = 0; if (e.state === 'windup') e.t = 0;
-      e.maulImm = G.clock + M.stagger + M.immune; RunLog.ev('stagger');
-    }
+    if (full) maulStagger(e);
   }
   ringFx(cx, cy, 12, S.radius, 0.3, full ? '#ffe6b0' : '#bfefff', full ? 9 : 5);
   if (full) depthBurst(cx, cy, S.radius * 0.8, '255,230,176');
@@ -473,6 +486,7 @@ function startQuake(p) {
   augOnSpecial(p); boonOnSpecial(p);
   p.maul = null;
   p.quake = { t: 0, x: p.x, y: p.y, dir: p.aim, n: 0 };
+  if (Q.epicentre) ringFx(p.x, p.y, Q.radius * 0.3, Q.radius, Q.windup, '#ffe6b0', 3);   // 0.97.74: Epicentre's wind-up tell
   p.specialCd = Q.cooldown * G.stats.specCdMult;
   RunLog.ev('quake'); Sfx.play('swingHeavy');
 }
@@ -481,6 +495,7 @@ function updateMaul(p, dt) {
   const q = p.quake; if (!q) return;
   const Q = MC().quake;
   q.t += dt;
+  if (Q.epicentre) { if (q.t >= Q.windup) { talEpicentre(p, Q); p.quake = null; } return; }   // 0.97.74: Epicentre (10c)
   while (q.n < Q.count && q.t >= q.n * Q.delay) {
     const k = Q.first + q.n * Q.gap, x = q.x + Math.cos(q.dir) * k, y = q.y + Math.sin(q.dir) * k, heavy = q.n === Q.count - 1;
     for (const e of G.enemies.slice()) {
@@ -514,7 +529,7 @@ function drawMaulMarks(alpha) {
 // winds `windup` s, strikes, rests. It never blocks you or foes, foes ignore it, it takes no damage and leaves when its time is up.
 // Its blows go through allyHit (no boons, crits, on-hit effects; bosses x bossMult); a kill by it sets lastKind 'ally', so killEnemy drops the
 // Embers but skips heals and on-kill boons. No G.rng draw (the target is the nearest; ties keep list order).
-const SC = () => CONFIG.variants.summoner;
+const SC = () => talCfg('summoner');   // 0.97.74: talent copy (10c)
 function summonDemon(p, inp) {
   const S = SC(), D = S.demon, f = staffState(p), c = f.charge || 0;
   augOnSpecial(p); boonOnSpecial(p);   // the Special slot answers the call
@@ -523,7 +538,7 @@ function summonDemon(p, inp) {
   const F = CONFIG.arena.floor; x = clamp(x, F.x0 + 20, F.x1 - 20); y = clamp(y, F.y0 + 20, F.y1 - 20);
   if (!hasLoS(p.x, p.y, x, y)) { x = p.x; y = p.y; }
   G.allies = G.allies || []; G.allies.length = 0;   // one demon at a time: a new call replaces it
-  G.allies.push({ x, y, px: x, py: y, vx: 0, vy: 0, r: D.radius, life: D.life + D.lifePerCharge * c, t: 0, dmg: D.dmg + D.dmgPerCharge * c, state: 'seek', st: 0, face: a, target: null, ally: true });
+  G.allies.push({ x, y, px: x, py: y, vx: 0, vy: 0, r: D.radius, life: D.life + D.lifePerCharge * c, t: 0, dmg: D.dmg + D.dmgPerCharge * c, state: 'seek', st: 0, face: a, target: null, ally: true, bound: !!D.bound });
   f.charge = 0; f.fullT = 0;
   p.specialCd = S.cooldown * G.stats.specCdMult;
   RunLog.ev('summon'); RunLog.ev('summonCharge', c);
@@ -531,6 +546,8 @@ function summonDemon(p, inp) {
 }
 function allyTarget(a) {
   const p = G.player, D = SC().demon; let best = null, bd = 1e9;
+  const m = TAL_FX.mark;   // 0.97.74: Marking Bolts (10c): the foe your bolts last hit, if it is within the leash
+  if (m && tal('markingBolts') && !m.dead && !m.untargetable && !m.airborne && G.enemies.includes(m) && dist(p.x, p.y, m.x, m.y) <= D.seek + m.r) return m;
   for (const e of G.enemies) {
     if (e.dead || e.untargetable || e.airborne) continue;
     if (dist(p.x, p.y, e.x, e.y) > D.seek + e.r) continue;
@@ -538,8 +555,10 @@ function allyTarget(a) {
   }
   return best;
 }
-function allyHit(e, dmg, kx, ky) {   // like envDamage (no boons, crits, on-hit effects), logged as 'ally'
+function allyHit(e, dmg, kx, ky, a) {   // like envDamage (no boons, crits, on-hit effects), logged as 'ally'
   if (e.dead || e.untargetable) return;
+  if (a && a.bound) { a.bound = false; RunLog.ev('boundStrike'); hitEnemy(e, dmg, { kind: 'special', kx, ky, kb: SC().demon.knockback, shake: 0.06 }); return; }   // 0.97.74: Bound Strikes: the first blow is your Special
+  if (SC().demon.heavy && !e.def.boss && !e.def.part && !(e.demonImm > G.clock) && e.def.onHit) { e.demonImm = G.clock + talN('greaterDemon').immune; e.def.onHit(e, { heavy: true, kx, ky, kb: 0 }); }   // 0.97.74: Greater Demon
   dmg = Math.max(1, Math.round(dmg * (e.def.boss ? SC().demon.bossMult : 1)));
   e.hp -= dmg; e.flash = CONFIG.feel.enemyFlash; e.hurtT = 1.2; e.lastKind = 'ally';
   if (!e.def.boss && !e.def.part) { const kb = SC().demon.knockback * (1 - (e.def.cfg.kbResist || 0)); e.kvx += kx * kb; e.kvy += ky * kb; }
@@ -562,7 +581,7 @@ function updateAllies(dt) {
     if (a.state === 'wind') {
       if (e) a.face = Math.atan2(e.y - a.y, e.x - a.x);
       if (a.st >= D.windup) {
-        if (e && !e.dead && dist(a.x, a.y, e.x, e.y) <= D.reach + e.r + a.r + 8) { const ang = Math.atan2(e.y - a.y, e.x - a.x); allyHit(e, a.dmg, Math.cos(ang), Math.sin(ang)); }
+        if (e && !e.dead && dist(a.x, a.y, e.x, e.y) <= D.reach + e.r + a.r + 8) { const ang = Math.atan2(e.y - a.y, e.x - a.x); allyHit(e, a.dmg, Math.cos(ang), Math.sin(ang), a); }
         a.state = 'rest'; a.st = 0; a.swipe = 0.18;
       }
     } else if (a.state === 'rest') { if (a.st >= D.rest) { a.state = 'seek'; a.st = 0; } }
@@ -602,13 +621,14 @@ function drawDemon(a, x, y) {
 // --- Downpour, the rain of arrows (0.97.68, decision 014, HD-021): ranged III -------------------------------------------------
 // RMB marks a spot (the cursor, capped at `range`); after `delay` arrows rain there for `duration`: every `tick` each foe inside `radius`
 // takes a Special hit (boons and crits as any Special hit). G.rains holds the marks (none outside this variant); no G.rng draw.
-const RC = () => CONFIG.variants.rain;
+const RC = () => talCfg('rain');   // 0.97.74: talent copy (10c)
 function castRain(p, inp) {
   const R = RC();
   augOnSpecial(p); boonOnSpecial(p);
   const a = Math.atan2(inp.aimY - p.y, inp.aimX - p.x), d = Math.min(R.range, dist(p.x, p.y, inp.aimX, inp.aimY)), F = CONFIG.arena.floor;
   const x = clamp(p.x + Math.cos(a) * d, F.x0 + 10, F.x1 - 10), y = clamp(p.y + Math.sin(a) * d, F.y0 + 10, F.y1 - 10);
   (G.rains || (G.rains = [])).push({ x, y, t: 0, next: R.delay, n: 0 });
+  if (tal('stormrunner')) talBoost(p, talN('stormrunner').move, talN('stormrunner').dur);   // 0.97.74 (10c)
   p.specialCd = R.cooldown * G.stats.specCdMult;
   RunLog.ev('rain'); Sfx.play('bowFan');
 }
@@ -617,11 +637,13 @@ function updateRains(dt) {
   for (let i = G.rains.length - 1; i >= 0; i--) {
     const q = G.rains[i];
     q.t += dt;
+    if (R.homing && q.tgt !== undefined) talHomeRain(q, R, dt);   // 0.97.74: Homing Storm follows its prey (10c)
     while (q.t >= q.next && q.next < R.delay + R.duration - 1e-6) {
       for (const e of G.enemies.slice()) {
         if (e.dead || e.airborne || dist(q.x, q.y, e.x, e.y) > R.radius + e.r) continue;
         const ang = Math.atan2(e.y - q.y, e.x - q.x);
         hitEnemy(e, R.damage, { kind: 'special', kx: Math.cos(ang), ky: Math.sin(ang), kb: R.knockback, shake: 0.03 });
+        if (R.homing && q.tgt === undefined && !e.dead && !e.def.part) q.tgt = e.id;
         q.n++;
       }
       q.next += R.tick;

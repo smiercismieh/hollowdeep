@@ -132,7 +132,11 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 156 | Balance | Boon doors (offersim, computed): fewer combos per run (2.35 → 1.91 at random door picks; 1.11 if the upgrade door is taken in 2 of 3 eligible offers), Epic +0.7, mass unchanged at random picks and lower the more upgrade doors are taken. Real door picks not logged yet. Maciej, 2026-10-26: measure from his logs, then conclude. | 0.97.72 | M |
 | 157 | Bot | The bot takes a boon door before an upgrade door, so bot batches barely test upgrade doors. Maciej, 2026-10-26: calibrate its door choice once the logs hold enough real picks. | 0.97.72 | L |
 | 154 | Balance | Downpour adds safe area damage to the ranged class; decision 011 warned this widens the gap to melee unless range gets a cost (HD-004). Bot (3 seeds, P0): 1 of 3 wins, like the base Bow's 1 of 3 (both lose at the Thornmother). | 0.97.68 | M |
-
+| 159 | Talents | Only the base Blade's six talents have icons; the other 48 show tier + letter; six variants still use their initial as the medallion (icons and variant looks: separate topic, decision 017). | 0.97.74 | L |
+| 160 | Talents | Numbers guessed, zero net power never measured: the bot does not use talents and `botbatch.js` has no talent option yet (decision 017: bot pairs A / B / none, ±5-10%). | 0.97.74 | M |
+| 161 | Talents | The Codex and the pause build view do not show talents. | 0.97.74 | L |
+| 162 | Talents | Tells: Footwork Guard and Rain Cloak use the generic armour rim; Charge Ward's ready state is only the full-Charge ring; Blood Bond draws no link to the demon; Epicentre's wind-up is one ring. | 0.97.74 | M |
+| 163 | Talents | Repelling / Drawing Bolts and Pinning Draw move or hold foes during wind-ups; decision 017 rule 3 (telegraphs drawn at the foe's live position) was not checked foe by foe. | 0.97.74 | M |
 ## Fixed
 
 - 0.97.73: #158 the Bow's linear partial charge (press-hold-0.4 s gave 67.5 paper DPS vs 45): only a full draw is a charged shot now (`CONFIG.bow.partialCharge` false).

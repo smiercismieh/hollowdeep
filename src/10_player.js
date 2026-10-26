@@ -8,11 +8,11 @@ function hitTiming(h) {
 }
 function dashDistance() { return CONFIG.dash.distance * G.stats.dashDistMult; }
 // 0.97.65 (decision 014): the melee variants bring their own combo table (the rogue's daggers); null variant = CONFIG.blade, so the plain game is untouched
-const bladeCombo = () => G.variant === 'rogue' ? CONFIG.variants.rogue.combo : G.variant === 'maul' ? CONFIG.variants.maul.jab : CONFIG.blade.combo;
+const bladeCombo = () => G.variant === 'rogue' ? CONFIG.variants.rogue.combo : G.variant === 'maul' ? CONFIG.variants.maul.jab : talCfg('blade').combo;   // 0.97.74: Long Edge / Quick Hands (10c)
 const bladeComboWindow = () => G.variant === 'rogue' ? CONFIG.variants.rogue.comboWindow : G.variant === 'maul' ? 0.01 : CONFIG.blade.comboWindow;
 
 function updatePlayer(dt, inp) {
-  const p = G.player, P = CONFIG.player, D = CONFIG.dash, B = CONFIG.blade, S = B.special, st = G.stats;
+  const p = G.player, P = CONFIG.player, D = CONFIG.dash, B = talCfg('blade'), S = B.special, st = G.stats;   // 0.97.74: talent copy (10c)
   p.aim = Math.atan2(inp.aimY - p.y, inp.aimX - p.x);
   p.invulnT = Math.max(0, p.invulnT - dt);
   p.hurtT = Math.max(0, p.hurtT - dt);
@@ -44,7 +44,7 @@ function updatePlayer(dt, inp) {
   const speed = P.speed * moveMultNow();
   if (p.dash) {
     // last step is shortened so the dash covers exactly its distance despite 60 Hz quantisation
-    const sp = dashDistance() / D.duration * clamp((D.duration - p.dash.t) / dt, 0, 1);
+    const sp = (p.dash.dist !== undefined ? p.dash.dist : dashDistance()) / D.duration * clamp((D.duration - p.dash.t) / dt, 0, 1);   // 0.97.74: a talent carry sets its own distance
     vx = p.dash.dx * sp; vy = p.dash.dy * sp;
     p.dash.t += dt;
     p.ghostT -= dt;
@@ -54,12 +54,13 @@ function updatePlayer(dt, inp) {
       p.vx = p.dash.dx * speed * D.exitSpeedMult; p.vy = p.dash.dy * speed * D.exitSpeedMult;
       if (st.novaSlowDur > 0) frostNova(p);
       augDashEnd(p);
+      if (G.tal) talDashEnd(p);   // 0.97.74: Footwork Guard, Soul Swap (10c)
       p.dash = null;
     }
   } else if (p.spec) {
     const sp = p.spec;
     sp.t += dt;
-    if (sp.t <= S.lungeTime) { vx = Math.cos(sp.dir) * sp.speed; vy = Math.sin(sp.dir) * sp.speed; }
+    if (sp.t <= S.lungeTime) { vx = Math.cos(sp.dir) * sp.speed; vy = Math.sin(sp.dir) * sp.speed; if (sp.path) talLungePath(p, sp); }   // 0.97.74: Piercing Lunge
     else {
       if (!sp.done) { sp.done = true; spinBurst(p); p.vx = 0; p.vy = 0; }
       vx = 0; vy = 0;
@@ -74,9 +75,9 @@ function updatePlayer(dt, inp) {
   } else {
     let tvx = inp.mx * speed, tvy = inp.my * speed;
     if (p.atk) { const mm = G.variant === 'rogue' ? CONFIG.variants.rogue.moveMult : B.moveMultWhileAttacking; tvx *= mm; tvy *= mm; }
-    else if (p.maul) { tvx *= CONFIG.variants.maul.windMove; tvy *= CONFIG.variants.maul.windMove; } else if (p.maulRec > 0) { tvx *= CONFIG.variants.maul.slam.recoveryMove; tvy *= CONFIG.variants.maul.slam.recoveryMove; }   // 0.97.66 else if (p.parry) { tvx *= CONFIG.variants.bastion.moveMult; tvy *= CONFIG.variants.bastion.moveMult; }   // 0.97.53: the raised shield
-    if (p.bow && p.bow.charging) { tvx *= CONFIG.bow.moveMultCharging; tvy *= CONFIG.bow.moveMultCharging; }
-    if (p.staff && p.staff.n > 0) { tvx *= CONFIG.staff.moveMultFiring; tvy *= CONFIG.staff.moveMultFiring; }
+    else if (p.maul) { tvx *= MC().windMove; tvy *= MC().windMove; } else if (p.maulRec > 0) { tvx *= CONFIG.variants.maul.slam.recoveryMove; tvy *= CONFIG.variants.maul.slam.recoveryMove; }   // 0.97.66 else if (p.parry) { tvx *= CONFIG.variants.bastion.moveMult; tvy *= CONFIG.variants.bastion.moveMult; }   // 0.97.53: the raised shield
+    if (p.bow && p.bow.charging) { tvx *= bowCfg().moveMultCharging; tvy *= bowCfg().moveMultCharging; }
+    if (p.staff && p.staff.n > 0) { tvx *= staffCfg().moveMultFiring; tvy *= staffCfg().moveMultFiring; }
     const k = 1 - Math.exp(-P.accel * dt);
     p.vx += (tvx - p.vx) * k; p.vy += (tvy - p.vy) * k;
     vx = p.vx; vy = p.vy;
@@ -99,6 +100,7 @@ function updatePlayer(dt, inp) {
   }
 
   // --- integrate ---
+  if (G.tal) talPlayerTick(p, dt);   // 0.97.74: Anchored Wind, timed boosts, guard windows (10c)
   const kk = Math.exp(-10 * dt);
   p.kvx *= kk; p.kvy *= kk;
   p.x += (vx + p.kvx) * dt; p.y += (vy + p.kvy) * dt;
@@ -110,6 +112,7 @@ function startDash(p, inp) {
   if (dx === 0 && dy === 0) { dx = Math.cos(p.aim); dy = Math.sin(p.aim); }
   const l = Math.hypot(dx, dy) || 1;
   p.dash = { t: 0, dx: dx / l, dy: dy / l, hit: new Set(), lastWakeX: p.x, lastWakeY: p.y };
+  if (G.tal) talDashStart(p);   // 0.97.74: Arrow Step, Soul Swap (10c)
   p.pull = null;
   p.atk = null; p.spec = null; p.comboT = 0; // special cancelled before its spin keeps its cooldown
   if (p.bow) p.bow.charging = false;
@@ -161,7 +164,7 @@ function frostNova(p) {
 }
 // --- Bow: tap for quick shots, hold to charge (x2, full charge pierces), fan special ------
 function updateBowInput(p, inp, dt) {
-  const W = CONFIG.bow, st = G.stats;
+  const W = bowCfg(), st = G.stats;   // 0.97.74: talent copy (10c)
   if (!p.bow) p.bow = { charging: false, t: 0 };
   const b = p.bow;
   p.bowCd = Math.max(0, (p.bowCd || 0) - dt);
@@ -182,7 +185,8 @@ function updateBowInput(p, inp, dt) {
       b.charging = false; inp.attackAt = -1e9;
       if (p.bowCd <= 0) fireArrow(p, k); else b.release = k;
     }
-  } else if (inp.lmb) { b.charging = true; b.t = 0; }
+  } else if (inp.lmb && W.noCharge) { if (p.bowCd <= 0) { fireArrow(p, 0); inp.attackAt = -1e9; } }   // 0.97.74: Quick Nock (Downpour): held LMB keeps tapping
+  else if (inp.lmb) { b.charging = true; b.t = 0; }
   else if (p.bowCd <= 0 && G.clock - inp.attackAt <= CONFIG.blade.inputBuffer) { fireArrow(p, 0); inp.attackAt = -1e9; }
 }
 function spawnArrow(p, ang, dmg, kind, pierce, full, kb) {
@@ -191,8 +195,9 @@ function spawnArrow(p, ang, dmg, kind, pierce, full, kb) {
   G.arrows.push({ x: ox, y: oy, px: ox, py: oy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, dmg, kind, life: W.life, pierce, full, kb, hit: new Set(), age: 0, vo: playerShotVo(p, ox, oy) });   // vo: drawn from the bow (0.97.57, #2)
 }
 function fireArrow(p, k) {
-  const W = CONFIG.bow, full = k >= 0.999;
+  const W = bowCfg(), full = k >= 0.999;
   spawnArrow(p, p.aim, W.damage * (1 + (W.chargeMult - 1) * k) * augAttackStart(p), 'attack', full ? W.chargedPierce : 0, full, full ? W.chargedKnockback : W.knockback);
+  if (full) { const na = G.arrows[G.arrows.length - 1]; if (W.chargedLight) na.light = true; if (W.pin) na.pin = true; if (W.deflect) na.deflect = true; }   // 0.97.74: Quick Draw (not heavy), Pinning Draw, Deflecting Draw (10c)
   p.bowCd = W.interval / atkSpeedNow();
   p.kvx -= Math.cos(p.aim) * (full ? 120 : 40); p.kvy -= Math.sin(p.aim) * (full ? 120 : 40);
   { const m = playerMuzzle(); sparks(p.x + (m ? m.x : 0) + Math.cos(p.aim) * 22, p.y + (m ? m.y : 0) + Math.sin(p.aim) * 22, p.aim, 0.4, full ? 10 : 4, full ? 420 : 260, '#bff8ff', 0.2, 2); }   // at the bow (0.97.57)
@@ -200,7 +205,7 @@ function fireArrow(p, k) {
   Sfx.play(full ? 'bowCharged' : 'bowShot');
 }
 function fireFan(p) {
-  const F = CONFIG.bow.special;
+  const F = bowCfg().special;   // 0.97.74: Wide Fan / Tight Fan (10c)
   for (let i = 0; i < F.count; i++) spawnArrow(p, p.aim + (i - (F.count - 1) / 2) * F.spread, F.damage, 'special', 0, false, F.knockback);
   p.specialCd = F.cooldown * G.stats.specCdMult;
   p.kvx -= Math.cos(p.aim) * 90; p.kvy -= Math.sin(p.aim) * 90;
@@ -216,12 +221,14 @@ function updateArrows(dt) {
     const sp = Math.hypot(a.vx, a.vy) || 1;
     for (let s = 0; s < 2 && !dead; s++) {          // two sub-steps: arrows are fast, swarmers are small
       a.x += a.vx * dt / 2; a.y += a.vy * dt / 2;
+      if (a.deflect) talDeflect(a);   // 0.97.74: Deflecting Draw (10c)
       if (pointInRects(a.x, a.y)) { dead = true; sparks(a.x, a.y, Math.atan2(-a.vy, -a.vx), 0.8, 5, 200, a.bolt ? '#d9b8ff' : '#bff8ff', 0.2, 1.5); if (!a.bolt) Sfx.play('block'); break; }
       for (const e of G.enemies) {
         if (e.dead || e.untargetable || e.airborne || a.hit.has(e.id)) continue;
         if (dist2(a.x, a.y, e.x, e.y) < (e.r + (a.hitR || W.hitR)) ** 2) {
           a.hit.add(e.id);
-          const dealt = hitEnemy(e, a.dmg, { kind: a.kind, kx: a.vx / sp, ky: a.vy / sp, kb: a.kb, shake: a.full ? 0.16 : a.bolt ? 0.03 : 0.05, hitstop: a.full ? 0.03 : 0, heavy: a.full });
+          const dealt = hitEnemy(e, a.dmg, { kind: a.kind, kx: a.vx / sp, ky: a.vy / sp, kb: a.kb, shake: a.full ? 0.16 : a.bolt ? 0.03 : 0.05, hitstop: a.full ? 0.03 : 0, heavy: a.full && !a.light });   // 0.97.74: Quick Draw's charged arrow is not heavy
+          if (dealt > 0) talArrowHit(a, e);   // 0.97.74: Pinning Draw, Marking Bolts (10c)
           if (a.bolt) boltImpact(a, dealt > 0);
           if (a.pierce-- <= 0) { dead = true; break; }
         }
@@ -258,7 +265,7 @@ function drawArrows(alpha) {
   ctx.restore();
 }
 function drawBow(p, x, y) {
-  const a = p.aim, W = CONFIG.bow, b = p.bow || { charging: false, t: 0 };
+  const a = p.aim, W = bowCfg(), b = p.bow || { charging: false, t: 0 };
   const k = b.charging ? clamp(b.t / W.chargeTime, 0, 1) : 0, full = k >= 1;
   const c = Math.cos(a), s = Math.sin(a), nx = -s, ny = c;
   const m = playerMuzzle(), R = 17, sw = 1.05, rest0 = R * Math.cos(sw);   // 0.97.57 (#2): the string at rest sits in the drawn hand (it follows the arm in side view); without it, out from the body centre as before
@@ -295,7 +302,7 @@ function drawBow(p, x, y) {
 // rune at the cursor that erupts after a delay and spends all Charge (more Charge = bigger, harder).
 function staffState(p) { return p.staff || (p.staff = { n: 0, t: 0, cd: 0, mult: 1, flash: 0, charge: 0, fullT: 0, castT: 0 }); }
 function updateStaffInput(p, inp, dt) {
-  const W = CONFIG.staff, f = staffState(p), as = atkSpeedNow();
+  const W = staffCfg(), f = staffState(p), as = atkSpeedNow();   // 0.97.74: Lance / Scatter / bolt talents (10c)
   f.cd = Math.max(0, f.cd - dt * as); f.flash = Math.max(0, f.flash - dt); f.castT = Math.max(0, f.castT - dt);
   if (p.dash || p.spec) { if (f.n > 0) { f.n = 0; f.cd = W.recovery; } return; }   // a dash cuts the burst short
   if (f.n === 0) {
@@ -312,10 +319,10 @@ function updateStaffInput(p, inp, dt) {
   }
 }
 function fireBolt(p, i) {
-  const W = CONFIG.staff, B = W.bolt, f = staffState(p), ang = p.aim + (W.spread[i] || 0);
+  const W = staffCfg(), B = W.bolt, f = staffState(p), ang = p.aim + (W.spread[i] || 0);
   const ox = p.x + Math.cos(ang) * (p.r + 10), oy = p.y + Math.sin(ang) * (p.r + 10);
   G.arrows.push({ x: ox, y: oy, px: ox, py: oy, vx: Math.cos(ang) * B.speed, vy: Math.sin(ang) * B.speed, dmg: B.damage * f.mult, kind: 'attack',
-    life: B.life, pierce: 0, full: false, kb: B.knockback, hit: new Set(), age: 0, bolt: true, hitR: B.hitR, seed: fxRand(0, TAU), vo: playerShotVo(p, ox, oy) });   // vo: drawn from the crystal (0.97.57, #23)
+    life: B.life, pierce: B.pierce || 0, full: false, kb: B.knockback, hit: new Set(), age: 0, bolt: true, hitR: B.hitR, seed: fxRand(0, TAU), vo: playerShotVo(p, ox, oy) });   // vo: drawn from the crystal (0.97.57, #23)
   f.flash = 0.09;
   p.kvx -= Math.cos(ang) * 18; p.kvy -= Math.sin(ang) * 18;
   { const v = G.arrows[G.arrows.length - 1].vo; sparks(ox + (v ? v.x : 0), oy + (v ? v.y : 0), ang, 0.5, 3, 220, '#e4ccff', 0.16, 1.6); }   // at the crystal (0.97.57)
@@ -340,11 +347,11 @@ function runeSpot(p, ax, ay) {
   return { x: clamp(x, F.x0 + m, F.x1 - m), y: clamp(y, F.y0 + m, F.y1 - m) };
 }
 function runeStats(c) {
-  const R = CONFIG.staff.rune, full = c >= CONFIG.staff.chargeMax;
+  const R = staffCfg().rune, full = c >= CONFIG.staff.chargeMax && !R.light;   // 0.97.74: Snap Rune (smaller, never heavy)
   return { r: R.radius + R.radiusPerCharge * c, dmg: R.damage + R.damagePerCharge * c, full };
 }
 function castRune(p, inp) {
-  const R = CONFIG.staff.rune, f = staffState(p), at = runeSpot(p, inp.aimX, inp.aimY), rs = runeStats(f.charge);
+  const R = staffCfg().rune, f = staffState(p), at = runeSpot(p, inp.aimX, inp.aimY), rs = runeStats(f.charge);   // 0.97.74: talent copy (delay, cooldown)
   G.runes.push({ x: at.x, y: at.y, t: 0, delay: R.delay, charge: f.charge, r: rs.r, dmg: rs.dmg, full: rs.full, seed: fxRand(0, TAU) });
   f.charge = 0; f.n = 0; f.cd = Math.max(f.cd, CONFIG.staff.recovery * 0.5); f.castT = 0.28;
   p.specialCd = R.cooldown * G.stats.specCdMult;
@@ -360,6 +367,7 @@ function updateRunes(dt) {
     u.t += dt;
     if (u.t < u.delay) { G.runes[w++] = u; continue; }
     runeBlast(u, R);
+    if (talRuneEcho(u)) G.runes[w++] = u;   // 0.97.74: Echo Rune (10c)
   }
   G.runes.length = w;
 }
@@ -436,7 +444,8 @@ function bladeHit(p, h) {
     let kx = Math.cos(a) * 0.6 + Math.cos(dir) * 0.4, ky = Math.sin(a) * 0.6 + Math.sin(dir) * 0.4;
     const kl = Math.hypot(kx, ky) || 1;
     const rg = G.variant === 'rogue' ? rogueHitMult(p, e) : 1;   // 0.97.65: backstab (10b); 1 for every other weapon
-    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1) * rg, { kind: p.atk.riposte || p.atk.ambush ? 'special' : 'attack', crit: !!(p.atk.riposte || p.atk.ambush), kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
+    const amb = p.atk.ambush && tal('shadowRun') ? talN('shadowRun').ambush : 1;   // 0.97.74: Shadow Run: the ambush is x1.5, not a crit
+    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1) * rg * amb, { kind: p.atk.riposte || p.atk.ambush ? 'special' : 'attack', crit: !!(p.atk.riposte || (p.atk.ambush && amb === 1)), noBreak: !!(p.atk.ambush && tal('quickSmoke')), kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
     any = true;
   }
   slashFx(p.x, p.y, dir, h.arcDeg * Math.PI / 180, p.r + 6, h.range + 6, heavy ? 0.2 : 0.14, heavy);
@@ -451,22 +460,22 @@ function startSpecial(p, inp) {
   boonOnSpecial(p);   // 0.97.08: Updraft, Cold Snap (Hoarfrost)
   if (G.weapon === 'bow') { fireFan(p); return; }
   if (G.weapon === 'staff') { castRune(p, inp); return; }
-  const S = CONFIG.blade.special;
+  const S = talCfg('blade').special;   // 0.97.74: Rooted Spin (no lunge, wider), Piercing Lunge (10c)
   const dm = dist(p.x, p.y, inp.aimX, inp.aimY);
   const d = Math.min(S.lungeDist, Math.max(0, dm - 20));
-  p.spec = { t: 0, dir: p.aim, speed: d / S.lungeTime, done: false };
+  p.spec = { t: 0, dir: p.aim, speed: d / S.lungeTime, done: false, path: tal('piercingLunge') ? new Set() : null };
   p.atk = null; p.comboT = 0;
   if (d > 10) { p.ghostT = 0; G.ghosts.push({ x: p.x, y: p.y, aim: p.aim, life: 0.2, max: 0.2 }); }
   Sfx.play('swing');
 }
 
 function spinBurst(p) {
-  const S = CONFIG.blade.special;
+  const S = talCfg('blade').special, path = p.spec && p.spec.path;   // 0.97.74: a foe the Piercing Lunge cut takes no spin
   let any = false;
   for (const e of G.enemies.slice()) {
     if (e.dead) continue;
     const d = dist(p.x, p.y, e.x, e.y);
-    if (d > S.radius + e.r) continue;
+    if (d > S.radius + e.r || (path && path.has(e.id))) continue;
     if (!hasLoS(p.x, p.y, e.x, e.y)) continue;
     const a = Math.atan2(e.y - p.y, e.x - p.x);
     hitEnemy(e, S.dmg, { kind: 'special', kx: Math.cos(a), ky: Math.sin(a), kb: S.knockback, shake: 0.05, heavy: true });

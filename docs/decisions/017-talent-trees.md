@@ -261,7 +261,8 @@ tree without a save reset (an unknown id reads as none).
 6. **Rules 1-6: adopted for now**, to be edited later.
 7. **Prototype gate text:** fixed in `prototypes/talents.inject.js` ("Win at Pact 8").
 
-Built: **0.97.73** fixes the Bow charge (`CONFIG.bow.partialCharge` false; HD-051).
+Built: **0.97.73** fixes the Bow charge (`CONFIG.bow.partialCharge` false; HD-051). **0.97.74** builds the frame, the class panel and all 54 talents
+(numbers as in the tables, Bound Strikes for Binder 2 B; Rain Cloak / Stormrunner pay +1 s cooldown and Tripwire ×10/12 recall so tiers combine multiplicatively).
 
 Build plan after these answers: (1) the Bow charge fix, its own build; (2) the talent frame with all three tiers of all nine variants. The frame is L and the
 54 talents together are about XL (the cost table above, guessed), so (2) spans several sessions; the order inside it: frame + every tier 1, then tiers 2-3.

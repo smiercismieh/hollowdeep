@@ -285,7 +285,7 @@ ENEMY_DEFS.king = {
     if (o.rune) return false;
     const from = Math.atan2(-(o.ky || 0), -(o.kx || 0));
     if (Math.abs(angDiff(e.face, from)) > G2.deg * Math.PI / 180) return false;
-    const breaker = (kind === 'special' && G.weapon === 'blade') || (kind === 'attack' && o.heavy && G.weapon === 'bow');
+    const breaker = (kind === 'special' && G.weapon === 'blade' && !o.noBreak) || (kind === 'attack' && o.heavy && G.weapon === 'bow');   // 0.97.74: noBreak = Quick Smoke's ambush, Piercing Lunge's path
     if (breaker) {
       e.state = 'stagger'; e.t = 0; e.vx = e.vy = 0; e.vuln = G2.breakVuln; e.guardCd = G2.cooldown * 1.5;
       G.texts.push({ x: e.x, y: (sideArtOn(e) ? profileTopY(e, e.y) : e.y - e.r) - 16, vx: 0, vy: -50, life: 1.0, max: 1.0, text: 'GUARD BROKEN', color: '#ffd08a', size: 17 });

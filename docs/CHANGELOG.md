@@ -2,6 +2,22 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.74 (HD-045, decision 017: talent trees for all nine variants)
+- `10c_talents.js` (new): 9 trees × 3 tiers × A / B = 54 talents with their numbers in `CONFIG.talents.n` (decision 017 with Maciej's answers; all guessed). A tier opens with a win
+  with that variant at Pact ≥ 0 / 4 / 8 (`Pact.data.best` / `bestV`), then 300 / 600 / 1 000 Embers once; both talents open together; A, B or none, free to switch.
+  `?unlock=all` opens every tier without buying. Save field `talents` (sanitized); a Pact record keeps `tal`; the run log has `tal`; `logsum.py` prints it.
+- Run: `G.tal` (in `SUSPEND_KEYS`); Weekly none; Lab: the saved picks without gates. No talent = every hook returns early and every accessor returns CONFIG itself,
+  so the plain variants and the Pact 0 replay are unchanged (`PACT0_BASE` stays 0.97.72).
+- Config tables read through per-run copies (`talCfg`): `bladeCombo`, `bowCfg`, `staffCfg`, `RG` / `MC` / `SC` / `RC`, new `VO` (Volley) / `GLC` (Glyphs); the art, HUD and bot
+  read the same copies (drawn reach = hit reach).
+- `armorNow(p, hit)` (09): one place for swing / wind / talent armour (the rim at the feet shows any armour < 1). Guard breaks skip `o.noBreak` (Quick Smoke's ambush,
+  Piercing Lunge's path). `maulStagger` shared by the slam and Epicentre. Dash: a talent carry sets `p.dash.dist` (Arrow Step, Soul Swap ≤ 200 px, untouchable the whole way).
+- Rules from decision 017 in the code: Quick Wind, Quick Draw and Snap Rune are not heavy; Greater Demon's heavy blow only on non-boss foes, once per foe per 2.5 s;
+  Pinning Draw stops walking only (`PIN_WALK` states), 3 s before the same foe can be pinned again.
+- `17m_ui_talents.js` (new): the class panel of the approved prototype (accordion of variants + tree), replacing the 0.97.64 cards; backdrop click or Esc closes.
+- Regression: "talents 0.97.74" (data, card fit, gates, prices, picks, save, `G.tal`, every tier-1 copy, Quick Draw / Pinning Draw / Quick Nock in play) and "tiers 2-3"
+  (each of the 36 talents does its rule once, headless).
+
 ## 0.97.73 (HD-051, decision 017: only a full Bow draw is a charged shot)
 - `updateBowInput` (10_player): a release before `chargeTime` fires a plain tap arrow (18, no pierce, not heavy); a full draw stays ×2, pierces every foe, heavy.
   The old linear partial charge (charging runs during the 0.4 s shot cooldown) made press-hold-0.4 s-release the best rhythm: 27 per 0.4 s = 67.5 paper DPS

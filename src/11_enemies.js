@@ -59,6 +59,7 @@ function updateEnemy(e, dt) {
   if (e.dead) return;
   if (G.decoy) { const real = decoySwap(e, dt); try { enemyThink(e, dt); } finally { decoyRestore(real, e); } }   // 0.97.65: the rogue's decoy (10b)
   else enemyThink(e, dt);
+  if (e.pinT > 0) talPin(e, dt);   // 0.97.74: Pinning Draw (10c): stops walking, not attack moves
   if (e.def.boss || (G.duel && e.type === 'champion')) RunLog.bossTick(e);   // 0.97.06: states and phases for the log
   const kk = Math.exp(-10 * dt);
   e.kvx *= kk; e.kvy *= kk;
@@ -300,7 +301,7 @@ const ENEMY_DEFS = {
       if (kind === 'burn' || kind === 'chain' || kind === 'dash' || e.guardDown > 0) return false;
       const from = Math.atan2(-(o.ky || 0), -(o.kx || 0));
       if (Math.abs(angDiff(e.face, from)) > c.guardDeg * Math.PI / 180 && !o.rune) return false;   // a rune works from any side
-      const breaker = (kind === 'special' && G.weapon === 'blade') || (kind === 'attack' && o.heavy && G.weapon === 'bow') || (o.rune && o.heavy);
+      const breaker = (kind === 'special' && G.weapon === 'blade' && !o.noBreak) || (kind === 'attack' && o.heavy && G.weapon === 'bow') || (o.rune && o.heavy);   // 0.97.74: noBreak = Quick Smoke's ambush, Piercing Lunge's path
       if (breaker) {
         e.guardDown = c.guardDownTime; e.state = 'stagger'; e.t = 0; e.vx = e.vy = 0;
         G.texts.push({ x: e.x, y: e.y - e.r - 14, vx: 0, vy: -50, life: 0.9, max: 0.9, text: 'GUARD BROKEN', color: '#ffd08a', size: 15 });

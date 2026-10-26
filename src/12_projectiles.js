@@ -41,6 +41,7 @@ function updateProjectiles(dt) {
     if (pr.move) pr.move(pr, dt);   // 0.97: shots with their own flight (the Crescent Adept's returning crescent)
     else { pr.x += pr.vx * dt; pr.y += pr.vy * dt; }
     pr.life -= dt; pr.age += dt;
+    if (G.tal && !pr.caught) talShotBlock(pr);   // 0.97.74: Warding Glyphs (10c)
     let dead = pr.life <= 0 || pr.caught;
     if (!dead && !pr.ghost && pointInRects(pr.x, pr.y)) {
       dead = true;

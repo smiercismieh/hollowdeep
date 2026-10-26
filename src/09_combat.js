@@ -244,6 +244,12 @@ function healPlayer(amount, quiet = false, gain = false) {   // gain: filling ne
   return got;
 }
 
+// 0.97.74 (decision 017): damage-taken factor from the player's own state (Blade swing armour, Maul wind armour, talents). 1 = none.
+function armorNow(p, hit = false) {   // hit = a real hit (talents that spend something on it: Charge Ward, Blood Bond)
+  let a = G.variant === 'maul' ? (p.maul || (p.quake && MC().quake.epicentre) ? MC().windArmor : 1) : G.weapon === 'blade' && p.atk && G.variant !== 'rogue' ? talCfg('blade').swingArmor : 1;   // 0.97.74: Epicentre's wind-up has the wind armour
+  if (G.tal) a *= talArmor(p, hit);
+  return a;
+}
 function hurtPlayer(dmg, sx, sy) {
   if (G.decoyPass) return decoyHurt(dmg, sx, sy);   // 0.97.65: a foe acting on the rogue's decoy (10b) hit something
   const p = G.player, P = CONFIG.player;
@@ -251,12 +257,13 @@ function hurtPlayer(dmg, sx, sy) {
   let guard = 1;
   if (G.variant) { const g = variantGuard(p, sx, sy); if (g === true) return true; guard = g; }   // 0.97.53: Bastion (10b): a perfect guard / a blocked shot, or chip damage
   if (augBlockHit(p)) return true;   // Glacier Skin
-  const armor = G.variant === 'maul' ? (p.maul ? CONFIG.variants.maul.windArmor : 1) : G.weapon === 'blade' && p.atk && G.variant !== 'rogue' ? CONFIG.blade.swingArmor : 1;   // 0.97.66: the Maul's armour while winding   // 0.97.52 (decision 010): the Blade's swing armour; 0.97.65: not the rogue's daggers
+  const armor = armorNow(p, true);   // 0.97.74: one place for every armour rule (swing, wind, talents)   // 0.97.66: the Maul's armour while winding   // 0.97.52 (decision 010): the Blade's swing armour; 0.97.65: not the rogue's daggers
   if (armor < 1) RunLog.ev('armored');
   const raw = dmg;
   dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * armor * guard));   // 0.97.23: Hard Hits
   const hpBefore = p.hp;
   p.hp -= dmg; p.hurtT = P.hurtInvuln; p.hpLagDelay = 0.35;
+  if (G.tal) talAfterHurt(p, dmg);   // 0.97.74: Blood Bond (10c)
   RunLog.hit(dmg);
   if (p.hidden > 0) { RunLog.ev('hurtHidden'); endVanish(p, false); }   // 0.97.65: taking damage ends the vanish (10b)
   Calib.hurt(dmg, armor < 1 ? Math.max(1, Math.round(raw * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * guard)) : dmg, hurtByShot ? 'shot' : G.noParry ? 'ground' : 'blow');   // 0.97.56: log only (07g)

@@ -35,7 +35,7 @@ function courtGuardBlocks(e, o, kind, c) {
   if (o.rune) return false;                                       // runes erupt from below
   const from = Math.atan2(-(o.ky || 0), -(o.kx || 0));
   if (Math.abs(angDiff(e.face, from)) > c.guardDeg * Math.PI / 180) return false;   // side or back
-  const breaker = (kind === 'special' && G.weapon === 'blade') || (kind === 'attack' && o.heavy && G.weapon === 'bow');
+  const breaker = (kind === 'special' && G.weapon === 'blade' && !o.noBreak) || (kind === 'attack' && o.heavy && G.weapon === 'bow');   // 0.97.74: noBreak = Quick Smoke's ambush, Piercing Lunge's path
   if (breaker) {
     e.state = 'stagger'; e.t = 0; e.stunT = c.breakStun; e.vx = e.vy = 0; e.guardCd = c.guardCooldown;
     G.texts.push({ x: e.x, y: (sideArtOn(e) ? profileTopY(e, e.y) : e.y - e.r) - 16, vx: 0, vy: -50, life: 0.9, max: 0.9, text: 'GUARD BROKEN', color: '#ffd08a', size: 15 });

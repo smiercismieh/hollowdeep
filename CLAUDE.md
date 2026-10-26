@@ -258,5 +258,9 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Shade's decoy (0.97.65, 10b): while a foe acts on the decoy, `G.player` is a Proxy whose x / y / px / py are the decoy's (vx / vy 0) for that foe's
   `enemyThink`; a new foe that reads `G.player` works with it unchanged. Damage from inside a foe's update must go through `hurtPlayer` (or `hurtGround` for blasts,
   which the decoy rule treats as round): `decoyHurt` decides whether it also reaches the real player. Bosses act on it only in `*_w` / `*_c` states.
+- Talents (0.97.74, `10c_talents.js`, decision 017): a talent number lives in `CONFIG.talents.n`; a talent that changes a config table changes the per-run copy
+  in `TAL_MODS` (read through `talCfg` / `bowCfg` / `staffCfg` / `RG` / `MC` / `SC` / `RC` / `VO` / `GLC`), never CONFIG; every other hook starts with `tal(id)` or `if (G.tal)`,
+  so `G.tal` null is the plain variant (Pact 0 replay). A new reader of a talent-changed number (art, HUD, bot too) uses the accessor. Armour goes through `armorNow(p, hit)`.
+  A new talent: `TALENT_TREES` + `TALENT_TEXT` (the card must fit: regression "talents 0.97.74") + `CONFIG.talents.n` + a line in the "tiers 2-3" check.
 - Allies (0.97.67, Binder's demon, 10b): `G.allies` holds player-side bodies (updated in 15_update, drawn in `drawEntities`); their damage goes through `allyHit`
   (no boons, crits or on-hit effects) and a kill they make has `lastKind 'ally'`, which `killEnemy` uses to skip heals and on-kill effects. An ally never draws from `G.rng`.

@@ -61,7 +61,8 @@ const Pact = {
     if (!b || typeof b !== 'object' || !Number.isFinite(b.lv) || b.lv < 0 || !Number.isFinite(b.time) || b.time <= 0) return null;
     const ranks = {};
     if (b.ranks && typeof b.ranks === 'object') for (const m of PACT) { const r = b.ranks[m.id]; if (Number.isInteger(r) && r > 0) ranks[m.id] = Math.min(r, m.max); }
-    return { lv: Math.floor(b.lv), time: +b.time, ranks, v: typeof b.v === 'string' ? b.v : '?', date: typeof b.date === 'string' ? b.date : '' };
+    const tal = Array.isArray(b.tal) && b.tal.length === 3 && b.tal.every(x => x === null || (typeof x === 'string' && x in CONFIG.talents.n)) ? b.tal.slice() : undefined;   // 0.97.74: the talents of that win
+    return { lv: Math.floor(b.lv), time: +b.time, ranks, v: typeof b.v === 'string' ? b.v : '?', date: typeof b.date === 'string' ? b.date : '', tal };
   },
   seedFromLog() {
     for (const r of RunLog.load()) {
@@ -203,7 +204,7 @@ function pactRecordRun(victory) {
   if (!victory || G.bot || G.god || WIKI_MODE || !Pact.data) return;
   if (G.pactLevel > 0) Pact.data.wins++;
   const vBefore = variantsOf(G.weapon).filter(v => variantEligible(v.id)).map(v => v.id);   // 0.97.64 (decision 014): every variant whose Pact gate this win passes
-  const rec = { lv: G.pactLevel, time: +G.runTime.toFixed(1), ranks: Object.assign({}, G.pact), v: VERSION, date: new Date().toISOString() };
+  const rec = { lv: G.pactLevel, time: +G.runTime.toFixed(1), ranks: Object.assign({}, G.pact), v: VERSION, date: new Date().toISOString(), tal: G.tal ? G.tal.slice() : undefined };   // 0.97.74: the talents it was won with
   if (G.variant) { G.variantFirst = !Pact.data.bestV[G.variant]; G.pactRecord = Pact.offer(G.variant, rec, 'bestV'); }   // 0.97.31: a variant keeps its own record (first win: the crest on the weapon card)
   else G.pactRecord = Pact.offer(G.weapon, rec);
   G.variantNew = (variantsOf(G.weapon).find(v => !vBefore.includes(v.id) && variantEligible(v.id)) || {}).id || null;   // 0.97.31: this win opened (or made buyable) a variant

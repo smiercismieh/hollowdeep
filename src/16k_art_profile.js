@@ -110,7 +110,7 @@ function drawWraithProfile(p, x, y, vx, vy, sp) {
 // of a swing tips with the aim (tilt), the cock-back does not.
 const BLADE_SIDE = { idle: -0.75, len: 1.95, swings: [[-2.3, 0.85], [2.2, -1.2]], tilt: 0.32 };
 function bladeSidePose(p) {
-  const B = CONFIG.blade, dir = p.atk ? p.atk.dir : p.spec ? p.spec.dir : p.aim;
+  const B = talCfg('blade'), dir = p.atk ? p.atk.dir : p.spec ? p.spec.dir : p.aim;
   const tilt = Math.sin(dir) * BLADE_SIDE.tilt;       // aiming down the map tips the swing down, up tips it up
   const idle = BLADE_SIDE.idle + tilt, SW = BLADE_SIDE.swings;
   const P = { dir, th: idle, reach: 1, lean: 0, shift: 0, smear: null, stab: null, streak: 0, spin: null };
@@ -121,8 +121,8 @@ function bladeSidePose(p) {
     return P;
   }
   if (G.variant === 'maul' && (p.maul || p.maulRec > 0)) {   // 0.97.66: the Maul cocked back over the shoulder while winding, driven down after the slam
-    if (p.maul) { const u = easeOut2(clamp(p.maul.t / CONFIG.variants.maul.wind, 0, 1)); P.th = lerp(idle, -2.5, u); P.lean = -0.18 * u; P.reach = lerp(1, 0.85, u); }
-    else { const u = 1 - p.maulRec / CONFIG.variants.maul.slam.recovery; P.th = lerp(1.15, idle, easeInOut(seg(u, 0.4, 1))); P.lean = lerp(0.3, 0, u); P.smear = u < 0.4 ? [-2.5, 1.15, 0.9 * (1 - u / 0.4)] : null; }
+    if (p.maul) { const u = easeOut2(clamp(p.maul.t / MC().wind, 0, 1)); P.th = lerp(idle, -2.5, u); P.lean = -0.18 * u; P.reach = lerp(1, 0.85, u); }
+    else { const u = 1 - p.maulRec / MC().slam.recovery; P.th = lerp(1.15, idle, easeInOut(seg(u, 0.4, 1))); P.lean = lerp(0.3, 0, u); P.smear = u < 0.4 ? [-2.5, 1.15, 0.9 * (1 - u / 0.4)] : null; }
     return P;
   }
   if (p.atk) {

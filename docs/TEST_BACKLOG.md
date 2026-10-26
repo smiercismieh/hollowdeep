@@ -7,6 +7,9 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.74: the class panel: find the tree, read a card, buy a tier, switch picks without help? (Esc or a click outside closes it)
+- [ ] 0.97.74: tier I of the variants you play: does each talent change how you play? Which one do you pick, and why (> 60% of runs = dominant, decision 009)?
+- [ ] 0.97.74: `?unlock=all`, tiers II-III: do the new rules read on screen (Piercing Lunge, Epicentre, Arrow Step, Tripwire, Homing Storm, Echo Rune, Chain Glyphs, Soul Swap, Blood Bond, Bound Strikes)? Any that feels like pure power?
 - [ ] 0.97.73: Bow at Pact 0-2: does the Bow feel weaker without half-draw damage? Which rhythm do you play now (taps, full draws, mixed)? Is the full-draw moment (ring, sound) readable enough?
 - [ ] 0.97.72: export the log after more runs: `logsum.py` "BOON DOORS" counts which door was taken when both stood side by side (Maciej, 2026-10-26: log after more runs).
 - [ ] 0.97.72: the upgrade door's offer: 3 of your boons up or augmented; worth a room? Does Rare → Epic from a door feel earned or too easy?

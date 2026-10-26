@@ -136,7 +136,7 @@ function skillState(slot) {
   o.rgb = skillRgb(o.boon);
   if (!p) return o;
   if (slot === 'Attack') {
-    if (G.weapon === 'bow' && p.bow && p.bow.charging) { const k = p.bow.t / CONFIG.bow.chargeTime; o.bar = { k, rgb: '255,214,110', full: k >= 1 }; }
+    if (G.weapon === 'bow' && p.bow && p.bow.charging) { const k = p.bow.t / bowCfg().chargeTime; o.bar = { k, rgb: '255,214,110', full: k >= 1 }; }
   } else if (slot === 'Special') {
     const cd = p.specialCd || 0;
     if (cd > HUD_FX.spPrev + 0.05) HUD_FX.spMax = cd;   // a new cooldown started (any weapon, variant or boon)
@@ -145,7 +145,7 @@ function skillState(slot) {
     if (cd > 0) { o.cd = cd / Math.max(0.01, HUD_FX.spMax); o.cdText = cd >= 10 ? String(Math.ceil(cd)) : cd.toFixed(1); }
     if (G.weapon === 'staff' && G.variant !== 'glyphs' && p.staff) { const W = CONFIG.staff, c = p.staff.charge || 0; o.bar = { k: c / W.chargeMax, rgb: STAFF_RGB, full: c >= W.chargeMax }; if (c > 0) o.badge = { t: String(c), c: `rgb(${tintRgb(STAFF_RGB, 0.3)})` }; }
     if (G.variant === 'volley' && G.planted && G.planted.length) o.badge = { t: String(G.planted.length), c: '#bff9ff' };
-    if (G.variant === 'glyphs' && G.runes) { const n = G.runes.filter(u => u.glyph).length; if (n) o.badge = { t: `${n}/${CONFIG.variants.glyphs.max}`, c: `rgb(${tintRgb(STAFF_RGB, 0.3)})` }; }
+    if (G.variant === 'glyphs' && G.runes) { const n = G.runes.filter(u => u.glyph).length; if (n) o.badge = { t: `${n}/${GLC().max}`, c: `rgb(${tintRgb(STAFF_RGB, 0.3)})` }; }
   } else {
     const n = p.dashCharges, max = p.maxDashCharges, full = CONFIG.dash.recharge * (G.stats.dashRechargeMult || 1), f = clamp(p.dashRechargeT / full, 0, 1);
     if (HUD_FX.dashPrev === 0 && n > 0) HUD_FX.dashFlashAt = AT;

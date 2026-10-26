@@ -116,7 +116,7 @@ const Bot = {
       if (l > 8) { mx = v.x / l; my = v.y / l; }
       s.aimX = tgt.x; s.aimY = tgt.y;
       const behind = kilnBehind(tgt, p.x, p.y, CONFIG.kiln.valves.arcDeg);
-      if (G.weapon === 'bow') { s.lmb = !(p.bow && p.bow.charging && p.bow.t >= CONFIG.bow.chargeTime * 1.04) || !behind; if (behind && p.specialCd <= 0) s.specialAt = G.clock; }
+      if (G.weapon === 'bow') { s.lmb = !(p.bow && p.bow.charging && p.bow.t >= bowCfg().chargeTime * 1.04) || !behind; if (behind && p.specialCd <= 0) s.specialAt = G.clock; }
       else if (G.weapon === 'staff') { s.lmb = d < 430; if (behind && p.specialCd <= 0 && p.staff && p.staff.charge >= CONFIG.staff.chargeMax * 0.5) s.specialAt = G.clock; }
       else { s.lmb = d < tgt.r + p.r + 70; if (behind && p.specialCd <= 0 && d < 200) s.specialAt = G.clock; }
     } else if (tgt) {
@@ -134,7 +134,7 @@ const Bot = {
         if (d < 170) { mx = -ux * 0.8 - uy * this.strafe * 0.6; my = -uy * 0.8 + ux * this.strafe * 0.6; }
         else if (d > 300) { const v = this.navDir(tgt.x, tgt.y), l = Math.hypot(v.x, v.y) || 1; mx = v.x / l; my = v.y / l; }
         else { mx = -uy * this.strafe; my = ux * this.strafe; }
-        s.lmb = !(p.bow && p.bow.charging && p.bow.t >= CONFIG.bow.chargeTime * 1.04);
+        s.lmb = !(p.bow && p.bow.charging && p.bow.t >= bowCfg().chargeTime * 1.04);
         if (p.specialCd <= 0 && d < 300 && !(p.bow && p.bow.charging && p.bow.t > 0.3)) s.specialAt = G.clock;
       } else if (G.weapon === 'staff') {
         // kite at ~240 px, keep the bolts flowing; plant the rune on the target once Charge is high

@@ -209,6 +209,42 @@ const CONFIG = {
     glyphs: { max: 3, arm: 0.6, life: 10, cooldown: 2.5, trigger: 0.75 },   // trigger = share of the blast radius; guessed
   },
 
+  // 0.97.74 (decision 017, HD-045): talent trees per variant. A tier opens with a win with that variant at Pact >= pact, then costs `price` Embers once;
+  // both talents of the tier open together, the pick (A, B or none) is free to change in the hub. All talent numbers guessed (decision 017); key = variant id or weapon id.
+  talents: {
+    on: true,
+    tiers: [{ pact: 0, price: 300 }, { pact: 4, price: 600 }, { pact: 8, price: 1000 }],
+    n: {
+      longEdge: { range: 102, arc: 90 }, quickHands: { speed: 1.25, dmg: 0.83 },   // Blade: hits 1-2 only (hit 3 unchanged, decision 017)
+      rootedSpin: { radius: 110 }, piercingLunge: { dmg: 20, radius: 70, pad: 6 },
+      lightFeet: { move: 0.65 }, footworkGuard: { armor: 0.6, dur: 0.25 },
+      flanker: { backDeg: 80, mult: 1.3 }, heartseeker: { backDeg: 140, mult: 1.75 },   // Shade
+      thickSmoke: { dur: 2.2, radius: 160, cooldown: 8 }, quickSmoke: { dur: 0.7, cooldown: 4 },
+      smokeCloak: { armor: 0.5, move: 1 }, shadowRun: { move: 1.4, ambush: 1.5 },
+      quickWind: { wind: 0.4, dmg: 40, radius: 85, stagger: 0.5 }, deepWind: { wind: 0.8, dmg: 62, radius: 110, stagger: 1.2, armorScale: 0.5 },   // Maul; armorScale scales the reduction (x0.5 -> x0.75)
+      faultLine: { count: 5, gap: 60, dmg: 15 }, epicentre: { windup: 0.3, radius: 110, dmg: 50, cooldown: 7 },
+      anchoredWind: { move: 0.2 }, rollingWind: { move: 0.8 },
+      longshot: { chargeTime: 1.2, chargeMult: 3 }, quickDraw: { chargeTime: 0.55, chargeMult: 1.6 },   // Bow (after the 0.97.73 full-draw fix)
+      wideFan: { count: 5, dmg: 13 }, tightFan: { spread: 0.05, dmg: 16, cooldown: 8 },
+      deflectingDraw: { move: 0.3, bonus: 0.85, pad: 10 }, skirmisher: { move: 0.85, charge: 1.25 },
+      closeQuarters: { life: 0.35, dmg: 15 }, throughShot: { pierce: 1, dmg: 11 },   // Volley
+      focalRecall: { dmg: 9 }, barbedReturn: { dmg: 14 },
+      tripwire: { reach: 200, slow: 0.3, dur: 1, recallMult: 10 / 12 }, arrowStep: { reach: 200, coneDeg: 30 },
+      pinningDraw: { dur: 0.5, immune: 3 }, quickNock: { interval: 0.36 },   // Downpour
+      homingStorm: { speed: 100, dmg: 6 }, longRain: { duration: 2.4, radius: 60, cooldown: 11 },
+      rainCloak: { armor: 0.75, cdAdd: 1 }, stormrunner: { move: 1.25, dur: 1.2, cdAdd: 1 },
+      lance: { dmg: 21 }, scatter: { dmg: 5, spread: [-0.15, -0.05, 0.05, 0.15], life: 0.42 },   // Staff
+      snapRune: { delay: 0.35, radius: 0.85 }, echoRune: { echoes: 2, gap: 0.5, mult: 0.4, cooldown: 7 },
+      chargeWard: { armor: 0.5, cd: 4.5 }, strafingCasts: { move: 1, range: 0.75 },
+      repellingBolts: { kb: 160, dmg: 6 }, drawingBolts: { kb: -60, dmg: 6 },   // Glyphs
+      chainGlyphs: { reach: 220, gap: 0.1 }, mineField: { max: 5, radius: 0.75 },
+      wardingGlyphs: { pad: 4 }, fleetGlyphs: { move: 1.3, dur: 0.8, arm: 0.9 },
+      markingBolts: { dmg: 6 }, spikeBolts: { pierce: 1, dmg: 5 },   // Binder
+      greaterDemon: { dmg: 22, dmgPerCharge: 10 / 12, windup: 0.4, rest: 0.6, life: 0.8, immune: 2.5 }, boundStrikes: { life: 0.6 },
+      bloodBond: { share: 0.5, perSec: 8 }, soulSwap: { reach: 200, coneDeg: 30, cost: 3 },
+    },
+  },
+
 
   boss: {
     hp: 3000,              // brief said ~1500; raised after bot tests (a face-tanking boon build nearly won at 2400)

@@ -89,6 +89,7 @@ def main(paths, full=False):
                 ev[k] = ev.get(k, 0) + v
         night = []
         if r.get('variant'): night.append(f"variant {r['variant']}")
+        if r.get('tal'): night.append('talents ' + ' / '.join(t or '-' for t in r['tal']))   # 0.97.74 (decision 017)
         if r.get('trial'): night.append('TRIAL (?unlock=all)')   # 0.97.64 (decision 014)
         if r.get('week'): night.append(f"WEEKLY {r['week']}")
         if ev.get('shards'): night.append(f"shards +{ev['shards']}" + (f", left {ev['shardsLeft']}" if ev.get('shardsLeft') else ''))

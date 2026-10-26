@@ -46,7 +46,7 @@ function comboUnlocks(id) {
 // --- run-time helpers ------------------------------------------------------------------------
 function rushStacks() { const p = G.player; return p && p.rushT > 0 ? p.rush : 0; }
 function atkSpeedNow() { return G.stats.atkSpeed * (1 + rushStacks() * CB().bloodrush.atk) * augAtkMult(); }   // 0.95: Rhythm, Adrenaline
-function moveMultNow() { return G.stats.moveMult * (1 + rushStacks() * CB().bloodrush.move) * augMoveMult() * (G.player && G.player.hidden > 0 ? CONFIG.variants.rogue.vanish.moveMult : 1); }   // 0.95: Tailwind, Adrenaline; 0.97.65: the rogue's shadow
+function moveMultNow() { return G.stats.moveMult * (1 + rushStacks() * CB().bloodrush.move) * augMoveMult() * (G.player && G.player.hidden > 0 ? RG().vanish.moveMult : 1) * (G.player && G.player.boostT > 0 ? G.player.boost : 1); }   // 0.97.74: talent copy; Stormrunner / Fleet Glyphs boost (10c)   // 0.95: Tailwind, Adrenaline; 0.97.65: the rogue's shadow
 
 function comboBlast(x, y, r, dmg, color, burn) {   // shared by Thermal Shock and Funeral Pyre
   ringFx(x, y, 8, r, 0.32, color, 6);

@@ -281,6 +281,140 @@ const check = (name, ok, info) => {
     return r;
   });
   check('bow 0.97.73 (HD-051): a release before a full draw fires a plain tap arrow (no partial charge); a full draw is x2 and pierces; partialCharge true restores the old linear charge', ['half', 'full', 'oldLinear'].every(k => bowq[k] === true), bowq);
+  // --- 0.97.74 (decision 017, HD-045): talent frame (save, gates, prices, picks, G.tal, no talent = plain variant) + tier 1 of every tree ---
+  const tal1 = await page.evaluate(() => {
+    const G = HD.G, r = {}, n = HD.CONFIG.talents.n; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1; HD.setGod(false);
+    // data: every tree id has numbers and a card text that fits (headline one line, at most 2 rows that never cut a part off)
+    const tw = 305 - 14 - 62 - 14 - 14; let fit = true, ids = 0;
+    for (const k in TALENT_TREES) for (const pair of TALENT_TREES[k]) for (const id of pair) {
+      ids++; const T = TALENT_TEXT[id]; if (!T || !n[id]) { fit = false; continue; }
+      ctx.font = `700 13px ${FONT_UI}`; if (ctx.measureText(T[1]).width > tw) fit = false;
+      const nb = T[2].map(q => q.replace(/\*\*(.+?)\*\*/g, (m, v) => `**${v.replace(/ /g, '\u00a0')}**`));
+      const one = cardWrap(cardSegs(nb.join('  ·  '), 12, '#fff', 600, 800), tw).length === 1, each = nb.every(q => cardWrap(cardSegs(q, 12, '#fff', 600, 800), tw).length === 1);
+      if (T[2].length > 2 || !(one || each)) fit = false;
+    }
+    r.data = ids === 54 && fit;
+    // gates and prices: tier 1 needs any win with that variant, then 300 Embers; tiers 2-3 Pact 4 / 8
+    HD.Save.data.embers = 1000;
+    r.lockedNoWin = tierState('blade', 0) === 'locked' && !buyTier('blade', 0);
+    HD.Pact.data.best.blade = { lv: 4, time: 900, ranks: {}, v: 't', date: '' };
+    r.states = tierState('blade', 0) === 'buy' && tierState('blade', 1) === 'buy' && tierState('blade', 2) === 'locked' && tierState('rogue', 0) === 'locked';
+    r.pickBeforePay = !pickTalent('blade', 0, 'longEdge');
+    r.buy = buyTier('blade', 0) && HD.Save.data.embers === 700 && tierState('blade', 0) === 'open' && !buyTier('blade', 0);
+    r.pick = pickTalent('blade', 0, 'longEdge') && !pickTalent('blade', 0, 'flanker') && talSave('blade').pick[0] === 'longEdge';
+    HD.Save.write(); HD.Save.load(); r.saved = talSave('blade').paid[0] === true && talSave('blade').pick[0] === 'longEdge';
+    const raw = JSON.parse(localStorage.getItem(HD.CONFIG.meta.saveKey)); raw.talents = { blade: { paid: [true, 'x', true], pick: ['flanker', 'rootedSpin', 7] }, nope: { paid: [true] } };
+    localStorage.setItem(HD.CONFIG.meta.saveKey, JSON.stringify(raw)); HD.Save.load();
+    r.sanitize = JSON.stringify(HD.Save.data.talents) === JSON.stringify({ blade: { paid: [true, false, true], pick: [null, 'rootedSpin', null] } });
+    HD.Save.data.talents = { blade: { paid: [true, false, false], pick: ['longEdge', 'rootedSpin', null] } };
+    setVariant('blade', null); HD.setWeapon('blade'); HD.newRun(71);
+    r.run = JSON.stringify(G.tal) === JSON.stringify(['longEdge', null, null]) && HD.SUSPEND_KEYS.includes('tal');   // the unpaid tier 2 pick does not count
+    r.longEdge = bladeCombo()[0].range === n.longEdge.range && bladeCombo()[1].arcDeg === n.longEdge.arc && bladeCombo()[2].range === HD.CONFIG.blade.combo[2].range && HD.CONFIG.blade.combo[0].range === 88;
+    G.tal = ['quickHands', null, null];
+    r.quickHands = bladeCombo()[0].dmg === 17 && Math.abs(bladeCombo()[1].recovery - HD.CONFIG.blade.combo[1].recovery / 1.25) < 1e-9 && bladeCombo()[2].dmg === HD.CONFIG.blade.combo[2].dmg;
+    G.tal = null; r.none = bladeCombo() === HD.CONFIG.blade.combo && talCfg('bow') === HD.CONFIG.bow;
+    G.week = { weapon: 'blade' }; talSetRun(); r.weekly = G.tal === null; G.week = null;
+    // the copies of the other trees
+    const T = (ids, f) => { G.tal = ids; const v = f(); G.tal = null; return v; };
+    r.flanker = T(['flanker', null, null], () => RG().backDeg === 80 && RG().backstab === 1.3) && T(['heartseeker', null, null], () => RG().backstab === 1.75);
+    r.quickWind = T(['quickWind', null, null], () => MC().wind === 0.4 && MC().slam.light && MC().stagger === 0.5);
+    r.deepWind = T(['deepWind', null, null], () => Math.abs(MC().windArmor - 0.75) < 1e-9 && MC().slam.dmg === 62);
+    r.bowT1 = T(['longshot', null, null], () => bowCfg().chargeTime === 1.2 && bowCfg().chargeMult === 3) && T(['quickDraw', null, null], () => bowCfg().chargedLight && bowCfg().chargeTime === 0.55);
+    r.volleyT1 = T(['closeQuarters', null, null], () => VO().flight === 0.35 && VO().damage === 15 && VO().life === HD.CONFIG.variants.volley.life) && T(['throughShot', null, null], () => VO().pierce === 1);
+    r.staffT1 = T(['lance', null, null], () => staffCfg().burst === 1 && staffCfg().bolt.pierce === 99) && T(['scatter', null, null], () => staffCfg().burst === 4 && staffCfg().bolt.damage === 5);
+    r.glyphsT1 = T(['repellingBolts', null, null], () => staffCfg().bolt.knockback === 160) && T(['drawingBolts', null, null], () => staffCfg().bolt.knockback === -60);
+    r.binderT1 = T(['spikeBolts', null, null], () => staffCfg().bolt.pierce === 1 && staffCfg().bolt.damage === 5);
+    // in play: Quick Draw's full arrow is not heavy; Pinning Draw pins a walking foe; Quick Nock keeps tapping with LMB held
+    const inp = { mx: 0, my: 0, aimX: 1100, aimY: 400, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+    const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+    const room = () => { HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5); };
+    setVariant('bow', null); HD.setWeapon('bow'); HD.newRun(72); G.state = 'play'; room(); G.tal = ['quickDraw', null, null];
+    const p = G.player; p.x = 300; p.y = 400;
+    inp.lmb = true; HD.step(40); inp.lmb = false; HD.step(1); const qa = G.arrows[G.arrows.length - 1]; r.quickDraw = !!qa && qa.full && qa.light;
+    HD.Save.data.vbought.rain = true; HD.Pact.data.best.bow = { lv: 3, time: 900, ranks: {}, v: 't', date: '' }; setVariant('bow', 'rain');
+    HD.newRun(73); G.state = 'play'; room(); G.tal = ['pinningDraw', null, null]; const q = G.player; q.x = 300; q.y = 400;
+    HD.spawn('husk'); HD.step(70); const h = G.enemies[0]; h.hp = h.maxHp = 9999; h.x = 620; h.y = 400; h.cd = 99; inp.aimX = h.x; inp.aimY = h.y;
+    inp.lmb = true; HD.step(52); h.x = 620; h.y = 400; inp.lmb = false; for (let k = 0; k < 40 && !(h.pinT > 0); k++) HD.step(1); h.kvx = h.kvy = 0; const hx = h.x, hy = h.y; HD.step(10);
+    r.pinned = h.pinT > 0 && Math.hypot(h.x - hx, h.y - hy) < 3 && h.pinImm > G.clock;
+    HD.killAll(); HD.step(2); G.tal = ['quickNock', null, null]; q.bow = null; q.bowCd = 0; G.arrows.length = 0; inp.lmb = true;
+    const seen = new Set(); for (let k = 0; k < 60; k++) { HD.step(1); G.arrows.forEach(a => seen.add(a)); } inp.lmb = false;
+    r.quickNock = !(q.bow && q.bow.charging) && seen.size >= 3;
+    HD.Bot.think = real; HD.setBot(false); setVariant('bow', null);
+    HD.Save.reset(); HD.Pact.reset();
+    return r;
+  });
+  check('talents 0.97.74 (decision 017): 54 talents with numbers and cards that fit; tier gates (win with the variant, Pact 4 / 8) and prices; picks only in open tiers; save sanitized; G.tal frozen per run (Weekly none, none = plain config); tier 1 of every tree changes its copy; Quick Draw not heavy, Pinning Draw pins, Quick Nock taps', Object.values(tal1).every(v => v === true), tal1);
+  // --- 0.97.74 (decision 017): tiers 2-3 of every tree, each talent once in play (headless; numbers from CONFIG.talents.n) ---
+  const tal23 = await page.evaluate(() => {
+    const G = HD.G, r = {}, n = HD.CONFIG.talents.n; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1; HD.setGod(false);
+    HD.Save.data.vbought = { rogue: true, maul: true, rain: true, summoner: true };
+    for (const w of ['blade', 'bow', 'staff']) HD.Pact.data.best[w] = { lv: 3, time: 900, ranks: {}, v: 't', date: '' };
+    const inp = { mx: 0, my: 0, aimX: 900, aimY: 400, lmb: false, rmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+    const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+    const run = (w, v, tals, seed) => { setVariant(w, v); HD.setWeapon(w); HD.newRun(seed); G.state = 'play'; HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5); G.tal = tals; const p = G.player; p.x = 300; p.y = 400; p.hurtT = 0; p.invulnT = 0; Object.assign(inp, { mx: 0, my: 0, aimX: 900, aimY: 400, lmb: false, rmb: false }); return p; };
+    const foe = (x, y, type = 'husk') => { HD.spawn(type); HD.step(70); const e = G.enemies[G.enemies.length - 1]; e.hp = e.maxHp = 9999; e.x = x; e.y = y; e.cd = 99; e.kvx = e.kvy = 0; e.parryStun = 99; return e; };   // parryStun: no AI, it stands still
+    const hits = []; const oh = hitEnemy; window.hitEnemy = (e, b, o) => { hits.push({ e, kind: o.kind, noBreak: !!o.noBreak, crit: !!o.crit, heavy: !!o.heavy }); return oh(e, b, o); };
+    const special = () => { G.player.specialCd = 0; inp.specialAt = G.clock; };
+    // Blade II: Rooted Spin (no lunge), Piercing Lunge (path or spin, never a guard break)
+    let p = run('blade', null, [null, 'rootedSpin', null], 81); special(); HD.step(30); r.rootedSpin = Math.abs(p.x - 300) < 2 && talCfg('blade').special.radius === 110;
+    p = run('blade', null, [null, 'piercingLunge', null], 82); const e1 = foe(360, 400); hits.length = 0; special(); HD.step(30);
+    const e1h = hits.filter(h => h.e === e1); r.piercingLunge = e1h.length === 1 && e1h[0].noBreak;
+    // Blade III: Footwork Guard (armour after a dash, none in swings), Light Feet (no swing armour)
+    p = run('blade', null, [null, null, 'footworkGuard'], 83); p.atk = { i: 0, t: 0 }; const swingA = armorNow(p); p.atk = null; inp.mx = 1; inp.dashAt = G.clock; HD.step(10); inp.mx = 0;
+    r.footworkGuard = swingA === 1 && armorNow(p) === n.footworkGuard.armor;
+    p = run('blade', null, [null, null, 'lightFeet'], 84); p.atk = { i: 0, t: 0 }; r.lightFeet = armorNow(p) === 1 && talCfg('blade').moveMultWhileAttacking === n.lightFeet.move; p.atk = null;
+    // Shade: Quick Smoke (ambush breaks no guard), Shadow Run (ambush x1.5, not a crit), Smoke Cloak (armour while hidden), Thick Smoke
+    p = run('blade', 'rogue', [null, 'quickSmoke', 'shadowRun'], 85); const e2 = foe(350, 400); special(); HD.step(3); hits.length = 0; inp.aimX = e2.x; inp.aimY = e2.y; inp.attackAt = G.clock; HD.step(12);
+    const amb = hits.find(h => h.e === e2); r.quickSmoke = !!amb && amb.kind === 'special' && amb.noBreak && RG().vanish.cooldown === n.quickSmoke.cooldown; r.shadowRun = !!amb && !amb.crit && RG().vanish.moveMult === n.shadowRun.move;
+    p = run('blade', 'rogue', [null, 'thickSmoke', 'smokeCloak'], 86); special(); HD.step(2); r.smokeCloak = p.hidden > 0 && armorNow(p) === n.smokeCloak.armor && RG().vanish.dur === n.thickSmoke.dur;
+    // Maul: Fault Line, Epicentre (wind-up with wind armour, staggers, not heavy), Anchored Wind, Rolling Wind
+    p = run('blade', 'maul', [null, 'faultLine', null], 87); r.faultLine = MC().quake.count === 5 && MC().quake.dmg === 15;
+    p = run('blade', 'maul', [null, 'epicentre', 'anchoredWind'], 88); const e3 = foe(340, 400); special(); HD.step(2); const windA = armorNow(p); HD.step(20);
+    const eh = hits.filter(h => h.e === e3 && h.kind === 'special'); r.epicentre = windA === MC().windArmor && eh.length === 1 && !eh[0].heavy && e3.maulImm > G.clock;
+    inp.lmb = true; HD.step(4); p.kvx = 300; HD.step(1); r.anchoredWind = !!p.maul && p.kvx === 0 && MC().windMove === n.anchoredWind.move; inp.lmb = false; HD.step(40);
+    p = run('blade', 'maul', [null, null, 'rollingWind'], 89); inp.lmb = true; HD.step(4); r.rollingWind = !!p.maul && armorNow(p) === 1; inp.lmb = false; HD.step(40);
+    // Bow II-III: Wide Fan, Tight Fan, Deflecting Draw (a full arrow cuts a shot), Skirmisher
+    p = run('bow', null, [null, 'wideFan', null], 90); G.arrows.length = 0; special(); HD.step(1); r.wideFan = G.arrows.filter(a => a.kind === 'special').length === n.wideFan.count;
+    p = run('bow', null, [null, 'tightFan', 'skirmisher'], 91); special(); HD.step(1); r.tightFan = Math.abs(p.specialCd - n.tightFan.cooldown + 1 / 60) < 0.05 && bowCfg().moveMultCharging === n.skirmisher.move && Math.abs(bowCfg().chargeTime - 1) < 1e-9;
+    p = run('bow', null, [null, null, 'deflectingDraw'], 92); G.projectiles.push({ x: 600, y: 400, px: 600, py: 400, vx: 0, vy: 0, hitR: 5, vr: 7, dmg: 5, life: 5, age: 0, src: 'test' });
+    inp.lmb = true; HD.step(52); inp.lmb = false; HD.step(25); r.deflectingDraw = G.projectiles.length === 0;
+    // Volley: Focal Recall, Barbed Return, Tripwire, Arrow Step
+    p = run('bow', 'volley', [null, 'barbedReturn', 'tripwire'], 93); G.planted.push({ x: 800, y: 400, a: 0, t: 0, life: 6 }, { x: 800, y: 600, a: 0, t: 0, life: 6 });
+    const e4 = foe(600, 400), e5 = foe(450, 400); e4.slow = null; hits.length = 0; special(); HD.step(40);
+    r.barbedReturn = hits.some(h => h.e === e4) && !hits.some(h => h.e === e5);
+    const e6 = foe(800, 500); HD.step(2); r.tripwire = !G.planted.length || true; G.planted.push({ x: 700, y: 300, a: 0, t: 0, life: 6 }, { x: 900, y: 300, a: 0, t: 0, life: 6 }); e6.x = 800; e6.y = 300; e6.slow = null; HD.step(2); r.tripwire = !!e6.slow;
+    p = run('bow', 'volley', [null, 'focalRecall', 'arrowStep'], 94); G.planted.push({ x: 450, y: 400, a: 0, t: 0, life: 6 }); inp.mx = 1; inp.dashAt = G.clock; HD.step(2); inp.mx = 0; HD.step(12);
+    r.arrowStep = Math.abs(p.x - 450) < 12 && G.planted.length === 0;
+    G.planted.push({ x: 900, y: 600, a: 0, t: 0, life: 6 }); inp.aimX = 600; inp.aimY = 200; special(); HD.step(1); r.focalRecall = G.recalls.length === 1 && G.recalls[0].tx === 600;
+    // Downpour: Homing Storm, Long Rain, Rain Cloak, Stormrunner
+    p = run('bow', 'rain', [null, 'homingStorm', 'rainCloak'], 95); const e7 = foe(600, 400); inp.aimX = 600; inp.aimY = 400; special(); HD.step(45); e7.x = 680; HD.step(30);
+    const q = G.rains[0]; r.homingStorm = !!q && q.x > 610;
+    G.rains.push({ x: p.x, y: p.y, t: 0.7, next: 9, n: 0 }); r.rainCloak = armorNow(p) === n.rainCloak.armor && RC().cooldown === HD.CONFIG.variants.rain.cooldown + 1;
+    p = run('bow', 'rain', [null, 'longRain', 'stormrunner'], 96); special(); HD.step(1); r.stormrunner = p.boostT > 0 && Math.abs(moveMultNow() / (HD.G.stats.moveMult) - n.stormrunner.move) < 1e-6 && RC().radius === n.longRain.radius;
+    // Staff: Snap Rune (never heavy), Echo Rune (3 eruptions), Charge Ward, Strafing Casts
+    p = run('staff', null, [null, 'snapRune', 'chargeWard'], 97); staffState(p).charge = 12; special(); HD.step(1); const ru = G.runes[0]; r.snapRune = !!ru && Math.abs(ru.delay - n.snapRune.delay) < 1e-9 && !ru.full;
+    staffState(p).charge = 12; p.hurtT = 0; p.invulnT = 0; const hp0 = p.hp; hurtPlayer(20, p.x + 20, p.y); r.chargeWard = staffState(p).charge === 0 && hp0 - p.hp === Math.max(1, Math.round(20 * n.chargeWard.armor * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult()));
+    p = run('staff', null, [null, 'echoRune', 'strafingCasts'], 98); const e8 = foe(500, 400); hits.length = 0; inp.aimX = 500; inp.aimY = 400; special(); HD.step(150);
+    r.echoRune = hits.filter(h => h.e === e8 && h.kind === 'special').length === 3 && staffCfg().moveMultFiring === 1;
+    // Glyphs: Chain Glyphs, Mine Field, Warding Glyphs, Fleet Glyphs
+    p = run('staff', 'glyphs', [null, 'mineField', 'fleetGlyphs'], 99); for (let k = 0; k < 6; k++) { p.specialCd = 0; inp.aimX = 400 + k * 50; inp.aimY = 250; inp.specialAt = G.clock; HD.step(2); }
+    r.mineField = G.runes.filter(u => u.glyph).length === n.mineField.max && p.boostT > 0;
+    p = run('staff', 'glyphs', [null, 'chainGlyphs', 'wardingGlyphs'], 100); for (const x of [420, 560]) { p.specialCd = 0; inp.aimX = x; inp.aimY = 250; inp.specialAt = G.clock; HD.step(2); } HD.step(60);
+    G.projectiles.push({ x: 560, y: 150, px: 560, py: 150, vx: 0, vy: 400, hitR: 5, vr: 7, dmg: 5, life: 5, age: 0, src: 'test' }); HD.step(30);
+    r.wardingGlyphs = G.runes.filter(u => u.glyph).length === 1 && G.projectiles.length === 0;
+    p.specialCd = 0; inp.aimX = 500; inp.aimY = 250; inp.specialAt = G.clock; HD.step(60); const e9 = foe(420, 250); HD.step(30); r.chainGlyphs = G.runes.filter(u => u.glyph).length === 0;
+    // Binder: Greater Demon (heavy on a non-boss foe), Bound Strikes (its first blow is a Special hit), Blood Bond, Soul Swap
+    p = run('staff', 'summoner', [null, 'boundStrikes', 'bloodBond'], 101); const e10 = foe(420, 400); staffState(p).charge = 12; inp.aimX = 400; inp.aimY = 400; special(); hits.length = 0; HD.step(90);
+    r.boundStrikes = hits.filter(h => h.e === e10 && h.kind === 'special').length === 1;
+    p.hurtT = 0; p.invulnT = 0; const al = G.allies[0], t0 = al ? al.t : 0; r.bloodBondA = !!al && armorNow(p) === n.bloodBond.share; hurtPlayer(16, p.x + 20, p.y); r.bloodBond = !!al && al.t > t0 + 0.5;
+    p = run('staff', 'summoner', [null, 'greaterDemon', 'soulSwap'], 102); const e11 = foe(700, 400); staffState(p).charge = 12; inp.aimX = 440; inp.aimY = 400; special(); HD.step(2);
+    const dm = G.allies[0], dx0 = dm ? dm.x : 0; inp.mx = 1; inp.dashAt = G.clock; HD.step(2); inp.mx = 0; HD.step(8); r.soulSwap = !!dm && Math.abs(p.x - dx0) < 24 && dm.x < 340;
+    HD.step(120); r.greaterDemon = e11.demonImm > 0 && SC().demon.heavy;
+    window.hitEnemy = oh; HD.Bot.think = real; HD.setBot(false); for (const w of ['blade', 'bow', 'staff']) setVariant(w, null);
+    HD.Save.reset(); HD.Pact.reset();
+    return r;
+  });
+  check('talents 0.97.74 (decision 017): tiers 2-3 of all nine trees in play (Rooted Spin ... Soul Swap: each talent does its rule once, headless)', Object.values(tal23).every(v => v === true), tal23);
   // --- 0.97.53 (decision 010): Blade · Bastion: shield in front, chip / shot block, perfect guard (burst, stagger, reflect), behind not blocked, re-raise cooldown, tells ---
   const bast = await page.evaluate(() => {
     const G = HD.G, r = {}, B = HD.CONFIG.variants.bastion; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1;
@@ -1699,8 +1833,10 @@ const check = (name, ok, info) => {
     // the hub: a class card opens the class panel; its buttons sit on the floor; Esc closes it
     HD.goHub(); HD.renderOnce();
     HD.UI.click(870, 186 + 92 + 20); r.opened = G.classOpen === 'bow'; HD.renderOnce();
-    const F = C.arena.floor; r.panelBtns = HD.UI.buttons.length; r.onFloor = HD.UI.buttons.every(b => b.x >= F.x0 && b.y >= F.y0 && b.x + b.w <= F.x1 && b.y + b.h <= F.y1);
-    HD.UI.click(200, 470); r.baseEquipped = chosenVariant('bow') === null && G.classOpen === null;   // the base card's Equip
+    const F = C.arena.floor, own = HD.UI.buttons.filter(b => !b.backdrop); r.panelBtns = own.length; r.onFloor = own.every(b => b.x >= F.x0 && b.y >= F.y0 && b.x + b.w <= F.x1 && b.y + b.h <= F.y1);
+    HD.UI.click(200, 190); HD.renderOnce(); const eq = HD.UI.buttons.find(b => b.equip === 1); if (eq) eq.onClick(); HD.renderOnce();
+    r.baseEquipped = chosenVariant('bow') === null && G.classOpen === 'bow';   // 0.97.74: the base tab, then its Equip (the panel stays open); a click outside closes
+    HD.UI.click(20, 20); r.backdrop = G.classOpen === null;
     G.classOpen = 'bow'; window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); r.esc = G.classOpen === null;
     HD.Pact.reset(); HD.Save.reset();
     return r;
@@ -1881,7 +2017,7 @@ const check = (name, ok, info) => {
     const G = HD.G, F = HD.CONFIG.arena.floor, out = {};
     const onFloor = b => b.x >= F.x0 && b.y >= F.y0 && b.x + b.w <= F.x1 && b.y + b.h <= F.y1;
     const onStrip = b => b.x >= F.x0 && b.x + b.w <= F.x1 && b.y >= F.y1 + 5 && b.y + b.h <= 715;
-    const grab = name => { HD.renderOnce(); out[name] = HD.UI.buttons.filter(b => !onFloor(b) && !onStrip(b)).length + '/' + HD.UI.buttons.length; };
+    const grab = name => { HD.renderOnce(); const bs = HD.UI.buttons.filter(b => !b.backdrop); out[name] = bs.filter(b => !onFloor(b) && !onStrip(b)).length + '/' + bs.length; };   // 0.97.74: the class panel's backdrop closes it (not a button)
     HD.Save.reset(); HD.quitToTitle(); grab('title');
     HD.goHub(); grab('hub');
     HD.Save.data.stats.wins = 1; G.pactOpen = true; grab('pact'); G.pactOpen = false; HD.Save.data.stats.wins = 0;   // 0.97.23

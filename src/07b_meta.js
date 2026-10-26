@@ -31,7 +31,7 @@ const upgradeCosts = id => CONFIG.meta.upgrades[id];
 
 const Save = {
   data: null, persistent: true, wasReset: false,
-  defaults() { return { version: CONFIG.meta.saveVersion, embers: 0, upgrades: {}, weapon: 'blade', variants: {}, vbought: {}, vprog: {}, stats: { runs: 0, wins: 0, bestDepth: 0, totalEmbers: 0 }, settings: defaultSettings() }; },
+  defaults() { return { version: CONFIG.meta.saveVersion, embers: 0, upgrades: {}, weapon: 'blade', variants: {}, vbought: {}, vprog: {}, talents: {}, stats: { runs: 0, wins: 0, bestDepth: 0, totalEmbers: 0 }, settings: defaultSettings() }; },
   load() {
     const d = this.defaults();
     try {
@@ -53,6 +53,7 @@ const Save = {
             const r = o.vprog[k]; if (!(k in WEAPON_UNLOCK || VARIANT_BY_ID[k]) || !r || typeof r !== 'object') continue;
             d.vprog[k] = { runs: Number.isInteger(r.runs) && r.runs >= 0 ? r.runs : 0, wins: Number.isInteger(r.wins) && r.wins >= 0 ? r.wins : 0 };
           }
+          d.talents = talSanitize(o.talents);   // 0.97.74 (decision 017): talent tiers paid and picked, per variant (10c)
           if (o.stats && typeof o.stats === 'object') {
             for (const k in d.stats) if (Number.isFinite(o.stats[k]) && o.stats[k] >= 0) d.stats[k] = o.stats[k];
             // pre-biome saves: bestChamber counted 8 crypt chambers (+1 for the Warden)
@@ -151,6 +152,7 @@ function applyMeta() {
   G.banishes = G.banishMax = t('exile') * M.exileBanish; G.banished = [];   // 0.97.29: Exile
   G.weapon = G.week ? G.week.weapon : G.lab && G.lab.opts.weapon ? G.lab.opts.weapon : weaponUnlocked(Save.data.weapon) ? Save.data.weapon : 'blade';   // 0.97.26: a Lab run names its weapon
   G.variant = G.week ? null : G.lab ? (G.lab.opts.variant && VARIANT_BY_ID[G.lab.opts.variant] && VARIANT_BY_ID[G.lab.opts.variant].weapon === G.weapon ? G.lab.opts.variant : null) : chosenVariant(G.weapon);   // 0.97.31: weapon variant (10b); 0.97.35: in the Lab only when a stage asks for it
+  talSetRun();   // 0.97.74 (decision 017): G.tal from the saved picks (10c)
   const cs = classStatsFor(G.weapon);   // 0.97.69 (decision 014): class stats, off in normal runs (CONFIG.classes.stats.on false); the Lab can try them
   if (cs) { G.metaHp += cs.hp; G.metaMove *= cs.move; }
 }
