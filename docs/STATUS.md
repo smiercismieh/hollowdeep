@@ -64,7 +64,7 @@ says where things stand; the reasoning of older threads is in `docs/STATUS_HISTO
 - HD-001 / decision 011 (0.97.54): melee target A; HD-003 / HD-011 / decision 012 (0.97.56): per-hit log fields and bot personas (D3 steps 1-2 done).
 - HD-015: rare long frames at boss intros and phase transitions (JS up to 37 ms on his RTX 4080; 125-270 ms first-entry stutters on other machines, #110).
 
-**Decisions open (FOR MACIEJ TO DECIDE):** HD-004 (range cost for Bow / Staff), HD-006 (what Feats unlock), HD-007 (Ember economy after the hub is bought out),
+**Decisions open (FOR MACIEJ TO DECIDE):** HD-045 / decision 017 (talent trees for all nine variants, designed 2026-10-26, nothing built: Bow charge fix first (HD-051, #158), Blade tier changes, when to build tiers 2-3 of the new variants, per-talent records, Binder 2 B, binding talent rules), HD-004 (range cost for Bow / Staff), HD-006 (what Feats unlock), HD-007 (Ember economy after the hub is bought out),
 HD-008 (Pact 8 gate, room-only modifier costs), HD-009 (difficulty curve before the balance phase), HD-010 (Wrathful Lords III trophy), HD-041 (questions the logs
 cannot answer), D3 step 3 (Pact modifier weights from the bot; decision 012: his to start).
 

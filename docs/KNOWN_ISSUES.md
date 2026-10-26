@@ -132,6 +132,7 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 156 | Balance | Boon doors (offersim, computed): fewer combos per run (2.35 → 1.91 at random door picks; 1.11 if the upgrade door is taken in 2 of 3 eligible offers), Epic +0.7, mass unchanged at random picks and lower the more upgrade doors are taken. Real door picks not logged yet. Maciej, 2026-10-26: measure from his logs, then conclude. | 0.97.72 | M |
 | 157 | Bot | The bot takes a boon door before an upgrade door, so bot batches barely test upgrade doors. Maciej, 2026-10-26: calibrate its door choice once the logs hold enough real picks. | 0.97.72 | L |
 | 154 | Balance | Downpour adds safe area damage to the ranged class; decision 011 warned this widens the gap to melee unless range gets a cost (HD-004). Bot (3 seeds, P0): 1 of 3 wins, like the base Bow's 1 of 3 (both lose at the Thornmother). | 0.97.68 | M |
+| 158 | Bow | The charge grows linearly and runs during the 0.4 s shot cooldown, so press-hold-0.4 s-release (27 per 0.4 s = 67.5 paper DPS) beats both tapping and full draws (45); the code comment says a full cycle "matches tap-fire DPS". Found by the council of decision 017 (computed from `updateBowInput` / `fireArrow`). Downpour shares it. FOR MACIEJ (decision 017, question 1): fixing it changes the plain game. | base Bow (before 0.97) | M |
 
 ## Fixed
 
