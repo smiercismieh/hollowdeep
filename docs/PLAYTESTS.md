@@ -5,6 +5,15 @@ Raw log exports (from 0.97.20): the `playtests/` folder in the project folder. R
 
 | Version | Weapon / meta | Result | Time | Bosses | Notes |
 |---|---|---|---|---|---|
+| 0.97.74 (Michał) | **Blade · Maul**, **Pact 4** (Hard Hits 1, Horde 3); hub complete except Pact gates | death, Vault room 5 (Mossbound Husk) | 14:45 | Warden 0:52, Kiln 1:28 | Damage 846: rooms per biome 13.5 / 34.7 / 55.8 (Blade P4 next run: 15.7 / 20.5 / 28.5, so 0.9× / 1.7× / 2.0×); Kiln 228 (vent 65, slam 64, breath 26). Clear time per room 27.9 / 24.6 / **43.8**. Damage dealt: attack 85%, Quake 9%. 178 slams, 45 quakes, 36 staggers. 10 boons. |
+| 0.97.74 (Michał) | **Blade (Base)**, **Pact 4** (Hard Hits 1, Horde 3); talent Long Edge | **win 24/24**, record | 17:28 | Warden 0:42, Kiln 1:13, Thornmother 0:33, King 1:08 | Damage 946: rooms per biome 15.7 / 20.5 / 28.5 / 41.0, bosses 312 (King 178, combo 8×). Clear time per room 25.2 / 28.5 / 28.6 / 20.9. Dealt: attack 71%, special 14%, chain 12%. |
+| 0.97.74 (Michał) | **Bow · Downpour**, **Pact 4** (Hard Hits 1, Horde 3) | **win 24/24**, record | 17:37 | Warden 1:06, Kiln 1:07, Thornmother 0:43, King 1:02 | Damage 564: rooms 0 / 6.2 / 9.7 / 26.5 per room, bosses 310 (King 226). Dealt: attack 59%, special (rain) 19%, Blazing Wake 10%. 101 rains. |
+| 0.97.74 (Michał) | **Bow (Base)**, **Pact 4** (Hard Hits 1, Horde 2, Deadline 1); talent Longshot | **win 24/24**, record | 16:43 | Warden 0:48, Kiln 0:57, Thornmother 0:49, King 1:17 | Damage 635: rooms 8.0 / 3.0 / 16.3 / 10.5 per room, bosses 408 (King 300: combo 7× 233). Dealt: attack 70%, special 15%, chain 9%. |
+| 0.97.74 (Michał) | **Staff · Binder**, **Pact 2** (Horde 2) | **win 24/24**, record | 18:59 | Warden 1:11, Kiln 1:13, Thornmother 0:44, King 0:58 | **Damage 213, the safest run in his log**: rooms 0 / 4.3 / 0 / 7.2 per room, bosses 144 (King 96). Clear time per room 27.5 / 36.6 / 27.2 / 20.1. Dealt: attack 40%, combo 29%, Searing Edge burn 18%, **demon (ally) 9%**, chain 4%. 67 summons. |
+| 0.97.74 (Michał) | **Blade · Shade**, **Pact 2** (Horde 2) | death, **King** (riposte 6× 228 of 353 King damage), after a Second Chance | 18:19 | Warden 0:53, Kiln 0:56, Thornmother 0:53 | Damage 1198: rooms 11.5 / 28.3 / **42.3** / 15.3 per room (Blade P4: 15.7 / 20.5 / 28.5 / 41.0), bosses 613 (Warden 156). Clear time per room 31.7 / 31.9 / 36.2 / 19.0 (Blade P4 25.2 / 28.5 / 28.6 / 20.9). Dealt: attack 54%, combo 21%, Blazing Wake 17%, **special 5%** (100 vanishes, 30 damage per use). 254 backstabs, 87 ambushes, decoy hit 61×. |
+| 0.97.54 (Michał) | **Blade (Base)**, **Pact 2** (Horde 2) | **win 24/24**, record | 16:57 | Warden 0:46, Kiln 1:24, Thornmother 0:42, King 1:31 | Damage 690: rooms 7.0 / 18.8 / 14.5 / 10.3 per room, Kiln 121 (vent 66), King 197 (riposte 4× 98). Not logged before. |
+| 0.97.54 (Michał) | **Bow · Volley**, **Pact 2** (Horde 2) | **win 24/24**, record | 21:52 | Warden 1:08, Kiln 1:13, Thornmother 1:32, King 2:43 | Damage 382, rooms 1.0-7.8 per room. Not logged before. |
+| 0.97.54 (Michał) | **Bow (Base)**, **Pact 2** (Horde 2) | **win 24/24**, record | 16:29 | Warden 0:43, Kiln 0:45, Thornmother 0:45, King 1:07 | Damage 240, rooms 1.2-5.3 per room. Not logged before. File `playtests/2026-10-31-michal.json` (23 runs, the 14 older ones are already above). |
 | 0.97.72 | first runs with the boon door split (no log yet) | – | – | – | Maciej, 2026-10-26: the upgrade door is distinguishable; the choice between a boon door and an upgrade door is real and depends on the stage of the run. No opinion yet on the upgrade offer's worth ("potentially fine") or on the rarer upgrades / augments and fewer combos in new-boon offers. Log after more runs. |
 | 0.97.57 (night branch build) | **Staff · Glyphs**, **Pact 2** (Anointed 1); Arsenal + Sorcery only | **win 24/24**, record | 14:50 | Warden 1:02, Kiln 1:17, Thornmother 1:10, King 1:03 | **Damage taken 24 in the whole run: 0 in all 24 combat rooms**, bosses 24 (Kiln breath once; Warden, Thornmother, Champion, King 0). 154 glyphs, 151 blasts. First run with the 0.97.56 calibration fields: uptime 0.25, telegraphs in range 246, **dodged 245 (100%)**, hit 1. Max HP 175 at the King, healed 99. |
 | 0.97.57 (night branch build) | **Bow (Base)**, **Pact 2** (Anointed 1); Arsenal + Sorcery only | **win 24/24** | 17:20 | Warden 0:54, Kiln 1:09, Thornmother 1:38, King 1:59 | Damage taken 159: rooms 41 (crypt 24, court 17; cinder and vault 0), bosses 118 (Thornmother 57: pollen 35, roots 22; King 61: rend 38, sunwave 23; Warden, Kiln, Champion 0). Calibration fields: uptime 0.39, in range 312, **dodged 306 (98%)**, hit 6 (Bonecaller aim 2). Damage by path: shot 40%, ground 60%, blow 0. Forge: 2 boons, 1 augment. |
@@ -87,6 +96,21 @@ Raw log exports (from 0.97.20): the `playtests/` folder in the project folder. R
 | 0.61 | debug to Cinderworks | – | – | – | The fountain did not look like a fountain; obstacles hard to see (both fixed). |
 | 0.5 | Bow with upgrades | win (old 8-room run) | 4:30 | Warden 0:48 | After a few upgrades biome 1 was too easy, hence biome 2. |
 | 0.5 | Blade | win (8 rooms) | 8–9 min | Warden ~1:00–1:37 | Most picked boons: damage, dash damage, burn, HP on kill. |
+
+## Findings from Michał's 0.97.74 runs (2026-10-26 / 27; n = 1 per variant: signals, not verdicts)
+
+Same hub (complete except the Pact gates) in all six. Computed from the log (`playtests/2026-10-31-michal.json`); the comparisons are to his own runs.
+
+- **Shade (Pact 2) is the weakest variant in the log, even against harder Pacts.** Vault rooms 42.3 damage per room vs 28.5 for Blade at Pact 4 (1.5×),
+  rooms slower in biomes 1-3 (31.7 / 31.9 / 36.2 s vs 25.2 / 28.5 / 28.6), special 5% of damage dealt (Blade special 14%). Maciej's reading holds.
+  Two confounds pull the same way: the Shade run was his first 0.97.74 run (the Blade P4 run came the next morning), and Shade had the easier Pact.
+  New detail: the King killed him with **riposte 6× (228 damage)**; fast dagger hits into the King's guard feed the riposte. Blade P4: 0 ripostes; his Blade on 0.97.54: 4.
+- **Binder (Pact 2): safest run (213 damage, 0-7 per room), demon 9% of damage.** The run was safe because of the staff and Searing Edge, not the demon;
+  this fits Maciej's "the demon is somewhat useless" (decision 018). Not comparable to Pact 4 runs.
+- **Maul (Pact 4): died in Vault room 5.** Damage per room vs Blade at the same Pact, one run each: 0.9× / 1.7× / 2.0× (biomes 1-3); Kiln 228 vs 59.
+  Vault clear time 43.8 s per room (Blade 28.6). Run order: Maul came 25 minutes after the Blade win. Maciej called Maul "really OK" (decision 018), so this is
+  the first data point against that, from another player. Bot diagnostics in the night report 2026-10-31.
+- Bow and Downpour at Pact 4: wins with 564-635 damage, both comfortable. The King did most of the boss damage in every run (combo).
 
 ## Card text and freezes, 2026-10-24 (Maciej, no log)
 
