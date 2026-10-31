@@ -331,3 +331,7 @@ Minimum: items 1–3 = 15 runs. With item 4, ~18.
 
 - Bot: the ranged deaths at the Thornmother's roots (card HD-050) before any per-weapon weight is trusted.
 - After his runs: rerun `--fit` for Bow and Staff with n ≥ 3, compare his Drought III / Hard Hits III results with the bot's, then decide A / B / C.
+
+## Maciej's answer (2026-10-31)
+
+Option A (Anointed 2 -> 1), read from "samo A" (the message said "samo O"; to be confirmed). No range cost (HD-004). See 018.

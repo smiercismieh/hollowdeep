@@ -58,3 +58,7 @@ record line, the title screen, the Forge, the Codex (outside HUD / Pact).
 
 The bug fixes are in 0.97.71. Each consistency / naming row is one string (or one CONFIG name); after Maciej's choice they go in one build with the
 regression's text checks updated.
+
+## Maciej's answers (2026-10-31)
+
+C1-C10: yes, as in the table (HD-046). N1-N3 wait for the final class names (018).

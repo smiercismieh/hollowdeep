@@ -154,3 +154,7 @@ Binder × Cinder Burst / Hoarfrost / Reaping (+ their damage augments). Options 
 - Hub / classes: `git revert` the 0.97.64 commit (the save fields stay harmless). Prices / gates: `CONFIG.variants.unlock` and `free`.
 - A variant: `CONFIG.variants.hidden` (add its id) hides it from the hub, the Lab and the goals while its code stays.
 - None of these builds changes the plain game (variant null): `PACT0_BASE` and the Weekly ruleset do not move.
+
+## Maciej's answers (2026-10-31)
+
+Points 1-2: working class names stay for now, no class stats (018). Points 4-5: Shade is too weak and the Binder demon does not carry Special boons; both go to redesign tasks (HD-020, HD-022). Point 3 (prices) open until the economy is seen with the talent tiers.

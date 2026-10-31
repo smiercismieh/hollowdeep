@@ -54,21 +54,15 @@ Patch notes for Maciej (one file per version, English since 0.97.48): the `patch
 The development board (CLAUDE.md, "Development board") is the index: one card per thread, decision question and later plan. This section only
 says where things stand; the reasoning of older threads is in `docs/STATUS_HISTORY.md` (the backlog as it stood on 2026-10-25), the decisions in `docs/decisions/`.
 
-**Waiting for Maciej's playtest** (items in `TEST_BACKLOG.md`):
-- HD-045 / decision 017 (0.97.74): talent trees, all 54 talents (tiers II-III through `?unlock=all`); then icons, a bot option for talents, corrections from his logs.
-- HD-051 (0.97.73): only a full Bow draw is a charged shot.
-- HD-026 / decision 015 (0.97.72): two kinds of boon doors; then HD-045 (talent frame, tier 1).
-- HD-024 / decision 013 (0.97.63): readable boon cards, keyword rules on hover, round values per rarity.
-- HD-043 (0.97.62): small hit-stops off (the "freezes" in crowds). Open behind it: render interpolation of effects and animations for high-refresh
-  screens (the sim runs at 60 Hz, only body positions are interpolated), only if he still sees uneven motion.
-- HD-042 (0.97.58–0.97.61): controls with rebinding, pause build view, the new bottom bar, glyph per boon, first-run hints. Next: stage 3, the hub with
-  sub-pages (prototype first; HD-007, the Ember economy, belongs to it).
-- HD-001 / decision 011 (0.97.54): melee target A; HD-003 / HD-011 / decision 012 (0.97.56): per-hit log fields and bot personas (D3 steps 1-2 done).
-- HD-015: rare long frames at boss intros and phase transitions (JS up to 37 ms on his RTX 4080; 125-270 ms first-entry stutters on other machines, #110).
+**Waiting for Maciej** (decisions of 2026-10-31: `docs/decisions/018-decisions-2026-10-31.md`; the TEST_BACKLOG shrank from about 70 open items to 7):
+- Nothing is blocked on his runs. He cannot play many; W1 and W2 were decided without the heavy-rank Blade runs.
+- Open to confirm: W1 "samo O" read as option A (Anointed 2 -> 1).
+- Open to clarify: what "not only visually" means for Downpour.
+- Left in TEST_BACKLOG: hub class cards and the strip under variant cards (0.97.64), Warded decimals and the REPLACES band click (0.97.55), Michał's bench on the RTX 3070 (HD-015), two questions (Volley / Glyphs, meta goals).
 
-**Decisions open (FOR MACIEJ TO DECIDE):** HD-045 / decision 017 (talent trees, designed 2026-10-26; Maciej's answers the same day: Bow charge fixed in 0.97.73 (HD-051), Blade changes as the council said, all three tiers of all nine variants built at once, Bound Strikes for Binder; open: records per variant with the talents used), HD-004 (range cost for Bow / Staff), HD-006 (what Feats unlock), HD-007 (Ember economy after the hub is bought out),
-HD-008 (Pact 8 gate, room-only modifier costs), HD-009 (difficulty curve before the balance phase), HD-010 (Wrathful Lords III trophy), HD-041 (questions the logs
-cannot answer), D3 step 3 (Pact modifier weights from the bot; decision 012: his to start).
+**Ready to build (board `ready`):** HD-046 text sweep C1-C10 + Copy result removal + Shockwave numbers; HD-008 Anointed 2 -> 1; HD-053 circles instead of ellipses (Maul, Downpour); HD-020 Shade analysis and rework (Maciej queues it for the night); HD-022 Binder demon rework (with HD-023); HD-052 talent icons, bot option, Codex.
+
+**Decisions open (FOR MACIEJ TO DECIDE):** none from the 2026-10-26 review remain except the two clarifications above. Back in `inbox`: HD-006 / HD-010 (what the top of the Pact ladder gives; Feats, Lords III trophy), HD-055 (record with talents used), N1-N3 (names in records, Feats, Weekly; wait for the final class names).
 
 **Balance phase** (still 0.97.x, Maciej 2026-10-21): after enough runs on the current builds. Inputs: boon power curve, court foe count / HP, Champion HP, boss times,
 economy, hub upgrade rebuild into run-changing effects (`STATUS_HISTORY.md`, items 2-4; KNOWN_ISSUES "Balance" rows).

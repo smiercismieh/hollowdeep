@@ -284,3 +284,7 @@ Not known: anything above Pact 2 with the changed Blade (hence the Drought check
 | third variants | the melee decision after D3 |
 
 Council: not used; no question in this session was contested enough to need it. No brief was written: nothing is ready to build before D3.
+
+## Maciej's answer (2026-10-31)
+
+Closed without a further melee build (HD-001): "balanced enough for now". See 018.
