@@ -7,6 +7,7 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.75: Maul: hold LMB: the slam circle is round and the foes inside it are the ones hit. Downpour: the rain mark is round; foes just above or below it (inside the circle) are hit, as the circle shows.
 - [ ] 0.97.64: hub: the three class cards and the class panel (click a card): can you see at once what is equipped, what is locked and why, what costs Embers? Equip → Descend still quick?
 - [ ] 0.97.64: the strip under each variant card (runs, wins, best Pact, next unlock): useful, or noise? (no "Talents" label on purpose)
 - [ ] 0.97.55: an elite with Warded (Pact: Anointed): the numbers after the shield show at most one decimal.

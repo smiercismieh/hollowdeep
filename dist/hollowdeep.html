@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.74';
+const VERSION = '0.97.75';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -4706,8 +4706,8 @@ function drawMaulMarks(alpha) {
   }
   if (p.maul && !p.dead) {   // the slam's area fills as the wind grows; white when it is about to land
     const M = MC(), S = M.slam, u = clamp(p.maul.t / M.wind, 0, 1), x = ix(p, alpha) + Math.cos(p.aim) * S.ahead, y = iy(p, alpha) + Math.sin(p.aim) * S.ahead;
-    ctx.beginPath(); ctx.ellipse(x, y, S.radius, S.radius * 0.42, 0, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = u >= 0.85 ? 'rgba(255,255,255,0.9)' : 'rgba(255,230,176,0.55)'; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(x, y, S.radius * u, S.radius * 0.42 * u, 0, 0, TAU); ctx.fillStyle = `rgba(255,230,176,${0.10 + 0.18 * u})`; ctx.fill();
+    circlePath(ctx, x, y, S.radius); ctx.lineWidth = 2;   // 0.97.75 (HD-053): a true circle, as the hit test (was a 0.42 ellipse) ctx.strokeStyle = u >= 0.85 ? 'rgba(255,255,255,0.9)' : 'rgba(255,230,176,0.55)'; ctx.stroke();
+    circlePath(ctx, x, y, S.radius * u); ctx.fillStyle = `rgba(255,230,176,${0.10 + 0.18 * u})`; ctx.fill();
   }
   ctx.restore();
 }
@@ -4845,12 +4845,12 @@ function drawRains() {
   for (const q of G.rains) {
     const pre = q.t < R.delay, u = pre ? q.t / R.delay : 1, k = q.t > R.delay + R.duration ? clamp(1 - (q.t - R.delay - R.duration) / 0.25, 0, 1) : 1;
     ctx.globalAlpha = k;
-    ctx.beginPath(); ctx.ellipse(q.x, q.y, R.radius, R.radius * 0.42, 0, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = pre ? 'rgba(191,249,255,0.75)' : 'rgba(191,249,255,0.45)'; ctx.setLineDash(pre ? [7, 6] : []); ctx.stroke(); ctx.setLineDash([]);
-    if (pre) { ctx.beginPath(); ctx.ellipse(q.x, q.y, R.radius * u, R.radius * 0.42 * u, 0, 0, TAU); ctx.fillStyle = 'rgba(95,243,255,0.12)'; ctx.fill(); continue; }
-    ctx.fillStyle = 'rgba(95,243,255,0.08)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, R.radius, R.radius * 0.42, 0, 0, TAU); ctx.fill();
+    circlePath(ctx, q.x, q.y, R.radius); ctx.lineWidth = 2; ctx.strokeStyle = pre ? 'rgba(191,249,255,0.75)' : 'rgba(191,249,255,0.45)'; ctx.setLineDash(pre ? [7, 6] : []); ctx.stroke(); ctx.setLineDash([]);
+    if (pre) { circlePath(ctx, q.x, q.y, R.radius * u); ctx.fillStyle = 'rgba(95,243,255,0.12)'; ctx.fill(); continue; }
+    ctx.fillStyle = 'rgba(95,243,255,0.08)'; circlePath(ctx, q.x, q.y, R.radius); ctx.fill();   // 0.97.75 (HD-053): true circles, as the hit test (were 0.42 ellipses)
     if (q.t <= R.delay + R.duration) {   // falling shafts (visual only: fxRand)
       ctx.strokeStyle = 'rgba(230,252,255,0.85)'; ctx.lineWidth = 1.6; ctx.beginPath();
-      for (let j = 0; j < 9; j++) { const a = fxRand(0, TAU), rr = Math.sqrt(fxRand(0, 1)) * R.radius, x = q.x + Math.cos(a) * rr, y = q.y + Math.sin(a) * rr * 0.42, h = fxRand(10, 70); ctx.moveTo(x, y - h - 18); ctx.lineTo(x, y - h); }
+      for (let j = 0; j < 9; j++) { const a = fxRand(0, TAU), rr = Math.sqrt(fxRand(0, 1)) * R.radius, x = q.x + Math.cos(a) * rr, y = q.y + Math.sin(a) * rr, h = fxRand(10, 70); ctx.moveTo(x, y - h - 18); ctx.lineTo(x, y - h); }
       ctx.stroke();
     }
   }

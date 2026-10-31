@@ -2,6 +2,9 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.75 (HD-053: circles instead of ellipses)
+- `10b_variants.js`: the Maul's slam area while winding (`drawMaulMarks`) and Downpour's rain mark (`drawRains`, wind-up fill, the mark and the falling shafts) are drawn as true circles (`circlePath`), like the Staff's rune and every other ground telegraph. They were ellipses squashed to 0.42 of their height while the hit test is a circle in world space, so foes above or below the drawn mark were hit (Maciej's "not only visually" for Downpour, decision 018). Body rings under foes / the demon / the decoy stay flat ellipses (ground shadows). Visual only: no gameplay number, no `G.rng` draw; PACT0_BASE unchanged.
+
 ## 0.97.74 (HD-045, decision 017: talent trees for all nine variants)
 - `10c_talents.js` (new): 9 trees × 3 tiers × A / B = 54 talents with their numbers in `CONFIG.talents.n` (decision 017 with Maciej's answers; all guessed). A tier opens with a win
   with that variant at Pact ≥ 0 / 4 / 8 (`Pact.data.best` / `bestV`), then 300 / 600 / 1 000 Embers once; both talents open together; A, B or none, free to switch.

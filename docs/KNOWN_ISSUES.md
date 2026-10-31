@@ -137,8 +137,10 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 161 | Talents | The Codex and the pause build view do not show talents. | 0.97.74 | L |
 | 162 | Talents | Tells: Footwork Guard and Rain Cloak use the generic armour rim; Charge Ward's ready state is only the full-Charge ring; Blood Bond draws no link to the demon; Epicentre's wind-up is one ring. | 0.97.74 | M |
 | 163 | Talents | Repelling / Drawing Bolts and Pinning Draw move or hold foes during wind-ups; decision 017 rule 3 (telegraphs drawn at the foe's live position) was not checked foe by foe. | 0.97.74 | M |
+
 ## Fixed
 
+- 0.97.75: HD-053: the Maul's slam area and Downpour's rain mark were 0.42 ellipses while their hit areas are circles (foes outside the drawn mark were hit).
 - 0.97.73: #158 the Bow's linear partial charge (press-hold-0.4 s gave 67.5 paper DPS vs 45): only a full draw is a charged shot now (`CONFIG.bow.partialCharge` false).
 - 0.97.71: the Attack note ignored the variant (Volley "charge", Shade / Maul "3-hit combo"); the dash said "invulnerable" (keyword: untouchable); goal lock lines were lower-cased (all decision 016).
 - 0.97.70: Shade's daggers were too weak against bosses for the bot (12 → 15; the "Balance" row of 0.97.65 stays open until Maciej's runs).
