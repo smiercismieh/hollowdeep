@@ -17,6 +17,7 @@
 //     --biomes LIST     biome numbers 1,2,3,4 (default 2,3,4); --versions LIST filters the logged runs (default 0.97.54,0.97.55)
 //     --jobs N          parallel pages (default 4); --limit S game seconds per run (default 1500)
 //     --out FILE        JSON export (runs with their full run logs; read it with tools/meleesum.py --bot FILE)
+//     --cfgs JSON       full runs: what-if rows [{"name":"wind35","cfg":{"variants":{"maul":{"wind":0.35}}}}]; each cfg is deep-merged into HD.CONFIG of its run (night 2026-10-31)
 //     --check           determinism: the first job twice, logs compared without date / env / perf; exits 1 on a mismatch
 //
 // The table: per persona x weapon x Pact (x biome): runs, wins (biome mode: biome cleared) with a Wilson 95% interval,
@@ -66,6 +67,7 @@ const withVariants = flag('--with-variants'), COMPACT = flag('--compact');
 const pactLabel = p => Object.keys(p).sort().map(k => k + p[k]).join('+') || 'P0';
 
 // --- the jobs ------------------------------------------------------------------------------
+const cfgs = JSON.parse(arg('--cfgs', '[{"name":""}]'));   // night 2026-10-31: what-if rows: [{name, cfg}], cfg deep-merged into HD.CONFIG of that run's page (tooling only, no game change)
 const jobs = [];
 if (stageFrom) {
   const seen = new Map(), dir = path.join(ROOT, 'playtests');
@@ -80,7 +82,7 @@ if (stageFrom) {
     for (const persona of personas) for (const pk of pactsGiven ? pacts : [(r.pact && r.pact.ranks) || {}]) for (const seed of seeds) jobs.push({ mode: 'stage', persona, weapon: r.weapon, pact: pk, seed, biome: B, src: r.date, run: r, hp, variant: withVariants && r.variant || undefined });
   }
 } else for (const persona of personas) for (const wv of weapons) for (const pact of pacts) for (const seed of seeds) {   // night 2026-10-31: weapon:variant (blade:rogue) plays that variant
-  const [weapon, variant] = wv.split(':'); jobs.push({ mode: 'full', persona, weapon, pact, seed, variant: variant || undefined });
+  const [weapon, variant] = wv.split(':'); for (const cf of cfgs) jobs.push({ mode: 'full', persona, weapon, pact, seed, variant: variant || undefined, cfgName: cf.name || undefined, cfg: cf.cfg || undefined });
 }
 if (!jobs.length) { console.error('no jobs (check --stage-from / --versions / --weapons)'); process.exit(1); }
 
@@ -91,6 +93,7 @@ async function play(browser, job) {
   await pg.goto(FILE); await pg.waitForTimeout(100);
   const out = await pg.evaluate(([job, upgrades, LIMIT]) => {
     const G = HD.G; HD.setManual(true);
+    if (job.cfg) { const merge = (t, s) => { for (const k in s) { if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k]) && t[k] && typeof t[k] === 'object') merge(t[k], s[k]); else t[k] = s[k]; } }; merge(HD.CONFIG, job.cfg); }   // --cfgs what-if
     HD.Save.reset(); HD.clearPact();
     const persona = HD.setPersona(job.persona);
     let b0 = 0, skipped = null;
@@ -128,7 +131,7 @@ async function play(browser, job) {
   await ctx.close();
   if (errs.length) out.errors = errs.slice(0, 3);
   if (out.log && job.mode === 'stage') out.log.rooms = out.log.rooms.filter(r => r && r.b === job.biome - 1 && r.dur !== undefined);   // the biome played, closed rooms only
-  return Object.assign({ mode: job.mode, weapon: job.weapon, variant: job.variant, pact: job.pact, pactLabel: pactLabel(job.pact), seed: job.seed, biome: job.biome, src: job.src }, out);
+  return Object.assign({ mode: job.mode, weapon: job.weapon + (job.variant ? '·' + job.variant : '') + (job.cfgName ? ' [' + job.cfgName + ']' : ''), variant: job.variant, pact: job.pact, pactLabel: pactLabel(job.pact), seed: job.seed, biome: job.biome, src: job.src }, out);
 }
 
 // --- stats ---------------------------------------------------------------------------------------

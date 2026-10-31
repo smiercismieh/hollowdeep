@@ -14,7 +14,7 @@ function enterRoom(door, resumed) {
   if (door.kind === 'exit') { G.exit = null; G.fade = 0; runComplete(); return; }   // last biome without a boss: the way out
   if (!resumed) Suspend.save(door);   // 0.97.46: the run snapshot, before the room draws anything (07f)
   clearRoomEntities(); G.duel = false;
-  if (G.decoy) G.decoy = null; if (p && p.hidden) p.hidden = 0; if (p && p.ambushT) p.ambushT = 0;   // 0.97.65: the rogue's decoy and shadow end with the room
+  if (G.decoy) G.decoy = null; if (p && p.hidden) p.hidden = 0; if (p && p.ambushT) p.ambushT = 0; if (p && p.critT) p.critT = 0;   // 0.97.65: the rogue's decoy and shadow end with the room
   if (p && (p.maul || p.quake || p.maulRec)) { p.maul = null; p.quake = null; p.maulRec = 0; }   // 0.97.66: the Maul's wind and quake end with the room
   if (G.allies && G.allies.length) G.allies.length = 0;   // 0.97.67: the summoner's demon stays behind
   if (G.rains && G.rains.length) G.rains.length = 0;   // 0.97.68: a rain still falling ends with the room

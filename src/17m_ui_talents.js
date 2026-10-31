@@ -8,7 +8,7 @@
 // every other talent shows its tier and letter until its own icon is drawn (a separate topic, decision 017).
 const VTEXT = {
   blade: { head: 'Wide sweeps, [armour|armour] while you swing', rows: [['Attack', '3-hit combo with a wide arc; the 3rd hit lunges and knocks back'], ['Special', 'Lunge to the cursor, then a spinning burst'], ['Defence', 'Take **40%** less damage while swinging']] },
-  rogue: { head: 'Strike from behind, then [vanish|vanish]', rows: [['Attack', 'Two fast daggers; **×1.5** damage from behind a foe'], ['Special', '[Vanish|vanish]: nearby foes chase your decoy. The first swing out is a [crit|crit]'], ['Defence', 'No swing armour; shots, blasts and ground marks still hit you']] },
+  rogue: { head: 'Strike from behind, then [vanish|vanish]', rows: [['Attack', 'Two fast daggers; **×1.5** damage from behind a foe'], ['Special', '[Vanish|vanish]: nearby foes chase your decoy. Striking out of it: **1.5 s** of [crits|crit]'], ['Defence', 'No swing armour; shots, blasts and ground marks still hit you']] },
   maul: { head: 'Wind up, then [stagger|stagger] them', rows: [['Attack', 'Tap: a quick jab. Hold: a slam that [staggers|stagger]; at full wind it lands by itself'], ['Special', 'Three ground bursts in a line'], ['Defence', 'Take **half** damage while winding']] },
   bow: { head: 'Tap fast, or draw a piercing shot', rows: [['Attack', 'Tap: quick arrows. A full draw: **×2**, pierces every foe'], ['Special', 'A fan of three arrows'], ['Defence', 'Distance']] },
   volley: { head: 'Arrows stay; call them back', rows: [['Attack', 'Quick arrows, no draw; they stay where they land (up to **6**)'], ['Special', 'Call every planted arrow back through foes'], ['Defence', 'Distance']] },

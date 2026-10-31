@@ -7,6 +7,9 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.76: Shade: does the reach feel close enough to the Blade's now? Vanish, strike out of it: do the gold daggers and the chip next to HP make the 1.5 s crit window obvious, and is it worth stepping out of the shadow for?
+- [ ] 0.97.76: Shade vs the King: break his guard with the ambush swing, then use the window; slashes into a raised guard still feed his riposte (unchanged on purpose).
+- [ ] 0.97.76: Shade talents: Quick Smoke (1 s window every 4 s), Thick Smoke (2 s every 8 s), Shadow Run (2 s of ×1.5, no crits): is any of them the obvious pick?
 - [ ] 0.97.75: Maul: hold LMB: the slam circle is round and the foes inside it are the ones hit. Downpour: the rain mark is round; foes just above or below it (inside the circle) are hit, as the circle shows.
 - [ ] 0.97.64: hub: the three class cards and the class panel (click a card): can you see at once what is equipped, what is locked and why, what costs Embers? Equip → Descend still quick?
 - [ ] 0.97.64: the strip under each variant card (runs, wins, best Pact, next unlock): useful, or noise? (no "Talents" label on purpose)

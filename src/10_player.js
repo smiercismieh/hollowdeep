@@ -445,7 +445,8 @@ function bladeHit(p, h) {
     const kl = Math.hypot(kx, ky) || 1;
     const rg = G.variant === 'rogue' ? rogueHitMult(p, e) : 1;   // 0.97.65: backstab (10b); 1 for every other weapon
     const amb = p.atk.ambush && tal('shadowRun') ? talN('shadowRun').ambush : 1;   // 0.97.74: Shadow Run: the ambush is x1.5, not a crit
-    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1) * rg * amb, { kind: p.atk.riposte || p.atk.ambush ? 'special' : 'attack', crit: !!(p.atk.riposte || (p.atk.ambush && amb === 1)), noBreak: !!(p.atk.ambush && tal('quickSmoke')), kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
+    const win = !!p.atk.window, wsr = win && tal('shadowRun') ? Math.max(1, talN('shadowRun').ambush / rg) : 1;   // 0.97.76: Shade's crit window (10b); Shadow Run: x1.5 or the backstab, the larger
+    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1) * rg * amb * wsr, { kind: p.atk.riposte || p.atk.ambush ? 'special' : 'attack', crit: !!(p.atk.riposte || (p.atk.ambush && amb === 1) || (win && wsr === 1 && !tal('shadowRun'))), noBreak: !!(p.atk.ambush && tal('quickSmoke')), kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
     any = true;
   }
   slashFx(p.x, p.y, dir, h.arcDeg * Math.PI / 180, p.r + 6, h.range + 6, heavy ? 0.2 : 0.14, heavy);

@@ -28,10 +28,10 @@ const TALENT_TEXT = {
   footworkGuard: ['Footwork Guard', 'Armour after a dash only', ['[Armour|armour] **0.25 s** after a dash', 'No swing [armour|armour]']],
   flanker: ['Flanker', 'Backstab from the flank', ['Backstab zone **wider**', 'Backstab **×1.5 → ×1.3**']],
   heartseeker: ['Heartseeker', 'Only dead behind, but deep', ['Backstab zone **narrower**', 'Backstab **×1.5 → ×1.75**']],
-  thickSmoke: ['Thick Smoke', 'Longer smoke, closer foes', ['[Vanish|vanish] **1.4 → 2.2 s** · Radius **−27%**', 'Cooldown **6 → 8 s**']],
-  quickSmoke: ['Quick Smoke', 'Short smoke, more ambushes', ['[Vanish|vanish] **0.7 s** · Cooldown **4 s**', 'The ambush breaks no guard']],
+  thickSmoke: ['Thick Smoke', 'Longer smoke, closer foes', ['[Vanish|vanish] **1.4 → 2.2 s** · Radius **−27%**', 'Cooldown **6 → 8 s** · Window **2 s**']],
+  quickSmoke: ['Quick Smoke', 'Short smoke, more ambushes', ['[Vanish|vanish] **0.7 s** · Cooldown **4 s**', 'Window **1 s** · breaks no guard']],
   smokeCloak: ['Smoke Cloak', 'Damage halved in the shadow', ['Take **50%** less damage hidden', 'Hidden move **×1.15 → ×1**']],
-  shadowRun: ['Shadow Run', 'Faster shadow, softer ambush', ['Move while hidden **×1.15 → ×1.4**', 'Ambush **×1.5**, not a [crit|crit]']],
+  shadowRun: ['Shadow Run', 'Faster shadow, softer ambush', ['Move while hidden **×1.15 → ×1.4**', 'Window **2 s**: **×1.5**, not [crit|crit]s']],
   quickWind: ['Quick Wind', 'Faster slam, not heavy', ['Wind **0.5 → 0.4 s** · Slam **48 → 40**', 'Radius **−15%** · [Stagger|stagger] **0.5 s**']],
   deepWind: ['Deep Wind', 'Longer wind, harder slam', ['Wind **0.8 s** · Slam **48 → 62**', '[Stagger|stagger] **1.2 s** · less [armour|armour]']],
   faultLine: ['Fault Line', 'A longer line of bursts', ['Bursts **3 → 5**', 'Damage **22 → 15**']],
@@ -106,10 +106,10 @@ const TAL_MODS = {
     const n = CONFIG.talents.n;
     if (tal('flanker')) { c.backDeg = n.flanker.backDeg; c.backstab = n.flanker.mult; }
     if (tal('heartseeker')) { c.backDeg = n.heartseeker.backDeg; c.backstab = n.heartseeker.mult; }
-    if (tal('thickSmoke')) Object.assign(c.vanish, { dur: n.thickSmoke.dur, radius: n.thickSmoke.radius, cooldown: n.thickSmoke.cooldown });
-    if (tal('quickSmoke')) Object.assign(c.vanish, { dur: n.quickSmoke.dur, cooldown: n.quickSmoke.cooldown });
+    if (tal('thickSmoke')) Object.assign(c.vanish, { dur: n.thickSmoke.dur, radius: n.thickSmoke.radius, cooldown: n.thickSmoke.cooldown, window: n.thickSmoke.window });
+    if (tal('quickSmoke')) Object.assign(c.vanish, { dur: n.quickSmoke.dur, cooldown: n.quickSmoke.cooldown, window: n.quickSmoke.window });
     if (tal('smokeCloak')) c.vanish.moveMult = n.smokeCloak.move;
-    if (tal('shadowRun')) c.vanish.moveMult = n.shadowRun.move;
+    if (tal('shadowRun')) { c.vanish.moveMult = n.shadowRun.move; c.vanish.window = n.shadowRun.window; }   // 0.97.76: its window hits x1.5, not crits (bladeHit)
   },
   maul(c) {
     const n = CONFIG.talents.n;

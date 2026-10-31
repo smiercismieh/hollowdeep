@@ -180,12 +180,13 @@ const CONFIG = {
     // 0.97.65 (decision 014, HD-020): melee II, the rogue. Two daggers (no swing armour), a backstab from behind a foe, Vanish = a decoy the crowd acts on. All guessed (council finals).
     rogue: {
       combo: [
-        { dmg: 15, windup: 0.04, active: 0.04, recovery: 0.12, arcDeg: 110, range: 64, knockback: 60, lunge: 0, hitstop: 0, shake: 0.05 },   // 0.97.70: 12 -> 15 (night bot check: bosses 1.5-2.7x slower than the Blade at 12; guessed)
-        { dmg: 15, windup: 0.04, active: 0.04, recovery: 0.12, arcDeg: 110, range: 64, knockback: 60, lunge: 0, hitstop: 0, shake: 0.05 },
-      ],
+        { dmg: 15, windup: 0.04, active: 0.04, recovery: 0.12, arcDeg: 120, range: 76, knockback: 60, lunge: 0, hitstop: 0, shake: 0.05 },   // 0.97.70: 12 -> 15 (night bot check: bosses 1.5-2.7x slower than the Blade at 12; guessed)
+        { dmg: 15, windup: 0.04, active: 0.04, recovery: 0.12, arcDeg: 120, range: 76, knockback: 60, lunge: 0, hitstop: 0, shake: 0.05 },
+      ],   // 0.97.76 (decision 020, HD-020): reach 64 -> 76 px (86% of the Blade's 88, computed), arc 110 -> 120 deg (guessed)
       comboWindow: 0.25, moveMult: 0.7, bladeLen: 0.62,   // alternating slashes, ~0.2 s each (paper ~75 DPS since 0.97.70, the Blade ~73); moving while slashing x0.7
       backstab: 1.5, backDeg: 110,   // a hit on a foe whose facing is more than backDeg off the direction to you: x1.5 (never with the ambush crit: the larger applies)
-      vanish: { dur: 1.4, cooldown: 6, radius: 220, moveMult: 1.15, notice: 0.3, ambushWindow: 0.5, hitPad: 10, coneDeg: 60 },   // radius: non-boss foes that lose you; notice: the first foe hit finds you after this; ambush: the first swing within the vanish or this long after crits; hitPad / coneDeg: when an attack on the decoy also reaches you (decision 014, implementation note)
+      vanish: { dur: 1.4, cooldown: 6, radius: 220, moveMult: 1.15, notice: 0.3, ambushWindow: 0.5, hitPad: 10, coneDeg: 60, window: 1.5 },   // 0.97.76 (decision 020): window = the crit window the ambush opens (s; cooldown / 4, guessed; 0 = off, one crit as before)   // radius: non-boss foes that lose you; notice: the first foe hit finds you after this; ambush: the first swing within the vanish or this long after crits; hitPad / coneDeg: when an attack on the decoy also reaches you (decision 014, implementation note)
+      procs: { chainPerSwing: 1, leechGap: 0.5 },   // 0.97.76 (decision 020): while playing Shade, Spark Gap chains at most once per swing, the crit leech at most once per leechGap s (guessed)
     },   // display names (working; Maciej picks), ids stay
     bastion: { arcDeg: 150, chip: 0.25, perfect: 0.2, reraise: 0.4, moveMult: 0.5, kbMult: 0.4, okInvuln: 0.25, strikeT: 1.5, burst: true, stagger: 0.6, reflect: 12, reflectSpeed: 900 },   // 0.97.53 (decision 010, Maciej): Blade · Bastion replaces Riposte. Hold RMB: a shield in front (arcDeg around the aim): blows deal chip x0.25, shots stop; a hit within `perfect` s of raising = a perfect guard (spin burst, stagger, reflect, the next swing crits); re-raise after `reraise` s (all guessed)
     // 0.97.66 (decision 014): melee III, the Maul. Tap = a jab; hold = wind a slam (auto at full) that staggers non-boss foes, then they are immune for a while. All guessed (council finals).
@@ -219,8 +220,8 @@ const CONFIG = {
       rootedSpin: { radius: 110 }, piercingLunge: { dmg: 20, radius: 70, pad: 6 },
       lightFeet: { move: 0.65 }, footworkGuard: { armor: 0.6, dur: 0.25 },
       flanker: { backDeg: 80, mult: 1.3 }, heartseeker: { backDeg: 140, mult: 1.75 },   // Shade
-      thickSmoke: { dur: 2.2, radius: 160, cooldown: 8 }, quickSmoke: { dur: 0.7, cooldown: 4 },
-      smokeCloak: { armor: 0.5, move: 1 }, shadowRun: { move: 1.4, ambush: 1.5 },
+      thickSmoke: { dur: 2.2, radius: 160, cooldown: 8, window: 2 }, quickSmoke: { dur: 0.7, cooldown: 4, window: 1 },   // 0.97.76 (decision 020): crit window = cooldown / 4
+      smokeCloak: { armor: 0.5, move: 1 }, shadowRun: { move: 1.4, ambush: 1.5, window: 2 },   // 0.97.76: Shadow Run's window: 2 s of x1.5 slashes, not crits (the larger of that and a backstab)
       quickWind: { wind: 0.4, dmg: 40, radius: 85, stagger: 0.5 }, deepWind: { wind: 0.8, dmg: 62, radius: 110, stagger: 1.2, armorScale: 0.5 },   // Maul; armorScale scales the reduction (x0.5 -> x0.75)
       faultLine: { count: 5, gap: 60, dmg: 15 }, epicentre: { windup: 0.3, radius: 110, dmg: 50, cooldown: 7 },
       anchoredWind: { move: 0.2 }, rollingWind: { move: 0.8 },

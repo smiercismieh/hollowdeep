@@ -11,7 +11,7 @@ const VARIANTS = [   // slot 2 / 3 (decision 014): a class has a base (slot 1, G
   { id: 'summoner', weapon: 'staff', slot: 3, def: 'ally', name: CONFIG.variants.names.summoner, line: 'RMB: spend Charge to call a demon.', long: 'Bolts as the Staff, building Charge. RMB spends all Charge to call a demon that fights beside you for a while: more Charge, a longer and harder-hitting demon. Foes ignore it; its kills drop Embers but trigger no on-kill boon.' },
   { id: 'rain', weapon: 'bow', slot: 3, def: 'area', name: CONFIG.variants.names.rain, line: 'RMB: arrows rain on a spot after a moment.', long: 'Shoots as the Bow (tap, or hold for a piercing shot). RMB marks a spot near the cursor: after a short delay arrows rain there for a moment, hurting every foe inside the ring.' },
   { id: 'volley', weapon: 'bow', slot: 2, def: 'range', name: CONFIG.variants.names.volley, atkNote: 'quick shots stay where they land', line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
-  { id: 'rogue', weapon: 'blade', slot: 2, def: 'decoy', name: CONFIG.variants.names.rogue, atkNote: 'alternating dagger slashes', line: 'Two daggers. RMB: vanish, foes go for your decoy.', long: 'Two fast daggers, no swing armour; hits from behind a foe deal x1.5. RMB: vanish into smoke. Nearby foes go for the decoy you leave; shots, blasts and ground marks still hit you. Your first swing out of the shadow is a crit and counts as your Special (Special boons apply to it).' },
+  { id: 'rogue', weapon: 'blade', slot: 2, def: 'decoy', name: CONFIG.variants.names.rogue, atkNote: 'alternating dagger slashes', line: 'Two daggers. RMB: vanish; striking out of it opens a crit window.', long: 'Two fast daggers, no swing armour; hits from behind a foe deal x1.5. RMB: vanish into smoke. Nearby foes go for the decoy you leave; shots, blasts and ground marks still hit you. Your first swing out of the shadow is a crit and counts as your Special (Special boons apply to it); it opens a 1.5 s window in which every slash crits.' },
   { id: 'glyphs', weapon: 'staff', slot: 2, def: 'traps', name: CONFIG.variants.names.glyphs, line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
 ];
 const VARIANT_BY_ID = Object.fromEntries(VARIANTS.map(v => [v.id, v]));
@@ -327,6 +327,8 @@ function updateGlyph(u, dt) {
 // the real you; an attack that lands on the decoy reaches you only when you stand as close to its source and, for a blow, in its cone (decoyHurt).
 // Taking damage ends the shadow and every foe finds you after `notice` s; a foe you hit finds you after `notice` s; the others keep the decoy.
 // The first swing out of the shadow (or within ambushWindow after it ran out) is an ambush: a Special crit, never also a backstab.
+// 0.97.76 (decision 020): the ambush opens a crit window (vanish.window s, p.critT): every slash in it is an Attack crit (the larger of crit and
+// backstab, never both); Shadow Run makes them x1.5 instead. Taking damage does not end it (council 5 : 2). Proc limits while Shade: rogueProcOk.
 const RG = () => talCfg('rogue');   // 0.97.74: the talent copy (10c); CONFIG.variants.rogue when no talent is picked
 let DECOY_PROXY = null;
 const DECOY_KEYS = { x: 1, y: 1, px: 1, py: 1, vx: 2, vy: 2 };
@@ -369,18 +371,35 @@ function endVanish(p, why) {   // the shadow ends: 'time' (the ambush window ope
 }
 function updateRogue(p, dt) {
   if (p.ambushT > 0) p.ambushT = Math.max(0, p.ambushT - dt);
+  if (p.critT > 0) p.critT = Math.max(0, p.critT - dt);   // 0.97.76: the crit window
   if (p.hidden > 0) { p.hidden -= dt; if (p.hidden <= 0) { p.hidden = 1e-9; endVanish(p, 'time'); } }
   const D = G.decoy;
   if (D) { D.t += dt; if (D.live && D.t >= D.dur) D.live = false; if (!D.live && D.t >= D.dur + 0.4 && !G.enemies.some(e => decoyAim(e))) G.decoy = null; }
 }
 function rogueAttackStart(p, atk) {
-  if (p.hidden > 0 || p.ambushT > 0) { atk.ambush = true; p.ambushT = 0; if (p.hidden > 0) endVanish(p, 'attack'); RunLog.ev('ambush'); }
+  if (p.hidden > 0 || p.ambushT > 0) {
+    atk.ambush = true; p.ambushT = 0; if (p.hidden > 0) endVanish(p, 'attack'); RunLog.ev('ambush');
+    const W = RG().vanish.window; if (W > 0) { p.critT = W; p.critMax = W; }   // 0.97.76: the crit window opens with the ambush swing
+    return;
+  }
+  if (p.critT > 0) { atk.window = true; RunLog.ev('windowSwing'); }
 }
 function rogueHitMult(p, e) {
   if (e.decoyT > RG().vanish.notice) { e.decoyT = RG().vanish.notice; e.alertAt = G.clock; }   // a foe you hit finds you (the others keep the decoy)
   if (p.atk && p.atk.ambush) return 1;   // the ambush crit, never also a backstab (decision 014)
+  if (p.atk && p.atk.window && !tal('shadowRun')) return 1;   // 0.97.76: a window crit (x2) is larger than a backstab: never both
   if (rogueBehind(e, p)) { RunLog.ev('backstab'); e.backAt = G.clock; return RG().backstab; }
   return 1;
+}
+// 0.97.76 (decision 020): crit-on-hit procs while playing Shade (augOnHit, 09d): Spark Gap at most once per swing, the crit leech at most once per leechGap s.
+// Its clock lives in a WeakMap on the player object (never on G: the resume check); every other variant passes.
+const PROC_FX = new WeakMap();
+function rogueProcOk(kind) {
+  const p = G.player; if (G.variant !== 'rogue' || !p) return true;
+  const P = RG().procs; let f = PROC_FX.get(p); if (!f) { f = { leech: -1e9, swing: null }; PROC_FX.set(p, f); }
+  if (kind === 'leech') { if (G.clock - f.leech < P.leechGap) return false; f.leech = G.clock; return true; }
+  if (kind === 'chain') { if (!p.atk) return true; if (f.swing === p.atk) return false; f.swing = p.atk; return true; }
+  return true;
 }
 const rogueBehind = (e, p) => Math.abs(angDiff(e.face || 0, Math.atan2(p.y - e.y, p.x - e.x))) > RG().backDeg * Math.PI / 180;
 // updateEnemy: run a foe that acts on the decoy against the proxy
@@ -419,7 +438,7 @@ function drawDecoy() {
   const D = G.decoy, p = G.player; if (!D || !p) return;
   const k = D.live ? 1 : clamp(1 - (D.t - D.dur) / 0.4, 0, 1); if (k <= 0) return;
   ctx.save(); ctx.globalAlpha = 0.55 * k; ctx.filter = 'grayscale(1) brightness(0.8)';
-  drawPlayer(Object.assign({}, p, { x: D.x, y: D.y, aim: D.aim, atk: null, spec: null, dash: null, parry: null, comboT: 0, hurtT: 0, invulnT: 0, hidden: 0, vx: 0, vy: 0 }), D.x, D.y);
+  drawPlayer(Object.assign({}, p, { x: D.x, y: D.y, aim: D.aim, atk: null, spec: null, dash: null, parry: null, comboT: 0, hurtT: 0, invulnT: 0, hidden: 0, critT: 0, vx: 0, vy: 0 }), D.x, D.y);
   ctx.restore();
   ctx.save(); ctx.globalAlpha = 0.35 * k; ctx.beginPath(); ctx.ellipse(D.x, D.y + 2, 26, 10, 0, 0, TAU); ctx.strokeStyle = '#c9cce0'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.restore();
 }

@@ -31,9 +31,15 @@ Decisions "for Maciej": describe and leave, do not guess. Report: `docs/night/20
 - tools/botbatch.js: full runs take weapon:variant (blade:rogue ...).
 - Brief 020 (Shade + Binder, one brief) drafted: docs/decisions/briefs/020-shade-and-binder.md.
 
+- 0.97.75 HD-053 circles built, ALL PASSED, pushed (31c791e).
+- Council 020 done (2 rounds, 7 personas); decision docs/decisions/020-shade-and-binder.md.
+- 0.97.76 Shade: code + test in the working tree; first suite: one old test fixed (crit window leaked into the backstab check); second suite: resume seed 32 flake under CPU load (bot batch in parallel); third suite running alone.
+- Bot after (Shade, 40 runs): expert 8-9/10 wins (before 2-3), dmg/room 6.7 / 4.6 (Blade 10.1 / 6.4): possible overshoot, note for Maciej.
+- Prototypes written: prototypes/demon.inject.js (A imp, B hound, C familiar + today), prototypes/quake.inject.js (A stones, B fault line, C lane + today); screenshots checked.
+
 ## Next
 
-- Bot 'before' batch running (scratchpad before.json / before.txt; 2 personas x blade, rogue, maul, staff, summoner x P2 horde2 / P4 hh1+horde3 x seeds 201-210). Append its table to brief 020.
+- (done) Bot 'before' batch (scratchpad before.json / before.txt; 2 personas x blade, rogue, maul, staff, summoner x P2 horde2 / P4 hh1+horde3 x seeds 201-210). Append its table to brief 020.
 - Council round 1 (7 agents) -> summary -> round 2 -> decision 020.
 - Build 0.97.75 Shade; 0.97.76 Binder; HD-053 circles (Maul slam mark + Downpour rain mark are 0.42 ellipses while the hit test is a circle: a real mismatch) in a build.
 - Maul diagnostics from the same batch (+ biome replay of Michał's Maul run).

@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.75';
+const VERSION = '0.97.76';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -215,12 +215,13 @@ const CONFIG = {
     // 0.97.65 (decision 014, HD-020): melee II, the rogue. Two daggers (no swing armour), a backstab from behind a foe, Vanish = a decoy the crowd acts on. All guessed (council finals).
     rogue: {
       combo: [
-        { dmg: 15, windup: 0.04, active: 0.04, recovery: 0.12, arcDeg: 110, range: 64, knockback: 60, lunge: 0, hitstop: 0, shake: 0.05 },   // 0.97.70: 12 -> 15 (night bot check: bosses 1.5-2.7x slower than the Blade at 12; guessed)
-        { dmg: 15, windup: 0.04, active: 0.04, recovery: 0.12, arcDeg: 110, range: 64, knockback: 60, lunge: 0, hitstop: 0, shake: 0.05 },
-      ],
+        { dmg: 15, windup: 0.04, active: 0.04, recovery: 0.12, arcDeg: 120, range: 76, knockback: 60, lunge: 0, hitstop: 0, shake: 0.05 },   // 0.97.70: 12 -> 15 (night bot check: bosses 1.5-2.7x slower than the Blade at 12; guessed)
+        { dmg: 15, windup: 0.04, active: 0.04, recovery: 0.12, arcDeg: 120, range: 76, knockback: 60, lunge: 0, hitstop: 0, shake: 0.05 },
+      ],   // 0.97.76 (decision 020, HD-020): reach 64 -> 76 px (86% of the Blade's 88, computed), arc 110 -> 120 deg (guessed)
       comboWindow: 0.25, moveMult: 0.7, bladeLen: 0.62,   // alternating slashes, ~0.2 s each (paper ~75 DPS since 0.97.70, the Blade ~73); moving while slashing x0.7
       backstab: 1.5, backDeg: 110,   // a hit on a foe whose facing is more than backDeg off the direction to you: x1.5 (never with the ambush crit: the larger applies)
-      vanish: { dur: 1.4, cooldown: 6, radius: 220, moveMult: 1.15, notice: 0.3, ambushWindow: 0.5, hitPad: 10, coneDeg: 60 },   // radius: non-boss foes that lose you; notice: the first foe hit finds you after this; ambush: the first swing within the vanish or this long after crits; hitPad / coneDeg: when an attack on the decoy also reaches you (decision 014, implementation note)
+      vanish: { dur: 1.4, cooldown: 6, radius: 220, moveMult: 1.15, notice: 0.3, ambushWindow: 0.5, hitPad: 10, coneDeg: 60, window: 1.5 },   // 0.97.76 (decision 020): window = the crit window the ambush opens (s; cooldown / 4, guessed; 0 = off, one crit as before)   // radius: non-boss foes that lose you; notice: the first foe hit finds you after this; ambush: the first swing within the vanish or this long after crits; hitPad / coneDeg: when an attack on the decoy also reaches you (decision 014, implementation note)
+      procs: { chainPerSwing: 1, leechGap: 0.5 },   // 0.97.76 (decision 020): while playing Shade, Spark Gap chains at most once per swing, the crit leech at most once per leechGap s (guessed)
     },   // display names (working; Maciej picks), ids stay
     bastion: { arcDeg: 150, chip: 0.25, perfect: 0.2, reraise: 0.4, moveMult: 0.5, kbMult: 0.4, okInvuln: 0.25, strikeT: 1.5, burst: true, stagger: 0.6, reflect: 12, reflectSpeed: 900 },   // 0.97.53 (decision 010, Maciej): Blade · Bastion replaces Riposte. Hold RMB: a shield in front (arcDeg around the aim): blows deal chip x0.25, shots stop; a hit within `perfect` s of raising = a perfect guard (spin burst, stagger, reflect, the next swing crits); re-raise after `reraise` s (all guessed)
     // 0.97.66 (decision 014): melee III, the Maul. Tap = a jab; hold = wind a slam (auto at full) that staggers non-boss foes, then they are immune for a while. All guessed (council finals).
@@ -254,8 +255,8 @@ const CONFIG = {
       rootedSpin: { radius: 110 }, piercingLunge: { dmg: 20, radius: 70, pad: 6 },
       lightFeet: { move: 0.65 }, footworkGuard: { armor: 0.6, dur: 0.25 },
       flanker: { backDeg: 80, mult: 1.3 }, heartseeker: { backDeg: 140, mult: 1.75 },   // Shade
-      thickSmoke: { dur: 2.2, radius: 160, cooldown: 8 }, quickSmoke: { dur: 0.7, cooldown: 4 },
-      smokeCloak: { armor: 0.5, move: 1 }, shadowRun: { move: 1.4, ambush: 1.5 },
+      thickSmoke: { dur: 2.2, radius: 160, cooldown: 8, window: 2 }, quickSmoke: { dur: 0.7, cooldown: 4, window: 1 },   // 0.97.76 (decision 020): crit window = cooldown / 4
+      smokeCloak: { armor: 0.5, move: 1 }, shadowRun: { move: 1.4, ambush: 1.5, window: 2 },   // 0.97.76: Shadow Run's window: 2 s of x1.5 slashes, not crits (the larger of that and a backstab)
       quickWind: { wind: 0.4, dmg: 40, radius: 85, stagger: 0.5 }, deepWind: { wind: 0.8, dmg: 62, radius: 110, stagger: 1.2, armorScale: 0.5 },   // Maul; armorScale scales the reduction (x0.5 -> x0.75)
       faultLine: { count: 5, gap: 60, dmg: 15 }, epicentre: { windup: 0.3, radius: 110, dmg: 50, cooldown: 7 },
       anchoredWind: { move: 0.2 }, rollingWind: { move: 0.8 },
@@ -3565,9 +3566,9 @@ function augOnHit(e, kind, crit, dmg, o) {
   const s = G.stats;
   if (kind === 'combo') return;
   if (s.permafrost && e.slow) e.slow.t = Math.max(e.slow.t, AG().permafrost.duration);
-  if (crit && s.leech) healPlayer(s.leech, true);
+  if (crit && s.leech && rogueProcOk('leech')) healPlayer(s.leech, true);   // 0.97.76: Shade's proc limit (10b; true for every other variant)
   if (e.hp > 0 && s.surge && kind === 'special') chainLightning(e, dmg);
-  if (crit && s.sparkGap && (kind === 'attack' || kind === 'special' || kind === 'dash')) chainLightning(e, dmg);
+  if (crit && s.sparkGap && (kind === 'attack' || kind === 'special' || kind === 'dash') && rogueProcOk('chain')) chainLightning(e, dmg);
   if (s.shockwave && kind === 'attack' && o.heavy) {
     const C = AG().shockwave;
     ringFx(e.x, e.y, 6, C.radius, 0.22, '#d9cfff', 4);
@@ -4139,7 +4140,8 @@ function bladeHit(p, h) {
     const kl = Math.hypot(kx, ky) || 1;
     const rg = G.variant === 'rogue' ? rogueHitMult(p, e) : 1;   // 0.97.65: backstab (10b); 1 for every other weapon
     const amb = p.atk.ambush && tal('shadowRun') ? talN('shadowRun').ambush : 1;   // 0.97.74: Shadow Run: the ambush is x1.5, not a crit
-    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1) * rg * amb, { kind: p.atk.riposte || p.atk.ambush ? 'special' : 'attack', crit: !!(p.atk.riposte || (p.atk.ambush && amb === 1)), noBreak: !!(p.atk.ambush && tal('quickSmoke')), kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
+    const win = !!p.atk.window, wsr = win && tal('shadowRun') ? Math.max(1, talN('shadowRun').ambush / rg) : 1;   // 0.97.76: Shade's crit window (10b); Shadow Run: x1.5 or the backstab, the larger
+    hitEnemy(e, h.dmg * ((p.atk && p.atk.mult) || 1) * rg * amb * wsr, { kind: p.atk.riposte || p.atk.ambush ? 'special' : 'attack', crit: !!(p.atk.riposte || (p.atk.ambush && amb === 1) || (win && wsr === 1 && !tal('shadowRun'))), noBreak: !!(p.atk.ambush && tal('quickSmoke')), kx: kx / kl, ky: ky / kl, kb: h.knockback, shake: h.shake, hitstop: h.hitstop, heavy });
     any = true;
   }
   slashFx(p.x, p.y, dir, h.arcDeg * Math.PI / 180, p.r + 6, h.range + 6, heavy ? 0.2 : 0.14, heavy);
@@ -4199,7 +4201,7 @@ const VARIANTS = [   // slot 2 / 3 (decision 014): a class has a base (slot 1, G
   { id: 'summoner', weapon: 'staff', slot: 3, def: 'ally', name: CONFIG.variants.names.summoner, line: 'RMB: spend Charge to call a demon.', long: 'Bolts as the Staff, building Charge. RMB spends all Charge to call a demon that fights beside you for a while: more Charge, a longer and harder-hitting demon. Foes ignore it; its kills drop Embers but trigger no on-kill boon.' },
   { id: 'rain', weapon: 'bow', slot: 3, def: 'area', name: CONFIG.variants.names.rain, line: 'RMB: arrows rain on a spot after a moment.', long: 'Shoots as the Bow (tap, or hold for a piercing shot). RMB marks a spot near the cursor: after a short delay arrows rain there for a moment, hurting every foe inside the ring.' },
   { id: 'volley', weapon: 'bow', slot: 2, def: 'range', name: CONFIG.variants.names.volley, atkNote: 'quick shots stay where they land', line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
-  { id: 'rogue', weapon: 'blade', slot: 2, def: 'decoy', name: CONFIG.variants.names.rogue, atkNote: 'alternating dagger slashes', line: 'Two daggers. RMB: vanish, foes go for your decoy.', long: 'Two fast daggers, no swing armour; hits from behind a foe deal x1.5. RMB: vanish into smoke. Nearby foes go for the decoy you leave; shots, blasts and ground marks still hit you. Your first swing out of the shadow is a crit and counts as your Special (Special boons apply to it).' },
+  { id: 'rogue', weapon: 'blade', slot: 2, def: 'decoy', name: CONFIG.variants.names.rogue, atkNote: 'alternating dagger slashes', line: 'Two daggers. RMB: vanish; striking out of it opens a crit window.', long: 'Two fast daggers, no swing armour; hits from behind a foe deal x1.5. RMB: vanish into smoke. Nearby foes go for the decoy you leave; shots, blasts and ground marks still hit you. Your first swing out of the shadow is a crit and counts as your Special (Special boons apply to it); it opens a 1.5 s window in which every slash crits.' },
   { id: 'glyphs', weapon: 'staff', slot: 2, def: 'traps', name: CONFIG.variants.names.glyphs, line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
 ];
 const VARIANT_BY_ID = Object.fromEntries(VARIANTS.map(v => [v.id, v]));
@@ -4515,6 +4517,8 @@ function updateGlyph(u, dt) {
 // the real you; an attack that lands on the decoy reaches you only when you stand as close to its source and, for a blow, in its cone (decoyHurt).
 // Taking damage ends the shadow and every foe finds you after `notice` s; a foe you hit finds you after `notice` s; the others keep the decoy.
 // The first swing out of the shadow (or within ambushWindow after it ran out) is an ambush: a Special crit, never also a backstab.
+// 0.97.76 (decision 020): the ambush opens a crit window (vanish.window s, p.critT): every slash in it is an Attack crit (the larger of crit and
+// backstab, never both); Shadow Run makes them x1.5 instead. Taking damage does not end it (council 5 : 2). Proc limits while Shade: rogueProcOk.
 const RG = () => talCfg('rogue');   // 0.97.74: the talent copy (10c); CONFIG.variants.rogue when no talent is picked
 let DECOY_PROXY = null;
 const DECOY_KEYS = { x: 1, y: 1, px: 1, py: 1, vx: 2, vy: 2 };
@@ -4557,18 +4561,35 @@ function endVanish(p, why) {   // the shadow ends: 'time' (the ambush window ope
 }
 function updateRogue(p, dt) {
   if (p.ambushT > 0) p.ambushT = Math.max(0, p.ambushT - dt);
+  if (p.critT > 0) p.critT = Math.max(0, p.critT - dt);   // 0.97.76: the crit window
   if (p.hidden > 0) { p.hidden -= dt; if (p.hidden <= 0) { p.hidden = 1e-9; endVanish(p, 'time'); } }
   const D = G.decoy;
   if (D) { D.t += dt; if (D.live && D.t >= D.dur) D.live = false; if (!D.live && D.t >= D.dur + 0.4 && !G.enemies.some(e => decoyAim(e))) G.decoy = null; }
 }
 function rogueAttackStart(p, atk) {
-  if (p.hidden > 0 || p.ambushT > 0) { atk.ambush = true; p.ambushT = 0; if (p.hidden > 0) endVanish(p, 'attack'); RunLog.ev('ambush'); }
+  if (p.hidden > 0 || p.ambushT > 0) {
+    atk.ambush = true; p.ambushT = 0; if (p.hidden > 0) endVanish(p, 'attack'); RunLog.ev('ambush');
+    const W = RG().vanish.window; if (W > 0) { p.critT = W; p.critMax = W; }   // 0.97.76: the crit window opens with the ambush swing
+    return;
+  }
+  if (p.critT > 0) { atk.window = true; RunLog.ev('windowSwing'); }
 }
 function rogueHitMult(p, e) {
   if (e.decoyT > RG().vanish.notice) { e.decoyT = RG().vanish.notice; e.alertAt = G.clock; }   // a foe you hit finds you (the others keep the decoy)
   if (p.atk && p.atk.ambush) return 1;   // the ambush crit, never also a backstab (decision 014)
+  if (p.atk && p.atk.window && !tal('shadowRun')) return 1;   // 0.97.76: a window crit (x2) is larger than a backstab: never both
   if (rogueBehind(e, p)) { RunLog.ev('backstab'); e.backAt = G.clock; return RG().backstab; }
   return 1;
+}
+// 0.97.76 (decision 020): crit-on-hit procs while playing Shade (augOnHit, 09d): Spark Gap at most once per swing, the crit leech at most once per leechGap s.
+// Its clock lives in a WeakMap on the player object (never on G: the resume check); every other variant passes.
+const PROC_FX = new WeakMap();
+function rogueProcOk(kind) {
+  const p = G.player; if (G.variant !== 'rogue' || !p) return true;
+  const P = RG().procs; let f = PROC_FX.get(p); if (!f) { f = { leech: -1e9, swing: null }; PROC_FX.set(p, f); }
+  if (kind === 'leech') { if (G.clock - f.leech < P.leechGap) return false; f.leech = G.clock; return true; }
+  if (kind === 'chain') { if (!p.atk) return true; if (f.swing === p.atk) return false; f.swing = p.atk; return true; }
+  return true;
 }
 const rogueBehind = (e, p) => Math.abs(angDiff(e.face || 0, Math.atan2(p.y - e.y, p.x - e.x))) > RG().backDeg * Math.PI / 180;
 // updateEnemy: run a foe that acts on the decoy against the proxy
@@ -4607,7 +4628,7 @@ function drawDecoy() {
   const D = G.decoy, p = G.player; if (!D || !p) return;
   const k = D.live ? 1 : clamp(1 - (D.t - D.dur) / 0.4, 0, 1); if (k <= 0) return;
   ctx.save(); ctx.globalAlpha = 0.55 * k; ctx.filter = 'grayscale(1) brightness(0.8)';
-  drawPlayer(Object.assign({}, p, { x: D.x, y: D.y, aim: D.aim, atk: null, spec: null, dash: null, parry: null, comboT: 0, hurtT: 0, invulnT: 0, hidden: 0, vx: 0, vy: 0 }), D.x, D.y);
+  drawPlayer(Object.assign({}, p, { x: D.x, y: D.y, aim: D.aim, atk: null, spec: null, dash: null, parry: null, comboT: 0, hurtT: 0, invulnT: 0, hidden: 0, critT: 0, vx: 0, vy: 0 }), D.x, D.y);
   ctx.restore();
   ctx.save(); ctx.globalAlpha = 0.35 * k; ctx.beginPath(); ctx.ellipse(D.x, D.y + 2, 26, 10, 0, 0, TAU); ctx.strokeStyle = '#c9cce0'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.restore();
 }
@@ -4886,10 +4907,10 @@ const TALENT_TEXT = {
   footworkGuard: ['Footwork Guard', 'Armour after a dash only', ['[Armour|armour] **0.25 s** after a dash', 'No swing [armour|armour]']],
   flanker: ['Flanker', 'Backstab from the flank', ['Backstab zone **wider**', 'Backstab **×1.5 → ×1.3**']],
   heartseeker: ['Heartseeker', 'Only dead behind, but deep', ['Backstab zone **narrower**', 'Backstab **×1.5 → ×1.75**']],
-  thickSmoke: ['Thick Smoke', 'Longer smoke, closer foes', ['[Vanish|vanish] **1.4 → 2.2 s** · Radius **−27%**', 'Cooldown **6 → 8 s**']],
-  quickSmoke: ['Quick Smoke', 'Short smoke, more ambushes', ['[Vanish|vanish] **0.7 s** · Cooldown **4 s**', 'The ambush breaks no guard']],
+  thickSmoke: ['Thick Smoke', 'Longer smoke, closer foes', ['[Vanish|vanish] **1.4 → 2.2 s** · Radius **−27%**', 'Cooldown **6 → 8 s** · Window **2 s**']],
+  quickSmoke: ['Quick Smoke', 'Short smoke, more ambushes', ['[Vanish|vanish] **0.7 s** · Cooldown **4 s**', 'Window **1 s** · breaks no guard']],
   smokeCloak: ['Smoke Cloak', 'Damage halved in the shadow', ['Take **50%** less damage hidden', 'Hidden move **×1.15 → ×1**']],
-  shadowRun: ['Shadow Run', 'Faster shadow, softer ambush', ['Move while hidden **×1.15 → ×1.4**', 'Ambush **×1.5**, not a [crit|crit]']],
+  shadowRun: ['Shadow Run', 'Faster shadow, softer ambush', ['Move while hidden **×1.15 → ×1.4**', 'Window **2 s**: **×1.5**, not [crit|crit]s']],
   quickWind: ['Quick Wind', 'Faster slam, not heavy', ['Wind **0.5 → 0.4 s** · Slam **48 → 40**', 'Radius **−15%** · [Stagger|stagger] **0.5 s**']],
   deepWind: ['Deep Wind', 'Longer wind, harder slam', ['Wind **0.8 s** · Slam **48 → 62**', '[Stagger|stagger] **1.2 s** · less [armour|armour]']],
   faultLine: ['Fault Line', 'A longer line of bursts', ['Bursts **3 → 5**', 'Damage **22 → 15**']],
@@ -4964,10 +4985,10 @@ const TAL_MODS = {
     const n = CONFIG.talents.n;
     if (tal('flanker')) { c.backDeg = n.flanker.backDeg; c.backstab = n.flanker.mult; }
     if (tal('heartseeker')) { c.backDeg = n.heartseeker.backDeg; c.backstab = n.heartseeker.mult; }
-    if (tal('thickSmoke')) Object.assign(c.vanish, { dur: n.thickSmoke.dur, radius: n.thickSmoke.radius, cooldown: n.thickSmoke.cooldown });
-    if (tal('quickSmoke')) Object.assign(c.vanish, { dur: n.quickSmoke.dur, cooldown: n.quickSmoke.cooldown });
+    if (tal('thickSmoke')) Object.assign(c.vanish, { dur: n.thickSmoke.dur, radius: n.thickSmoke.radius, cooldown: n.thickSmoke.cooldown, window: n.thickSmoke.window });
+    if (tal('quickSmoke')) Object.assign(c.vanish, { dur: n.quickSmoke.dur, cooldown: n.quickSmoke.cooldown, window: n.quickSmoke.window });
     if (tal('smokeCloak')) c.vanish.moveMult = n.smokeCloak.move;
-    if (tal('shadowRun')) c.vanish.moveMult = n.shadowRun.move;
+    if (tal('shadowRun')) { c.vanish.moveMult = n.shadowRun.move; c.vanish.window = n.shadowRun.window; }   // 0.97.76: its window hits x1.5, not crits (bladeHit)
   },
   maul(c) {
     const n = CONFIG.talents.n;
@@ -6963,7 +6984,7 @@ function enterRoom(door, resumed) {
   if (door.kind === 'exit') { G.exit = null; G.fade = 0; runComplete(); return; }   // last biome without a boss: the way out
   if (!resumed) Suspend.save(door);   // 0.97.46: the run snapshot, before the room draws anything (07f)
   clearRoomEntities(); G.duel = false;
-  if (G.decoy) G.decoy = null; if (p && p.hidden) p.hidden = 0; if (p && p.ambushT) p.ambushT = 0;   // 0.97.65: the rogue's decoy and shadow end with the room
+  if (G.decoy) G.decoy = null; if (p && p.hidden) p.hidden = 0; if (p && p.ambushT) p.ambushT = 0; if (p && p.critT) p.critT = 0;   // 0.97.65: the rogue's decoy and shadow end with the room
   if (p && (p.maul || p.quake || p.maulRec)) { p.maul = null; p.quake = null; p.maulRec = 0; }   // 0.97.66: the Maul's wind and quake end with the room
   if (G.allies && G.allies.length) G.allies.length = 0;   // 0.97.67: the summoner's demon stays behind
   if (G.rains && G.rains.length) G.rains.length = 0;   // 0.97.68: a rain still falling ends with the room
@@ -11128,6 +11149,7 @@ function drawWraithProfile(p, x, y, vx, vy, sp) {
   const lean = clamp(fwd / 1400, -0.18, 0.3) + (BP ? BP.lean : 0);
   ctx.translate(BP ? BP.shift * r : 0, bob - r * 0.15); ctx.rotate(lean);
   const BG = BP ? bladeSideGeom(BP, r) : null;
+  SWORD_HOT = G.variant === 'rogue' && p.critT > 0 ? clamp(p.critT / (p.critMax || 1), 0.35, 1) : 0;   // 0.97.76: Shade's crit window heats the daggers (provisional look)
   if (BG && BG.behind) drawSideSword(BG.hand[0], BG.hand[1], BG.th, BG.L, BG.k);   // raised back / far side of the spin: behind the body
   const trail = Math.min(sp, 700) * 0.035;
   // tatters off the hem, streaming back
@@ -11250,11 +11272,13 @@ function bladeSideGeom(P, r) {
   }
   return G2;
 }
+let SWORD_HOT = 0;   // 0.97.76: set by drawPlayer for this frame's blade
 function drawSideSword(hx, hy, th, L, k = 1) {   // k: foreshortening of the blade (spin)
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(th); ctx.scale(k, 1);
   ctx.globalCompositeOperation = 'lighter';
   ctx.strokeStyle = 'rgba(95,243,255,0.3)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(L, 0); ctx.stroke();
+  if (SWORD_HOT > 0) { ctx.strokeStyle = `rgba(255,214,110,${0.75 * SWORD_HOT})`; ctx.lineWidth = 9 + 3 * Math.sin(AT * 18); ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(L + 2, 0); ctx.stroke(); SWORD_HOT = 0; }
   ctx.globalCompositeOperation = 'source-over';
   ctx.beginPath(); ctx.moveTo(3, 2.3); ctx.lineTo(L - 8, 2.7); ctx.lineTo(L, 0); ctx.lineTo(L - 8, -2.7); ctx.lineTo(3, -2.3); ctx.closePath();
   const g = ctx.createLinearGradient(0, 0, L, 0); g.addColorStop(0, '#86d9ee'); g.addColorStop(1, '#ffffff');
@@ -16656,12 +16680,13 @@ const STATUSES = [
   { id: 'updraft', boon: 'updraft', glyph: 'wing', on: p => p.updraftT > 0, k: p => p.updraftT / CONFIG.boons.updraft.duration },
   { id: 'tailwind', aug: 'tailwind', glyph: 'wing', on: p => p.tailT > 0, k: p => p.tailT / AG().tailwind.duration },
   { id: 'lightfoot', aug: 'lightfoot', glyph: 'bolt', on: p => p.lightT > 0, k: p => p.lightT / AG().lightfoot.window },
+  { id: 'critwindow', glyph: 'vanish', rgb: () => '255,214,110', on: p => G.variant === 'rogue' && p.critT > 0, k: p => p.critT / (p.critMax || 1) },   // 0.97.76: Shade's crit window (decision 020)
   { id: 'laststand', boon: 'last_stand', glyph: 'shield', on: p => G.stats.lastStand > 0 && p.hp < p.maxHp * CONFIG.boons.lastStandHp, k: () => -1 },
 ];
 function activeStatuses() {
   const p = G.player; if (!p || p.dead) return [];
   return STATUSES.filter(st => st.on(p)).map(st => {
-    const fam = st.boon ? BOON_BY_ID[st.boon].fam : BOON_BY_ID[AUG_BY_ID[st.aug].boon].fam;
+    const fam = st.boon ? BOON_BY_ID[st.boon].fam : st.aug ? BOON_BY_ID[AUG_BY_ID[st.aug].boon].fam : null;   // 0.97.76: a variant status has neither
     return { st, rgb: st.rgb ? st.rgb() : FAMILIES[fam].rgb, n: st.n ? st.n() : 0, k: st.k(p) };
   });
 }
@@ -17084,7 +17109,7 @@ function drawCardInline(key, r, x, y, w, size = 13, owned = true, measure = fals
 // every other talent shows its tier and letter until its own icon is drawn (a separate topic, decision 017).
 const VTEXT = {
   blade: { head: 'Wide sweeps, [armour|armour] while you swing', rows: [['Attack', '3-hit combo with a wide arc; the 3rd hit lunges and knocks back'], ['Special', 'Lunge to the cursor, then a spinning burst'], ['Defence', 'Take **40%** less damage while swinging']] },
-  rogue: { head: 'Strike from behind, then [vanish|vanish]', rows: [['Attack', 'Two fast daggers; **×1.5** damage from behind a foe'], ['Special', '[Vanish|vanish]: nearby foes chase your decoy. The first swing out is a [crit|crit]'], ['Defence', 'No swing armour; shots, blasts and ground marks still hit you']] },
+  rogue: { head: 'Strike from behind, then [vanish|vanish]', rows: [['Attack', 'Two fast daggers; **×1.5** damage from behind a foe'], ['Special', '[Vanish|vanish]: nearby foes chase your decoy. Striking out of it: **1.5 s** of [crits|crit]'], ['Defence', 'No swing armour; shots, blasts and ground marks still hit you']] },
   maul: { head: 'Wind up, then [stagger|stagger] them', rows: [['Attack', 'Tap: a quick jab. Hold: a slam that [staggers|stagger]; at full wind it lands by itself'], ['Special', 'Three ground bursts in a line'], ['Defence', 'Take **half** damage while winding']] },
   bow: { head: 'Tap fast, or draw a piercing shot', rows: [['Attack', 'Tap: quick arrows. A full draw: **×2**, pierces every foe'], ['Special', 'A fan of three arrows'], ['Defence', 'Distance']] },
   volley: { head: 'Arrows stay; call them back', rows: [['Attack', 'Quick arrows, no draw; they stay where they land (up to **6**)'], ['Special', 'Call every planted arrow back through foes'], ['Defence', 'Distance']] },

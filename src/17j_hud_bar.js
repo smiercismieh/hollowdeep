@@ -245,12 +245,13 @@ const STATUSES = [
   { id: 'updraft', boon: 'updraft', glyph: 'wing', on: p => p.updraftT > 0, k: p => p.updraftT / CONFIG.boons.updraft.duration },
   { id: 'tailwind', aug: 'tailwind', glyph: 'wing', on: p => p.tailT > 0, k: p => p.tailT / AG().tailwind.duration },
   { id: 'lightfoot', aug: 'lightfoot', glyph: 'bolt', on: p => p.lightT > 0, k: p => p.lightT / AG().lightfoot.window },
+  { id: 'critwindow', glyph: 'vanish', rgb: () => '255,214,110', on: p => G.variant === 'rogue' && p.critT > 0, k: p => p.critT / (p.critMax || 1) },   // 0.97.76: Shade's crit window (decision 020)
   { id: 'laststand', boon: 'last_stand', glyph: 'shield', on: p => G.stats.lastStand > 0 && p.hp < p.maxHp * CONFIG.boons.lastStandHp, k: () => -1 },
 ];
 function activeStatuses() {
   const p = G.player; if (!p || p.dead) return [];
   return STATUSES.filter(st => st.on(p)).map(st => {
-    const fam = st.boon ? BOON_BY_ID[st.boon].fam : BOON_BY_ID[AUG_BY_ID[st.aug].boon].fam;
+    const fam = st.boon ? BOON_BY_ID[st.boon].fam : st.aug ? BOON_BY_ID[AUG_BY_ID[st.aug].boon].fam : null;   // 0.97.76: a variant status has neither
     return { st, rgb: st.rgb ? st.rgb() : FAMILIES[fam].rgb, n: st.n ? st.n() : 0, k: st.k(p) };
   });
 }

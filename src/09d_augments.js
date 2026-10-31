@@ -229,9 +229,9 @@ function augOnHit(e, kind, crit, dmg, o) {
   const s = G.stats;
   if (kind === 'combo') return;
   if (s.permafrost && e.slow) e.slow.t = Math.max(e.slow.t, AG().permafrost.duration);
-  if (crit && s.leech) healPlayer(s.leech, true);
+  if (crit && s.leech && rogueProcOk('leech')) healPlayer(s.leech, true);   // 0.97.76: Shade's proc limit (10b; true for every other variant)
   if (e.hp > 0 && s.surge && kind === 'special') chainLightning(e, dmg);
-  if (crit && s.sparkGap && (kind === 'attack' || kind === 'special' || kind === 'dash')) chainLightning(e, dmg);
+  if (crit && s.sparkGap && (kind === 'attack' || kind === 'special' || kind === 'dash') && rogueProcOk('chain')) chainLightning(e, dmg);
   if (s.shockwave && kind === 'attack' && o.heavy) {
     const C = AG().shockwave;
     ringFx(e.x, e.y, 6, C.radius, 0.22, '#d9cfff', 4);

@@ -2,6 +2,13 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.76 (HD-020, decision 020: Shade rework)
+- `CONFIG.variants.rogue`: dagger reach 64 → 76 px, arc 110 → 120° (decision 020; guessed). `vanish.window` 1.5 s: the ambush swing (the first swing out of the shadow, or within 0.5 s after) opens a crit window (`p.critT`, `rogueAttackStart`); every slash in it is an Attack crit (`atk.window`, `bladeHit`); crit and backstab: the larger, never both (`rogueHitMult`). Being hit does not end it (council 5 : 2). The ambush swing itself stays a Special crit and the guard breaker. Paper: +18.8 DPS over a 6 s cycle (+25%, computed). Run log: `windowSwing`.
+- Talents (decision 020): the window is cooldown / 4: Quick Smoke 1 s, Thick Smoke 2 s; Shadow Run 2 s of ×1.5 slashes instead of crits (the larger of that and a backstab). Card texts updated.
+- `rogueProcOk` (10b, `PROC_FX` WeakMap on the player): while playing Shade, Spark Gap chains at most once per swing and the crit leech fires at most once per 0.5 s (`CONFIG.variants.rogue.procs`); every other variant passes. Hooked in `augOnHit` (09d).
+- Tells (provisional, to be redone with the variant look): the daggers glow gold while the window runs (`SWORD_HOT`, 16k) and a gold status chip with a draining ring sits beside HP (`STATUSES` 'critwindow', 17j; `activeStatuses` accepts a status with neither boon nor augment). Room start resets `p.critT` (13).
+- Regression: 'Shade 0.97.76' (reach / arc, window opens, Attack crits ×2, ×2 not ×3 with a backstab, survives a hit, closes, proc limits, other variants unlimited); the talents check reads Shadow Run's window. No change to the plain game: PACT0_BASE stays 0.97.72; Weekly has no variants (ruleset unchanged).
+
 ## 0.97.75 (HD-053: circles instead of ellipses)
 - `10b_variants.js`: the Maul's slam area while winding (`drawMaulMarks`) and Downpour's rain mark (`drawRains`, wind-up fill, the mark and the falling shafts) are drawn as true circles (`circlePath`), like the Staff's rune and every other ground telegraph. They were ellipses squashed to 0.42 of their height while the hit test is a circle in world space, so foes above or below the drawn mark were hit (Maciej's "not only visually" for Downpour, decision 018). Body rings under foes / the demon / the decoy stay flat ellipses (ground shadows). Visual only: no gameplay number, no `G.rng` draw; PACT0_BASE unchanged.
 

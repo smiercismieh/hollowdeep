@@ -49,6 +49,7 @@ function drawWraithProfile(p, x, y, vx, vy, sp) {
   const lean = clamp(fwd / 1400, -0.18, 0.3) + (BP ? BP.lean : 0);
   ctx.translate(BP ? BP.shift * r : 0, bob - r * 0.15); ctx.rotate(lean);
   const BG = BP ? bladeSideGeom(BP, r) : null;
+  SWORD_HOT = G.variant === 'rogue' && p.critT > 0 ? clamp(p.critT / (p.critMax || 1), 0.35, 1) : 0;   // 0.97.76: Shade's crit window heats the daggers (provisional look)
   if (BG && BG.behind) drawSideSword(BG.hand[0], BG.hand[1], BG.th, BG.L, BG.k);   // raised back / far side of the spin: behind the body
   const trail = Math.min(sp, 700) * 0.035;
   // tatters off the hem, streaming back
@@ -171,11 +172,13 @@ function bladeSideGeom(P, r) {
   }
   return G2;
 }
+let SWORD_HOT = 0;   // 0.97.76: set by drawPlayer for this frame's blade
 function drawSideSword(hx, hy, th, L, k = 1) {   // k: foreshortening of the blade (spin)
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(th); ctx.scale(k, 1);
   ctx.globalCompositeOperation = 'lighter';
   ctx.strokeStyle = 'rgba(95,243,255,0.3)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(L, 0); ctx.stroke();
+  if (SWORD_HOT > 0) { ctx.strokeStyle = `rgba(255,214,110,${0.75 * SWORD_HOT})`; ctx.lineWidth = 9 + 3 * Math.sin(AT * 18); ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(L + 2, 0); ctx.stroke(); SWORD_HOT = 0; }
   ctx.globalCompositeOperation = 'source-over';
   ctx.beginPath(); ctx.moveTo(3, 2.3); ctx.lineTo(L - 8, 2.7); ctx.lineTo(L, 0); ctx.lineTo(L - 8, -2.7); ctx.lineTo(3, -2.3); ctx.closePath();
   const g = ctx.createLinearGradient(0, 0, L, 0); g.addColorStop(0, '#86d9ee'); g.addColorStop(1, '#ffffff');

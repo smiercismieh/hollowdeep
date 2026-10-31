@@ -365,7 +365,7 @@ const check = (name, ok, info) => {
     p = run('blade', null, [null, null, 'lightFeet'], 84); p.atk = { i: 0, t: 0 }; r.lightFeet = armorNow(p) === 1 && talCfg('blade').moveMultWhileAttacking === n.lightFeet.move; p.atk = null;
     // Shade: Quick Smoke (ambush breaks no guard), Shadow Run (ambush x1.5, not a crit), Smoke Cloak (armour while hidden), Thick Smoke
     p = run('blade', 'rogue', [null, 'quickSmoke', 'shadowRun'], 85); const e2 = foe(350, 400); special(); HD.step(3); hits.length = 0; inp.aimX = e2.x; inp.aimY = e2.y; inp.attackAt = G.clock; HD.step(12);
-    const amb = hits.find(h => h.e === e2); r.quickSmoke = !!amb && amb.kind === 'special' && amb.noBreak && RG().vanish.cooldown === n.quickSmoke.cooldown; r.shadowRun = !!amb && !amb.crit && RG().vanish.moveMult === n.shadowRun.move;
+    const amb = hits.find(h => h.e === e2); r.quickSmoke = !!amb && amb.kind === 'special' && amb.noBreak && RG().vanish.cooldown === n.quickSmoke.cooldown; r.shadowRun = !!amb && !amb.crit && RG().vanish.moveMult === n.shadowRun.move && RG().vanish.window === n.shadowRun.window;
     p = run('blade', 'rogue', [null, 'thickSmoke', 'smokeCloak'], 86); special(); HD.step(2); r.smokeCloak = p.hidden > 0 && armorNow(p) === n.smokeCloak.armor && RG().vanish.dur === n.thickSmoke.dur;
     // Maul: Fault Line, Epicentre (wind-up with wind armour, staggers, not heavy), Anchored Wind, Rolling Wind
     p = run('blade', 'maul', [null, 'faultLine', null], 87); r.faultLine = MC().quake.count === 5 && MC().quake.dmg === 15;
@@ -1875,7 +1875,7 @@ const check = (name, ok, info) => {
     r.ambush = (RunLog.room.ev.ambush || 0) === 1 && !(p.hidden > 0) && hpT - t1.hp >= R.combo[0].dmg * 2 * 0.99;
     HD.step(60); room();
     // backstab: a foe facing away takes x1.5 (no crit roll here); facing you: x1
-    place(640, 360); p.specialCd = 99; const b1 = put('brute', 700, 360); b1.state = 'stunned'; b1.def = Object.assign({}, b1.def, { update() {} });
+    place(640, 360); p.specialCd = 99; p.critT = 0; const b1 = put('brute', 700, 360);   // 0.97.76: the ambush's crit window closed b1.state = 'stunned'; b1.def = Object.assign({}, b1.def, { update() {} });
     b1.face = Math.PI; const hb0 = b1.hp; inp.attackAt = G.clock; HD.step(14); const plain = hb0 - b1.hp;
     b1.face = 0; const hb1 = b1.hp; inp.attackAt = G.clock; HD.step(14); const back = hb1 - b1.hp;
     r.backstab = plain > 0 && Math.abs(back / plain - R.backstab) < 0.08;
@@ -1885,6 +1885,38 @@ const check = (name, ok, info) => {
     return r;
   });
   check('Shade 0.97.65 (decision 014): daggers without swing armour; vanish leaves a decoy that foes in the radius act on (blows land on it); standing on the decoy still gets you hit and ends the shadow; the first swing out is an ambush crit; backstab x1.5 on a foe facing away; the base Blade untouched', Object.values(rogue).every(v => v === true || typeof v === 'number'), rogue);
+
+  // --- 0.97.76 (decision 020, HD-020): Shade rework: reach 76 / arc 120, the ambush opens a crit window, larger of crit and backstab, proc limits ---
+  const rogue2 = await page.evaluate(() => {
+    const G = HD.G, C = HD.CONFIG, R = C.variants.rogue, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false);
+    HD.Pact.data.best.blade = { lv: 2, time: 900, ranks: {}, v: 't', date: '' }; HD.Save.data.vbought = { rogue: true };
+    HD.setWeapon('blade'); setVariant('blade', 'rogue'); HD.newRun(67); G.state = 'play';
+    r.reach = bladeCombo()[0].range === 76 && bladeCombo()[1].range === 76 && bladeCombo()[0].arcDeg === 120 && R.vanish.window === 1.5;
+    const room = () => { HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5); };
+    room();
+    const p = G.player, inp = { mx: 0, my: 0, aimX: 900, aimY: 360, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+    const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+    const put = (t, x, y) => { const e = makeEnemy(t, x, y); e.age = 1; G.enemies.push(e); return e; };
+    const place = (x, y) => { p.x = p.px = x; p.y = p.py = y; p.vx = p.vy = 0; p.hurtT = 0; p.invulnT = 0; };
+    G.stats.critChance = 0;
+    place(640, 360); p.specialCd = 0; const b = put('brute', 700, 360); b.state = 'stunned'; b.def = Object.assign({}, b.def, { update() {} }); b.face = Math.PI; b.maxHp = b.hp = 5000;
+    const swing = () => { const h = b.hp; inp.attackAt = G.clock; HD.step(14); return h - b.hp; };
+    const plain = swing();
+    inp.specialAt = G.clock; HD.step(2); const amb = swing();   // the ambush swing opens the window
+    r.opens = (RunLog.room.ev.ambush || 0) >= 1 && p.critT > 0 && p.critT <= R.vanish.window;
+    const w1 = swing(); r.windowCrit = plain > 0 && Math.abs(w1 / plain - 2) < 0.1 && (RunLog.room.ev.windowSwing || 0) >= 1;
+    b.face = 0; const w2 = swing(); r.noTriple = Math.abs(w2 / plain - 2) < 0.1;   // a backstab in the window: the larger (x2), never x3
+    const hpH = p.hp; hurtPlayer(5, p.x + 20, p.y); r.keepsOnHit = p.hp < hpH && p.critT > 0;   // decision 020: being hit does not end it
+    HD.step(Math.ceil(R.vanish.window * 60) + 5); b.face = Math.PI; const after = swing(); r.closes = !(p.critT > 0) && Math.abs(after / plain - 1) < 0.1;
+    // proc limits: the leech once per leechGap, Spark Gap once per swing (Shade only)
+    r.leech = rogueProcOk('leech') && !rogueProcOk('leech');
+    p.atk = { i: 0, t: 0 }; r.chain = rogueProcOk('chain') && !rogueProcOk('chain'); p.atk = { i: 1, t: 0 }; r.chain2 = rogueProcOk('chain'); p.atk = null;
+    HD.Bot.think = real; HD.setBot(false); setVariant('blade', null); HD.Save.reset(); HD.Pact.reset(); room();
+    r.otherVariants = (HD.newRun(68), G.variant === null && rogueProcOk('leech') && rogueProcOk('leech'));
+    r.plain = plain; r.w1 = w1; r.w2 = w2; r.amb = amb;
+    return r;
+  });
+  check('Shade 0.97.76 (decision 020): reach 76 / arc 120; the ambush opens a 1.5 s crit window (Attack crits, x2 not x3 with a backstab, survives a hit, then closes); Spark Gap once per swing, leech once per 0.5 s (Shade only)', Object.entries(rogue2).every(([k, v]) => typeof v === 'number' || v === true), rogue2);
 
   // --- 0.97.66 (decision 014): melee III, the Maul: tap jab, held slam (armour while winding, stagger + immunity), half slam, Quake ---
   const maul = await page.evaluate(() => {

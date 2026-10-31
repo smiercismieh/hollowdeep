@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.76](v0.97.76.md) | Shade: daggers 76 px / 120°, the ambush opens a 1.5 s crit window, Smoke talents cd / 4, proc limits (HD-020, decision 020) |
 | [0.97.75](v0.97.75.md) | Maul's slam and Downpour's rain marks are true circles, as their hit areas (HD-053) |
 | [0.97.74](v0.97.74.md) | Talent trees for all nine variants: the new class panel, 3 tiers × 2 talents, gates Pact 0 / 4 / 8 and 300 / 600 / 1 000 Embers |
 | [0.97.73](v0.97.73.md) | The Bow's charged shot needs a full draw; an early release is a plain arrow (Bow and Downpour) |
