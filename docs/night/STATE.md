@@ -3,7 +3,8 @@
 - Branch: `night/2026-10-31` from `origin/main` 1fcd6cb (v0.97.74 + docs, decision 018).
 - Start: 2026-10-31T22:37Z (23:37 Warsaw). Budget: 8 h wall clock, ends 2026-11-01T06:37Z (07:37 Warsaw). At ~90% (05:50Z) the "Ending" rules apply.
 - heartbeat_handled: 0
-- Heartbeat ids: (filled after scheduling)
+- Heartbeat ids (send_later, k = 1..9, due 23:37Z ... 07:37Z): trig_01AMRfjn7mZyPS2uZ3w59urd, trig_01Jx5h4fJf6NwjBaA8gytrqG, trig_017kuLcUaxUWNPYMWLZaULYX,
+  trig_01MFtE8wCYNxnR9eZ5FT9vni, trig_0111CHYJ8GSiuzrq8tShVceL, trig_01R1KcbbH9EULTaD9Rr7MxUz, trig_01VgRsntFXgwbRzQ7saYv6Gd, trig_01D13kaCBEtA1Zr7uhu6H3W2, trig_01H4ZawPHCxd26szdb9CZHvF
 
 ## Plan (Maciej's prompt, 2026-10-31, in his order)
 
@@ -25,10 +26,18 @@ Decisions "for Maciej": describe and leave, do not guess. Report: `docs/night/20
 
 ## Done
 
+- Setup: branch, heartbeats, baseline regression ALL PASSED (22:44Z), npm install.
+- Michał's log saved + PLAYTESTS rows and findings (commit 'docs: Michał's export...'). Maciej's three readings hold (computed).
+- tools/botbatch.js: full runs take weapon:variant (blade:rogue ...).
+- Brief 020 (Shade + Binder, one brief) drafted: docs/decisions/briefs/020-shade-and-binder.md.
+
 ## Next
 
-- Step 0 setup (heartbeats, npm install, baseline regression, reading STATUS / decision 018 / council).
-- Save + summarise Michał's log.
+- Bot 'before' batch running (scratchpad before.json / before.txt; 2 personas x blade, rogue, maul, staff, summoner x P2 horde2 / P4 hh1+horde3 x seeds 201-210). Append its table to brief 020.
+- Council round 1 (7 agents) -> summary -> round 2 -> decision 020.
+- Build 0.97.75 Shade; 0.97.76 Binder; HD-053 circles (Maul slam mark + Downpour rain mark are 0.42 ellipses while the hit test is a circle: a real mismatch) in a build.
+- Maul diagnostics from the same batch (+ biome replay of Michał's Maul run).
+- Prototypes HD-058 demon, HD-057 Quake (prototypes/game-proto.py inject).
 
 ## Heartbeats
 

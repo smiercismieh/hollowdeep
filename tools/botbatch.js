@@ -5,7 +5,7 @@
 //     --personas JSON   array of personas, e.g. '[{"name":"expert"},{"name":"m20","miss":0.2,"uptime":0.7}]'
 //                       fields: miss (chance to miss a telegraph), reaction (s), uptime (attack share), upPeriod (s), seed
 //     --sweep K=a,b,c   adds one persona per value of knob K (miss / reaction / uptime), e.g. --sweep miss=0,0.1,0.2,0.3
-//     --weapons LIST    blade,bow,staff (default blade)
+//     --weapons LIST    blade,bow,staff (default blade); full runs also take weapon:variant (blade:rogue, staff:summoner; night 2026-10-31)
 //     --pacts JSON      array of Pact rank sets, one row each: '[{}, {"hardHits":2}, {"drought":2,"anointed":1}]' (default [{}])
 //     --seeds A-B|LIST  game seeds (default 201-205)
 //     --upgrades JSON   hub upgrades for full runs (default {"arsenal":1,"sorcery":1}: weapons unlocked, no stat upgrades)
@@ -79,7 +79,9 @@ if (stageFrom) {
     const room = r.rooms[i], hp = B === 1 ? 1 : room.maxHp ? room.hpIn / room.maxHp : 1;
     for (const persona of personas) for (const pk of pactsGiven ? pacts : [(r.pact && r.pact.ranks) || {}]) for (const seed of seeds) jobs.push({ mode: 'stage', persona, weapon: r.weapon, pact: pk, seed, biome: B, src: r.date, run: r, hp, variant: withVariants && r.variant || undefined });
   }
-} else for (const persona of personas) for (const weapon of weapons) for (const pact of pacts) for (const seed of seeds) jobs.push({ mode: 'full', persona, weapon, pact, seed });
+} else for (const persona of personas) for (const wv of weapons) for (const pact of pacts) for (const seed of seeds) {   // night 2026-10-31: weapon:variant (blade:rogue) plays that variant
+  const [weapon, variant] = wv.split(':'); jobs.push({ mode: 'full', persona, weapon, pact, seed, variant: variant || undefined });
+}
 if (!jobs.length) { console.error('no jobs (check --stage-from / --versions / --weapons)'); process.exit(1); }
 
 // --- one run in a fresh context --------------------------------------------------------------
@@ -110,7 +112,9 @@ async function play(browser, job) {
     } else {
       Object.assign(HD.Save.data.upgrades, upgrades); HD.Save.data.stats.wins = Object.keys(job.pact).length ? 1 : 0;
       for (const k in job.pact) HD.setPactRank(k, job.pact[k]);
+      if (job.variant) { (HD.Pact.data.best || (HD.Pact.data.best = {}))[job.weapon] = { lv: 30 }; (HD.Save.data.vbought || (HD.Save.data.vbought = {}))[job.variant] = true; (HD.Save.data.variants || (HD.Save.data.variants = {}))[job.weapon] = job.variant; }   // night 2026-10-31: full runs with a variant (gate met and bought, then the hub's choice)
       HD.setWeapon(job.weapon); HD.newRun(job.seed); G.state = 'play';
+      if (job.variant && G.variant !== job.variant) throw new Error('variant not applied: ' + G.variant);
     }
     HD.setGod(false); HD.setBot(true);
     let t = 0;
@@ -124,7 +128,7 @@ async function play(browser, job) {
   await ctx.close();
   if (errs.length) out.errors = errs.slice(0, 3);
   if (out.log && job.mode === 'stage') out.log.rooms = out.log.rooms.filter(r => r && r.b === job.biome - 1 && r.dur !== undefined);   // the biome played, closed rooms only
-  return Object.assign({ mode: job.mode, weapon: job.weapon, pact: job.pact, pactLabel: pactLabel(job.pact), seed: job.seed, biome: job.biome, src: job.src }, out);
+  return Object.assign({ mode: job.mode, weapon: job.weapon, variant: job.variant, pact: job.pact, pactLabel: pactLabel(job.pact), seed: job.seed, biome: job.biome, src: job.src }, out);
 }
 
 // --- stats ---------------------------------------------------------------------------------------
