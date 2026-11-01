@@ -2017,6 +2017,7 @@ const check = (name, ok, info) => {
     HD.setGod(false); HD.step(240);
     r.aggro = hk.onDemon === true && (RunLog.room.ev.demonAggro || 0) >= 1 && (RunLog.room.ev.demonHit || 0) >= 1 && dm.t > t0 + 240 / 60 + 0.5 && p.hp === hp0;
     const wb = makeEnemy('warden', dm.x + 60, Y); r.bossNever = decoySwap(wb, 1 / 60) === null && !wb.onDemon;
+    const bc = makeEnemy('bonecaller', dm.x + 40, Y); r.rangedNever = decoySwap(bc, 1 / 60) === null && !bc.onDemon && !A.types.includes('bonecaller');   // 0.97.78: melee only
     // the demon expires: its foes come back to you
     dm.t = dm.life; HD.step(2); r.released = G.allies.length === 0 && !hk.dead && !hk.onDemon;
     HD.killAll(); HD.step(3);

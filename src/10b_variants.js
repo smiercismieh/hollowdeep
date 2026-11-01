@@ -605,7 +605,7 @@ const demonAggroOn = () => G.variant === 'summoner' && SC().aggro.on && !!G.alli
 function demonLost(e) { e.onDemon = false; if (e.state === 'windup') e.t = 0; e.alertAt = G.clock; }   // a wind-up aimed at the demon starts over (fair to you)
 function demonSwap(e) {
   const A = SC().aggro, a = G.allies && G.allies[0], p = G.player;
-  if (!A.on || !a || !p || p.dead || e.def.boss || e.def.part) { if (e.onDemon) demonLost(e); return null; }
+  if (!A.on || !a || !p || p.dead || e.def.boss || e.def.part || !A.types.includes(e.type)) { if (e.onDemon) demonLost(e); return null; }   // 0.97.78: melee foe types only
   const dd = dist(e.x, e.y, a.x, a.y), on = e.onDemon ? dd <= A.radius + A.keep + e.r : dd <= A.radius + e.r && dd < dist(e.x, e.y, p.x, p.y);
   if (!on) { if (e.onDemon) demonLost(e); return null; }
   if (!e.onDemon) { e.onDemon = true; RunLog.ev('demonAggro'); }

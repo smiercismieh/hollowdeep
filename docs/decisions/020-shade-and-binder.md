@@ -118,3 +118,13 @@ second dagger low in front (drawn behind the body, darker). B: as A, and the com
 reverse grip. Motion recorded from the real sim (slashes, vanish, the ambush and its crit window, a dash); 1x / 2x zoom, x0.25 speed.
 Seen in headless screenshots: C reads worst (the reversed blade crosses the body and the guard sticks out); in B the far hand's slash is partly hidden by the
 body, which is how a side view shows it. Point 1 stays FOR MACIEJ TO DECIDE.
+
+## Maciej's answers (2026-11-01)
+
+1. Binder's aggro: **only melee foes** switch to the demon (Marta's round-2 position). Built in 0.97.78 (`aggro.types`). Bot m20 damage per room: 11.1 / 7.4
+   (all foes 13.7 / 9.0, none 9.3 / 6.7, before 8.4 / 6.3).
+2. Shade's window: **1.5 s, keeps running when you are hit** (as built).
+3. Demon crits: he asked what the meter is (explained: your crit chance added per blow, a crit at 1; the same average as rolling, evenly spread). Kept unless he says otherwise.
+4. Demon art (HD-058): **C (Hollow Familiar) with the marks in the class colour**; A and B do not fit; a second round of C. Shade's two daggers: **B** (hands
+   alternate) fits best; the reverse grip is a good idea but the arms looked twisted: a second round.
+5. Maul: the wind speed stays for now (HD-059). Quake (HD-057): **B (fault line) with the aim preview**: built in 0.97.79.

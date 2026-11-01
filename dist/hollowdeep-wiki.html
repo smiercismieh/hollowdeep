@@ -178,7 +178,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.77';
+const VERSION = '0.97.78';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -386,7 +386,7 @@ const CONFIG = {
       cooldown: 9, place: 140,   // RMB: the demon appears toward the cursor (up to place px)
       boltScale: 6 / 7,   // 0.97.77 (decision 020): Binder's bolts 7 -> 6 (-14%, computed): the power moves to the demon (Maciej's rule: similar total power)
       demon: { life: 5, lifePerCharge: 0.4, dmg: 14, dmgPerCharge: 0.5, speed: 250, radius: 13, reach: 34, windup: 0.22, rest: 0.45, knockback: 40, seek: 380, follow: 60, bossMult: 0.5, special: true, healCap: 2 },   // 0.97.77 (decision 020): knockback 140 -> 40 (it stays on its target); special: every blow is a Special hit (Special boons, augments, deterministic crits); healCap: kills by it that run on-kill effects (heals, refunds) per summon (guessed)
-      aggro: { on: true, radius: 160, keep: 40, drain: 8, hitPad: 10, coneDeg: 60 },   // 0.97.77: a non-boss foe within radius of the demon and nearer to it than to you acts on it (keeps it until radius + keep); a blow that lands on it drains 1 s of its life per `drain` damage (Blood Bond's rate); hitPad / coneDeg as the Shade's decoy (guessed)   // full Charge (12): ~9.8 s, 20 per blow (~30 DPS)
+      aggro: { on: true, radius: 160, keep: 40, drain: 8, hitPad: 10, coneDeg: 60, types: ['husk', 'thrall', 'bulwark', 'swarmer', 'brute', 'elite', 'sporecap', 'stalker', 'oathknight'] },   // 0.97.78 (Maciej, decision 020 answers): only these melee foe types switch to the demon (biome variants share the type); shooters, casters, the rooted Vinelasher, the Lancer and the Champion never   // 0.97.77: a non-boss foe within radius of the demon and nearer to it than to you acts on it (keeps it until radius + keep); a blow that lands on it drains 1 s of its life per `drain` damage (Blood Bond's rate); hitPad / coneDeg as the Shade's decoy (guessed)   // full Charge (12): ~9.8 s, 20 per blow (~30 DPS)
     },
     // 0.97.68 (decision 014, HD-021): ranged III, the rain of arrows. LMB as the Bow; RMB marks a spot (cursor, up to range) where arrows rain after a delay. Guessed.
     rain: { range: 380, delay: 0.6, duration: 1.2, tick: 0.15, radius: 85, damage: 8, knockback: 40, cooldown: 6 },   // 8 ticks x 8 = 64 per foe that stays inside (Special hits: Special boons apply)
@@ -4945,7 +4945,7 @@ const demonAggroOn = () => G.variant === 'summoner' && SC().aggro.on && !!G.alli
 function demonLost(e) { e.onDemon = false; if (e.state === 'windup') e.t = 0; e.alertAt = G.clock; }   // a wind-up aimed at the demon starts over (fair to you)
 function demonSwap(e) {
   const A = SC().aggro, a = G.allies && G.allies[0], p = G.player;
-  if (!A.on || !a || !p || p.dead || e.def.boss || e.def.part) { if (e.onDemon) demonLost(e); return null; }
+  if (!A.on || !a || !p || p.dead || e.def.boss || e.def.part || !A.types.includes(e.type)) { if (e.onDemon) demonLost(e); return null; }   // 0.97.78: melee foe types only
   const dd = dist(e.x, e.y, a.x, a.y), on = e.onDemon ? dd <= A.radius + A.keep + e.r : dd <= A.radius + e.r && dd < dist(e.x, e.y, p.x, p.y);
   if (!on) { if (e.onDemon) demonLost(e); return null; }
   if (!e.onDemon) { e.onDemon = true; RunLog.ev('demonAggro'); }
