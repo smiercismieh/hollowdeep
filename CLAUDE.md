@@ -101,6 +101,14 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - A session that starts, finishes or changes the state of a topic moves its card and adds one line to `notes`; a new decision question or a new
   "Later" item gets a card; a build updates `meta/board.gameVersion`. Without `ArtifactData` in the session, say so in the report and list the card changes for him.
 
+## Visual work: mockup, prototype, build (Maciej, 2026-11-01)
+
+- Every visual change goes through three stages, each with Maciej's pick before the next: 1. a **mockup**: still frames only (no motion, the cheapest),
+  the options side by side; 2. a **prototype**: the picked option(s) in motion from the real game; 3. the **build**, only once every open visual question
+  of that topic is picked (never a build for one of several topics still in prototypes; 2026-11-01: the demon was built alone and he did not want that).
+- One topic per file. The page opens on what he has to decide, the options labelled A / B / C side by side, with the picks so far as the default;
+  older rounds sit behind one button. How he moves between options and views is being reworked (board card on the prototype navigation).
+
 ## UI prototypes (Maciej, 2026-10-24)
 
 - Every UI or visual change (HUD, screens, icons, cards, later the look of new weapon variants or classes) starts as a prototype of just
@@ -255,6 +263,8 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   `blade / bow / staff`). A new variant is a `VARIANTS` entry with `slot` 2 or 3 and a `def` key (`VAR_DEF` line in 17b), its name in `CONFIG.variants.names`;
   unlocks come from `CONFIG.variants.unlock[slot]` (class win at Pact >= pact, then Embers) unless the id is in `free`. `?unlock=all` (`TRIAL_ON`) opens every
   variant for a test without buying anything and tags the log (`trial: 1`). Per-variant progress (`Save.data.vprog`) is the hook for the talent tree (HD-045).
+- The class look (0.97.81, `16u_art_look.js`, decision 019): `drawPlayer` and the hub card both call `drawLookPlayer`; a new variant gets a `LOOKS` entry
+  (class palette + element hooks), a new Duelist variant inherits the belt / pauldron / arms. Drawing only: never on G (the resume check), no `G.rng`.
 - Shade's decoy (0.97.65, 10b): while a foe acts on the decoy, `G.player` is a Proxy whose x / y / px / py are the decoy's (vx / vy 0) for that foe's
   `enemyThink`; a new foe that reads `G.player` works with it unchanged. Damage from inside a foe's update must go through `hurtPlayer` (or `hurtGround` for blasts,
   which the decoy rule treats as round): `decoyHurt` decides whether it also reaches the real player. Bosses act on it only in `*_w` / `*_c` states.

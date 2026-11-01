@@ -141,9 +141,12 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 165 | Shade | Numbers guessed (window 1.5 s, reach 76, Smoke windows cd / 4); the bot check after the build is the only measurement; window crits make crit boons ~2.9× more frequent at base crit (computed) before the proc limits. | 0.97.76 | M |
 | 166 | Binder | Shots aimed at the demon fly to it and hit you only if you stand in their path; they do not hurt the demon (only melee blows and blasts drain it). | 0.97.77 | L |
 | 168 | Binder | Special on-hit augments (e.g. chain lightning on Special hits) now fire on every demon blow (~1.5 a second); only heals and refunds are capped per summon. Watch for one that is too strong. | 0.97.77 | M |
+| 169 | Art | The weapon reads in the near hand in some frames and in the far one in others (the blade is drawn behind the body when it points back, the figure flips sides); the arms look too thick for the body. Board HD-060 (rebuild how the figures are drawn and animated). | 0.97.81 | M |
+| 170 | Art | The Maul is still drawn as a longer sword (no hammer head). | 0.97.81 | L |
 
 ## Fixed
 
+- 0.97.81: HD-056 / HD-020: the interim class look (decision 019) and the Duelist's arms (the fist no longer rests on the face) built.
 - 0.97.80: HD-058 (known issue 167): the demon's look was provisional; prototype C2 built (the aggro chevrons keep the class violet).
 - 0.97.79: HD-057: the Quake gave no sense of direction or reach (prototype B built).
 - 0.97.77: HD-022 (part): Cinder Burst / Hoarfrost / Reaping did nothing for Binder: the demon's blows are Special hits now (decision 020).

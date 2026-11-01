@@ -152,3 +152,10 @@ HD-052 (talent icons), Maciej 2026-11-01: style C (the pictogram in the tier col
 - `prototypes/classcard.inject.js` now opens on this one version (`ST.final`); the old rounds sit behind "pokaż stare rundy".
 - Next: one build of the interim class look (019) with these picks: `drawLookPlayer` into `src/`, the hub card F, D1 for the melee looks, daggers B.
   Waits for Maciej's go after he looks at the one version.
+
+### Arms (Maciej, 2026-11-01, 19:02) and the build
+
+- The Duelist's arms: A3 (A1's path for the sword hand: the shoulder lower, the hand on a wider and flatter path than the blade, so the fist rests in front
+  of the chest; the Maul in both hands). Built in 0.97.81 with the card (B2, smaller sign), D1 and Shade's daggers B: `src/16u_art_look.js`.
+- Still wrong (Maciej): in motion the weapon sometimes reads as held in the near hand and sometimes in the far one; the arms are too thick for the body.
+  Recorded as a topic of its own (rebuild how the figures are drawn and animated); not part of this build.

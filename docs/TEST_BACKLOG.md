@@ -7,6 +7,8 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.81: Class look: every variant in a run (Blade, Shade, Maul, the three bows, Staff, Glyphs, Binder): does each class read at a glance in a crowd? Does the Duelist's sword hand stay off the face? Does the Maul read as two-handed?
+- [ ] 0.97.81: Hub: the class cards (figure over the weapon sign, class bar): does the equipped variant show, does nothing cover the texts?
 - [ ] 0.97.80: Binder: does the new demon (C2) read in a crowd, and do you see where it is and how long it has left (the violet arc)?
 - [ ] 0.97.79: Maul: with RMB ready, does the dashed path and far circle tell you where the Quake goes? On the cast, does the crack read with the circles?
 - [ ] 0.97.78: Binder: melee foes walk to the demon (violet chevron), shooters and casters keep aiming at you. Does the demon now help instead of pulling blasts next to you?

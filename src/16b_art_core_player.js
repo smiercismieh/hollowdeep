@@ -34,7 +34,7 @@ function limbStroke(g, pts, w, color, outline = COLORS.outline) {
   g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
   g.strokeStyle = outline; g.lineWidth = w + 3; g.stroke();
-  g.strokeStyle = color; g.lineWidth = w; g.stroke();
+  g.strokeStyle = color === '#3aa6cc' && SLEEVE ? SLEEVE : color; g.lineWidth = w; g.stroke();   // 0.97.81: the class look's sleeve (16u)
 }
 let ART_DETAIL = true;   // fine details are skipped when the screen is crowded
 function outline(w = 2) { ctx.lineWidth = w; ctx.strokeStyle = COLORS.outline; ctx.stroke(); }
@@ -43,27 +43,6 @@ function hitSquash(e, amount = 1) { // short squash & stretch when hit
   if (k > 0) ctx.scale(1 - 0.14 * k, 1 + 0.12 * k);
 }
 
-// --- player: the wraith --------------------------------------------------------------
-function drawPlayer(p, x, y) {
-  const a = p.aim, r = p.r, t = AT;
-  ctx.save();
-  if (p.hurtT > 0 && Math.floor(p.hurtT * 18) % 2 === 0) ctx.globalAlpha = 0.45;
-  ctx.globalCompositeOperation = 'lighter';
-  glow(x, y, 56, '90,230,255', p.invulnT > 0 ? 0.42 : 0.22);
-  if (p.hidden > 0) { ctx.globalAlpha *= 0.5; ctx.filter = 'brightness(0.35)'; }   // 0.97.65: the rogue's shadow (dark, see-through)
-  if (!(p.hidden > 0) && armorNow(p) < 1) {   // 0.97.74: any armour (swing, wind, talents) shows the rim   // 0.97.66: the Maul's rim shows its armour while winding   // 0.97.52: the swing armour reads as a pale rim at the feet and a white glow
-    glow(x, y - 16, 34, '235,245,255', 0.28);
-    ctx.beginPath(); ctx.ellipse(x, y + 2, r + 10, (r + 10) * 0.42, 0, 0, TAU); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(235,245,255,0.75)'; ctx.stroke();
-  }
-  ctx.globalCompositeOperation = 'source-over';
-  const vx = p.dash ? p.dash.dx * 600 : p.vx, vy = p.dash ? p.dash.dy * 600 : p.vy;
-  const sp = Math.hypot(vx, vy);
-  drawWraithProfile(p, x, y, vx, vy, sp);   // side view (16k); the sword / staff is drawn in the hand there
-  // drifting motes
-  ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 3; i++) { const oa = t * 1.3 + i * TAU / 3; glow(x + Math.cos(oa) * r * 1.7, y + Math.sin(oa) * r * 1.2 - 3, 4, '150,245,255', 0.7); }
-  ctx.globalCompositeOperation = 'source-over';
-  if (G.weapon === 'bow') drawBow(p, x, y);
-  ctx.restore();
-}
+// --- player (0.97.81): the class look, one figure for the run and the hub card (16u) -----------
+function drawPlayer(p, x, y) { drawLookPlayer(p, x, y); }
 

@@ -2,6 +2,11 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.81 (HD-056 / HD-020, decision 019 + Maciej's picks 2026-11-01)
+- New `16u_art_look.js` (decision 019, Maciej's picks 2026-11-01): `drawLookPlayer` is THE figure, drawn by `drawPlayer` and by the hub class card. Per variant (`LOOKS`): class palette and glow (Duelist steel, Ranger sage, Occultist ink; ice white / seafoam / violet), the eye and rune glints in the class glow; Blade the sallet helm, Maul the great helm (+12% body), every bow the quiver, Staff / Glyphs the tall cowl, Shade and Binder the plain hood. Every Duelist (D1): a darker steel, a belt, a pauldron under the sword arm. The Duelist's arms (A3): the sword hand travels a wider, flatter path in front of the chest (the blade angles are unchanged), the Maul is held in both hands; Shade draws both daggers, the hands alternating (B). `drawWraithProfile` removed (its body is `drawLookProfile`); `limbStroke` swaps the cyan arm for the look's sleeve.
+- `17b_ui_hub.js`: the class card shows the figure in its look over the weapon as a flat sign in the class colour (B2, the sign as small as B4's), a class-colour bar on the left edge and tint on the equipped card; the text column 16 px further right. `drawWeaponArt` takes `bare` (no medallion).
+- Drawing only: no gameplay number, no `G.rng`, nothing on G; PACT0_BASE unchanged.
+
 ## 0.97.80 (HD-058, prototype C2 picked by Maciej 2026-11-01)
 - `10b_variants.js` (HD-058, Maciej picked prototype C2 in round 2): the Binder's demon is drawn as the Hollow Familiar: a hovering hooded robe trailing smoke, bone mask with two horns and one glowing eye, a chest sigil, shackle bands on the arms with chains sagging to the floor, a violet swipe arc and a violet time-left arc. Its marks (summon, blows, death, damage numbers) use the class's violet (`196,166,255`). Drawing only: no gameplay number, no `G.rng`; PACT0_BASE unchanged.
 

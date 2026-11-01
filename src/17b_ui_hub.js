@@ -25,14 +25,16 @@ function drawUpgradeIcon(id, x, y, s, rgb) {
 
 // --- weapon illustrations for the hub cards (0.96: Blade and Bow redrawn, Staff added) ------
 // Centred on (x, y), about 76 px across at s = 1. sel = equipped (a slow glint runs along it).
-function drawWeaponArt(id, x, y, s = 1, sel = false, t = AT) {
+function drawWeaponArt(id, x, y, s = 1, sel = false, t = AT, bare = false) {   // bare (0.97.81): without the medallion (the hub card's weapon sign)
   const rgb = id === 'staff' ? '190,140,255' : '95,243,255';
   ctx.save(); ctx.translate(x, y);
   // medallion behind the weapon
+  if (!bare) {
   const mg = ctx.createRadialGradient(0, 0, 4, 0, 0, 34 * s);
   mg.addColorStop(0, `rgba(${rgb},${sel ? 0.24 : 0.12})`); mg.addColorStop(1, `rgba(${rgb},0)`);
   ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(0, 0, 34 * s, 0, TAU); ctx.fill();
   ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${rgb},${sel ? 0.35 : 0.14})`; ctx.beginPath(); ctx.arc(0, 0, 31 * s, 0, TAU); ctx.stroke();
+  }
   ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const O = COLORS.outline;
   if (id === 'blade') {
@@ -162,15 +164,20 @@ function drawHub() {
     const y = 186 + i * 92, h = 82, sel = D.weapon === w.id;
     const over = Input.mouseX >= wx && Input.mouseX <= wx + ww && Input.mouseY >= y && Input.mouseY <= y + h;
     UI.buttons.push({ x: wx, y, w: ww, h, onClick: () => { if (w.locked) { Sfx.play('block'); return; } setWeapon(w.id); G.classOpen = w.id; G.pactOpen = false; } });
+    // 0.97.81 (HD-056, Maciej's pick B2 with the smaller sign): the class figure in its look over the weapon sign, the class colour on the card
+    const crgb = CLASS_RGB[weaponClass(w.id)];
     roundRectPath(ctx, wx, y, ww, h, 12);
-    ctx.fillStyle = sel ? 'rgba(30,70,90,0.85)' : over && !w.locked ? 'rgba(30,24,54,0.95)' : 'rgba(18,13,34,0.92)'; ctx.fill();
+    ctx.fillStyle = sel ? 'rgba(18,13,34,0.92)' : over && !w.locked ? 'rgba(30,24,54,0.95)' : 'rgba(18,13,34,0.92)'; ctx.fill();
+    if (sel) { ctx.fillStyle = `rgba(${crgb},0.16)`; ctx.fill(); }
     ctx.lineWidth = sel ? 2.5 : 1.5; ctx.strokeStyle = sel ? COLORS.cyan : 'rgba(130,110,210,0.35)'; ctx.stroke();
+    ctx.save(); roundRectPath(ctx, wx, y, ww, h, 12); ctx.clip(); ctx.fillStyle = `rgba(${crgb},${sel ? 0.95 : 0.6})`; ctx.fillRect(wx, y, 4, h); ctx.restore();   // the class bar
     ctx.save(); ctx.globalAlpha = w.locked ? 0.45 : 1;
-    drawWeaponArt(w.id, wx + 44, y + h / 2, 1, sel && !w.locked);   // 0.96: proper illustrations
     const vid = w.locked ? null : chosenVariant(w.id), V = vid && VARIANT_BY_ID[vid];   // the card shows the equipped variant (Ola, Agnieszka)
-    text(w.name, wx + 84, y + 24, 20, '#ffffff', 'left', '700', FONT_TITLE);
-    fitText(`${WEAPON_NAMES[w.id]} · ${V ? V.name : 'Base'}`, wx + 84, y + 45, ww - 190, 13, V ? '#ffe08a' : COLORS.ui, 'left', '700');
-    fitText(V ? withKeys(V.line) : w.desc, wx + 84, y + 64, ww - 100, 12, COLORS.uiDim, 'left', '500');
+    drawClassMedallion(w.id, vid, wx + 44, y + h / 2, sel && !w.locked);
+    const tx = wx + 100;   // the text column 16 px further right, so the bigger figure keeps clear of the name
+    text(w.name, tx, y + 24, 20, '#ffffff', 'left', '700', FONT_TITLE);
+    fitText(`${WEAPON_NAMES[w.id]} · ${V ? V.name : 'Base'}`, tx, y + 45, ww - 206, 13, V ? '#ffe08a' : COLORS.ui, 'left', '700');
+    fitText(V ? withKeys(V.line) : w.desc, tx, y + 64, ww - 116, 12, COLORS.uiDim, 'left', '500');
     ctx.restore();
     if (w.locked) text('Requires ' + w.req, wx + ww - 16, y + 28, 11, '#ffc56b', 'right', '800');
     else { if (sel) text('EQUIPPED', wx + ww - 16, y + 24, 11, COLORS.cyan, 'right', '800'); text('Variants ›', wx + ww - 16, y + 45, 11, over ? '#ffe08a' : COLORS.uiDim, 'right', '700'); }

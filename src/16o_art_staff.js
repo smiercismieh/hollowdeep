@@ -54,7 +54,7 @@ function drawStaffShape(L, k, full, t = AT) {
   ctx.restore();
 }
 
-// --- side view (inside drawWraithProfile's body frame: +x forward, -y up) -----------------
+// --- side view (inside drawLookProfile's body frame (16u): +x forward, -y up) -----------------
 // Idle: held upright and a little forward. Firing: the crystal swings onto the aim (tipped by how
 // far up / down the map you aim). Casting: raised overhead, then back.
 function drawStaffSide(p, r) {

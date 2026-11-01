@@ -1969,6 +1969,24 @@ const check = (name, ok, info) => {
   });
   check('Quake 0.97.79 (HD-057): a cast is recorded for the fault line, drawn without errors for its whole life, then dropped; nothing on G', Object.values(quakeFx).every(v => v === true), quakeFx);
 
+  // --- 0.97.81 (decision 019, HD-056 / HD-020): the class look: one figure (drawLookPlayer) for the run and the hub card ---
+  const look = await page.evaluate(() => {
+    const G = HD.G, r = { errors: [] }; HD.Save.reset(); HD.Pact.reset();
+    r.oneFigure = typeof drawLookPlayer === 'function' && typeof drawWraithProfile === 'undefined';
+    const ids = []; for (const w of ['blade', 'bow', 'staff']) { ids.push([w, null]); for (const v of variantsOf(w)) ids.push([w, v.id]); }
+    r.everyVariantHasLook = ids.every(([w, v]) => LOOKS[v || w] && LOOK_PAL[LOOKS[v || w].cls]);
+    for (const [w, v] of ids) {   // a run: idle, a swing, a dash; then the hub card's figure
+      try {
+        HD.setWeapon(w); HD.newRun(81); G.state = 'play'; G.variant = v; HD.setManual(true); HD.step(20); HD.renderOnce();   // the look is drawing only: G.variant set after the run starts
+        drawClassMedallion(w, v, 100, 100, true);
+        if (SLEEVE !== null || TWO_HAND !== null) r.errors.push('state left ' + (v || w));
+      } catch (e) { r.errors.push((v || w) + ': ' + e.message); }
+    }
+    HD.setManual(false); r.noErrors = r.errors.length === 0; HD.Save.reset();
+    return r;
+  });
+  check('Class look 0.97.81 (019): drawPlayer and the hub card share drawLookPlayer, every variant has a look and draws in a run and on the card without errors', look.oneFigure && look.everyVariantHasLook && look.noErrors, look);
+
   // --- 0.97.67 (decision 014, HD-022): magic III, Binder: a demon called with the Staff's Charge (ally AI v1) ---
   const summ = await page.evaluate(() => {
   const G = HD.G, C = HD.CONFIG, S = C.variants.summoner, D = S.demon, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false);

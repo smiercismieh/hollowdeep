@@ -32,75 +32,7 @@ function playerShotVo(p, ox, oy) { const m = playerMuzzle(); return m ? { x: p.x
 // the drawn offset of an arrow / bolt from its ground path: from the hand / crystal down to the ground path over SHOT_MERGE px (none without a muzzle)
 function playerShotOffset(a) { if (!a.vo) return [0, 0]; const f = clamp(a.age * Math.hypot(a.vx, a.vy) / SHOT_MERGE, 0, 1); return [a.vo.x * (1 - f), a.vo.y * (1 - f)]; }
 
-// --- the wraith: floating hooded figure, cloak streaming behind it -----------------------------
-function drawWraithProfile(p, x, y, vx, vy, sp) {
-  const r = p.r, t = AT, a = p.aim, S = PROFILE_SCALE.player;
-  const blade = G.weapon === 'blade', BP = blade ? bladeSidePose(p) : null;
-  // facing: a swing keeps the side it started on; otherwise flip only once the aim is clearly
-  // on the other side (no flicker while aiming straight up / down the map)
-  const want = Math.cos(BP ? BP.dir : a);
-  if (p.atk || p.spec || !p.sideFx) p.sideFx = want < 0 ? -1 : 1;
-  else if (want * p.sideFx < -0.25) p.sideFx = -p.sideFx;
-  const fx = p.sideFx;
-  ctx.save(); ctx.translate(x, y); PLAYER_BASE = ctx.getTransform();
-  ctx.save(); ctx.scale(S, S); profileShadow(r, 0.8); ctx.restore();
-  ctx.scale(fx * S, S);
-  const fwd = vx * fx, bob = Math.sin(t * 3.2) * 1.6 - (p.dash ? 2 : 0);
-  const lean = clamp(fwd / 1400, -0.18, 0.3) + (BP ? BP.lean : 0);
-  ctx.translate(BP ? BP.shift * r : 0, bob - r * 0.15); ctx.rotate(lean);
-  const BG = BP ? bladeSideGeom(BP, r) : null;
-  SWORD_HOT = G.variant === 'rogue' && p.critT > 0 ? clamp(p.critT / (p.critMax || 1), 0.35, 1) : 0;   // 0.97.76: Shade's crit window heats the daggers (provisional look)
-  if (BG && BG.behind) drawSideSword(BG.hand[0], BG.hand[1], BG.th, BG.L, BG.k);   // raised back / far side of the spin: behind the body
-  const trail = Math.min(sp, 700) * 0.035;
-  // tatters off the hem, streaming back
-  for (let i = 0; i < 4; i++) {
-    const x0 = -r * 0.55 + i * r * 0.28, y0 = r * 0.58, len = r * (0.55 + 0.25 * ((i * 7) % 3)) + trail;
-    const pts = [];
-    for (let k = 0; k <= 4; k++) {
-      const u = k / 4;
-      pts.push([x0 - u * (r * 0.35 + trail * 0.9), y0 + u * len * 0.6 + Math.sin(t * 8 + i * 1.9 - u * 3) * 2.4 * u]);
-    }
-    ribbonPath(ctx, pts, 7, 0.6);
-    const g = ctx.createLinearGradient(pts[0][0], pts[0][1], pts[4][0], pts[4][1]);
-    g.addColorStop(0, 'rgba(70,175,220,0.95)'); g.addColorStop(1, 'rgba(50,150,215,0)');
-    ctx.fillStyle = g; ctx.fill();
-  }
-  // cloak body
-  const hemWave = i => Math.sin(t * 6 + i * 1.7) * 1.5;
-  const cloak = [[0, -r * 0.62], [r * 0.34, -r * 0.46], [r * 0.46, -r * 0.05], [r * 0.4, r * 0.6 + hemWave(0)],
-    [r * 0.12, r * 0.74 + hemWave(1)], [-r * 0.16, r * 0.62 + hemWave(2)], [-r * 0.44 - trail * 0.3, r * 0.8 + hemWave(3)],
-    [-r * 0.72 - trail * 0.5, r * 0.52], [-r * 0.66 - trail * 0.2, r * 0.05], [-r * 0.36, -r * 0.5]];
-  smoothShape(ctx, cloak);
-  ctx.fillStyle = vGrad(-r * 0.7, r * 0.8, [[0, '#d9fbff'], [0.3, '#7fdcf2'], [0.7, '#2a8fb8'], [1, '#123c5a']]); ctx.fill(); outline(2);
-  ctx.strokeStyle = 'rgba(6,40,62,0.45)'; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
-  for (const s of [0, 1]) { ctx.beginPath(); ctx.moveTo(-r * 0.05 - s * r * 0.25, -r * 0.3); ctx.quadraticCurveTo(-r * 0.2 - s * r * 0.3, r * 0.2, -r * 0.3 - s * r * 0.3 - trail * 0.2, r * 0.6 + hemWave(s)); ctx.stroke(); }
-  ctx.beginPath(); ctx.arc(0, -r * 0.1, r * 0.62, -2.3, -1.1); ctx.strokeStyle = 'rgba(225,255,255,0.5)'; ctx.lineWidth = 1.6; ctx.stroke();
-  // far sleeve (only a hint) and the hood
-  const sway = Math.sin(t * 3) * 2 + trail * 0.25;
-  const hood = [[r * 0.5, -r * 0.98], [r * 0.46, -r * 0.62], [r * 0.12, -r * 0.5], [-r * 0.28, -r * 0.62],
-    [-r * 0.6 - sway, -r * 1.12], [-r * 0.12, -r * 1.3], [r * 0.3, -r * 1.24]];
-  smoothShape(ctx, hood);
-  ctx.fillStyle = vGrad(-r * 1.3, -r * 0.5, [[0, '#e6fdff'], [0.55, '#5fcbe6'], [1, '#1a5f84']]); ctx.fill(); outline(1.6);
-  ctx.strokeStyle = 'rgba(10,50,75,0.5)'; ctx.lineWidth = 1.1;
-  ctx.beginPath(); ctx.moveTo(-r * 0.45 - sway * 0.7, -r * 1.05); ctx.quadraticCurveTo(-r * 0.05, -r * 0.95, r * 0.18, -r * 0.82); ctx.stroke();
-  // face: a void, one eye toward us and a fainter one beyond
-  ctx.beginPath(); ctx.ellipse(r * 0.34, -r * 0.84, r * 0.16, r * 0.23, 0.15, 0, TAU); ctx.fillStyle = '#03121c'; ctx.fill();
-  const blink = (t % 4.3) < 0.1 ? 0.25 : 1;
-  ctx.globalCompositeOperation = 'lighter'; glow(r * 0.4, -r * 0.88, 8, '120,240,255', 0.6); ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#f4ffff'; ctx.beginPath(); ctx.ellipse(r * 0.42, -r * 0.88, 1.8, 1.8 * blink, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = 'rgba(200,250,255,0.55)'; ctx.beginPath(); ctx.ellipse(r * 0.28, -r * 0.86, 1.2, 1.2 * blink, 0, 0, TAU); ctx.fill();
-  // blade (0.89): the sword is held in the near hand and swung in the body's plane
-  if (BP) { drawBladeSide(BP, BG, r); ctx.restore(); return; }
-  if (G.weapon === 'staff') { drawStaffSide(p, r); ctx.restore(); return; }   // 0.96 (16o)
-  // near arm reaching toward the aim (the bow is drawn over it, its grip in this hand since 0.97.57)
-  const ca = Math.abs(Math.cos(a)), sa = Math.sin(a);
-  const sh = [r * 0.12, -r * 0.36], hand = [ca * r * 0.92, -r * 0.1 + sa * r * 0.8];
-  const el = [(sh[0] + hand[0]) / 2 - r * 0.08, (sh[1] + hand[1]) / 2 + r * 0.14];
-  limbStroke(ctx, [sh, el, hand], 5, '#3aa6cc');
-  circlePath(ctx, hand[0], hand[1], 2.6); ctx.fillStyle = '#c8f6ff'; ctx.fill(); outline(1);
-  markPlayerMuzzle(hand[0], hand[1]);   // 0.97.57 (#2): the drawing hand; drawBow puts the string here
-  ctx.restore();
-}
+// --- the player's body: drawLookProfile (16u, 0.97.81; the wraith's body with the class look's hooks) ---
 
 // --- blade in side view (0.89) -----------------------------------------------------------------
 // Pure in (p.atk, p.spec, p.comboT): every frame of a swing is a function of the attack clock.
