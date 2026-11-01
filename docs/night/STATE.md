@@ -41,7 +41,9 @@ Final: Polish summary in chat + last commit hash. No dist to send (no build).
 
 ## Next
 
-1. Board: HD-060 card note; card for topic 1 / 3 (check existing).
+0. Done 22:00Z: HD-060 card -> decide with a note. tools/talentsum.py (analysis), tools/combosim.js (topic 3 harness).
+   Topic 3 batch running: scratchpad/combo/dps.json (+ .part), 36 builds x blade/bow/staff x crowd/warden/kiln x seeds 2701/2711/2721, jobs 1.
+1. Board: cards for outliers (topic 1 / 3) after the analyses.
 2. When tier1 is done: start tier 2-3 (run_tier.sh "2,3" tier23 --tal-no-none). Analysis script tools/talentsum.py.
 3. Topic 3 (combos): fixed-scene DPS harness in tools/, run while the tier 2-3 batch runs (jobs low).
 6. Report.
