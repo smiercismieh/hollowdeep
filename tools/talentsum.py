@@ -97,13 +97,14 @@ for v in [x for x in order if x in cells] + [x for x in cells if x not in order]
         elif (off < 0.90 and off_hi < 1 and not de > 1.05) or (de < 0.90 and de_hi < 1 and not off > 1.05): verdict = 'WEAK'
         else: verdict = 'trade-off / in band'
         wins = sum(a['win'] for a, _ in pairs); wins0 = sum(b['win'] for _, b in pairs)
+        bio = ' '.join(f"b{B} {sum(cell[k]['win'] for k in cell if k[1] == B and k in none)}/{sum(none[k]['win'] for k in cell if k[1] == B and k in none)}" for B in sorted({k[1] for k in cell}))
         f = lambda c: '-' if c is None else f"{c[0]:.2f} [{c[1]:.2f}, {c[2]:.2f}]{' ~' if noise(c) else ''}"
         tm = list(cell.values())
         row = dict(variant=v, talent=t, n=len(pairs), wins=wins, wins0=wins0, clear=cc, boss=bc, dmg=dc, off=off, de=de, verdict=verdict)
         out_rows.append(row)
         if MD:
-            print(f"| {t} | {len(pairs)} | {wins} vs {wins0} | {med_iqr([m['clear'] for m in tm])} | {med_iqr([m['dmg'] for m in tm])} | {med_iqr([m['boss'] for m in tm])} | {f(cc)} | {f(bc)} | {f(dc)} | {off:.2f} | {de:.2f} | {verdict} |")
+            print(f"| {t} | {len(pairs)} | {wins} vs {wins0} ({bio}) | {med_iqr([m['clear'] for m in tm])} | {med_iqr([m['dmg'] for m in tm])} | {med_iqr([m['boss'] for m in tm])} | {f(cc)} | {f(bc)} | {f(dc)} | {off:.2f} | {de:.2f} | {verdict} |")
         else:
-            print(f"  {t:16s} n {len(pairs):3d} cleared {wins:2d} vs {wins0:2d} | clear x {f(cc):24s} boss x {f(bc):24s} dmg x {f(dc):24s} | off {off:.2f} def {de:.2f} | {verdict}")
+            print(f"  {t:16s} n {len(pairs):3d} cleared {wins:2d} vs {wins0:2d} ({bio}) | clear x {f(cc):24s} boss x {f(bc):24s} dmg x {f(dc):24s} | off {off:.2f} def {de:.2f} | {verdict}")
 print('\n(~ = within noise: the 95% interval contains 1.0 or the effect is under 5%)')
 json.dump([{k: v for k, v in r.items()} for r in out_rows], open('/dev/null', 'w'))
