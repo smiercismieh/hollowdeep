@@ -162,6 +162,25 @@
   const lookOf0 = (w, v) => LOOKS[v || w];
   const lookOf = (w, v) => { const L = lookOf0(w, v); return L.cls === 'melee' && DUEL.mode !== 'T' ? Object.assign({}, L, DUEL_LOOK[DUEL.mode], L.cloak && DUEL.mode === 'D1' ? { cloak: L.cloak } : null, { duel: DUEL.mode }) : L; };
 
+  // ---- the Duelist's arms, round 1 (Maciej 2026-11-01 18:39: the arms are poor in every melee variant, not only Shade's) -------------
+  // Today the sword hand circles a point at chest height with a short reach (0.62 r x 0.42 r), and the idle angle puts it right in front of the hood:
+  // the fist sits on the face and the arm hugs the body. ARM modes keep the swings and the blade angles of the game, they move the hand:
+  // A1 'guard in front': the shoulder lower, the hand's path wider and only half as steep as the blade (hand angle = th * 0.55 + 0.35), so at rest
+  //    the fist is in front of the chest, below the face, and the blade still points up-forward.
+  // A2 'blade forward': A1 + at rest the blade lowered to point forward (a fencer's line), the fist at the waist.
+  // A3 'two hands on the Maul': A1 + the Maul held in both hands (the far hand further up the haft); Blade and Shade as A1.
+  const ARM = { mode: 'T' }; let TWO_H = null;
+  const ARM_MODES = { A1: { sh: [0.14, -0.18], rx: 0.72, ry: 0.44, k: 0.55, off: 0.35 }, A2: { sh: [0.14, -0.18], rx: 0.72, ry: 0.44, k: 0.55, off: 0.35, idleAdd: 1.05 },
+    A3: { sh: [0.14, -0.18], rx: 0.72, ry: 0.44, k: 0.55, off: 0.35, twoHand: true } };
+  function armGeom(P, r) {
+    const G2 = bladeSideGeom(P, r), M = ARM_MODES[ARM.mode];
+    if (!M || P.spin !== null) return G2;
+    const sh = [M.sh[0] * r, M.sh[1] * r]; G2.sh = sh;
+    if (P.stab !== null) { const d = r * (0.5 + 0.5 * P.stab); G2.hand = [sh[0] + Math.cos(P.th) * d, sh[1] + Math.sin(P.th) * d * 0.6]; return G2; }
+    const ha = clamp(P.th * M.k + M.off, -1.0, 1.3);
+    G2.hand = [sh[0] + Math.cos(ha) * r * M.rx * P.reach, sh[1] + Math.sin(ha) * r * M.ry * P.reach];
+    return G2;
+  }
   const DAG = { mode: 'B' };   // round 3 (Maciej 2026-11-01: B fits best): B everywhere; the Shade view still compares the grips
   function drawDagger(hand, th, L, k, rev, hot, sh, r) {   // drawSideSword, optionally in a reverse grip (the blade from the bottom of the fist, back along the forearm)
     // round 2 (Maciej 2026-11-01: B is the best, the reverse grip is a good idea but the arms looked twisted): rev 'fore' keeps the arm's normal
@@ -183,6 +202,7 @@
   function drawLookProfile(p, x, y, vx, vy, sp, L, P) {
     const r = p.r, t = AT, a = p.aim, S = PROFILE_SCALE.player;
     const blade = G.weapon === 'blade', BP = blade ? bladeSidePose(p) : null;
+    if (BP && ARM_MODES[ARM.mode] && ARM_MODES[ARM.mode].idleAdd && !p.atk && !p.spec && !p.maul && !(p.maulRec > 0) && !BP.spin && BP.stab === null) BP.th += ARM_MODES[ARM.mode].idleAdd;   // A2: the blade forward at rest
     if (BP && L.lowGuard && G.variant === 'rogue' && !p.atk && !p.spec && !BP.spin && BP.stab === null) BP.th = 0.95;   // D4 (Shade only; the long blades would leave the card): at rest the near dagger is held low and forward
     const want = Math.cos(BP ? BP.dir : a);
     if (p.atk || p.spec || !p.sideFx) p.sideFx = want < 0 ? -1 : 1;
@@ -194,7 +214,7 @@
     const fwd = vx * fx, bob = Math.sin(t * 3.2) * 1.6 - (p.dash ? 2 : 0);
     const lean = clamp(fwd / 1400, -0.18, 0.3) + (BP ? BP.lean : 0);
     ctx.translate(BP ? BP.shift * r : 0, bob - r * 0.15 - (L.legs ? r * 0.22 : 0)); ctx.rotate(lean);   // with legs (D2-D4) the body stands taller, the feet on the floor
-    let BG = BP ? bladeSideGeom(BP, r) : null, BP2 = BP, FAR = null;
+    let BG = BP ? armGeom(BP, r) : null, BP2 = BP, FAR = null;
     const HOT = G.variant === 'rogue' && p.critT > 0 ? clamp(p.critT / (p.critMax || 1), 0.35, 1) : 0;
     SWORD_HOT = HOT;
     // part 3 (decision 020, point 1): Shade with both daggers. A: the far hand holds the second dagger low in front; B: as A, and the
@@ -205,8 +225,8 @@
     const ALT = dag === 'B' || dag === 'B2' || dag === 'R2' || dag === 'R3', REV = dag === 'C' ? true : dag === 'R3' ? 'fore' : false, REVF = dag === 'C' ? true : (dag === 'R2' || dag === 'R3') ? 'fore' : false;
     if (dag !== 'T') {
       const rest = bladeSidePose(Object.assign({}, p, { atk: null, spec: null }));
-      if (ALT && p.atk && p.atk.i === 1) { FAR = { P: BP, G: bladeSideGeom(BP, r) }; BP2 = rest; BG = bladeSideGeom(rest, r); }
-      else { const fp = Object.assign({}, rest, { th: dag === 'B2' || L.lowGuard ? -0.6 : REVF === true ? 0.2 : 0.3 }); FAR = { P: fp, G: bladeSideGeom(fp, r) }; }
+      if (ALT && p.atk && p.atk.i === 1) { FAR = { P: BP, G: armGeom(BP, r) }; BP2 = rest; BG = armGeom(rest, r); }
+      else { const fp = Object.assign({}, rest, { th: dag === 'B2' || L.lowGuard ? -0.6 : REVF === true ? 0.2 : 0.3 }); FAR = { P: fp, G: armGeom(fp, r) }; }
     }
     if (BG && BG.behind) { if (dag === 'T') drawSideSword(BG.hand[0], BG.hand[1], BG.th, BG.L, BG.k); else drawDagger(BG.hand, BG.th, BG.L, BG.k, REV, HOT, BG.sh, r); }
     if (FAR) {   // the far arm and dagger: behind the body, a step back and darker
@@ -252,7 +272,13 @@
     ctx.restore();
     SLEEVE = P.sleeve;
     if (L.overArm) L.overArm({ r }, P);   // the Duelist rounds: a pauldron on the sword shoulder, under the arm
+    if (BP && BG && BG.arm && !BG.behind && G.variant === 'maul' && ARM_MODES[ARM.mode] && ARM_MODES[ARM.mode].twoHand) {   // A3: the far hand up the haft
+      const h2 = [BG.hand[0] + Math.cos(BG.th) * r * 0.34, BG.hand[1] + Math.sin(BG.th) * r * 0.34], s2 = [-r * 0.06, -r * 0.22];
+      ctx.save(); ctx.filter = 'brightness(0.7)'; limbStroke(ctx, [s2, jointPts(s2, h2, r * 0.42, -1), h2], 5, '#3aa6cc');
+      ctx.restore(); TWO_H = h2;
+    }
     if (BP) { if (dag === 'T') drawBladeSide(BP, BG, r); else drawDaggerArm(BP2, BG, r, REV, HOT, true); }
+    if (TWO_H) { circlePath(ctx, TWO_H[0], TWO_H[1], 2.8); ctx.fillStyle = '#9fc4d6'; ctx.fill(); outline(1); TWO_H = null; }   // A3: the far fist over the haft
     else if (G.weapon === 'staff') drawStaffSide(p, r);
     else {
       const ca = Math.abs(Math.cos(a)), sa = Math.sin(a);
@@ -502,7 +528,11 @@
   const REC = [], LOOP = 380;
   const SH = { zoom: 2, slow: false, cmp: 'body' };   // cmp: 'body' = the Duelist's body rounds (daggers B), 'dag' = the dagger grips
   function recordShade() {
-    unlockAll(); HD.Save.data.weapon = 'blade'; HD.Save.data.variants.blade = 'rogue';
+    recordMotion('rogue', REC); recordMotion(null, RECS.blade); recordMotion('maul', RECS.maul);
+  }
+  const RECS = { rogue: REC, blade: [], maul: [] };
+  function recordMotion(v, out) {   // the same input script for Blade (combo, lunge), Shade (slashes, vanish, ambush) and Maul (slam, Quake)
+    unlockAll(); HD.Save.data.weapon = 'blade'; HD.Save.data.variants.blade = v;
     HD.newRun(44); G.state = 'play'; HD.setGod(true); HD.step(200); HD.killAll(); HD.step(5);
     G.enemies.length = 0; clearHostiles(); flushClears(); if (G.room.queue) G.room.queue.length = 0;
     const p = G.player; p.x = p.px = 640; p.y = p.py = 400; p.vx = p.vy = 0;
@@ -515,7 +545,7 @@
       if (i >= 245 && i < 330) Input.down.add('KeyD');                         // a walk (the legs of D2 / D3 stride)
       if (i === 320) { Input.down.add('Space'); Input.dashAt = G.clock; }      // then a dash
       HD.step(1);
-      REC.push(Object.assign(snap(G.player), { hurtT: 0 }));
+      out.push(Object.assign(snap(G.player), { hurtT: 0 }));
     }
     Input.down.clear(); Input.clear(); HD.Save.data.variants.blade = null;
   }
@@ -529,7 +559,26 @@
     G.arena.obstacles = []; G.arena.rects = WALL_RECTS.slice(); View.staticDirty = true;
     const p = G.player; p.x = p.px = 640; p.y = p.py = 420;
   }
+  const AOPTS = [['G', 'Today (game)'], ['T', 'D1, arms today'], ['A1', 'A1  guard in front'], ['A2', 'A2  blade forward'], ['A3', 'A3  A1 + two-handed Maul']];
+  function drawDuelScene() {
+    G.pickups.length = 0; G.corpses.length = 0;
+    const f = SH.frame != null ? SH.frame : Math.floor((performance.now() / 1000) * 60 * (SH.slow ? 0.25 : 1)) % LOOP, z = SH.zoom === 2 ? 1.45 : 1, gap = 212;
+    [[null, 'Blade'], ['rogue', 'Shade'], ['maul', 'Maul']].forEach(([v, vn], ri) => {
+      const y = 200 + ri * 142, R = RECS[v || 'blade'];
+      if (!R.length) return;
+      text(vn, 70, y, 16, '#ffe08a', 'left', '800');
+      AOPTS.forEach(([k, name], i) => {
+        const x = 230 + i * gap, q = Object.assign({}, R[f]);
+        const ow = G.weapon, ov = G.variant, oa = ARM.mode, od = DUEL.mode; G.weapon = 'blade'; G.variant = v; ARM.mode = k === 'G' ? 'T' : k; DUEL.mode = 'D1';
+        ctx.save(); ctx.translate(x, y); ctx.scale(z, z);
+        try { if (k === 'G') ORIG_DP(q, 0, 0); else drawLookPlayer(q, 0, 0); } finally { G.weapon = ow; G.variant = ov; ARM.mode = oa; DUEL.mode = od; ctx.restore(); }
+        if (ri === 0) text(name, x, 110, 13, '#ffffff', 'center', '800');
+      });
+    });
+    text(`${SPHASE(f)}${SH.slow ? '  (x0.25)' : ''}`, 640, 84, 14, '#ffe08a', 'center', '800');
+  }
   function drawShadeScene() {
+    if (ST.final) return drawDuelScene();
     G.pickups.length = 0; G.corpses.length = 0;   // an empty floor (the cleared room drops Embers, the killed foes leave corpses)
     const f = SH.frame != null ? SH.frame : Math.floor((performance.now() / 1000) * 60 * (SH.slow ? 0.25 : 1)) % LOOP, z = SH.zoom;   // SH.frame: a fixed frame (screenshots)
     const body = SH.cmp === 'body';
@@ -573,9 +622,12 @@
     if (ST.final) {   // the one version (Maciej 2026-11-01): the picks only; the old rounds stay behind a button
       newRow(); lab('Wersja wybrana: karta B2 z mniejszym znakiem broni (jak w B4) · Duelist D1 · sztylety B · kolor klasy');
       newRow(); lab('Widok:');
-      [['hub', 'Hub'], ['figs', 'Postacie w grze'], ['shade', 'Shade w ruchu (dziś vs wybór)']].forEach(([k, t]) => btn(t, ST.view === k, () => {
+      [['hub', 'Hub'], ['figs', 'Postacie w grze'], ['shade', 'Duelist w ruchu: ręce (runda 1)']].forEach(([k, t]) => btn(t, ST.view === k, () => {
         const was = ST.view; ST.view = k; if (k === 'shade') setupShade(); else if (was === 'shade') { HD.setManual(false); HD.goHub(); } }));
       if (ST.view === 'shade') { btn(SH.zoom === 2 ? 'zoom 2×' : 'zoom 1×', SH.zoom === 2, () => { SH.zoom = 3 - SH.zoom; }); btn(SH.slow ? 'tempo ×0.25' : 'tempo ×1', SH.slow, () => { SH.slow = !SH.slow; }); }
+      newRow(); lab('Ręce Duelista:');
+      [['T', 'dziś'], ['A1', 'A1 · garda przed sobą'], ['A2', 'A2 · ostrze do przodu'], ['A3', 'A3 · A1 + Maul oburącz']].forEach(([k, t]) => btn(t, ARM.mode === k, () => { ARM.mode = k; }));
+      if (ST.view === 'shade') lab('   rzędy: Blade / Shade / Maul · kolumny: gra dziś, D1 z dzisiejszymi rękami, A1, A2, A3 (przycisk wyżej działa w hubie i w „Postaciach w grze”)');
       newRow(); lab('Wybrany wariant:');
       for (const w of WS) {
         lab(' ' + className(weaponClass(w)));
@@ -620,5 +672,5 @@
     HD.setManual(false); HD.setBot(false); HD.goHub(); Input.clear();
     document.body.appendChild(bar); render();
   });
-  window.PROTO = { ST, render, POSE, drawLookPlayer, LOOKS, SH, DAG, DUEL, REC, setupShade };
+  window.PROTO = { ST, render, POSE, drawLookPlayer, LOOKS, SH, DAG, DUEL, ARM, RECS, REC, setupShade };
 })();
