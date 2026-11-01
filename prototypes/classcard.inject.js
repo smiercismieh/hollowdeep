@@ -109,8 +109,12 @@
   const lookOf = (w, v) => LOOKS[v || w];
 
   const DAG = { mode: 'T' };   // 'T' = today's one dagger everywhere but the Shade view
-  function drawDagger(hand, th, L, k, rev, hot) {   // drawSideSword, optionally in a reverse grip (the blade from the bottom of the fist, back along the forearm)
-    SWORD_HOT = hot; drawSideSword(hand[0], hand[1], rev ? th + Math.PI - 0.45 : th, L, k);
+  function drawDagger(hand, th, L, k, rev, hot, sh, r) {   // drawSideSword, optionally in a reverse grip (the blade from the bottom of the fist, back along the forearm)
+    // round 2 (Maciej 2026-11-01: B is the best, the reverse grip is a good idea but the arms looked twisted): rev 'fore' keeps the arm's normal
+    // pose and only turns the blade: it hangs under the fist (round 1 swung it back over the forearm, which twisted the arm)
+    let a = rev ? th + Math.PI - 0.45 : th;
+    if (rev === 'fore') { a = th * 0.3 + Math.PI / 2 + 0.35; L *= 0.8; }   // the blade hangs under the fist, edge forward, and follows the swing only a little (the arm keeps its normal pose)
+    SWORD_HOT = hot; drawSideSword(hand[0], hand[1], a, L, k);
   }
   function drawDaggerArm(P, G2, r, rev, hot, near) {   // a copy of drawBladeSide (16k) for one dagger hand; `behind` daggers of the near hand were drawn already
     const { sh, hand, th, L, k } = G2;
@@ -118,7 +122,7 @@
     if (!G2.arm) return;
     const el = jointPts(sh, hand, r * 0.36, -1);
     limbStroke(ctx, [sh, el, hand], 5, '#3aa6cc');
-    if (!(near && G2.behind)) drawDagger(hand, th, L, k, rev, hot);
+    if (!(near && G2.behind)) drawDagger(hand, th, L, k, rev, hot, sh, r);
     circlePath(ctx, hand[0], hand[1], 2.8); ctx.fillStyle = '#c8f6ff'; ctx.fill(); outline(1);
   }
   // the body: a copy of drawWraithProfile (16k) with the look's hooks (round 4's drawClassProfile + 0.97.76's SWORD_HOT)
@@ -140,16 +144,19 @@
     SWORD_HOT = HOT;
     // part 3 (decision 020, point 1): Shade with both daggers. A: the far hand holds the second dagger low in front; B: as A, and the
     // second slash of the combo is the far hand's; C: both daggers in a reverse grip (blade back along the forearm)
-    const dag = G.variant === 'rogue' && BP && !BP.spin && !BP.stab ? DAG.mode : 'T', REV = dag === 'C';
+    const dag = G.variant === 'rogue' && BP && !BP.spin && !BP.stab ? DAG.mode : 'T';
+    // round 2: B2 = B with the resting far dagger held high in a guard; R2 = B with the off (far) hand in a reverse grip along the forearm;
+    // R3 = both hands reversed along the forearm. REV = the near hand's grip, REVF = the far hand's
+    const ALT = dag === 'B' || dag === 'B2' || dag === 'R2' || dag === 'R3', REV = dag === 'C' ? true : dag === 'R3' ? 'fore' : false, REVF = dag === 'C' ? true : (dag === 'R2' || dag === 'R3') ? 'fore' : false;
     if (dag !== 'T') {
       const rest = bladeSidePose(Object.assign({}, p, { atk: null, spec: null }));
-      if (dag === 'B' && p.atk && p.atk.i === 1) { FAR = { P: BP, G: bladeSideGeom(BP, r) }; BP2 = rest; BG = bladeSideGeom(rest, r); }
-      else { const fp = Object.assign({}, rest, { th: REV ? 0.2 : 0.3 }); FAR = { P: fp, G: bladeSideGeom(fp, r) }; }
+      if (ALT && p.atk && p.atk.i === 1) { FAR = { P: BP, G: bladeSideGeom(BP, r) }; BP2 = rest; BG = bladeSideGeom(rest, r); }
+      else { const fp = Object.assign({}, rest, { th: dag === 'B2' ? -0.55 : REVF === true ? 0.2 : 0.3 }); FAR = { P: fp, G: bladeSideGeom(fp, r) }; }
     }
-    if (BG && BG.behind) { if (dag === 'T') drawSideSword(BG.hand[0], BG.hand[1], BG.th, BG.L, BG.k); else drawDagger(BG.hand, BG.th, BG.L, BG.k, REV, HOT); }
+    if (BG && BG.behind) { if (dag === 'T') drawSideSword(BG.hand[0], BG.hand[1], BG.th, BG.L, BG.k); else drawDagger(BG.hand, BG.th, BG.L, BG.k, REV, HOT, BG.sh, r); }
     if (FAR) {   // the far arm and dagger: behind the body, a step back and darker
       ctx.save(); ctx.translate(-r * 0.16, r * 0.03); ctx.filter = 'brightness(0.68)';
-      SLEEVE = P.sleeve; drawDaggerArm(FAR.P, FAR.G, r, REV, HOT); SLEEVE = null; ctx.restore();
+      SLEEVE = P.sleeve; drawDaggerArm(FAR.P, FAR.G, r, REVF, HOT); SLEEVE = null; ctx.restore();
     }
     const trail = Math.min(sp, 700) * 0.035;
     const hemWave = i => Math.sin(t * 6 + i * 1.7) * 1.5;
@@ -421,7 +428,7 @@
     Input.down.clear(); Input.clear(); HD.Save.data.variants.blade = null;
   }
   const SPHASE = i => i < 20 ? 'idle' : i < 110 ? 'slashes' : i < 170 ? 'vanish' : i < 245 ? 'ambush + crit window' : i < 270 ? 'idle' : 'dash';
-  const DOPTS = [['G', 'Today (game)'], ['T', 'Today, Steel'], ['A', 'A  second dagger held'], ['B', 'B  hands alternate'], ['C', 'C  reverse grip']];
+  const DOPTS = [['G', 'Today (game)'], ['B', 'B  round 1'], ['B2', 'B2  far guard high'], ['R2', 'R2  off hand reversed'], ['R3', 'R3  both reversed']];   // round 2 (Maciej: B; reverse grip with natural arms)
   function setupShade() {
     HD.Save.data.weapon = 'blade'; HD.newRun(45); G.state = 'play'; HD.setGod(true); HD.setManual(true); HD.setBot(false); HD.step(120); HD.killAll(); HD.step(3);
     G.enemies.length = 0; clearHostiles(); flushClears(); if (G.room.queue) G.room.queue.length = 0;
@@ -475,7 +482,7 @@
     if (ST.view === 'shade') {
       newRow(); lab('Zoom:'); [1, 2].forEach(z => btn(z + '×', SH.zoom === z, () => { SH.zoom = z; }));
       btn(SH.slow ? 'tempo ×0.25' : 'tempo ×1', SH.slow, () => { SH.slow = !SH.slow; });
-      lab('   A: druga ręka trzyma sztylet nisko · B: jak A, drugie cięcie zadaje druga ręka · C: oba sztylety chwytem odwrotnym');
+      lab('   runda 2 · B: ręce na zmianę · B2: jak B, druga ręka trzyma sztylet wysoko w gardzie · R2: jak B, druga ręka chwytem odwrotnym · R3: obie ręce chwytem odwrotnym (ostrze zwisa spod pięści, ręce w zwykłej pozie)');
       return;
     }
     if (ST.view === 'hub') {

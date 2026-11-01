@@ -1,12 +1,12 @@
 // Prototype (HD-058, night 2026-10-31): Binder's demon, new art. Built on the real game (prototypes/game-proto.py), so sizes are 1:1.
 // python prototypes/game-proto.py prototypes/demon.inject.js out.html
-// Versions: Today (0.97.74), A Bound Imp (biped, grounded), B Shade Hound (four legs), C Hollow Familiar (floating, hooded).
+// Round 1: Today (0.97.74), A Bound Imp, B Shade Hound, C Hollow Familiar. Round 2 (Maciej picked C with class-colour marks): C1 Shroud, C2 Chains, C3 Halo.
 // Shared ally marks: cyan eyes and binding runes (the player's core), or the Occultist's violet (019 round 4: eye and runes in the class colour; toolbar); the body stays in dark ink / bone, away from the
 // enemy-telegraph hues (red / pink, orange, gold). Modes: "Play" = the bot plays Binder (god mode, real summons and fights);
 // "Poses" = a frozen line-up: walk, wind-up, strike, last second, beside the player and a Husk for scale. H hides the toolbar.
 (() => {
-  const ST = { v: 'A', mode: 'poses', biome: 0, tether: false, mark: 'cyan' };
-  let CY = '120,240,255'; const MARKS = { cyan: '120,240,255', violet: '196,166,255' };   // violet = the Occultist's interim glow (decision 019 round 4: eye and runes in the class colour)
+  const ST = { v: 'C1', mode: 'poses', biome: 0, tether: false, mark: 'violet' };
+  let CY = '196,166,255'; const MARKS = { cyan: '120,240,255', violet: '196,166,255' };   // violet = the Occultist's interim glow (decision 019 round 4: eye and runes in the class colour)
   const INK0 = '#5a4a8c', INK1 = '#2a2148', INK2 = '#120e22', BONE = '#e9dfcc', BONE2 = '#b9ab92';
   const ALLY_RGB = '150,120,255';   // the soft violet glow of a summoned thing (not the telegraph pink)
   const oldDraw = drawDemon;
@@ -191,7 +191,69 @@
     lifeArc(a, x, y);
   }
 
-  const VERS = { today: oldDraw, A: drawA, B: drawB, C: drawC };
+  // --- round 2 (Maciej 2026-11-01: C is the one, with the marks in the class colour; A and B dropped) -------------------------------
+  // drawCv: the Hollow Familiar with options. C1 Shroud: taller, a tattered hem, a long fallen hood, longer claws. C2 Chains: shackle chains
+  // trailing from both wrists to the floor, two small horns on the mask. C3 Halo: a turning rune ring behind the head, a tattered hem, bigger hands.
+  function drawCv(a, x, y, o) {
+    const P = phase(a), s = a.r / 13 * (o.scale || 1), fx = Math.cos(a.face) < 0 ? -1 : 1, hov = 7 + Math.sin(AT * 4 + a.r) * 2;
+    ctx.save(); ctx.globalAlpha *= 0.35 + 0.65 * P.fade; ctx.translate(x, y);
+    ctx.beginPath(); ctx.ellipse(0, 1, 12 * s, 3.6 * s, 0, 0, TAU); ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.fill();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(0, -24 * s, 38 * s, CY, 0.14); ctx.restore();
+    ctx.scale(fx * s, s); ctx.translate(0, -hov);
+    const lean = 0.15 * P.walk + 0.15 * P.wind - 0.25 * P.hit, claw = o.claw || 10;
+    if (o.halo) {   // a rune ring behind the head, turning
+      ctx.save(); ctx.translate(2, -33); ctx.rotate(AT * 0.8); ctx.globalCompositeOperation = 'lighter';
+      ctx.beginPath(); ctx.arc(0, 0, 12, 0, TAU); ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(${CY},0.75)`; ctx.stroke();
+      for (let i = 0; i < 6; i++) { const q = i * TAU / 6; ctx.beginPath(); ctx.moveTo(Math.cos(q) * 9, Math.sin(q) * 9); ctx.lineTo(Math.cos(q) * 14.5, Math.sin(q) * 14.5); ctx.lineWidth = 1.4; ctx.stroke(); }
+      glow(0, 0, 18, CY, 0.18); ctx.restore();
+    }
+    const armAng = (far) => far ? -0.2 - 1.6 * P.wind + 1.2 * P.hit : 0.2 - 2.2 * P.wind + 2.1 * P.hit;
+    const wrists = [];
+    const arm = (far) => {
+      const ang = armAng(far), sh = [far ? -1 : 3, -27];
+      ctx.save(); ctx.translate(sh[0], sh[1]);
+      const ex = Math.cos(ang) * 8, ey = Math.sin(ang) * 8 + 5, hx = ex + Math.cos(ang + 0.4) * 9, hy = ey + Math.sin(ang + 0.4) * 9;
+      limbStroke(ctx, [[0, 0], [ex, ey], [hx, hy]], (far ? 2.6 : 3) * (o.thin ? 0.8 : 1), far ? INK2 : INK1);
+      band((ex + hx) / 2, (ey + hy) / 2, 4.6, 2.2, ang + 0.4);
+      wrists.push([sh[0] + (ex + hx) / 2, sh[1] + (ey + hy) / 2, far]);
+      ctx.translate(hx, hy); ctx.rotate(ang + 0.5); claws(far ? claw - 2 : claw, P.wind, far ? BONE2 : BONE); ctx.restore();
+    };
+    const chains = () => {   // C2: a chain from each shackle sagging to the floor and trailing behind
+      for (const [wx, wy, far] of wrists) {
+        const gx = wx - 14 - P.walk * 6, gy = hov + 1, n = 7;
+        for (let i = 1; i <= n; i++) {
+          const u = i / n, cx = wx + (gx - wx) * u, cy = wy + (gy - wy) * u + Math.sin(u * Math.PI) * 6 + Math.sin(AT * 5 + i) * 0.6;
+          ctx.beginPath(); ctx.ellipse(cx, cy, 1.9, 1.2, i % 2 ? 0.6 : -0.6, 0, TAU); ctx.lineWidth = 1.1; ctx.strokeStyle = `rgba(${CY},${far ? 0.45 : 0.8})`; ctx.stroke();
+        }
+      }
+    };
+    arm(true);
+    ctx.save(); ctx.rotate(lean);
+    const sway = Math.sin(AT * 3) * 2 - P.walk * 3;
+    if (o.tatter) {   // a tattered hem: three tongues of cloth instead of a round tail
+      const t = AT * 4;
+      smoothShape(ctx, [[-7, -30], [3, -33], [9, -24], [8, -10], [5 + sway * 0.4, 0 + Math.sin(t) * 1.5], [2 + sway * 0.6, -5], [-1 + sway * 0.8, 3 + Math.sin(t + 1) * 1.5], [-3 + sway * 0.8, -5], [-7 + sway, 2 + Math.sin(t + 2) * 1.5], [-8 + sway * 0.6, -8], [-10, -18]]);
+    } else smoothShape(ctx, [[-7, -30], [3, -33], [9, -24], [7, -10], [2 + sway * 0.5, -2], [-4 + sway, 4], [-6 + sway * 0.6, -6], [-10, -18]]);
+    ctx.fillStyle = vGrad(-33, 4, [[0, INK0], [0.45, INK1], [1, 'rgba(18,14,34,0.25)']]); ctx.fill(); outline(2);
+    if (!o.tatter) for (let i = 0; i < 3; i++) { const u = (AT * 1.3 + i / 3) % 1; ctx.beginPath(); ctx.arc(-6 - u * 12 + sway, 2 + u * 2, 3.5 * (1 - u * 0.5), 0, TAU); ctx.fillStyle = `rgba(42,33,72,${0.6 * (1 - u)})`; ctx.fill(); }
+    rune(1, -18, 3.8, AT * -1.2);
+    ctx.save(); ctx.translate(4, -32);
+    smoothShape(ctx, [[-9, 2], [-8, -6], [-2, -11], [6, -8], [9, -1], [6, 4], [-4, 5]]); ctx.fillStyle = vGrad(-11, 5, [[0, INK0], [1, INK1]]); ctx.fill(); outline(1.8);
+    if (o.longHood) { ctx.beginPath(); ctx.moveTo(-8, -6); ctx.quadraticCurveTo(-16, -6, -20, 4 + Math.sin(AT * 3) * 1.5); ctx.quadraticCurveTo(-13, 0, -9, 0); ctx.closePath(); ctx.fillStyle = INK1; ctx.fill(); outline(1.1); }
+    else if (!o.halo) { ctx.beginPath(); ctx.moveTo(-8, -6); ctx.quadraticCurveTo(-14, -9, -17, -4); ctx.quadraticCurveTo(-12, -5, -9, -1); ctx.closePath(); ctx.fillStyle = INK1; ctx.fill(); outline(1.1); }
+    smoothShape(ctx, [[0, -5], [6, -4], [7, 1], [3, 3], [0, 1]]); ctx.fillStyle = vGrad(-5, 3, [[0, BONE], [1, BONE2]]); ctx.fill(); outline(1.2);
+    if (o.horns) { ctx.beginPath(); ctx.moveTo(1, -6); ctx.quadraticCurveTo(-1, -12, -5, -13); ctx.quadraticCurveTo(-2, -10, -1, -5); ctx.closePath(); ctx.moveTo(5, -6); ctx.quadraticCurveTo(5, -12, 2, -15); ctx.quadraticCurveTo(4, -11, 3, -5); ctx.closePath(); ctx.fillStyle = BONE; ctx.fill(); outline(1); }
+    eyes([[4.5, -2]], 1.3);
+    ctx.restore();
+    ctx.restore();
+    arm(false);
+    if (o.chains) chains();
+    ctx.restore();
+    swipeArc(a, x, y, 30 * s, 26 * s);
+    lifeArc(a, x, y);
+  }
+
+  const VERS = { today: oldDraw, A: drawA, B: drawB, C: drawC, C1: (a, x, y) => drawCv(a, x, y, { scale: 1.15, tatter: true, longHood: true, claw: 12 }), C2: (a, x, y) => drawCv(a, x, y, { chains: true, horns: true }), C3: (a, x, y) => drawCv(a, x, y, { halo: true, tatter: true, thin: true, claw: 12 }) };
   drawDemon = function (a, x, y) {
     if (ST.tether && G.player && !G.player.dead) {   // option: a faint cyan bond from your hand to the demon
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.setLineDash([3, 6]); ctx.lineDashOffset = -AT * 20;
@@ -241,7 +303,7 @@
     const lab = t => { const s = document.createElement('span'); s.textContent = t; s.style.opacity = 0.7; bar.appendChild(s); };
     const btn = (t, on, f, re = true) => { const b = document.createElement('button'); b.textContent = t; Object.assign(b.style, { font: 'inherit', padding: '4px 9px', borderRadius: '6px', cursor: 'pointer',
       border: '1px solid ' + (on ? '#5ff3ff' : '#3a3550'), background: on ? '#123a44' : '#1a1430', color: '#fff' }); b.onclick = e => { e.stopPropagation(); f(); if (re) scene(); render(); }; bar.appendChild(b); };
-    lab('Demon:'); [['today', 'dziś'], ['A', 'A · Związany imp'], ['B', 'B · Ogar z cienia'], ['C', 'C · Pusty chowaniec']].forEach(([k, t]) => btn(t, ST.v === k, () => { ST.v = k; }, false));
+    lab('Demon:'); [['today', 'dziś'], ['C', 'C · runda 1'], ['C1', 'C1 · całun'], ['C2', 'C2 · łańcuchy'], ['C3', 'C3 · aureola']].forEach(([k, t]) => btn(t, ST.v === k, () => { ST.v = k; }, false));
     lab('Tryb:'); [['poses', 'pozy (stop)'], ['play', 'gra (bot)']].forEach(([k, t]) => btn(t, ST.mode === k, () => { ST.mode = k; }));
     lab('Biom:'); ['1', '2', '3', '4'].forEach((t, i) => btn(t, ST.biome === i, () => { ST.biome = i; }));
     btn(ST.tether ? 'więź: tak' : 'więź: nie', ST.tether, () => { ST.tether = !ST.tether; }, false);
