@@ -143,6 +143,7 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 168 | Binder | Special on-hit augments (e.g. chain lightning on Special hits) now fire on every demon blow (~1.5 a second); only heals and refunds are capped per summon. Watch for one that is too strong. | 0.97.77 | M |
 | 169 | Art | The weapon reads in the near hand in some frames and in the far one in others (the blade is drawn behind the body when it points back, the figure flips sides); the arms look too thick for the body. Board HD-060 (rebuild how the figures are drawn and animated). | 0.97.81 | M |
 | 170 | Art | The Maul is still drawn as a longer sword (no hammer head). | 0.97.81 | L |
+| 171 | Art | The bow is drawn in world scale while the figure (and every sword) is drawn at the player's x1.27 (`drawBow` runs outside `drawLookProfile`'s scale), so it is only about 30 px tall and its tips sit on the string line in the drawing hand (the hand holds the string, not the grip). Found in the HD-019 mockup (2026-11-01): bow shapes A / B / C were indistinguishable at 1:1 until scaled x1.3-1.75. Belongs with HD-060 and HD-019. | 0.97.81 | L |
 
 ## Fixed
 
