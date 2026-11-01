@@ -132,3 +132,13 @@ floated by the face. Checked: headless screenshots at 2x for all nine variants i
 
 FOR MACIEJ TO DECIDE: the layout (Today / A / B) and the class colour (yes / no). Then one build: `drawLookPlayer` into `src/` (16b/16k), called by
 `drawPlayer` and the hub card.
+
+### Round 2 of the card (Maciej, 2026-11-01)
+
+Maciej: the class colour stays (decided). Between A and B; in B the figure sticks out of the ring, so is the ring needed at all? Try the weapon symbol in the
+background. Round 2, all in the class colour (A and B kept for comparison): A2 the medallion with the weapon as a flat sign in the class colour behind the
+figure; B2 no ring, a bigger sign behind a bigger figure; B3 a portrait panel the height of the card (the figure is clipped by it, nothing sticks out); B4 no
+ring, a rune circle on the floor under the feet + the sign. The sign is mirrored by default so it leans away from the held weapon (it then crosses it as an X);
+a toolbar switch draws it the way the weapon is held. The violet sign is drawn 1.6x stronger (violet is dark on the dark card). FOR MACIEJ TO DECIDE: one layout.
+
+HD-052 (talent icons), Maciej 2026-11-01: style C (the pictogram in the tier colour); the icons themselves need a second round, not a top priority.

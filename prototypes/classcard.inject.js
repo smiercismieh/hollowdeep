@@ -3,6 +3,8 @@
 // Part 1 is the interim figure: ONE drawing function (drawLookPlayer) that the build would call from drawPlayer AND from the hub card
 // (one source of truth, decision 019). Part 2 is the class card in the hub: Today (weapon art) / A figure in the medallion /
 // B a bigger figure + the weapon as a small badge, each with or without the class colour. The card shows the CHOSEN variant.
+// Round 2 (Maciej 2026-11-01: the class colour stays; A or B, but in B the figure sticks out of the ring, so is the ring needed? try the weapon
+// symbol behind): A2 medallion + weapon sign, B2 no ring + sign, B3 portrait panel, B4 rune circle under the feet; the sheet shows round 2 by default.
 // Views: "Porównanie" (all six cards columns side by side, 1:1), "Hub" (the real hub with one layout), "Postacie" (the nine figures
 // at game scale, as drawn in a run), "Sztylety Shade'a" (part 3, decision 020 point 1: both daggers drawn, three ways, in motion recorded from the
 // real sim; look only, gameplay unchanged). Toolbar texts are Polish (Maciej's tool); everything drawn in the game is English. H hides the toolbar.
@@ -224,7 +226,7 @@
   limbStroke = function (g, pts, w, color, o) { return ORIG_LS(g, pts, w, SLEEVE && color === '#3aa6cc' ? SLEEVE : color, o); };
 
   // =============================================================== part 2: the hub class card ======================================
-  const ST = { view: 'sheet', layout: 'A', ccol: false, pick: { blade: null, bow: null, staff: null }, sel: 'blade', guides: false, hover: true };
+  const ST = { view: 'sheet', layout: 'A2', ccol: true, round: 2, flip: true, pick: { blade: null, bow: null, staff: null }, sel: 'blade', guides: false, hover: true };
   const CC = { melee: '170,200,255', ranged: '70,225,175', magic: '135,95,255' };   // the class colour = its glow (019)
   const POSE = {};   // an idle player per variant, snapshotted from the real simulation (the hub has no player of its own)
   const snap = p => { const o = {}; for (const k in p) { const v = p[k]; if (typeof v === 'function') continue; try { o[k] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } catch (e) { /* skip */ } } return o; };
@@ -255,7 +257,7 @@
     const rgb = cc ? CC[weaponClass(w)] : w === 'staff' ? '190,140,255' : '95,243,255';
     if (layout === 'T') {
       if (!cc) return ORIG_WA(w, cx, cy, 1, sel);
-      ring(rgb, cx, cy, sel, cc); return ORIG_WA(w, cx, cy, 1, sel, AT, true);
+      ring(rgb, cx, cy, sel, cc); return drawWeaponArt(w, cx, cy, 1, sel, AT, true);
     }
     if (layout === 'A') {
       ring(rgb, cx, cy, sel, cc, true);
@@ -265,10 +267,58 @@
       ctx.lineWidth = cc ? 1.6 : 1.2; ctx.strokeStyle = `rgba(${rgb},${sel ? 0.65 : 0.32})`; ctx.beginPath(); ctx.arc(cx, cy, 31, 0, TAU); ctx.stroke();
       return;
     }
+    if (layout === 'A2') {   // round 2: A + the weapon as a sign in the class colour behind the figure
+      ring(rgb, cx, cy, sel, cc, true);
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 30, 0, TAU); ctx.clip();
+      weaponSign(w, cx + 2, cy - 2, 0.95, rgb, sel ? 0.34 : 0.26);
+      drawFigure(w, v, cx - 2, cy + 16, 1.04, 26);
+      ctx.restore();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(${rgb},${sel ? 0.65 : 0.32})`; ctx.beginPath(); ctx.arc(cx, cy, 31, 0, TAU); ctx.stroke();
+      return;
+    }
+    if (layout === 'B2') {   // round 2: no ring; a big weapon sign behind a bigger figure
+      weaponSign(w, cx + 4, cy - 3, 1.2, rgb, sel ? 0.3 : 0.22);
+      drawFigure(w, v, cx - 10, cy + 19, 1.12, 30);
+      return;
+    }
+    if (layout === 'B3') {   // round 2: a tall portrait panel the height of the card; the figure is clipped by it (nothing sticks out)
+      const x0 = cx - 38, y0 = cy - 35, pw = 76, ph = 70;
+      ctx.save(); roundRectPath(ctx, x0, y0, pw, ph, 10); ctx.fillStyle = 'rgba(6,4,14,0.6)'; ctx.fill(); ctx.clip();
+      const g = ctx.createRadialGradient(cx, y0 + ph, 4, cx, y0 + ph, 60); g.addColorStop(0, `rgba(${rgb},${sel ? 0.34 : 0.22})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g; ctx.fillRect(x0, y0, pw, ph);
+      weaponSign(w, cx + 3, cy - 6, 1.0, rgb, sel ? 0.3 : 0.22);
+      drawFigure(w, v, cx - 4, y0 + ph - 13, 1.2, 30);
+      ctx.restore();
+      roundRectPath(ctx, x0, y0, pw, ph, 10); ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(${rgb},${sel ? 0.7 : 0.35})`; ctx.stroke();
+      return;
+    }
+    if (layout === 'B4') {   // round 2: no ring; a rune circle on the floor under the feet (seen from the side) + the weapon sign behind
+      weaponSign(w, cx + 4, cy - 6, 1.05, rgb, sel ? 0.26 : 0.18);
+      const fx = cx - 10, fy = cy + 21;
+      ctx.save(); ctx.translate(fx, fy); ctx.scale(1, 0.26);
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 30); g.addColorStop(0, `rgba(${rgb},${sel ? 0.5 : 0.32})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 30, 0, TAU); ctx.fill();
+      ctx.lineWidth = 2.4; ctx.strokeStyle = `rgba(${rgb},${sel ? 0.85 : 0.55})`; ctx.beginPath(); ctx.arc(0, 0, 27, 0, TAU); ctx.stroke();
+      ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(0, 0, 20, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+      drawFigure(w, v, fx, fy - 2, 1.12, 30);
+      return;
+    }
     // B
     ring(rgb, cx, cy, sel, cc);
     drawFigure(w, v, cx - 13, cy + 19, 1.12, 30);
     badge(w, cx + 31, cy + 25, rgb, cc);
+  }
+  // the weapon art as a flat sign in one colour (drawn on a layer, filled with the colour inside its shape)
+  const signC = document.createElement('canvas'), signX = signC.getContext('2d');
+  function weaponSign(w, x, y, s, rgb, a) {
+    const m = ctx.getTransform(), k = Math.hypot(m.a, m.b), R = Math.ceil(46 * s * k);
+    if (signC.width !== 2 * R) signC.width = signC.height = 2 * R;
+    signX.setTransform(1, 0, 0, 1, 0, 0); signX.globalCompositeOperation = 'source-over'; signX.globalAlpha = 1; signX.clearRect(0, 0, 2 * R, 2 * R);
+    signX.setTransform(k, 0, 0, k, R, R);
+    const keep = ctx; ctx = signX; try { if (ST.flip) ctx.scale(-1, 1); drawWeaponArt(w, 0, 0, s, false, AT, true); } finally { ctx = keep; }   // mirrored: the sign leans away from the held weapon
+    signX.setTransform(1, 0, 0, 1, 0, 0); signX.globalCompositeOperation = 'source-in'; signX.fillStyle = `rgb(${rgb})`; signX.fillRect(0, 0, 2 * R, 2 * R);
+    ctx.save(); ctx.globalAlpha *= a * (rgb === CC.magic ? 1.6 : 1); ctx.drawImage(signC, x - R / k, y - R / k, 2 * R / k, 2 * R / k); ctx.restore();
   }
   function ring(rgb, cx, cy, sel, cc, disc) {
     ctx.save(); ctx.translate(cx, cy);
@@ -283,7 +333,7 @@
     ctx.beginPath(); ctx.arc(x, y, 12, 0, TAU); ctx.fillStyle = 'rgba(10,7,22,0.92)'; ctx.fill();
     ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(${rgb},${cc ? 0.8 : 0.55})`; ctx.stroke();
     ctx.restore();
-    ORIG_WA(w, x, y, 0.34, false, AT, true);
+    drawWeaponArt(w, x, y, 0.34, false, AT, true);
   }
   // today's drawWeaponArt draws its own glow ring; `bare` skips it (the badge, the coloured Today)
   drawWeaponArt = function (id, x, y, s = 1, sel = false, t = AT, bare = false) {
@@ -313,7 +363,7 @@
     }
     const v = ST.pick[w], V = v && VARIANT_BY_ID[v];
     medallion(layout, cc, w, v, wx + 44, y + h / 2, sel);
-    const tx = wx + (layout === 'B' ? 100 : 84);   // B: the text column moves right 16 px so the bigger figure keeps clear of the name
+    const tx = wx + (TXOFF[layout] || 84);   // B-family: the text column moves right so the bigger figure keeps clear of the name
     text(name, tx, y + 24, 20, '#ffffff', 'left', '700', FONT_TITLE);
     fitText(`${WEAPON_NAMES[w]} · ${V ? V.name : 'Base'}`, tx, y + 45, ww - 190 - (tx - wx - 84), 13, V ? '#ffe08a' : COLORS.ui, 'left', '700');
     fitText(V ? withKeys(V.line) : WEAPON_DESC[w], tx, y + 64, ww - 100 - (tx - wx - 84), 12, COLORS.uiDim, 'left', '500');
@@ -322,15 +372,19 @@
     if (ST.guides) { ctx.save(); ctx.strokeStyle = 'rgba(255,60,60,0.9)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(tx - 2, y + 2); ctx.lineTo(tx - 2, y + h - 2); ctx.stroke(); ctx.restore(); }
   }
   const WS = ['blade', 'bow', 'staff'];
-  const LAYOUT_NAME = { T: 'Today: the weapon', A: 'A: the figure in the medallion', B: 'B: a bigger figure + weapon badge' };
-  function drawSheet() {   // all six columns at 1:1: Today / A / B, plain (top) and in the class colour (bottom)
+  const LAYOUT_NAME = { T: 'Today: the weapon', A: 'A: the figure in the medallion', B: 'B: a bigger figure + weapon badge',
+    A2: 'A2: medallion + weapon sign behind', B2: 'B2: no ring, weapon sign behind', B3: 'B3: portrait panel + weapon sign', B4: 'B4: rune circle under the feet + sign' };
+  const TXOFF = { B: 100, B2: 100, B3: 92, B4: 100 };
+  function drawSheet() {   // round 2 (Maciej 2026-11-01: class colour yes, A or B, the ring sticking out bothers him): six layouts in the class colour, 1:1
     ctx.fillStyle = 'rgba(6,4,14,0.92)'; ctx.fillRect(0, 0, 1280, 720);
     const xs = [80, 460, 840], ys = [92, 384];
-    ['T', 'A', 'B'].forEach((L, ci) => [false, true].forEach((cc, ri) => {
-      const x = xs[ci], y = ys[ri];
-      text(`${LAYOUT_NAME[L]}${cc ? '  ·  class colour' : ''}`, x, y - 10, 12, cc ? '#ffe08a' : COLORS.cyan, 'left', '800');
+    const grid = ST.round === 2 ? [['A', true], ['A2', true], ['B2', true], ['B', true], ['B3', true], ['B4', true]]
+      : [['T', false], ['A', false], ['B', false], ['T', true], ['A', true], ['B', true]];
+    grid.forEach(([L, cc], j) => {
+      const x = xs[j % 3], y = ys[Math.floor(j / 3)];
+      text(`${LAYOUT_NAME[L]}${cc && ST.round !== 2 ? '  ·  class colour' : ''}`, x, y - 10, 12, ['A2', 'B2', 'B3', 'B4'].includes(L) ? '#ffe08a' : COLORS.cyan, 'left', '800');
       WS.forEach((w, i) => drawCard(w, i, x, y, 360, L, cc, false));
-    }));
+    });
   }
   function drawFigures() {   // the nine figures at the scale of a run, facing right, with their class glow
     ctx.fillStyle = 'rgba(6,4,14,0.6)'; ctx.fillRect(0, 0, 1280, 720);
@@ -414,6 +468,8 @@
     const btn = (t, on, f, tip = '') => { const b = document.createElement('button'); b.textContent = t; b.title = tip; Object.assign(b.style, { font: 'inherit', padding: '3px 8px', borderRadius: '6px', cursor: 'pointer',
       border: '1px solid ' + (on ? '#5ff3ff' : '#3a3550'), background: on ? '#123a44' : '#1a1430', color: '#fff' }); b.onclick = e => { e.stopPropagation(); f(); render(); b.blur(); }; row.appendChild(b); };
     newRow(); lab('Widok:');
+    if (ST.view === 'sheet') { btn(ST.round === 2 ? 'runda 2 (kolor klasy)' : 'runda 1', true, () => { ST.round = ST.round === 2 ? 1 : 2; }); }
+    if (ST.view !== 'figs' && ST.view !== 'shade') btn(ST.flip ? 'znak broni: lustrzany (X z bronią)' : 'znak broni: jak trzymana broń', ST.flip, () => { ST.flip = !ST.flip; });
     [['sheet', 'Porównanie układów (1:1)'], ['hub', 'Hub z jednym układem'], ['figs', 'Postacie w grze'], ['shade', 'Sztylety Shade\'a (020, pkt 1)']].forEach(([k, t]) => btn(t, ST.view === k, () => {
       const was = ST.view; ST.view = k; if (k === 'shade') setupShade(); else if (was === 'shade') { HD.setManual(false); HD.goHub(); } }));
     if (ST.view === 'shade') {
@@ -424,7 +480,7 @@
     }
     if (ST.view === 'hub') {
       newRow(); lab('Układ:');
-      [['T', 'Dziś (broń)'], ['A', 'A · postać w medalionie'], ['B', 'B · większa postać + plakietka broni']].forEach(([k, t]) => btn(t, ST.layout === k, () => { ST.layout = k; }));
+      [['T', 'Dziś (broń)'], ['A', 'A'], ['A2', 'A2 · medalion + znak broni'], ['B', 'B'], ['B2', 'B2 · bez kółka, znak broni'], ['B3', 'B3 · panel portretowy'], ['B4', 'B4 · krąg pod stopami']].forEach(([k, t]) => btn(t, ST.layout === k, () => { ST.layout = k; }));
       btn(ST.ccol ? 'kolor klasy: tak' : 'kolor klasy: nie', ST.ccol, () => { ST.ccol = !ST.ccol; });
     }
     newRow(); lab('Wybrany wariant:');
