@@ -2,7 +2,8 @@
 
 - Branch: `night/2026-10-31` from `origin/main` 1fcd6cb (v0.97.74 + docs, decision 018).
 - Start: 2026-10-31T22:37Z (23:37 Warsaw). Budget: 8 h wall clock, ends 2026-11-01T06:37Z (07:37 Warsaw). At ~90% (05:50Z) the "Ending" rules apply.
-- heartbeat_handled: 0
+- heartbeat_handled: 5
+- **Stall:** the session went idle from ~23:12Z to 03:37Z (cause unknown: no tool error; the work was waiting on the Maul what-if batch, which had finished). Heartbeats 1-5 were all delivered together at 03:37Z.
 - Heartbeat ids (send_later, k = 1..9, due 23:37Z ... 07:37Z): trig_01AMRfjn7mZyPS2uZ3w59urd, trig_01Jx5h4fJf6NwjBaA8gytrqG, trig_017kuLcUaxUWNPYMWLZaULYX,
   trig_01MFtE8wCYNxnR9eZ5FT9vni, trig_0111CHYJ8GSiuzrq8tShVceL, trig_01R1KcbbH9EULTaD9Rr7MxUz, trig_01VgRsntFXgwbRzQ7saYv6Gd, trig_01D13kaCBEtA1Zr7uhu6H3W2, trig_01H4ZawPHCxd26szdb9CZHvF
 
@@ -37,7 +38,11 @@ Decisions "for Maciej": describe and leave, do not guess. Report: `docs/night/20
 - Bot after (Shade, 40 runs): expert 8-9/10 wins (before 2-3), dmg/room 6.7 / 4.6 (Blade 10.1 / 6.4): possible overshoot, note for Maciej.
 - Prototypes written: prototypes/demon.inject.js (A imp, B hound, C familiar + today), prototypes/quake.inject.js (A stones, B fault line, C lane + today); screenshots checked.
 
+- 0.97.77 Binder: code, tests (Binder checks pass alone), docs in the working tree; Maul what-if batch done (scratchpad maul-whatif.json).
+
 ## Next
+
+- NOW (03:38Z): full regression 0.97.77 alone -> release -> commit; Binder bot after; Maul diagnostics write-up; prototypes committed + sent; board; report. ~3 h left.
 
 - (done) Bot 'before' batch (scratchpad before.json / before.txt; 2 personas x blade, rogue, maul, staff, summoner x P2 horde2 / P4 hh1+horde3 x seeds 201-210). Append its table to brief 020.
 - Council round 1 (7 agents) -> summary -> round 2 -> decision 020.
@@ -49,3 +54,8 @@ Decisions "for Maciej": describe and leave, do not guess. Report: `docs/night/20
 
 | k | due (Z) | arrived | action |
 |---|---------|---------|--------|
+| 1 | 23:37Z | 03:37Z (batch of 5) | continued (resume after the stall) |
+| 2 | 00:37Z | 03:37Z | ignored (same batch) |
+| 3 | 01:37Z | 03:37Z | ignored (same batch) |
+| 4 | 02:37Z | 03:37Z | ignored (same batch) |
+| 5 | 03:37Z | 03:37Z | ignored (same batch) |
