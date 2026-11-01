@@ -110,3 +110,11 @@ m20 | staff·summoner (0.97.77, aggro off) | horde2 | 10 | 0 | 6.2±1.5 | 6.7±1
 - Binder: total damage dealt per room unchanged (2356 vs 2387, −1%, computed: the power-shift rule held). Demon share 22-25% → 24-29%, below the 30% gate.
   **Damage taken rose** with aggro (m20 +35-60%; Brutes, Hexers, Flarecasters doubled: blasts aimed at the demon land on you next to it). Without aggro the
   m20 damage is back near the old level and the demon share is 27-31%. The council's premise (aggro adds safety) failed for the bot; FOR MACIEJ TO DECIDE.
+
+## Two daggers: prototype (2026-11-01)
+
+`prototypes/classcard.inject.js`, view "Sztylety Shade'a": look only, gameplay unchanged, in the interim Steel palette (decision 019). A: the far hand holds the
+second dagger low in front (drawn behind the body, darker). B: as A, and the combo's second slash is the far hand's (the near hand rests). C: both daggers in a
+reverse grip. Motion recorded from the real sim (slashes, vanish, the ambush and its crit window, a dash); 1x / 2x zoom, x0.25 speed.
+Seen in headless screenshots: C reads worst (the reversed blade crosses the body and the guard sticks out); in B the far hand's slash is partly hidden by the
+body, which is how a side view shows it. Point 1 stays FOR MACIEJ TO DECIDE.

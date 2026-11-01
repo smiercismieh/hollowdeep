@@ -119,3 +119,16 @@ Until the per-variant looks are designed (HD-019, after Shade's and Binder's rew
 - Confirmed by Maciej (2026-10-31): build the interim version in a separate session after tonight's Shade / Binder rework.
 - Also recorded (Maciej): the Maul's Special (Quake) needs a new look that shows its direction and reach (board HD-057, with HD-053); Binder's demon needs
   a full redesign to the game's quality (HD-058, after the Binder rework). Both start as prototypes.
+
+## Hub card prototype (2026-11-01, HD-056)
+
+`prototypes/classcard.inject.js`. The interim figures (above) are one function, `drawLookPlayer(p, x, y, o)`, picking the look by `G.weapon` / `G.variant`
+(`LOOKS`: palette + glow per class, the element per variant); the hub card sets the weapon and variant of the card it draws and passes a hub-only glow radius.
+Layouts: Today (the weapon art), A the figure inside the medallion (clipped by the ring, scale 1.04), B a bigger figure (scale 1.12) standing in the card with the
+weapon art as a 12 px badge; B moves the card's text column 16 px right so the raised blade stays off the class name (round 1's problem). Each with or without
+the class colour (ring, medallion glow, a 4 px bar on the card's left edge, the selected card's tint; the EQUIPPED border stays cyan).
+The hub pose is the run's idle pose aimed a little down. Tried and dropped: a shoulder-rest pose (blade up and back): the blade hid behind the head and the hand
+floated by the face. Checked: headless screenshots at 2x for all nine variants in A and B with a guide line at the text start; nothing crosses it.
+
+FOR MACIEJ TO DECIDE: the layout (Today / A / B) and the class colour (yes / no). Then one build: `drawLookPlayer` into `src/` (16b/16k), called by
+`drawPlayer` and the hub card.

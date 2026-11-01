@@ -62,7 +62,9 @@ says where things stand; the reasoning of older threads is in `docs/STATUS_HISTO
 
 **Night 2026-10-31 (branch `night/2026-10-31`, report `docs/night/2026-10-31.md`, decision 020):** 0.97.75 circles (HD-053, done), 0.97.76 Shade rework (HD-020), 0.97.77 Binder's demon (HD-022), Maul bot diagnosis (HD-059, FOR MACIEJ TO DECIDE), prototypes HD-057 (Quake) and HD-058 (demon). Open for Maciej: decision 020's list (two daggers, window length / ends on hit, demon crits, Binder aggro: the bot takes more damage with it).
 
-**Ready to build (board `ready`):** HD-046 text sweep C1-C10 + Copy result removal + Shockwave numbers; HD-008 Anointed 2 -> 1; HD-052 talent icons, bot option, Codex.
+**Day 2026-11-01 (prototypes only, nothing in `src/`):** HD-056 hub class card for the interim class look of decision 019 (`prototypes/classcard.inject.js`: Today / A figure in the medallion / B bigger figure + weapon badge, each with or without the class colour; the nine interim figures; Shade's two daggers A / B / C for decision 020 point 1) and HD-052 talent icons (`prototypes/talents.inject.js` round 6: A pictogram / B skill glyph + mark / C pictogram in the tier colour, all 54). Waiting for Maciej's picks; then one build per topic.
+
+**Ready to build (board `ready`):** HD-046 text sweep C1-C10 + Copy result removal + Shockwave numbers; HD-008 Anointed 2 -> 1; HD-052 talent icons (prototype out 2026-11-01), bot option, Codex.
 
 **Decisions open (FOR MACIEJ TO DECIDE):** none from the 2026-10-26 review remain except the two clarifications above. Back in `inbox`: HD-006 / HD-010 (what the top of the Pact ladder gives; Feats, Lords III trophy), HD-055 (record with talents used), N1-N3 (names in records, Feats, Weekly; wait for the final class names).
 
