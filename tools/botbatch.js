@@ -48,7 +48,7 @@ const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
-const FILE = 'file://' + path.join(ROOT, 'dist', 'hollowdeep.html') + '?lab=1';
+const FILE = 'file://' + (process.env.HD_DIST || path.join(ROOT, 'dist', 'hollowdeep.html')) + '?lab=1';   // HD_DIST: play a copy (night 2026-10-31: rebuild dist while a batch runs)
 const exe = process.env.CHROMIUM_PATH || ['/opt/pw-browsers/chromium'].find(p => fs.existsSync(p));
 const A = process.argv.slice(2), arg = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; }, flag = k => A.includes(k);
 

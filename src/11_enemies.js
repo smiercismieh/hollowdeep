@@ -57,7 +57,7 @@ function updateEnemy(e, dt) {
   if (e.wanderT > 0) e.wanderT -= dt;
   updateStatuses(e, dt);
   if (e.dead) return;
-  if (G.decoy) { const real = decoySwap(e, dt); try { enemyThink(e, dt); } finally { decoyRestore(real, e); } }   // 0.97.65: the rogue's decoy (10b)
+  if (G.decoy || demonAggroOn()) { const real = decoySwap(e, dt); try { enemyThink(e, dt); } finally { decoyRestore(real, e); } }   // 0.97.65: the rogue's decoy (10b)
   else enemyThink(e, dt);
   if (e.pinT > 0) talPin(e, dt);   // 0.97.74: Pinning Draw (10c): stops walking, not attack moves
   if (e.def.boss || (G.duel && e.type === 'champion')) RunLog.bossTick(e);   // 0.97.06: states and phases for the log

@@ -321,7 +321,7 @@ function updateStaffInput(p, inp, dt) {
 function fireBolt(p, i) {
   const W = staffCfg(), B = W.bolt, f = staffState(p), ang = p.aim + (W.spread[i] || 0);
   const ox = p.x + Math.cos(ang) * (p.r + 10), oy = p.y + Math.sin(ang) * (p.r + 10);
-  G.arrows.push({ x: ox, y: oy, px: ox, py: oy, vx: Math.cos(ang) * B.speed, vy: Math.sin(ang) * B.speed, dmg: B.damage * f.mult, kind: 'attack',
+  G.arrows.push({ x: ox, y: oy, px: ox, py: oy, vx: Math.cos(ang) * B.speed, vy: Math.sin(ang) * B.speed, dmg: B.damage * f.mult * (G.variant === 'summoner' ? SC().boltScale : 1), kind: 'attack',
     life: B.life, pierce: B.pierce || 0, full: false, kb: B.knockback, hit: new Set(), age: 0, bolt: true, hitR: B.hitR, seed: fxRand(0, TAU), vo: playerShotVo(p, ox, oy) });   // vo: drawn from the crystal (0.97.57, #23)
   f.flash = 0.09;
   p.kvx -= Math.cos(ang) * 18; p.kvy -= Math.sin(ang) * 18;

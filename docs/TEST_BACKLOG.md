@@ -7,6 +7,9 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.77: Binder: do your Special boons now show on the demon (Cinder Burst burns, Hoarfrost slows)? Does the demon feel like it carries its share (the log's ally share was 9% in Michał's run)?
+- [ ] 0.97.77: Binder: nearby foes turn to the demon (violet chevron over them): readable? Does it make the run too safe? (It was already the safest variant in Michał's log.)
+- [ ] 0.97.77: Binder vs the King: the demon's blows into his guard are parried without a riposte at you.
 - [ ] 0.97.76: Shade: does the reach feel close enough to the Blade's now? Vanish, strike out of it: do the gold daggers and the chip next to HP make the 1.5 s crit window obvious, and is it worth stepping out of the shadow for?
 - [ ] 0.97.76: Shade vs the King: break his guard with the ambush swing, then use the window; slashes into a raised guard still feed his riposte (unchanged on purpose).
 - [ ] 0.97.76: Shade talents: Quick Smoke (1 s window every 4 s), Thick Smoke (2 s every 8 s), Shadow Run (2 s of ×1.5, no crits): is any of them the obvious pick?

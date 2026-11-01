@@ -8,7 +8,7 @@
 const VARIANTS = [   // slot 2 / 3 (decision 014): a class has a base (slot 1, G.variant null) and up to two variants
   { id: 'bastion', weapon: 'blade', slot: 2, def: 'shield', name: CONFIG.variants.names.bastion, line: 'Hold RMB: shield. Raise it just in time: riposte.', long: 'Hold RMB to raise a shield in front: blows deal a quarter, shots stop; not from behind, not ground marks or blasts (red crossed circle). A blow in the first moment of raising is a perfect guard: a burst, the foe reels, shots fly back, the next swing crits.' },
   { id: 'maul', weapon: 'blade', slot: 3, def: 'heavy', name: CONFIG.variants.names.maul, atkNote: 'tap: jab · hold: slam that staggers', line: 'Tap: jab. Hold: slam that staggers. RMB: quake.', long: 'Tap LMB for a quick jab. Hold LMB to wind a slam (you take half damage while winding); at full wind it lands by itself: a heavy blow in front that makes Brutes and other foes reel (then they shrug off staggers for a while). RMB: three ground bursts in a line.' },
-  { id: 'summoner', weapon: 'staff', slot: 3, def: 'ally', name: CONFIG.variants.names.summoner, line: 'RMB: spend Charge to call a demon.', long: 'Bolts as the Staff, building Charge. RMB spends all Charge to call a demon that fights beside you for a while: more Charge, a longer and harder-hitting demon. Foes ignore it; its kills drop Embers but trigger no on-kill boon.' },
+  { id: 'summoner', weapon: 'staff', slot: 3, def: 'ally', name: CONFIG.variants.names.summoner, line: 'RMB: spend Charge to call a demon; its blows are your Special.', long: 'Bolts as the Staff, building Charge. RMB spends all Charge to call a demon that fights beside you for a while: more Charge, a longer and harder-hitting demon. Its blows are your Special (Special boons apply). Nearby foes go for it; each blow it takes shortens its time.' },
   { id: 'rain', weapon: 'bow', slot: 3, def: 'area', name: CONFIG.variants.names.rain, line: 'RMB: arrows rain on a spot after a moment.', long: 'Shoots as the Bow (tap, or hold for a piercing shot). RMB marks a spot near the cursor: after a short delay arrows rain there for a moment, hurting every foe inside the ring.' },
   { id: 'volley', weapon: 'bow', slot: 2, def: 'range', name: CONFIG.variants.names.volley, atkNote: 'quick shots stay where they land', line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
   { id: 'rogue', weapon: 'blade', slot: 2, def: 'decoy', name: CONFIG.variants.names.rogue, atkNote: 'alternating dagger slashes', line: 'Two daggers. RMB: vanish; striking out of it opens a crit window.', long: 'Two fast daggers, no swing armour; hits from behind a foe deal x1.5. RMB: vanish into smoke. Nearby foes go for the decoy you leave; shots, blasts and ground marks still hit you. Your first swing out of the shadow is a crit and counts as your Special (Special boons apply to it); it opens a 1.5 s window in which every slash crits.' },
@@ -159,6 +159,7 @@ function noParryTell(e) {
 }
 function drawNoParryMarks(alpha) {
   if (G.variant === 'rogue') { drawRogueMarks(alpha); return; }   // 0.97.65: "?" / "!" / the backstab notch
+  if (G.variant === 'summoner') { drawDemonMarks(alpha); return; }   // 0.97.77: foes that go for the demon
   if (G.variant === 'maul') { drawMaulMarks(alpha); return; }   // 0.97.66: stagger immunity rings, the slam area while winding
   if (G.variant !== 'bastion') return;
   drawShield(alpha);
@@ -404,6 +405,7 @@ function rogueProcOk(kind) {
 const rogueBehind = (e, p) => Math.abs(angDiff(e.face || 0, Math.atan2(p.y - e.y, p.x - e.x))) > RG().backDeg * Math.PI / 180;
 // updateEnemy: run a foe that acts on the decoy against the proxy
 function decoySwap(e, dt) {
+  if (G.variant === 'summoner') return demonSwap(e);   // 0.97.77: Binder's demon draws foes (decision 020)
   if (e.decoyT > 0) {
     e.decoyT -= dt;
     if (e.decoyT <= 0 && e.state === 'windup') e.t = 0;   // it found you: a wind-up it had aimed at the decoy starts over (Marta)
@@ -421,6 +423,7 @@ function decoyRestore(real, e) {
 }
 // hurtPlayer during a decoy pass: did the attack that met the decoy also reach the real player?
 function decoyHurt(dmg, sx, sy) {
+  if (G.decoyPass.demon) return demonHurt(dmg, sx, sy);   // 0.97.77
   const P = G.decoyPass, real = P.real, D = G.decoy, V = RG().vanish;
   G.decoyPass = null; G.player = real;
   let r;
@@ -548,6 +551,10 @@ function drawMaulMarks(alpha) {
 // winds `windup` s, strikes, rests. It never blocks you or foes, foes ignore it, it takes no damage and leaves when its time is up.
 // Its blows go through allyHit (no boons, crits, on-hit effects; bosses x bossMult); a kill by it sets lastKind 'ally', so killEnemy drops the
 // Embers but skips heals and on-kill boons. No G.rng draw (the target is the nearest; ties keep list order).
+// 0.97.77 (decision 020): with demon.special, blows go through demonStrike: a Special hit (Special boons and augments apply), crits from a per-demon
+// meter (your crit chance added per blow, a crit at 1: no G.rng draw), the first blow with Bound Strikes a forced heavy crit; kills by it run the on-kill
+// effects for at most demon.healCap kills per summon (allyKillOk). With aggro.on, a non-boss foe near it and nearer to it than to you acts on it (demonSwap:
+// the Shade's proxy trick, its own handler); a blow that lands on it drains its life (demonHurt). Bosses never.
 const SC = () => talCfg('summoner');   // 0.97.74: talent copy (10c)
 function summonDemon(p, inp) {
   const S = SC(), D = S.demon, f = staffState(p), c = f.charge || 0;
@@ -574,6 +581,61 @@ function allyTarget(a) {
   }
   return best;
 }
+function demonStrike(e, dmg, kx, ky, a) {   // 0.97.77: a demon blow as a Special hit (decision 020)
+  if (e.dead || e.untargetable) return;
+  const D = SC().demon, s = G.stats;
+  if (D.heavy && !e.def.boss && !e.def.part && !(e.demonImm > G.clock) && e.def.onHit) { e.demonImm = G.clock + talN('greaterDemon').immune; e.def.onHit(e, { heavy: true, kx, ky, kb: 0 }); }   // Greater Demon
+  a.critAcc = (a.critAcc || 0) + s.critChance + (e.slow ? s.slowCrit : 0);
+  let crit = false; if (a.critAcc >= 1) { a.critAcc -= 1; crit = true; }
+  const first = !!a.bound; if (first) { a.bound = false; crit = true; RunLog.ev('boundStrike'); }   // Bound Strikes: a forced heavy crit
+  hitEnemy(e, dmg * (e.def.boss ? D.bossMult : 1), { kind: 'special', ally: true, crit, noRoll: true, kx, ky, kb: D.knockback, shake: 0.06, heavy: first && !e.def.boss && !e.def.part });
+}
+function allyKillOk() {   // killEnemy: may this kill by the demon run the on-kill effects (heals, refunds)? at most healCap per summon
+  const a = G.allies && G.allies[0]; if (!a) return false;
+  if ((a.kills || 0) >= SC().demon.healCap) return false;
+  a.kills = (a.kills || 0) + 1; return true;
+}
+// --- 0.97.77: foes go for the demon (decision 020) ---
+let DEMON_PROXY = null, DEMON_FOR = null;
+const DEMON_PROXY_H = {
+  get(t, k) { const P = G.decoyPass; if (P && P.demon && DECOY_KEYS[k]) return DECOY_KEYS[k] === 2 ? 0 : (k === 'x' || k === 'px') ? P.demon.x : P.demon.y; return t[k]; },
+  set(t, k, v) { const P = G.decoyPass; if (P && P.demon && (k === 'pull' || k === 'kvx' || k === 'kvy')) return true; t[k] = v; return true; },
+};
+const demonAggroOn = () => G.variant === 'summoner' && SC().aggro.on && !!G.allies && G.allies.length > 0;
+function demonLost(e) { e.onDemon = false; if (e.state === 'windup') e.t = 0; e.alertAt = G.clock; }   // a wind-up aimed at the demon starts over (fair to you)
+function demonSwap(e) {
+  const A = SC().aggro, a = G.allies && G.allies[0], p = G.player;
+  if (!A.on || !a || !p || p.dead || e.def.boss || e.def.part) { if (e.onDemon) demonLost(e); return null; }
+  const dd = dist(e.x, e.y, a.x, a.y), on = e.onDemon ? dd <= A.radius + A.keep + e.r : dd <= A.radius + e.r && dd < dist(e.x, e.y, p.x, p.y);
+  if (!on) { if (e.onDemon) demonLost(e); return null; }
+  if (!e.onDemon) { e.onDemon = true; RunLog.ev('demonAggro'); }
+  if (DEMON_FOR !== p) { DEMON_PROXY = new Proxy(p, DEMON_PROXY_H); DEMON_FOR = p; }
+  G.decoyPass = { e, real: p, demon: a }; G.player = DEMON_PROXY;
+  return p;
+}
+function demonHurt(dmg, sx, sy) {   // hurtPlayer during a demon pass: the blow lands on the demon unless you stand in it too
+  const P = G.decoyPass, real = P.real, a = P.demon, A = SC().aggro;
+  G.decoyPass = null; G.player = real;
+  let r;
+  if (!G.allies || !G.allies.includes(a) || !Number.isFinite(sx)) r = hurtPlayer(dmg, sx, sy);
+  else {
+    const d0 = dist(sx, sy, a.x, a.y), d1 = dist(sx, sy, real.x, real.y);
+    const cone = G.noParry || d0 < 8 || Math.abs(angDiff(Math.atan2(a.y - sy, a.x - sx), Math.atan2(real.y - sy, real.x - sx))) <= A.coneDeg * Math.PI / 360;
+    if (d1 <= d0 + A.hitPad && cone) { RunLog.ev('demonReach'); r = hurtPlayer(dmg, sx, sy); }
+    else { a.t += dmg / A.drain; RunLog.ev('demonHit'); dots(a.x, a.y - 18, 10, 120, '#c9a8ff', 0.4, 4, -20); r = true; }
+  }
+  G.decoyPass = P; G.player = DEMON_PROXY;
+  return r;
+}
+function drawDemonMarks(alpha) {   // a small violet chevron over a foe that goes for the demon (provisional tell)
+  ctx.save();
+  for (const e of G.enemies) {
+    if (e.dead || !e.onDemon) continue;
+    const x = ix(e, alpha), y = profileTopY(e, iy(e, alpha)) - 14;
+    ctx.beginPath(); ctx.moveTo(x - 5, y - 3); ctx.lineTo(x, y + 2); ctx.lineTo(x + 5, y - 3); ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(201,168,255,0.9)'; ctx.stroke();
+  }
+  ctx.restore();
+}
 function allyHit(e, dmg, kx, ky, a) {   // like envDamage (no boons, crits, on-hit effects), logged as 'ally'
   if (e.dead || e.untargetable) return;
   if (a && a.bound) { a.bound = false; RunLog.ev('boundStrike'); hitEnemy(e, dmg, { kind: 'special', kx, ky, kb: SC().demon.knockback, shake: 0.06 }); return; }   // 0.97.74: Bound Strikes: the first blow is your Special
@@ -593,14 +655,14 @@ function updateAllies(dt) {
   for (let i = G.allies.length - 1; i >= 0; i--) {
     const a = G.allies[i];
     a.px = a.x; a.py = a.y; a.t += dt; a.st += dt;
-    if (a.t >= a.life || !p || p.dead) { dots(a.x, a.y - 14, 18, 160, '#ff8aa6', 0.5, 3, -40); G.allies.splice(i, 1); continue; }
+    if (a.t >= a.life || !p || p.dead) { dots(a.x, a.y - 14, 18, 160, '#ff8aa6', 0.5, 3, -40); G.allies.splice(i, 1); for (const e of G.enemies) if (e.onDemon) demonLost(e); continue; }   // 0.97.77: its foes come back to you
     if (!a.target || a.target.dead || dist(p.x, p.y, a.target.x, a.target.y) > D.seek + a.target.r + 60) { a.target = allyTarget(a); if (a.state !== 'rest') { a.state = 'seek'; a.st = 0; } }
     const e = a.target;
     let tx = 0, ty = 0;
     if (a.state === 'wind') {
       if (e) a.face = Math.atan2(e.y - a.y, e.x - a.x);
       if (a.st >= D.windup) {
-        if (e && !e.dead && dist(a.x, a.y, e.x, e.y) <= D.reach + e.r + a.r + 8) { const ang = Math.atan2(e.y - a.y, e.x - a.x); allyHit(e, a.dmg, Math.cos(ang), Math.sin(ang), a); }
+        if (e && !e.dead && dist(a.x, a.y, e.x, e.y) <= D.reach + e.r + a.r + 8) { const ang = Math.atan2(e.y - a.y, e.x - a.x); (D.special ? demonStrike : allyHit)(e, a.dmg, Math.cos(ang), Math.sin(ang), a); }   // 0.97.77: Special hits
         a.state = 'rest'; a.st = 0; a.swipe = 0.18;
       }
     } else if (a.state === 'rest') { if (a.st >= D.rest) { a.state = 'seek'; a.st = 0; } }

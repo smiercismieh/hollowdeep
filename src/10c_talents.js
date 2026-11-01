@@ -68,10 +68,10 @@ const TALENT_TEXT = {
   mineField: ['Mine Field', 'More glyphs, smaller', ['Glyphs **3 → 5**', 'Radius **−25%**']],
   wardingGlyphs: ['Warding Glyphs', 'Glyphs stop shots', ['A foe shot that crosses one breaks', 'That glyph breaks, no eruption']],
   fleetGlyphs: ['Fleet Glyphs', 'Run after you set a glyph', ['Move **×1.3** for **0.8 s** after a cast', 'Arms in **0.6 → 0.9 s**']],
-  markingBolts: ['Marking Bolts', 'The demon goes for your mark', ['It attacks the foe you last hit', 'Bolt damage **7 → 6**']],
-  spikeBolts: ['Spike Bolts', 'Bolts pierce one foe', ['Pierces **1** foe', 'Bolt damage **7 → 5**']],
+  markingBolts: ['Marking Bolts', 'The demon goes for your mark', ['It attacks the foe you last hit', 'Bolt damage **6 → 5**']],
+  spikeBolts: ['Spike Bolts', 'Bolts pierce one foe', ['Pierces **1** foe', 'Bolt damage **6 → 4**']],
   greaterDemon: ['Greater Demon', 'A bigger, slower demon', ['Blows **20 → 32**, slower', 'Heavy (not bosses) · lives **×0.8**']],
-  boundStrikes: ['Bound Strikes', 'The demon carries your Special', ['Its first blow is your Special', 'Lives **×0.6**']],
+  boundStrikes: ['Bound Strikes', 'It opens with a heavy blow', ['First blow: a heavy [crit|crit]', 'Lives **×0.6**']],
   bloodBond: ['Blood Bond', 'The demon takes half your hits', ['Half of each hit drains the demon', '**1 s** of its life per **8** damage']],
   soulSwap: ['Soul Swap', 'Dash to swap with the demon', ['Dash at the demon: swap places', 'Each swap: demon **−3 s**']],
 };

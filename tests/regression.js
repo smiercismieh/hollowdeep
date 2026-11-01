@@ -405,7 +405,7 @@ const check = (name, ok, info) => {
     p.specialCd = 0; inp.aimX = 500; inp.aimY = 250; inp.specialAt = G.clock; HD.step(60); const e9 = foe(420, 250); HD.step(30); r.chainGlyphs = G.runes.filter(u => u.glyph).length === 0;
     // Binder: Greater Demon (heavy on a non-boss foe), Bound Strikes (its first blow is a Special hit), Blood Bond, Soul Swap
     p = run('staff', 'summoner', [null, 'boundStrikes', 'bloodBond'], 101); const e10 = foe(420, 400); staffState(p).charge = 12; inp.aimX = 400; inp.aimY = 400; special(); hits.length = 0; HD.step(90);
-    r.boundStrikes = hits.filter(h => h.e === e10 && h.kind === 'special').length === 1;
+    const h10 = hits.filter(h => h.e === e10); r.boundStrikes = h10.length >= 2 && h10.every(h => h.kind === 'special') && h10[0].crit && h10[0].heavy && h10.slice(1).every(h => !h.heavy);   // 0.97.77 (decision 020)
     p.hurtT = 0; p.invulnT = 0; const al = G.allies[0], t0 = al ? al.t : 0; r.bloodBondA = !!al && armorNow(p) === n.bloodBond.share; hurtPlayer(16, p.x + 20, p.y); r.bloodBond = !!al && al.t > t0 + 0.5;
     p = run('staff', 'summoner', [null, 'greaterDemon', 'soulSwap'], 102); const e11 = foe(700, 400); staffState(p).charge = 12; inp.aimX = 440; inp.aimY = 400; special(); HD.step(2);
     const dm = G.allies[0], dx0 = dm ? dm.x : 0; inp.mx = 1; inp.dashAt = G.clock; HD.step(2); inp.mx = 0; HD.step(8); r.soulSwap = !!dm && Math.abs(p.x - dx0) < 24 && dm.x < 340;
@@ -1973,8 +1973,9 @@ const check = (name, ok, info) => {
   // it walks to a foe and strikes it; the foe's kill drops no on-kill heal; it never blocks the player
   const h = put('husk', 600, Y); h.def = Object.assign({}, h.def, { update() {} }); const hh = h.hp;
   HD.step(90); r.struck = h.hp < hh || h.dead; r.dealt = (RunLog.room.dealt && RunLog.room.dealt.ally) > 0;
-  G.stats.healOnKill = 5; p.hp = 50; const w = put('swarmer', a.x + 20, a.y); w.def = Object.assign({}, w.def, { update() {} }); w.hp = 1; HD.step(60);
-  r.killNoHeal = w.dead && w.lastKind === 'ally' && p.hp === 50; G.stats.healOnKill = 0;
+  HD.setGod(true); a.t = 0; G.stats.healOnKill = 5; p.hp = 50; const ws = []; a.kills = 0;   // the husk above may have used one of the cap; god: only heals move HP here
+  for (let i = 0; i < 3; i++) { const w = put('swarmer', a.x + 16, a.y); w.def = Object.assign({}, w.def, { update() {} }); w.hp = 1; ws.push(w); for (let k = 0; k < 90 && !w.dead; k++) HD.step(1); }
+  r.killHealCapped = ws.every(w => w.dead && w.lastKind === 'special' && w.byAlly) && p.hp === 50 + 5 * D.healCap; G.stats.healOnKill = 0; HD.setGod(false);
   const wb = makeEnemy('warden', 900, Y); wb.untargetable = false; const hb = wb.hp; allyHit(wb, 20, 1, 0); r.bossHalf = hb - wb.hp === Math.round(20 * D.bossMult);
   // expires
   HD.setGod(true);
@@ -1985,7 +1986,49 @@ const check = (name, ok, info) => {
   r.plainGame = (HD.Save.data.upgrades.sorcery = 1, HD.setWeapon('staff'), HD.newRun(68), G.variant === null && !(G.allies && G.allies.length));
   return r;
 });
-  check('Binder 0.97.67 (decision 014): RMB spends all Charge on a demon (life and damage scale with it); it walks to a foe and strikes (logged as ally damage); its kill drops no on-kill heal; bosses take half; it leaves when its time is up and with the room; the base Staff untouched', Object.values(summ).every(v => v === true), summ);
+  check('Binder 0.97.67 (decision 014): RMB spends all Charge on a demon (life and damage scale with it); it walks to a foe and strikes (logged as ally damage); its kills heal for at most healCap kills per summon (0.97.77); bosses take half; it leaves when its time is up and with the room; the base Staff untouched', Object.values(summ).every(v => v === true), summ);
+
+  // --- 0.97.77 (decision 020, HD-022): Binder: demon blows are Special hits (boons apply, crit meter, no G.rng), foes go for it, guards give no riposte, bolts 6 ---
+  const summ2 = await page.evaluate(() => {
+    const G = HD.G, C = HD.CONFIG, S = C.variants.summoner, D = S.demon, A = S.aggro, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false);
+    HD.Save.data.upgrades.sorcery = 1; HD.Pact.data.best.staff = { lv: 3, time: 900, ranks: {}, v: 't', date: '' }; HD.Save.data.vbought = { summoner: true };
+    HD.setWeapon('staff'); setVariant('staff', 'summoner'); HD.newRun(69); G.state = 'play';
+    const room = () => { HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5); }; room();
+    const p = G.player, inp = { mx: 0, my: 0, aimX: 900, aimY: 360, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
+    const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
+    const put = (t, x, y) => { const e = makeEnemy(t, x, y); e.age = 1; G.enemies.push(e); return e; };
+    const Y = [360, 300, 420, 240, 480, 560, 180].find(y => hasLoS(250, y, 900, y)); inp.aimY = Y;
+    p.x = p.px = 300; p.y = p.py = Y; p.hurtT = 0; p.invulnT = 0;
+    // bolts 7 -> 6
+    const B = staffCfg().bolt; inp.lmb = true; HD.step(3); inp.lmb = false; const bolt = G.arrows.find(x => x.bolt); r.bolt6 = !!bolt && Math.round(bolt.dmg) === 6 && B.damage === 7; HD.step(40); G.arrows.length = 0;
+    // a Special hit: Cinder Burst burns, Hoarfrost slows; the crit meter crits without touching G.rng
+    G.stats.cinderBurn = 5; G.stats.cinderDur = 3; G.stats.hoarSlow = 0.4; G.stats.hoarDur = 2; G.stats.critChance = 0.5;
+    staffState(p).charge = 12; inp.aimX = 460; inp.specialAt = G.clock; HD.step(2);
+    const a = G.allies[0], h = put('brute', 520, Y); h.def = Object.assign({}, h.def, { update() {} }); h.maxHp = h.hp = 4000;
+    const crits = []; const oh = hitEnemy; window.hitEnemy = (e, b, o) => { if (o.ally) crits.push(!!o.crit); return oh(e, b, o); };
+    const s0 = JSON.stringify(G.rng); HD.step(150); window.hitEnemy = oh;
+    r.special = crits.length >= 3 && !!h.burn && !!h.slow && (RunLog.room.dealt && RunLog.room.dealt.ally) > 0;
+    r.critMeter = crits.filter(Boolean).length === Math.floor(crits.length * 0.5 + 1e-9) || crits.filter(Boolean).length === Math.ceil(crits.length * 0.5 - 1e-9);
+    r.noRng = JSON.stringify(G.rng) === s0;   // nothing else draws here: no foe thinks (update() {}), no wave
+    G.stats.cinderBurn = 0; G.stats.hoarSlow = 0; G.stats.critChance = 0; HD.killAll(); HD.step(3);
+    // aggro: a husk nearer to the demon than to you goes for it; its blow drains the demon, not you; bosses never
+    p.x = p.px = 260; p.y = p.py = Y; staffState(p).charge = 12; p.specialCd = 0; inp.aimX = 400; inp.specialAt = G.clock; HD.step(2);
+    const dm = G.allies[0]; dm.life = 60; const hk = put('husk', dm.x + 90, Y); hk.maxHp = hk.hp = 9999; const hp0 = p.hp, t0 = dm.t;
+    HD.setGod(false); HD.step(240);
+    r.aggro = hk.onDemon === true && (RunLog.room.ev.demonAggro || 0) >= 1 && (RunLog.room.ev.demonHit || 0) >= 1 && dm.t > t0 + 240 / 60 + 0.5 && p.hp === hp0;
+    const wb = makeEnemy('warden', dm.x + 60, Y); r.bossNever = decoySwap(wb, 1 / 60) === null && !wb.onDemon;
+    // the demon expires: its foes come back to you
+    dm.t = dm.life; HD.step(2); r.released = G.allies.length === 0 && !hk.dead && !hk.onDemon;
+    HD.killAll(); HD.step(3);
+    // a guarded demon blow: parried, no riposte at you
+    const k = makeEnemy('king', 600, Y); k.untargetable = false; G.enemies.push(k); k.state = 'guard'; k.t = 1; k.face = Math.PI; p.x = p.px = 450;
+    const blocked = k.def.blocks(k, { kind: 'special', ally: true, kx: 1, ky: 0 }, 'special'); r.guardNoRiposte = blocked === true && k.state === 'guard';
+    G.enemies.length = 0;
+    HD.Bot.think = real; HD.setBot(false); setVariant('staff', null); HD.Save.reset(); HD.Pact.reset(); room();
+    r.plainBolts = (HD.Save.data.upgrades.sorcery = 1, HD.setWeapon('staff'), HD.newRun(70), G.variant === null && !demonAggroOn());
+    return r;
+  });
+  check('Binder 0.97.77 (decision 020): bolts 6; demon blows are Special hits (Cinder Burst burns, Hoarfrost slows, logged as ally), crits from the meter without G.rng; a foe nearer the demon goes for it and its blow drains the demon, not you; bosses never; foes come back when it expires; a guarded demon blow gives no riposte', Object.values(summ2).every(v => v === true), summ2);
 
   // --- 0.97.68 (decision 014, HD-021): ranged III, Downpour: a delayed rain of arrows at a marked spot ---
   const rain = await page.evaluate(() => {

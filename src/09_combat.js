@@ -23,15 +23,16 @@ function hitEnemy(e, base, o) {
   const kind = o.kind || 'attack', s = G.stats;
   if (e.def.blocks && !(s.sunder && kind === 'attack') && e.def.blocks(e, o, kind)) return 0;   // e.g. Bulwark shield (Sunder: attacks pass)
   const isBurn = kind === 'burn';
-  const crit = !isBurn && (o.crit || G.rng.chance(s.critChance + (e.slow ? s.slowCrit : 0)));   // 0.97.31: o.crit = a forced crit (the Riposte strike), no roll
+  const crit = !isBurn && (o.crit || (!o.noRoll && G.rng.chance(s.critChance + (e.slow ? s.slowCrit : 0))));   // 0.97.77: noRoll = the demon's crit meter decided (10b)   // 0.97.31: o.crit = a forced crit (the Riposte strike), no roll
   const hm = e.def.hitMult ? e.def.hitMult(e, o, kind) : 1;   // 0.97.02: per-hit multiplier (the Kiln's valves on its back)
   let dmg = base * damageMult(e, kind) * (crit ? CONFIG.player.critMult + s.critBonus + (e.slow ? s.fractureBonus : 0) : 1) * augVuln(e, kind) * hm;
   dmg = isBurn ? Math.max(0.5, dmg) : Math.max(1, Math.round(dmg));
   let absorbed = 0;
   if (e.ward > 0) { const left = wardAbsorb(e, dmg, o, isBurn); absorbed = dmg - left; dmg = left; }   // 0.97.23: Warded affix (11f)
   e.hp -= dmg; e.hurtT = 1.2; e.lastKind = kind;   // lastKind: what landed the killing blow (Reaping, 0.97.08)
+  if (o.ally) e.byAlly = true; else if (e.byAlly) e.byAlly = false;   // 0.97.77: a blow by Binder's demon (killEnemy caps its on-kill effects)
   if (e.def.onDamage) e.def.onDamage(e, dmg, o, kind, hm);
-  RunLog.dealt(e, dmg, kind, o, hm);   // 0.97.06
+  RunLog.dealt(e, dmg, o.ally ? 'ally' : kind, o, hm);   // 0.97.06; 0.97.77: the demon's Special hits stay 'ally' in the log
   if (isBurn) {
     if (opt('damageNumbers')) {   // 0.95: every Burn stack ticks on its own; its number sits in its own lane, in its source's colour
       const lane = [0, -26, 26, -52][o.rank || 0] || 0, top = sideArtOn(e) ? lerp(profileTopY(e, e.y), e.y, 0.25) : e.y - e.r - 4;
@@ -207,7 +208,7 @@ function killEnemy(e, ang = 0) {
     if (v > 0) G.pickups.push({ kind: 'ember', x: e.x, y: e.y, px: e.x, py: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, value: v });
   }
   const p = G.player;
-  if (e.lastKind !== 'ally') {   // 0.97.67 (decision 014): a kill by the summoner's demon drops Embers but heals nothing and triggers no on-kill boon (10b)
+  if (e.lastKind !== 'ally' && (!e.byAlly || allyKillOk())) {   // 0.97.77: kills by the demon's Special hits: on-kill effects for at most healCap per summon   // 0.97.67 (decision 014): a kill by the summoner's demon drops Embers but heals nothing and triggers no on-kill boon (10b)
   if (G.stats.healOnKill > 0 && p && !p.dead) healPlayer(G.stats.healOnKill * (G.stats.feast && p.hp < p.maxHp * AG().feast.below ? AG().feast.mult : 1), true);
   comboOnKill(e);
   boonOnKill(e);   // 0.97.08: Reaping

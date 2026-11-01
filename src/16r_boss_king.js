@@ -299,7 +299,7 @@ ENEMY_DEFS.king = {
     e.parried = (e.parried || 0) + 1;
     Sfx.play('block'); hitstop(0.03);
     const p = G.player;
-    if (p && !p.dead && dist(p.x, p.y, e.x, e.y) < G2.riposteRange) { e.state = 'riposte_w'; e.t = 0; e.dir = Math.atan2(p.y - e.y, p.x - e.x); }
+    if (p && !p.dead && !o.ally && dist(p.x, p.y, e.x, e.y) < G2.riposteRange) { e.state = 'riposte_w'; e.t = 0; e.dir = Math.atan2(p.y - e.y, p.x - e.x); }
     return true;
   },
   drawTelegraphs(e, alpha) { drawKingTelegraphs(e, alpha); },

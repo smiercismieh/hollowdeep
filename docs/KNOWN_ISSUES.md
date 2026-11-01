@@ -139,9 +139,13 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 163 | Talents | Repelling / Drawing Bolts and Pinning Draw move or hold foes during wind-ups; decision 017 rule 3 (telegraphs drawn at the foe's live position) was not checked foe by foe. | 0.97.74 | M |
 | 164 | Shade | The crit window's tell is provisional: a gold glow on the one drawn dagger and a status chip; both daggers are still not drawn (decision 020: a prototype first, with the variant look). | 0.97.76 | M |
 | 165 | Shade | Numbers guessed (window 1.5 s, reach 76, Smoke windows cd / 4); the bot check after the build is the only measurement; window crits make crit boons ~2.9× more frequent at base crit (computed) before the proc limits. | 0.97.76 | M |
+| 166 | Binder | Shots aimed at the demon fly to it and hit you only if you stand in their path; they do not hurt the demon (only melee blows and blasts drain it). | 0.97.77 | L |
+| 167 | Binder | The aggro tell (a violet chevron over foes that go for the demon) and the demon's look are provisional (HD-058 prototype). | 0.97.77 | M |
+| 168 | Binder | Special on-hit augments (e.g. chain lightning on Special hits) now fire on every demon blow (~1.5 a second); only heals and refunds are capped per summon. Watch for one that is too strong. | 0.97.77 | M |
 
 ## Fixed
 
+- 0.97.77: HD-022 (part): Cinder Burst / Hoarfrost / Reaping did nothing for Binder: the demon's blows are Special hits now (decision 020).
 - 0.97.76: Shade's Special was ~5% of damage (one crit swing per 6 s): the ambush now opens a 1.5 s crit window (decision 020).
 - 0.97.75: HD-053: the Maul's slam area and Downpour's rain mark were 0.42 ellipses while their hit areas are circles (foes outside the drawn mark were hit).
 - 0.97.73: #158 the Bow's linear partial charge (press-hold-0.4 s gave 67.5 paper DPS vs 45): only a full draw is a charged shot now (`CONFIG.bow.partialCharge` false).

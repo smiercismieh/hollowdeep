@@ -258,9 +258,14 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Shade's decoy (0.97.65, 10b): while a foe acts on the decoy, `G.player` is a Proxy whose x / y / px / py are the decoy's (vx / vy 0) for that foe's
   `enemyThink`; a new foe that reads `G.player` works with it unchanged. Damage from inside a foe's update must go through `hurtPlayer` (or `hurtGround` for blasts,
   which the decoy rule treats as round): `decoyHurt` decides whether it also reaches the real player. Bosses act on it only in `*_w` / `*_c` states.
+  0.97.76 (decision 020): the ambush opens a crit window (`p.critT`, `vanish.window`; `atk.window` swings are Attack crits, the larger of crit and backstab);
+  while playing Shade, crit procs go through `rogueProcOk` (Spark Gap once per swing, leech once per 0.5 s; its clock is a WeakMap on the player).
 - Talents (0.97.74, `10c_talents.js`, decision 017): a talent number lives in `CONFIG.talents.n`; a talent that changes a config table changes the per-run copy
   in `TAL_MODS` (read through `talCfg` / `bowCfg` / `staffCfg` / `RG` / `MC` / `SC` / `RC` / `VO` / `GLC`), never CONFIG; every other hook starts with `tal(id)` or `if (G.tal)`,
   so `G.tal` null is the plain variant (Pact 0 replay). A new reader of a talent-changed number (art, HUD, bot too) uses the accessor. Armour goes through `armorNow(p, hit)`.
   A new talent: `TALENT_TREES` + `TALENT_TEXT` (the card must fit: regression "talents 0.97.74") + `CONFIG.talents.n` + a line in the "tiers 2-3" check.
 - Allies (0.97.67, Binder's demon, 10b): `G.allies` holds player-side bodies (updated in 15_update, drawn in `drawEntities`); their damage goes through `allyHit`
   (no boons, crits or on-hit effects) and a kill they make has `lastKind 'ally'`, which `killEnemy` uses to skip heals and on-kill effects. An ally never draws from `G.rng`.
+  0.97.77 (decision 020): with `summoner.demon.special` its blows go through `demonStrike` = `hitEnemy` kind `special` + `o.ally` (+ `o.noRoll`: crits from a per-demon meter,
+  still no `G.rng`); the log keeps them as `ally`; `e.byAlly` kills run on-kill effects for at most `demon.healCap` per summon (`allyKillOk`). A guard that parries an `o.ally` hit
+  must not riposte. Foes go for it through `demonSwap` (called from `decoySwap`, the same Proxy trick with `DEMON_PROXY_H`; `G.decoyPass.demon` set) and `demonHurt` drains its life.

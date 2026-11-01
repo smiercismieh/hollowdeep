@@ -202,7 +202,9 @@ const CONFIG = {
     // its blows carry no boons or crits; it hits boss parts; bosses take bossMult. All numbers guessed.
     summoner: {
       cooldown: 9, place: 140,   // RMB: the demon appears toward the cursor (up to place px)
-      demon: { life: 5, lifePerCharge: 0.4, dmg: 14, dmgPerCharge: 0.5, speed: 250, radius: 13, reach: 34, windup: 0.22, rest: 0.45, knockback: 140, seek: 380, follow: 60, bossMult: 0.5 },   // full Charge (12): ~9.8 s, 20 per blow (~30 DPS)
+      boltScale: 6 / 7,   // 0.97.77 (decision 020): Binder's bolts 7 -> 6 (-14%, computed): the power moves to the demon (Maciej's rule: similar total power)
+      demon: { life: 5, lifePerCharge: 0.4, dmg: 14, dmgPerCharge: 0.5, speed: 250, radius: 13, reach: 34, windup: 0.22, rest: 0.45, knockback: 40, seek: 380, follow: 60, bossMult: 0.5, special: true, healCap: 2 },   // 0.97.77 (decision 020): knockback 140 -> 40 (it stays on its target); special: every blow is a Special hit (Special boons, augments, deterministic crits); healCap: kills by it that run on-kill effects (heals, refunds) per summon (guessed)
+      aggro: { on: true, radius: 160, keep: 40, drain: 8, hitPad: 10, coneDeg: 60 },   // 0.97.77: a non-boss foe within radius of the demon and nearer to it than to you acts on it (keeps it until radius + keep); a blow that lands on it drains 1 s of its life per `drain` damage (Blood Bond's rate); hitPad / coneDeg as the Shade's decoy (guessed)   // full Charge (12): ~9.8 s, 20 per blow (~30 DPS)
     },
     // 0.97.68 (decision 014, HD-021): ranged III, the rain of arrows. LMB as the Bow; RMB marks a spot (cursor, up to range) where arrows rain after a delay. Guessed.
     rain: { range: 380, delay: 0.6, duration: 1.2, tick: 0.15, radius: 85, damage: 8, knockback: 40, cooldown: 6 },   // 8 ticks x 8 = 64 per foe that stays inside (Special hits: Special boons apply)
