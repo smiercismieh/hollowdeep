@@ -45,7 +45,8 @@ Final: Polish summary in chat + last commit hash. No dist to send (no build).
    Topic 3 batch running: scratchpad/combo/dps.json (+ .part), 36 builds x blade/bow/staff x crowd/warden/kiln x seeds 2701/2711/2721, jobs 1.
 0b. Done 22:40Z: topic 3 measured (972 runs + 75 defence runs), proposal docs/decisions/023-combo-outliers.md. Baseline suite: 1 FAIL
    (botbatch determinism check, run while botbatch.js was being edited under load); the check re-run alone: SAME (full and stage+talent).
-1. Board: topic 3 cards HD-062..065 (creating now); topic 1 cards after the analysis.
+1. Done: topic 3 cards HD-062 (decide), HD-063 (decide), HD-064 (inbox), HD-065 (inbox). HD-060 -> decide.
+   Tier 2-3 batch is chained to start automatically when tier1 ends (scratchpad tal/tier23.json, 864 runs, --tal-no-none).
 2. When tier1 is done: start tier 2-3 (run_tier.sh "2,3" tier23 --tal-no-none). Analysis script tools/talentsum.py.
 3. Topic 3 (combos): fixed-scene DPS harness in tools/, run while the tier 2-3 batch runs (jobs low).
 6. Report.
