@@ -7,6 +7,7 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.79: Maul: with RMB ready, does the dashed path and far circle tell you where the Quake goes? On the cast, does the crack read with the circles?
 - [ ] 0.97.78: Binder: melee foes walk to the demon (violet chevron), shooters and casters keep aiming at you. Does the demon now help instead of pulling blasts next to you?
 - [ ] 0.97.77: Binder: do your Special boons now show on the demon (Cinder Burst burns, Hoarfrost slows)? Does the demon feel like it carries its share (the log's ally share was 9% in Michał's run)?
 - [ ] 0.97.77: Binder: nearby foes turn to the demon (violet chevron over them): readable? Does it make the run too safe? (It was already the safest variant in Michał's log.)

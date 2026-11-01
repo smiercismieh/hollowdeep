@@ -1954,6 +1954,20 @@ const check = (name, ok, info) => {
   return r;
 });
   check('Maul 0.97.66 (decision 014): a tap jabs; holding winds with armour x0.5 and the slam lands by itself, staggering a Brute in its wind-up once (then immune); an early release is a half slam; Quake hits in a line; the base Blade untouched', Object.values(maul).every(v => v === true), maul);
+  // --- 0.97.79 (HD-057, prototype B): the Quake's aim preview and fault line are drawn (drawing state outside G), Epicentre keeps its ring ---
+  const quakeFx = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(true);
+    HD.Pact.data.best.blade = { lv: 3, time: 900, ranks: {}, v: 't', date: '' }; HD.Save.data.vbought = { maul: true };
+    HD.setWeapon('blade'); setVariant('blade', 'maul'); HD.newRun(71); G.state = 'play'; HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5);
+    const p = G.player; p.specialCd = 0; p.quake = null; QUAKE_FX.length = 0;
+    let err = null; try { drawQuakeFx(); } catch (e) { err = e.message; }   // the preview (RMB ready)
+    startQuake(p); r.pushed = QUAKE_FX.length === 1 && QUAKE_FX[0].dir === p.aim;
+    try { for (let i = 0; i < 50; i++) { HD.step(1); drawQuakeFx(); } } catch (e) { err = err || e.message; }
+    r.expired = QUAKE_FX.length === 0; r.noError = !err; r.notOnG = !('quakeFx' in G);
+    HD.setGod(false); setVariant('blade', null); HD.Save.reset(); HD.Pact.reset();
+    return r;
+  });
+  check('Quake 0.97.79 (HD-057): a cast is recorded for the fault line, drawn without errors for its whole life, then dropped; nothing on G', Object.values(quakeFx).every(v => v === true), quakeFx);
 
   // --- 0.97.67 (decision 014, HD-022): magic III, Binder: a demon called with the Staff's Charge (ally AI v1) ---
   const summ = await page.evaluate(() => {

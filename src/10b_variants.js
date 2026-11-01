@@ -254,6 +254,7 @@ function drawVariantFx(alpha) {   // floor layer: planted arrows, recalls, the R
   const p = G.player;
   if (G.decoy) drawDecoy();   // 0.97.65: the rogue's decoy
   if (G.rains && G.rains.length) drawRains();   // 0.97.68: the rain of arrows
+  if (G.variant === 'maul') drawQuakeFx();   // 0.97.79 (HD-057): the Quake's preview and fault line
   if (p && !p.dead && (p.parry || p.riposteT > 0)) {   // the shield's cone while guarding; a gold glint on the blade while the strike is ready
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (p.parry) { const h = VC().bastion.arcDeg * Math.PI / 360; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, p.r + 26, p.aim - h, p.aim + h); ctx.closePath(); ctx.fillStyle = 'rgba(255,224,138,0.12)'; ctx.fill(); ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 26, p.aim - h, p.aim + h); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,224,138,0.8)'; ctx.stroke(); }   // 0.97.53: the shield's cone on the floor (facing counts now)
@@ -508,6 +509,7 @@ function startQuake(p) {
   augOnSpecial(p); boonOnSpecial(p);
   p.maul = null;
   p.quake = { t: 0, x: p.x, y: p.y, dir: p.aim, n: 0 };
+  if (!Q.epicentre) QUAKE_FX.push({ x: p.x, y: p.y, dir: p.aim, c0: G.clock });   // 0.97.79 (HD-057, Maciej picked prototype B): the fault line is drawn from this
   if (Q.epicentre) ringFx(p.x, p.y, Q.radius * 0.3, Q.radius, Q.windup, '#ffe6b0', 3);   // 0.97.74: Epicentre's wind-up tell
   p.specialCd = Q.cooldown * G.stats.specCdMult;
   RunLog.ev('quake'); Sfx.play('swingHeavy');
@@ -525,10 +527,50 @@ function updateMaul(p, dt) {
       const a = Math.atan2(e.y - y, e.x - x);
       hitEnemy(e, Q.dmg, { kind: 'special', kx: Math.cos(a), ky: Math.sin(a), kb: heavy ? 520 : 160, shake: 0.06, heavy });
     }
-    ringFx(x, y, 8, Q.radius, 0.26, heavy ? '#ffe6b0' : '#d8c8a8', heavy ? 7 : 4); depthBurst(x, y, Q.radius * 0.7, '230,210,170', '#cdb48a'); shake(0.12);
+    depthBurst(x, y, Q.radius * 0.7, heavy ? '255,214,110' : '230,210,170', '#cdb48a'); dots(x, y, heavy ? 16 : 9, 240, '#cdb48a', 0.45, 3, 300); shake(0.12);   // 0.97.79: the rings are drawn by drawQuakeFx (the fault line)
     q.n++;
   }
   if (q.n >= Q.count) p.quake = null;
+}
+// --- 0.97.79 (HD-057, prototype B "fault line", Maciej 2026-11-01): the Quake's aim preview and its crack -------------------------
+// Drawing only: QUAKE_FX holds the casts (position, aim, G.clock at the cast), never on G (the resume check). The preview (RMB ready, not the bot):
+// a dashed path and the far burst's circle. On the cast a crack runs along the ground and reaches each burst circle as it erupts; the circles
+// wait dashed, then flash (the heavy last one double-rimmed). Numbers from MC().quake, so Fault Line (5 bursts) draws itself; Epicentre keeps its own ring.
+const QUAKE_FX = [];
+const QK_GOLD = '255,230,176', QK_HOT = '255,214,110';
+function qkRing(x, y, R, a, w, rgb, dash) { ctx.save(); if (dash) { ctx.setLineDash(dash); ctx.lineDashOffset = -AT * 20; } circlePath(ctx, x, y, R); ctx.lineWidth = w; ctx.strokeStyle = `rgba(${rgb},${a})`; ctx.stroke(); ctx.restore(); }
+function qkAt(q, i) { const Q = MC().quake, k = Q.first + i * Q.gap; return [q.x + Math.cos(q.dir) * k, q.y + Math.sin(q.dir) * k]; }
+function qkCrack(q, reach, a) {   // a jagged fissure from the cast point toward `reach` px (deterministic jags, no fxRand)
+  ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.dir); ctx.beginPath(); ctx.moveTo(18, 0);
+  for (let d = 18; d < reach; d += 12) ctx.lineTo(d, Math.sin(d * 0.37 + q.c0 * 7) * 5 + Math.sin(d * 0.11) * 3);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = 5; ctx.strokeStyle = `rgba(20,12,6,${0.7 * a})`; ctx.stroke();
+  ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 2; ctx.strokeStyle = `rgba(${QK_HOT},${0.85 * a})`; ctx.stroke();
+  ctx.restore();
+}
+function drawQuakeFx() {
+  const Q = MC().quake, p = G.player;
+  if (!Q.epicentre) for (let j = QUAKE_FX.length - 1; j >= 0; j--) {
+    const q = QUAKE_FX[j], age = G.clock - q.c0, n = Q.count, R = Q.radius, end = (n - 1) * Q.delay + 0.45;
+    if (age < 0 || age > end) { QUAKE_FX.splice(j, 1); continue; }
+    const fade = clamp((end - age) / 0.2, 0, 1), far = Q.first + (n - 1) * Q.gap;
+    qkCrack(q, Math.min(Q.first + clamp(age / Q.delay, 0, n - 1) * Q.gap, far), fade);
+    for (let i = 0; i < n; i++) {
+      const [x, y] = qkAt(q, i), tb = i * Q.delay, heavy = i === n - 1;
+      if (age < tb) { qkRing(x, y, R, 0.3, 1.2, heavy ? QK_HOT : QK_GOLD, [4, 6]); continue; }
+      const u = clamp((age - tb) / 0.3, 0, 1); if (u >= 1) continue;
+      const k = 1 - u, rgb = heavy ? QK_HOT : QK_GOLD;
+      circlePath(ctx, x, y, R * (0.6 + 0.4 * u)); ctx.fillStyle = `rgba(${rgb},${0.28 * k})`; ctx.fill();
+      qkRing(x, y, R * (0.85 + 0.25 * u), 0.9 * k, heavy ? 4 : 3, rgb);
+      if (heavy) qkRing(x, y, R * (1.05 + 0.3 * u), 0.7 * k, 2, QK_HOT);
+    }
+  }
+  if (!p || p.dead || G.bot || p.specialCd > 0 || p.quake || G.state !== 'play') return;   // the aim preview: RMB ready
+  if (Q.epicentre) { qkRing(p.x, p.y, Q.radius, 0.35, 1.4, QK_HOT, [5, 8]); return; }
+  const q = { x: p.x, y: p.y, dir: p.aim }, [fx, fy] = qkAt(q, Q.count - 1);
+  ctx.save(); ctx.setLineDash([4, 9]); ctx.lineDashOffset = -AT * 20; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(q.dir) * 20, p.y + Math.sin(q.dir) * 20); ctx.lineTo(fx, fy);
+  ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(${QK_GOLD},0.35)`; ctx.stroke(); ctx.restore();
+  qkRing(fx, fy, Q.radius, 0.4, 1.4, QK_HOT, [5, 8]);
 }
 function drawMaulMarks(alpha) {
   const p = G.player; if (!p) return;

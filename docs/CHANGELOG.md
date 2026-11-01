@@ -2,6 +2,10 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.79 (HD-057, prototype B picked by Maciej 2026-11-01)
+- `10b_variants.js` (HD-057, Maciej picked prototype B with the aim preview): while RMB is ready (not for the bot), the Maul shows the Quake's path as a dashed line and the far burst's circle (Epicentre: its circle round you). On the cast a crack runs along the ground and reaches each burst circle as it erupts; the circles wait dashed, then flash (the heavy last one double-rimmed). Drawing state in `QUAKE_FX` (never on G), numbers from `MC().quake` (Fault Line draws its 5 bursts). The bursts' particles are a depth burst + debris (the old `ringFx` rings are now drawn by `drawQuakeFx`). Visual only: no gameplay number, no `G.rng`; PACT0_BASE unchanged.
+- Regression: 'Quake 0.97.79' (a cast is recorded, drawn for its whole life without errors, then dropped; nothing on G).
+
 ## 0.97.78 (HD-022, Maciej's answers to decision 020)
 - `CONFIG.variants.summoner.aggro.types` (Maciej, 2026-11-01): only the melee foe types switch to the demon (Husk, Thrall, Bulwark, Swarmer, Brute, Elite Brute, Sporecap, Stalker, Oathknight; biome variants share the type). Shooters and casters (Bonecaller, Flarecaster, Hexer, Crescent Adept), the rooted Vinelasher, the Dusk Lancer and the Champion keep aiming at you; bosses never (as before). `demonSwap` checks the list.
 - Bot (10 seeds per row, the 0.97.77 batch's settings): damage taken per combat room, m20: before the night 8.4 / 6.3 (Pact 4 / Pact 2), 0.97.77 all foes 13.7 / 9.0, **0.97.78 melee only 11.1 / 7.4**, no aggro 9.3 / 6.7; demon share 23-28%. Regression: the Binder check also asserts a Bonecaller never switches.

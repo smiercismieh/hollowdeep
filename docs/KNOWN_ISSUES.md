@@ -145,6 +145,7 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 
 ## Fixed
 
+- 0.97.79: HD-057: the Quake gave no sense of direction or reach (prototype B built).
 - 0.97.77: HD-022 (part): Cinder Burst / Hoarfrost / Reaping did nothing for Binder: the demon's blows are Special hits now (decision 020).
 - 0.97.76: Shade's Special was ~5% of damage (one crit swing per 6 s): the ambush now opens a 1.5 s crit window (decision 020).
 - 0.97.75: HD-053: the Maul's slam area and Downpour's rain mark were 0.42 ellipses while their hit areas are circles (foes outside the drawn mark were hit).
