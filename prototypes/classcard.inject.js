@@ -111,7 +111,7 @@
   // D2: D1 + a shorter coat and two booted legs that stride when moving (the body stands on the floor instead of floating).
   // D3: D2 + a short cape from the far shoulder, lined in the class colour, flowing back. The heads stay per variant (Blade sallet, Maul great
   // helm, Shade hood). Only the Duelist changes; Ranger and Occultist keep the interim body.
-  const DUEL = { mode: 'D2' };   // opens on D2 (the toolbar switches; the Shade view shows all side by side)
+  const DUEL = { mode: 'D1' };   // the final pick (Maciej 2026-11-01): D1; the legs (D2-D4) were dropped (the figure still floats)
   const DUEL_PAL = { cloak: ['#d6deee', '#8e9cba', '#46536f', '#1b2337'], hood: ['#eef2fa', '#a9b6cf', '#47556f'], tat: ['rgba(90,108,150,0.95)', 'rgba(60,78,120,0)'],
     fold: 'rgba(12,18,36,0.5)', rim: 'rgba(255,255,255,0.45)', sleeve: '#5f6f92', acc: ['#9fb6ff', '#3f63c9', '#1c2f6e'], acc2: '#eef2fa', metal: ['#c9d3e6', '#7d8aa6', '#39445e'] };
   const BOOT = '#2a2d3d', BOOT2 = '#474c63';
@@ -292,7 +292,7 @@
   limbStroke = function (g, pts, w, color, o) { return ORIG_LS(g, pts, w, SLEEVE && color === '#3aa6cc' ? SLEEVE : color, o); };
 
   // =============================================================== part 2: the hub class card ======================================
-  const ST = { view: 'sheet', layout: 'B2', ccol: true, round: 3, flip: true, pick: { blade: null, bow: null, staff: null }, sel: 'blade', guides: false, hover: true };
+  const ST = { final: true, view: 'hub', layout: 'F', ccol: true, round: 3, flip: true, pick: { blade: null, bow: null, staff: null }, sel: 'blade', guides: false, hover: true };
   const CC = { melee: '170,200,255', ranged: '70,225,175', magic: '135,95,255' };   // the class colour = its glow (019)
   const POSE = {};   // an idle player per variant, snapshotted from the real simulation (the hub has no player of its own)
   const snap = p => { const o = {}; for (const k in p) { const v = p[k]; if (typeof v === 'function') continue; try { o[k] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } catch (e) { /* skip */ } } return o; };
@@ -342,8 +342,8 @@
       ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(${rgb},${sel ? 0.65 : 0.32})`; ctx.beginPath(); ctx.arc(cx, cy, 31, 0, TAU); ctx.stroke();
       return;
     }
-    if (layout === 'B2') {   // round 2: no ring; a big weapon sign behind a bigger figure
-      weaponSign(w, cx + 4, cy - 3, 1.2, rgb, sel ? 0.3 : 0.22);
+    if (layout === 'B2' || layout === 'F') {   // round 2: no ring; a big weapon sign behind a bigger figure. F (the final pick, Maciej 2026-11-01): B2 with B4's smaller sign
+      if (layout === 'F') weaponSign(w, cx + 4, cy - 6, 1.05, rgb, sel ? 0.3 : 0.22); else weaponSign(w, cx + 4, cy - 3, 1.2, rgb, sel ? 0.3 : 0.22);
       drawFigure(w, v, cx - 10, cy + 19, 1.12, 30);
       return;
     }
@@ -472,7 +472,7 @@
   const LAYOUT_NAME = { T: 'Today: the weapon', A: 'A: the figure in the medallion', B: 'B: a bigger figure + weapon badge',
     A2: 'A2: medallion + weapon sign behind', B2: 'B2: no ring, weapon sign behind', B3: 'B3: portrait panel + weapon sign', B4: 'B4: rune circle under the feet + sign',
     B5: 'B5: B2 + a rune ring round the feet', B6: 'B6: B2 + a glow pool and a shadow', B7: 'B7: B2 + a low step' };
-  const TXOFF = { B: 100, B2: 100, B3: 92, B4: 100, B5: 100, B6: 100, B7: 100 };
+  const TXOFF = { F: 100, B: 100, B2: 100, B3: 92, B4: 100, B5: 100, B6: 100, B7: 100 };
   function drawSheet() {   // round 2 (Maciej 2026-11-01: class colour yes, A or B, the ring sticking out bothers him): six layouts in the class colour, 1:1
     ctx.fillStyle = 'rgba(6,4,14,0.92)'; ctx.fillRect(0, 0, 1280, 720);
     const xs = [80, 460, 840], ys = [92, 384];
@@ -533,7 +533,7 @@
     G.pickups.length = 0; G.corpses.length = 0;   // an empty floor (the cleared room drops Embers, the killed foes leave corpses)
     const f = SH.frame != null ? SH.frame : Math.floor((performance.now() / 1000) * 60 * (SH.slow ? 0.25 : 1)) % LOOP, z = SH.zoom;   // SH.frame: a fixed frame (screenshots)
     const body = SH.cmp === 'body';
-    const OPTS = body ? BOPTS : DOPTS, gap = z === 2 ? Math.min(240, 1120 / OPTS.length) : 170;
+    const OPTS = ST.final ? [['G', 'Today (game)'], ['D1', 'The pick: D1 + daggers B']] : body ? BOPTS : DOPTS, gap = z === 2 ? Math.min(240, 1120 / OPTS.length) : 170;
     OPTS.forEach(([k, name], i) => {
       const x = 640 + (i - (OPTS.length - 1) / 2) * gap, y = 400, q = Object.assign({}, REC[f]);
       const ow = G.weapon, ov = G.variant, om = DAG.mode, od = DUEL.mode; G.weapon = 'blade'; G.variant = 'rogue';
@@ -570,6 +570,20 @@
     const lab = (t, w) => { const s = document.createElement('span'); s.textContent = t; s.style.opacity = 0.7; if (w) s.style.minWidth = w; row.appendChild(s); };
     const btn = (t, on, f, tip = '') => { const b = document.createElement('button'); b.textContent = t; b.title = tip; Object.assign(b.style, { font: 'inherit', padding: '3px 8px', borderRadius: '6px', cursor: 'pointer',
       border: '1px solid ' + (on ? '#5ff3ff' : '#3a3550'), background: on ? '#123a44' : '#1a1430', color: '#fff' }); b.onclick = e => { e.stopPropagation(); f(); render(); b.blur(); }; row.appendChild(b); };
+    if (ST.final) {   // the one version (Maciej 2026-11-01): the picks only; the old rounds stay behind a button
+      newRow(); lab('Wersja wybrana: karta B2 z mniejszym znakiem broni (jak w B4) · Duelist D1 · sztylety B · kolor klasy');
+      newRow(); lab('Widok:');
+      [['hub', 'Hub'], ['figs', 'Postacie w grze'], ['shade', 'Shade w ruchu (dziś vs wybór)']].forEach(([k, t]) => btn(t, ST.view === k, () => {
+        const was = ST.view; ST.view = k; if (k === 'shade') setupShade(); else if (was === 'shade') { HD.setManual(false); HD.goHub(); } }));
+      if (ST.view === 'shade') { btn(SH.zoom === 2 ? 'zoom 2×' : 'zoom 1×', SH.zoom === 2, () => { SH.zoom = 3 - SH.zoom; }); btn(SH.slow ? 'tempo ×0.25' : 'tempo ×1', SH.slow, () => { SH.slow = !SH.slow; }); }
+      newRow(); lab('Wybrany wariant:');
+      for (const w of WS) {
+        lab(' ' + className(weaponClass(w)));
+        [null, ...variantsOf(w).map(q => q.id)].forEach(v => btn(v ? VARIANT_BY_ID[v].name : 'Base', ST.pick[w] === v, () => { ST.pick[w] = v; HD.Save.data.variants[w] = v; }));
+      }
+      newRow(); btn('pokaż stare rundy', false, () => { ST.final = false; ST.view = ST.view === 'shade' ? 'shade' : 'sheet'; }); lab('   H: ukryj pasek · F11: pełny ekran');
+      return;
+    }
     newRow(); lab('Widok:');
     if (ST.view === 'sheet') { btn(ST.round === 3 ? 'runda 3 (B2 i podłoże)' : ST.round === 2 ? 'runda 2 (kolor klasy)' : 'runda 1', true, () => { ST.round = ST.round === 3 ? 1 : ST.round + 1; }); }
     if (ST.view !== 'figs' && ST.view !== 'shade') btn(ST.flip ? 'znak broni: lustrzany (X z bronią)' : 'znak broni: jak trzymana broń', ST.flip, () => { ST.flip = !ST.flip; });

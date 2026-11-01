@@ -142,3 +142,13 @@ ring, a rune circle on the floor under the feet + the sign. The sign is mirrored
 a toolbar switch draws it the way the weapon is held. The violet sign is drawn 1.6x stronger (violet is dark on the dark card). FOR MACIEJ TO DECIDE: one layout.
 
 HD-052 (talent icons), Maciej 2026-11-01: style C (the pictogram in the tier colour); the icons themselves need a second round, not a top priority.
+
+### Picks after round 3 (Maciej, 2026-11-01, 18:21)
+
+- Hub card: B2 (no ring, the weapon sign behind a bigger figure), with the sign as small as in B4 (scale 1.05, 3 px higher). B4-B7 dropped: their
+  element did not sit under the feet.
+- The Duelist's body: D1 (the darker steel `DUEL_PAL`, a pauldron under the sword arm, a belt). D2-D4 (legs) dropped: the figure still floats.
+- Shade's daggers: B (the hands alternate), from decision 020 point 1.
+- `prototypes/classcard.inject.js` now opens on this one version (`ST.final`); the old rounds sit behind "pokaż stare rundy".
+- Next: one build of the interim class look (019) with these picks: `drawLookPlayer` into `src/`, the hub card F, D1 for the melee looks, daggers B.
+  Waits for Maciej's go after he looks at the one version.
