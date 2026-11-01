@@ -106,9 +106,63 @@
     bow: { cls: 'ranged', tatters: 3, ...QUIVER }, volley: { cls: 'ranged', tatters: 3, ...QUIVER }, rain: { cls: 'ranged', tatters: 3, ...QUIVER },
     staff: { cls: 'magic', ...TALLCOWL }, glyphs: { cls: 'magic', ...TALLCOWL }, summoner: { cls: 'magic' },
   };
-  const lookOf = (w, v) => LOOKS[v || w];
+  // ---- Duelist body, round 1 (Maciej 2026-11-01: "the problem is not only the daggers but the Duelist figure as a whole") ----------------------
+  // T = the interim look (019). D1: a darker steel (the near-white read as a ghost), a pauldron where the sword arm starts, a belt.
+  // D2: D1 + a shorter coat and two booted legs that stride when moving (the body stands on the floor instead of floating).
+  // D3: D2 + a short cape from the far shoulder, lined in the class colour, flowing back. The heads stay per variant (Blade sallet, Maul great
+  // helm, Shade hood). Only the Duelist changes; Ranger and Occultist keep the interim body.
+  const DUEL = { mode: 'D2' };   // opens on D2 (the toolbar switches; the Shade view shows all side by side)
+  const DUEL_PAL = { cloak: ['#d6deee', '#8e9cba', '#46536f', '#1b2337'], hood: ['#eef2fa', '#a9b6cf', '#47556f'], tat: ['rgba(90,108,150,0.95)', 'rgba(60,78,120,0)'],
+    fold: 'rgba(12,18,36,0.5)', rim: 'rgba(255,255,255,0.45)', sleeve: '#5f6f92', acc: ['#9fb6ff', '#3f63c9', '#1c2f6e'], acc2: '#eef2fa', metal: ['#c9d3e6', '#7d8aa6', '#39445e'] };
+  const BOOT = '#2a2d3d', BOOT2 = '#474c63';
+  function duelLegs(E, P) {   // two booted legs under the coat; they stride while moving (E.trail grows with speed)
+    const { r, t, trail } = E, mv = clamp(trail / 6, 0, 1), g = t * 13;
+    for (const far of [true, false]) {
+      const ph = g + (far ? Math.PI : 0), sw = Math.sin(ph) * r * 0.32 * mv, lift = Math.max(0, Math.cos(ph)) * r * 0.12 * mv;
+      const hip = [far ? -r * 0.16 : r * 0.08, r * 0.4], foot = [hip[0] + sw, r * 1.1 - lift], knee = [(hip[0] + foot[0]) / 2 + r * 0.06, (hip[1] + foot[1]) / 2];
+      ctx.save(); if (far) ctx.filter = 'brightness(0.7)';
+      limbStroke(ctx, [hip, knee, foot], 3.6, P.cloak[2]);   // slim trousers in the coat's mid tone
+      const bt = [foot[0] + (knee[0] - foot[0]) * 0.4, foot[1] + (knee[1] - foot[1]) * 0.4];   // the boot shaft up to mid-shin
+      limbStroke(ctx, [bt, foot], 4.2, BOOT2);
+      ctx.beginPath(); ctx.moveTo(foot[0] - r * 0.06, foot[1]); ctx.lineTo(foot[0] + r * 0.18, foot[1] + 0.5); ctx.lineCap = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = COLORS.outline; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = BOOT; ctx.stroke();
+      ctx.restore();
+    }
+  }
+  function duelCoat(E) {   // the cloak cut to a coat: the hem at the knee, a split at the back
+    const { r, trail, hw } = E;
+    return [[0, -r * 0.62], [r * 0.34, -r * 0.46], [r * 0.44, -r * 0.05], [r * 0.38, r * 0.44 + hw(0) * 0.6], [r * 0.08, r * 0.52 + hw(1) * 0.6], [-r * 0.14, r * 0.42],
+      [-r * 0.4 - trail * 0.25, r * 0.56 + hw(3) * 0.6], [-r * 0.6 - trail * 0.4, r * 0.36], [-r * 0.6 - trail * 0.2, r * 0.02], [-r * 0.36, -r * 0.5]];
+  }
+  function duelBelt(E, P) {
+    const { r } = E;
+    ctx.beginPath(); ctx.moveTo(-r * 0.58, r * 0.14); ctx.quadraticCurveTo(-r * 0.05, r * 0.22, r * 0.44, r * 0.1);
+    ctx.lineWidth = 4.2; ctx.strokeStyle = COLORS.outline; ctx.stroke(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#3a3245'; ctx.stroke();
+    roundRectPath(ctx, r * 0.1, r * 0.08, r * 0.18, r * 0.15, 2); ctx.fillStyle = P.metal[1]; ctx.fill(); outline(1);
+  }
+  function duelPauldron(E, P) {   // a plate over the sword shoulder (drawn after the arm, so the arm comes out from under it)
+    const { r } = E;
+    ctx.save(); ctx.translate(r * 0.02, -r * 0.2); ctx.rotate(0.5);
+    ctx.beginPath(); ctx.ellipse(0, 0, r * 0.27, r * 0.18, 0, Math.PI * 1.02, Math.PI * 2.0); ctx.quadraticCurveTo(r * 0.05, r * 0.2, -r * 0.27, 0.5); ctx.closePath();
+    ctx.fillStyle = lgrad(0, -r * 0.18, 0, r * 0.15, P.metal); ctx.fill(); outline(1.6);
+    ctx.beginPath(); ctx.ellipse(0, -r * 0.02, r * 0.18, r * 0.09, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  }
+  function duelCape(E, P) {   // D3: a short cape from the far shoulder, its lining in the class colour, streaming back with speed
+    const { r, trail, t } = E, w = Math.sin(t * 5) * 1.5;
+    const pts = [[-r * 0.05, -r * 0.62], [-r * 0.7 - trail * 0.6, -r * 0.36 + w], [-r * 1.0 - trail * 1.0, r * 0.42 + w], [-r * 0.66 - trail * 0.6, r * 0.62], [-r * 0.3, r * 0.2]];
+    smoothShape(ctx, pts); ctx.fillStyle = 'rgba(170,200,255,0.9)'; ctx.fill(); outline(1.6);
+    ctx.save(); ctx.translate(r * 0.12, -r * 0.08); smoothShape(ctx, pts); ctx.fillStyle = lgrad(0, -r * 0.6, 0, r * 0.5, [P.cloak[1], P.cloak[2]]); ctx.fill(); ctx.restore();
+  }
+  const DUEL_LOOK = {
+    D1: { overCloakD: duelBelt, overArm: duelPauldron },
+    D2: { overCloakD: duelBelt, overArm: duelPauldron, legs: duelLegs, cloak: duelCoat, tatters: 0 },
+    D3: { overCloakD: duelBelt, overArm: duelPauldron, legs: duelLegs, cloak: duelCoat, tatters: 0, back2: duelCape },
+    D4: { overCloakD: duelBelt, overArm: duelPauldron, legs: duelLegs, cloak: duelCoat, tatters: 0, lowGuard: true },
+  };
+  const lookOf0 = (w, v) => LOOKS[v || w];
+  const lookOf = (w, v) => { const L = lookOf0(w, v); return L.cls === 'melee' && DUEL.mode !== 'T' ? Object.assign({}, L, DUEL_LOOK[DUEL.mode], L.cloak && DUEL.mode === 'D1' ? { cloak: L.cloak } : null, { duel: DUEL.mode }) : L; };
 
-  const DAG = { mode: 'T' };   // 'T' = today's one dagger everywhere but the Shade view
+  const DAG = { mode: 'B' };   // round 3 (Maciej 2026-11-01: B fits best): B everywhere; the Shade view still compares the grips
   function drawDagger(hand, th, L, k, rev, hot, sh, r) {   // drawSideSword, optionally in a reverse grip (the blade from the bottom of the fist, back along the forearm)
     // round 2 (Maciej 2026-11-01: B is the best, the reverse grip is a good idea but the arms looked twisted): rev 'fore' keeps the arm's normal
     // pose and only turns the blade: it hangs under the fist (round 1 swung it back over the forearm, which twisted the arm)
@@ -129,6 +183,7 @@
   function drawLookProfile(p, x, y, vx, vy, sp, L, P) {
     const r = p.r, t = AT, a = p.aim, S = PROFILE_SCALE.player;
     const blade = G.weapon === 'blade', BP = blade ? bladeSidePose(p) : null;
+    if (BP && L.lowGuard && G.variant === 'rogue' && !p.atk && !p.spec && !BP.spin && BP.stab === null) BP.th = 0.95;   // D4 (Shade only; the long blades would leave the card): at rest the near dagger is held low and forward
     const want = Math.cos(BP ? BP.dir : a);
     if (p.atk || p.spec || !p.sideFx) p.sideFx = want < 0 ? -1 : 1;
     else if (want * p.sideFx < -0.25) p.sideFx = -p.sideFx;
@@ -138,7 +193,7 @@
     ctx.scale(fx * S, S);
     const fwd = vx * fx, bob = Math.sin(t * 3.2) * 1.6 - (p.dash ? 2 : 0);
     const lean = clamp(fwd / 1400, -0.18, 0.3) + (BP ? BP.lean : 0);
-    ctx.translate(BP ? BP.shift * r : 0, bob - r * 0.15); ctx.rotate(lean);
+    ctx.translate(BP ? BP.shift * r : 0, bob - r * 0.15 - (L.legs ? r * 0.22 : 0)); ctx.rotate(lean);   // with legs (D2-D4) the body stands taller, the feet on the floor
     let BG = BP ? bladeSideGeom(BP, r) : null, BP2 = BP, FAR = null;
     const HOT = G.variant === 'rogue' && p.critT > 0 ? clamp(p.critT / (p.critMax || 1), 0.35, 1) : 0;
     SWORD_HOT = HOT;
@@ -151,7 +206,7 @@
     if (dag !== 'T') {
       const rest = bladeSidePose(Object.assign({}, p, { atk: null, spec: null }));
       if (ALT && p.atk && p.atk.i === 1) { FAR = { P: BP, G: bladeSideGeom(BP, r) }; BP2 = rest; BG = bladeSideGeom(rest, r); }
-      else { const fp = Object.assign({}, rest, { th: dag === 'B2' ? -0.55 : REVF === true ? 0.2 : 0.3 }); FAR = { P: fp, G: bladeSideGeom(fp, r) }; }
+      else { const fp = Object.assign({}, rest, { th: dag === 'B2' || L.lowGuard ? -0.6 : REVF === true ? 0.2 : 0.3 }); FAR = { P: fp, G: bladeSideGeom(fp, r) }; }
     }
     if (BG && BG.behind) { if (dag === 'T') drawSideSword(BG.hand[0], BG.hand[1], BG.th, BG.L, BG.k); else drawDagger(BG.hand, BG.th, BG.L, BG.k, REV, HOT, BG.sh, r); }
     if (FAR) {   // the far arm and dagger: behind the body, a step back and darker
@@ -163,7 +218,9 @@
     const sway = Math.sin(t * 3) * 2 + trail * 0.25;
     const E = { r, t, trail, sway, hw: hemWave, fx };
     ctx.save(); if (L.bodyW) ctx.scale(L.bodyW, 1);   // the Maul: a wider body (the weapon is drawn after the restore, unscaled)
+    if (L.back2) L.back2(E, P);   // D3's cape
     if (L.back) L.back(E, P);
+    if (L.legs) L.legs(E, P);   // D2 / D3: legs under the coat
     const nT = L.tatters === undefined ? 4 : L.tatters;
     for (let i = 0; i < nT; i++) {
       const x0 = -r * 0.55 + i * r * 0.28 * (4 / Math.max(nT, 1)) * 0.75, y0 = r * 0.58, len = r * (0.55 + 0.25 * ((i * 7) % 3)) + trail;
@@ -182,6 +239,7 @@
     for (const s of [0, 1]) { ctx.beginPath(); ctx.moveTo(-r * 0.05 - s * r * 0.25, -r * 0.3); ctx.quadraticCurveTo(-r * 0.2 - s * r * 0.3, r * 0.2, -r * 0.3 - s * r * 0.3 - trail * 0.2, r * 0.6 + hemWave(s)); ctx.stroke(); }
     ctx.beginPath(); ctx.arc(0, -r * 0.1, r * 0.62, -2.3, -1.1); ctx.strokeStyle = P.rim; ctx.lineWidth = 1.6; ctx.stroke();
     if (L.overCloak) L.overCloak(E, P);
+    if (L.overCloakD) L.overCloakD(E, P);   // the Duelist rounds: the belt
     const hood = L.hood ? L.hood(E) : [[r * 0.5, -r * 0.98], [r * 0.46, -r * 0.62], [r * 0.12, -r * 0.5], [-r * 0.28, -r * 0.62],
       [-r * 0.6 - sway, -r * 1.12], [-r * 0.12, -r * 1.3], [r * 0.3, -r * 1.24]];
     if (L.hoodPoly) poly(hood); else smoothShape(ctx, hood);
@@ -193,6 +251,7 @@
     if (L.overHood) L.overHood(E, P);
     ctx.restore();
     SLEEVE = P.sleeve;
+    if (L.overArm) L.overArm({ r }, P);   // the Duelist rounds: a pauldron on the sword shoulder, under the arm
     if (BP) { if (dag === 'T') drawBladeSide(BP, BG, r); else drawDaggerArm(BP2, BG, r, REV, HOT, true); }
     else if (G.weapon === 'staff') drawStaffSide(p, r);
     else {
@@ -209,7 +268,7 @@
   // THE one function (decision 019): drawPlayer in a run and the hub card both call it. o.glowR: the ground glow's radius (the hub keeps it
   // inside the medallion). Reads G.weapon / G.variant like drawPlayer does (the hub sets them for the card being drawn).
   function drawLookPlayer(p, x, y, o = {}) {
-    const L = lookOf(G.weapon, G.variant), P = LOOK_PAL[L.cls], GL = LOOK_GLOW[L.cls], r = p.r, t = AT;
+    const L = lookOf(G.weapon, G.variant), P = L.duel ? DUEL_PAL : LOOK_PAL[L.cls], GL = LOOK_GLOW[L.cls], r = p.r, t = AT;
     RUNE = GL.mote;
     ctx.save();
     if (p.hurtT > 0 && Math.floor(p.hurtT * 18) % 2 === 0) ctx.globalAlpha = 0.45;
@@ -233,7 +292,7 @@
   limbStroke = function (g, pts, w, color, o) { return ORIG_LS(g, pts, w, SLEEVE && color === '#3aa6cc' ? SLEEVE : color, o); };
 
   // =============================================================== part 2: the hub class card ======================================
-  const ST = { view: 'sheet', layout: 'A2', ccol: true, round: 2, flip: true, pick: { blade: null, bow: null, staff: null }, sel: 'blade', guides: false, hover: true };
+  const ST = { view: 'sheet', layout: 'B2', ccol: true, round: 3, flip: true, pick: { blade: null, bow: null, staff: null }, sel: 'blade', guides: false, hover: true };
   const CC = { melee: '170,200,255', ranged: '70,225,175', magic: '135,95,255' };   // the class colour = its glow (019)
   const POSE = {};   // an idle player per variant, snapshotted from the real simulation (the hub has no player of its own)
   const snap = p => { const o = {}; for (const k in p) { const v = p[k]; if (typeof v === 'function') continue; try { o[k] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } catch (e) { /* skip */ } } return o; };
@@ -311,6 +370,37 @@
       drawFigure(w, v, fx, fy - 2, 1.12, 30);
       return;
     }
+    if (layout === 'B5' || layout === 'B6' || layout === 'B7') {   // round 3 (Maciej: B2 over B4; B4's circle sat behind the figure, not under the feet)
+      weaponSign(w, cx + 4, cy - 3, 1.2, rgb, sel ? 0.3 : 0.22);
+      const fx = cx - 10, fy = cy + 19, A = sel ? 1 : 0.7;
+      const floorEll = (rx, ry, a0, a1) => { ctx.beginPath(); ctx.ellipse(fx, fy, rx, ry, 0, a0, a1); };
+      if (layout === 'B5') {   // a rune ring on the floor round the feet: its back half behind the figure, its front half over the feet
+        floorEll(26, 6.5, 0, TAU); ctx.fillStyle = `rgba(${rgb},${0.14 * A})`; ctx.fill();
+        floorEll(26, 6.5, Math.PI, TAU); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(${rgb},${0.55 * A})`; ctx.stroke();
+        floorEll(19, 4.6, Math.PI, TAU); ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+        floorEll(9, 2.4, 0, TAU); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fill();   // the contact shadow
+        drawFigure(w, v, fx, fy, 1.12, 30);
+        floorEll(26, 6.5, 0, Math.PI); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(${rgb},${0.85 * A})`; ctx.stroke();
+        floorEll(19, 4.6, 0, Math.PI); ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.strokeStyle = `rgba(${rgb},${0.6 * A})`; ctx.stroke(); ctx.setLineDash([]);
+        return;
+      }
+      if (layout === 'B6') {   // no ring: a soft pool of the class colour on the floor and a dark contact shadow
+        ctx.save(); ctx.translate(fx, fy); ctx.scale(1, 0.24);
+        const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 34); g.addColorStop(0, `rgba(${rgb},${0.55 * A})`); g.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 34, 0, TAU); ctx.fill(); ctx.restore();
+        floorEll(10, 2.6, 0, TAU); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fill();
+        drawFigure(w, v, fx, fy, 1.12, 30);
+        return;
+      }
+      // B7: a low stone step in the class tint (the top an ellipse, a short front face) the figure stands on
+      const rx = 22, ry = 5.5, hh = 5;
+      ctx.beginPath(); ctx.ellipse(fx, fy + hh, rx, ry, 0, 0, Math.PI); ctx.lineTo(fx - rx, fy); ctx.ellipse(fx, fy, rx, ry, 0, Math.PI, 0, true); ctx.closePath();
+      ctx.fillStyle = 'rgba(14,11,28,0.95)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(${rgb},${0.35 * A})`; ctx.stroke();
+      floorEll(rx, ry, 0, TAU); ctx.fillStyle = `rgba(${rgb},${0.22 * A})`; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(${rgb},${0.75 * A})`; ctx.stroke();
+      floorEll(9, 2.2, 0, TAU); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fill();
+      drawFigure(w, v, fx, fy, 1.12, 30);
+      return;
+    }
     // B
     ring(rgb, cx, cy, sel, cc);
     drawFigure(w, v, cx - 13, cy + 19, 1.12, 30);
@@ -380,16 +470,18 @@
   }
   const WS = ['blade', 'bow', 'staff'];
   const LAYOUT_NAME = { T: 'Today: the weapon', A: 'A: the figure in the medallion', B: 'B: a bigger figure + weapon badge',
-    A2: 'A2: medallion + weapon sign behind', B2: 'B2: no ring, weapon sign behind', B3: 'B3: portrait panel + weapon sign', B4: 'B4: rune circle under the feet + sign' };
-  const TXOFF = { B: 100, B2: 100, B3: 92, B4: 100 };
+    A2: 'A2: medallion + weapon sign behind', B2: 'B2: no ring, weapon sign behind', B3: 'B3: portrait panel + weapon sign', B4: 'B4: rune circle under the feet + sign',
+    B5: 'B5: B2 + a rune ring round the feet', B6: 'B6: B2 + a glow pool and a shadow', B7: 'B7: B2 + a low step' };
+  const TXOFF = { B: 100, B2: 100, B3: 92, B4: 100, B5: 100, B6: 100, B7: 100 };
   function drawSheet() {   // round 2 (Maciej 2026-11-01: class colour yes, A or B, the ring sticking out bothers him): six layouts in the class colour, 1:1
     ctx.fillStyle = 'rgba(6,4,14,0.92)'; ctx.fillRect(0, 0, 1280, 720);
     const xs = [80, 460, 840], ys = [92, 384];
-    const grid = ST.round === 2 ? [['A', true], ['A2', true], ['B2', true], ['B', true], ['B3', true], ['B4', true]]
+    const grid = ST.round === 3 ? [['B2', true], ['B4', true], ['B5', true], ['B6', true], ['B7', true]]
+      : ST.round === 2 ? [['A', true], ['A2', true], ['B2', true], ['B', true], ['B3', true], ['B4', true]]
       : [['T', false], ['A', false], ['B', false], ['T', true], ['A', true], ['B', true]];
     grid.forEach(([L, cc], j) => {
       const x = xs[j % 3], y = ys[Math.floor(j / 3)];
-      text(`${LAYOUT_NAME[L]}${cc && ST.round !== 2 ? '  ·  class colour' : ''}`, x, y - 10, 12, ['A2', 'B2', 'B3', 'B4'].includes(L) ? '#ffe08a' : COLORS.cyan, 'left', '800');
+      text(`${LAYOUT_NAME[L]}${cc && ST.round === 1 ? '  ·  class colour' : ''}`, x, y - 10, 12, ['A2', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7'].includes(L) ? '#ffe08a' : COLORS.cyan, 'left', '800');
       WS.forEach((w, i) => drawCard(w, i, x, y, 360, L, cc, false));
     });
   }
@@ -407,28 +499,29 @@
 
   // ---------------------------------------------------------------- part 3: Shade's two daggers (decision 020, point 1; look only) -----
   // Motion recorded from the real simulation (Shade, Pact 0, no talents): slashes, vanish, the ambush and its crit window, a dash.
-  const REC = [], LOOP = 330;
-  const SH = { zoom: 2, slow: false };
+  const REC = [], LOOP = 380;
+  const SH = { zoom: 2, slow: false, cmp: 'body' };   // cmp: 'body' = the Duelist's body rounds (daggers B), 'dag' = the dagger grips
   function recordShade() {
     unlockAll(); HD.Save.data.weapon = 'blade'; HD.Save.data.variants.blade = 'rogue';
     HD.newRun(44); G.state = 'play'; HD.setGod(true); HD.step(200); HD.killAll(); HD.step(5);
     G.enemies.length = 0; clearHostiles(); flushClears(); if (G.room.queue) G.room.queue.length = 0;
     const p = G.player; p.x = p.px = 640; p.y = p.py = 400; p.vx = p.vy = 0;
     for (let i = 0; i < LOOP; i++) {
-      Input.down.clear(); Input.mouseX = 1000; Input.mouseY = 400;
+      Input.down.clear(); Input.mouseX = Math.max(1000, G.player.x + 360); Input.mouseY = 400;   // the aim stays ahead during the walk
       if (i >= 20 && i < 90) Input.down.add('Mouse0');                        // slashes (the combo alternates)
       if (i === 120) { Input.down.add('Mouse2'); Input.specialAt = G.clock; } // vanish
       if (i > 120 && i < 124) Input.down.add('Mouse2');
       if (i >= 170 && i < 240) Input.down.add('Mouse0');                       // the ambush, then the crit window
-      if (i === 270) { Input.down.add('KeyD'); Input.dashAt = G.clock; }
-      if (i > 270 && i < 276) Input.down.add('KeyD');
+      if (i >= 245 && i < 330) Input.down.add('KeyD');                         // a walk (the legs of D2 / D3 stride)
+      if (i === 320) { Input.down.add('Space'); Input.dashAt = G.clock; }      // then a dash
       HD.step(1);
       REC.push(Object.assign(snap(G.player), { hurtT: 0 }));
     }
     Input.down.clear(); Input.clear(); HD.Save.data.variants.blade = null;
   }
-  const SPHASE = i => i < 20 ? 'idle' : i < 110 ? 'slashes' : i < 170 ? 'vanish' : i < 245 ? 'ambush + crit window' : i < 270 ? 'idle' : 'dash';
+  const SPHASE = i => i < 20 ? 'idle' : i < 110 ? 'slashes' : i < 170 ? 'vanish' : i < 245 ? 'ambush + crit window' : i < 320 ? 'walk' : i < 345 ? 'dash' : 'idle';
   const DOPTS = [['G', 'Today (game)'], ['B', 'B  round 1'], ['B2', 'B2  far guard high'], ['R2', 'R2  off hand reversed'], ['R3', 'R3  both reversed']];   // round 2 (Maciej: B; reverse grip with natural arms)
+  const BOPTS = [['G', 'Today (game)'], ['T', 'T  019 body + daggers B'], ['D1', 'D1  darker, pauldron, belt'], ['D2', 'D2  coat + legs'], ['D3', 'D3  + short cape'], ['D4', 'D4  D2 + low guard']];
   function setupShade() {
     HD.Save.data.weapon = 'blade'; HD.newRun(45); G.state = 'play'; HD.setGod(true); HD.setManual(true); HD.setBot(false); HD.step(120); HD.killAll(); HD.step(3);
     G.enemies.length = 0; clearHostiles(); flushClears(); if (G.room.queue) G.room.queue.length = 0;
@@ -438,12 +531,15 @@
   }
   function drawShadeScene() {
     G.pickups.length = 0; G.corpses.length = 0;   // an empty floor (the cleared room drops Embers, the killed foes leave corpses)
-    const f = Math.floor((performance.now() / 1000) * 60 * (SH.slow ? 0.25 : 1)) % LOOP, z = SH.zoom, gap = z === 2 ? 240 : 170;
-    DOPTS.forEach(([k, name], i) => {
-      const x = 640 + (i - 2) * gap, y = 400, q = Object.assign({}, REC[f]);
-      const ow = G.weapon, ov = G.variant, om = DAG.mode; G.weapon = 'blade'; G.variant = 'rogue'; DAG.mode = k === 'G' ? 'T' : k;
+    const f = SH.frame != null ? SH.frame : Math.floor((performance.now() / 1000) * 60 * (SH.slow ? 0.25 : 1)) % LOOP, z = SH.zoom;   // SH.frame: a fixed frame (screenshots)
+    const body = SH.cmp === 'body';
+    const OPTS = body ? BOPTS : DOPTS, gap = z === 2 ? Math.min(240, 1120 / OPTS.length) : 170;
+    OPTS.forEach(([k, name], i) => {
+      const x = 640 + (i - (OPTS.length - 1) / 2) * gap, y = 400, q = Object.assign({}, REC[f]);
+      const ow = G.weapon, ov = G.variant, om = DAG.mode, od = DUEL.mode; G.weapon = 'blade'; G.variant = 'rogue';
+      if (body) { DAG.mode = 'B'; DUEL.mode = k === 'G' ? 'T' : k; } else { DAG.mode = k === 'G' ? 'T' : k; DUEL.mode = 'T'; }
       ctx.save(); ctx.translate(x, y); ctx.scale(z, z);
-      try { if (k === 'G') ORIG_DP(q, 0, 0); else drawLookPlayer(q, 0, 0); } finally { G.weapon = ow; G.variant = ov; DAG.mode = om; ctx.restore(); }
+      try { if (k === 'G') ORIG_DP(q, 0, 0); else drawLookPlayer(q, 0, 0); } finally { G.weapon = ow; G.variant = ov; DAG.mode = om; DUEL.mode = od; ctx.restore(); }
       text(name, x, y + 26 * z + 18, 13, '#ffffff', 'center', '800');
     });
     text(`${SPHASE(f)}${SH.slow ? '  (x0.25)' : ''}`, 640, 150, 15, '#ffe08a', 'center', '800');
@@ -475,21 +571,26 @@
     const btn = (t, on, f, tip = '') => { const b = document.createElement('button'); b.textContent = t; b.title = tip; Object.assign(b.style, { font: 'inherit', padding: '3px 8px', borderRadius: '6px', cursor: 'pointer',
       border: '1px solid ' + (on ? '#5ff3ff' : '#3a3550'), background: on ? '#123a44' : '#1a1430', color: '#fff' }); b.onclick = e => { e.stopPropagation(); f(); render(); b.blur(); }; row.appendChild(b); };
     newRow(); lab('Widok:');
-    if (ST.view === 'sheet') { btn(ST.round === 2 ? 'runda 2 (kolor klasy)' : 'runda 1', true, () => { ST.round = ST.round === 2 ? 1 : 2; }); }
+    if (ST.view === 'sheet') { btn(ST.round === 3 ? 'runda 3 (B2 i podłoże)' : ST.round === 2 ? 'runda 2 (kolor klasy)' : 'runda 1', true, () => { ST.round = ST.round === 3 ? 1 : ST.round + 1; }); }
     if (ST.view !== 'figs' && ST.view !== 'shade') btn(ST.flip ? 'znak broni: lustrzany (X z bronią)' : 'znak broni: jak trzymana broń', ST.flip, () => { ST.flip = !ST.flip; });
     [['sheet', 'Porównanie układów (1:1)'], ['hub', 'Hub z jednym układem'], ['figs', 'Postacie w grze'], ['shade', 'Sztylety Shade\'a (020, pkt 1)']].forEach(([k, t]) => btn(t, ST.view === k, () => {
       const was = ST.view; ST.view = k; if (k === 'shade') setupShade(); else if (was === 'shade') { HD.setManual(false); HD.goHub(); } }));
     if (ST.view === 'shade') {
       newRow(); lab('Zoom:'); [1, 2].forEach(z => btn(z + '×', SH.zoom === z, () => { SH.zoom = z; }));
       btn(SH.slow ? 'tempo ×0.25' : 'tempo ×1', SH.slow, () => { SH.slow = !SH.slow; });
+      btn('porównaj: sylwetka Duelista (runda 1)', SH.cmp === 'body', () => { SH.cmp = 'body'; });
+      btn('porównaj: chwyty sztyletów (runda 2)', SH.cmp === 'dag', () => { SH.cmp = 'dag'; });
+      if (SH.cmp === 'body') { lab('   T: ciało z decyzji 019 · D1: ciemniejsza stal, naramiennik na ręce z bronią, pas · D2: jak D1 + krótszy płaszcz i nogi w butach (krok w marszu) · D3: jak D2 + krótka peleryna podszyta kolorem klasy · D4: jak D2, ale w spoczynku bliższy sztylet nisko przed sobą, dalszy wysoko w gardzie (ręka nie zasłania twarzy)'); return; }
       lab('   runda 2 · B: ręce na zmianę · B2: jak B, druga ręka trzyma sztylet wysoko w gardzie · R2: jak B, druga ręka chwytem odwrotnym · R3: obie ręce chwytem odwrotnym (ostrze zwisa spod pięści, ręce w zwykłej pozie)');
       return;
     }
     if (ST.view === 'hub') {
       newRow(); lab('Układ:');
-      [['T', 'Dziś (broń)'], ['A', 'A'], ['A2', 'A2 · medalion + znak broni'], ['B', 'B'], ['B2', 'B2 · bez kółka, znak broni'], ['B3', 'B3 · panel portretowy'], ['B4', 'B4 · krąg pod stopami']].forEach(([k, t]) => btn(t, ST.layout === k, () => { ST.layout = k; }));
+      [['T', 'Dziś (broń)'], ['A', 'A'], ['A2', 'A2 · medalion + znak broni'], ['B', 'B'], ['B2', 'B2 · bez kółka, znak broni'], ['B3', 'B3 · panel portretowy'], ['B4', 'B4 · krąg pod stopami'], ['B5', 'B5 · krąg wokół stóp'], ['B6', 'B6 · poświata i cień'], ['B7', 'B7 · niski stopień']].forEach(([k, t]) => btn(t, ST.layout === k, () => { ST.layout = k; }));
       btn(ST.ccol ? 'kolor klasy: tak' : 'kolor klasy: nie', ST.ccol, () => { ST.ccol = !ST.ccol; });
     }
+    newRow(); lab('Sylwetka Duelista:');
+    [['T', 'T · z decyzji 019'], ['D1', 'D1 · ciemniej, naramiennik, pas'], ['D2', 'D2 · płaszcz do kolan + nogi'], ['D3', 'D3 · + krótka peleryna'], ['D4', 'D4 · D2 + niska garda']].forEach(([k, t]) => btn(t, DUEL.mode === k, () => { DUEL.mode = k; }));
     newRow(); lab('Wybrany wariant:');
     for (const w of WS) {
       lab(' ' + className(weaponClass(w)));
@@ -505,5 +606,5 @@
     HD.setManual(false); HD.setBot(false); HD.goHub(); Input.clear();
     document.body.appendChild(bar); render();
   });
-  window.PROTO = { ST, render, POSE, drawLookPlayer, LOOKS, SH, DAG, REC, setupShade };
+  window.PROTO = { ST, render, POSE, drawLookPlayer, LOOKS, SH, DAG, DUEL, REC, setupShade };
 })();
