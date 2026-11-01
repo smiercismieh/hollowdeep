@@ -1,7 +1,7 @@
 # Decision 019 (proposal): the look of the classes (HD-056)
 
 Status: **round 4 of the prototype, FOR MACIEJ TO DECIDE.** Nothing is built into `src/`. Branch `proto/visual-2026-10-31`.
-Prototype: `python prototypes/game-proto.py prototypes/classes.inject.js <out.html>` (true scale, real game; see `prototypes/README.md`).
+Prototype: `python prototypes/game-proto.py prototypes/archive/classes.inject.js <out.html>` (true scale, real game; see `prototypes/README.md`).
 
 ## Scope (Maciej, 2026-10-31)
 
@@ -122,7 +122,7 @@ Until the per-variant looks are designed (HD-019, after Shade's and Binder's rew
 
 ## Hub card prototype (2026-11-01, HD-056)
 
-`prototypes/classcard.inject.js`. The interim figures (above) are one function, `drawLookPlayer(p, x, y, o)`, picking the look by `G.weapon` / `G.variant`
+`prototypes/archive/classcard.inject.js`. The interim figures (above) are one function, `drawLookPlayer(p, x, y, o)`, picking the look by `G.weapon` / `G.variant`
 (`LOOKS`: palette + glow per class, the element per variant); the hub card sets the weapon and variant of the card it draws and passes a hub-only glow radius.
 Layouts: Today (the weapon art), A the figure inside the medallion (clipped by the ring, scale 1.04), B a bigger figure (scale 1.12) standing in the card with the
 weapon art as a 12 px badge; B moves the card's text column 16 px right so the raised blade stays off the class name (round 1's problem). Each with or without
@@ -149,7 +149,7 @@ HD-052 (talent icons), Maciej 2026-11-01: style C (the pictogram in the tier col
   element did not sit under the feet.
 - The Duelist's body: D1 (the darker steel `DUEL_PAL`, a pauldron under the sword arm, a belt). D2-D4 (legs) dropped: the figure still floats.
 - Shade's daggers: B (the hands alternate), from decision 020 point 1.
-- `prototypes/classcard.inject.js` now opens on this one version (`ST.final`); the old rounds sit behind "pokaż stare rundy".
+- `prototypes/archive/classcard.inject.js` now opens on this one version (`ST.final`); the old rounds sit behind "pokaż stare rundy".
 - Next: one build of the interim class look (019) with these picks: `drawLookPlayer` into `src/`, the hub card F, D1 for the melee looks, daggers B.
   Waits for Maciej's go after he looks at the one version.
 

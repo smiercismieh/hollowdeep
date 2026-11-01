@@ -1,6 +1,6 @@
 // Prototype (HD-056, 2026-10-31): the look of the player CLASSES (Duelist = blade, Ranger = bow, Occultist = staff; working names).
 // Class level only: body, garment and palette. Weapons and variants are untouched (the weapon is the game's own drawing).
-// Built on the real game: python prototypes/game-proto.py prototypes/classes.inject.js <out.html> (sizes 1:1, letterbox + devicePixelRatio).
+// Built on the real game: python prototypes/game-proto.py prototypes/archive/classes.inject.js <out.html> (sizes 1:1, letterbox + devicePixelRatio).
 // Shared core of every class (the "this is you" marker): the cyan eye, the cyan hands, the cyan motes and the ground glow.
 // Each class has 3 options (A/B/C = one clear element) and 2 palettes; "Today" is the game's own drawPlayer.
 // Views: lineup (rest), options grid, motion (recorded from the real sim: attack, dash, special), play (the real game with your

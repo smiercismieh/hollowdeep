@@ -1,5 +1,5 @@
 // Prototype (HD-057 + HD-053, night 2026-10-31): the Maul's Quake (RMB) readability. Built on the real game (prototypes/game-proto.py), 1:1.
-// python prototypes/game-proto.py prototypes/quake.inject.js out.html
+// python prototypes/game-proto.py prototypes/archive/quake.inject.js out.html
 // Today: three ring bursts, no aim preview. A "Stepping stones": a dashed preview of the three burst circles when RMB is ready; on cast each circle
 // fills toward its moment, then erupts; the last (heavy) one has a double gold rim. B "Fault line": the preview is the path and the far circle; on cast a
 // crack runs along the ground and reaches each circle as it erupts. C "Lane": the preview is the whole strip the bursts cover; on cast it fills forward.

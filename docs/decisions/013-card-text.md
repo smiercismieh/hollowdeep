@@ -1,6 +1,6 @@
 # 013: Boon card text (HD-024)
 
-Date: 2026-10-24. Decided by Maciej in chat, after the card-text prototype (`prototypes/cards-text.inject.js`, built with `prototypes/cards-text.py`).
+Date: 2026-10-24. Decided by Maciej in chat, after the card-text prototype (`prototypes/archive/cards-text.inject.js`, built with `prototypes/archive/cards-text.py`).
 
 ## Problem
 
@@ -25,7 +25,7 @@ The cards show the same problems without a stream:
 4. **Round values per rarity.** Each boon gets a small table of values per rarity (for example 9 / 14 / 20) instead of a multiplier, so no card shows
    a fraction. This changes balance by a few percent per boon: the table is proposed to Maciej before the build, and the build moves `PACT0_BASE`.
 5. **One format everywhere:** pick cards, the Codex, HUD and pause tooltips, the summary.
-6. **Icon:** the obsidian icon with a ring in the family colour (variant B of `prototypes/cards-icons.inject.js`; a combo's ring is half and half).
+6. **Icon:** the obsidian icon with a ring in the family colour (variant B of `prototypes/archive/cards-icons.inject.js`; a combo's ring is half and half).
 
 7. **Wording and layout (Maciej's review of the sheet, 2026-10-24):** row labels "Duration" (not "Lasts"), "Radius" (a distance gets its own row,
    "Damage 14 / Radius 2 m" instead of "14 within 2 m"), "Damage bonus" for a % bonus ("Damage" for a flat number); 0.5 instead of ½;

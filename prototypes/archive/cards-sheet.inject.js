@@ -1,6 +1,6 @@
 // Review sheet (HD-024, decision 013): every boon, combo and augment card in the new format, drawn by the game's own card face
 // (17c drawCardFace with the prototype hooks) at 1:1 size, one canvas per card, in a scrolling page. Texts: card-text.data.js.
-// Built by python prototypes/cards-sheet.py <out.html>. A red frame marks a card whose text does not fit.
+// Built by python prototypes/archive/cards-sheet.py <out.html>. A red frame marks a card whose text does not fit.
 (() => {
   window.PV = { v: '3', flavor: false };
   window.flavorOn = () => false;

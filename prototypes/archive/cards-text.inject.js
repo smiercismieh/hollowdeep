@@ -1,5 +1,5 @@
 // Prototype (HD-024): readable boon cards. A friend watching a stream found the cards hard to read: a lot of text that runs together.
-// Built on the real game (python prototypes/cards-text.py <out.html>, which pastes 17c's drawCardFace in as drawCardFaceProto).
+// Built on the real game (python prototypes/archive/cards-text.py <out.html>, which pastes 17c's drawCardFace in as drawCardFaceProto).
 // Variants: 0 = today; 1 = shorter text (numbers bold, rules out of the text); 2 = a one-line headline + value rows;
 // 3 = as 2, with keywords in their status colour. Icon: obsidian + family ring (B, Maciej 2026-10-24). Toolbar: variant, flavour, card set; H hides it.
 (() => {

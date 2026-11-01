@@ -1,7 +1,7 @@
-"""Build the card-text review sheet (HD-024, decision 013): python prototypes/cards-sheet.py <out.html>
+"""Build the card-text review sheet (HD-024, decision 013): python prototypes/archive/cards-sheet.py <out.html>
 card-text.data.js + cards-sheet.inject.js (with 17c's card face, _cardface.py) injected into dist/hollowdeep.html. Build dist first."""
 import os, sys, subprocess, tempfile
-here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
+here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(os.path.dirname(here))   # archive/ is one level deeper
 sys.path.insert(0, here)
 from _cardface import face
 data = open(os.path.join(here, 'card-text.data.js'), encoding='utf-8').read()

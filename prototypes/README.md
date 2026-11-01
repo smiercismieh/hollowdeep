@@ -4,12 +4,21 @@ Maciej, 2026-10-24: every UI or visual change (HUD, screens, icons, cards, and l
 starts as a prototype of just that piece, iterated with him before anything is built. HD-042 went through four skill-bar prototypes,
 then one build (0.97.60).
 
+**Three stages (Maciej, 2026-11-01):** 1. a **mockup**: still frames only, the options side by side (no motion, the cheapest); 2. a **prototype**: the picked
+option(s) in motion from the real game; 3. the **build**, once every open visual question of the topic is picked. One topic per file; the page opens on what
+he has to decide (options A / B / C side by side, the picks so far as the default), older rounds behind one button. How to move between options and views
+is being reworked (board HD-061).
+
+**Layout:** this folder holds the tools (`game-proto.py`, `build.py`, `capture-frame.js`) and the prototypes of OPEN topics (now `talents.inject.js`, HD-052).
+A topic that is built or dropped moves to `archive/` (2026-11-01: the class look, the demon, the Quake, the doors, the card texts and icons, the HUD glyphs).
+The table below keeps every row; a closed one's file is in `archive/`.
+
 ## How a prototype is made
 
 - **One self-contained HTML file**, sent with `SendUserFile` so he opens it in his own browser (he plays at 2560×1440).
   It is not committed with its data (frames make it large); the template and the script that fills it are.
 - **True scale.** The canvas fills the window with the game's own 1280×720 letterbox and `devicePixelRatio`
-  (copy `resize()` from `hud-glyphs.template.html` or `src/05_view.js`), so every size is 1:1 with the game.
+  (copy `resize()` from `archive/hud-glyphs.template.html` or `src/05_view.js`), so every size is 1:1 with the game.
   A zoom view must magnify the game scale for real (draw at 2× in logical units), never a CSS-shrunk canvas.
   An artifact page shrinks the canvas to the page width: lesson of the skill-bar prototypes, where the bar looked
   smaller and the "2× zoom" was about 1×. Use an artifact only for side-by-side option sheets, never to judge size.
@@ -30,7 +39,7 @@ then one build (0.97.60).
 |---|---|---|
 | `hud-glyphs.template.html` | HD-042 step 2: a glyph per boon and combo (options for Gale Force / Second Wind), the bottom bar with or without boxes, backings for the top corners, the first-run hint in a fixed place; `O` shows today's shared glyphs | `BG` = a 2× frame without any HUD |
 | `cards-icons.inject.js` (game-proto) | #137: the boon icon on the pick cards in the obsidian look (A plain, B + family ring, C + glow) vs today's | none: the game itself |
-| `cards-text.inject.js` + `cards-text.py` | HD-024: card text variants (today / shorter prose / headline + value rows / rows + keyword colours), icon B; `python prototypes/cards-text.py <out.html>` | none: the game itself |
+| `cards-text.inject.js` + `cards-text.py` | HD-024: card text variants (today / shorter prose / headline + value rows / rows + keyword colours), icon B; `python prototypes/archive/cards-text.py <out.html>` | none: the game itself |
 | `cards-sheet.inject.js` + `card-text.data.js` + `cards-sheet.py` | HD-024: review sheet of every boon, combo and augment card in the decision-013 format, drawn by the game's card face at game scale; flags texts that do not fit. `_cardface.py` is shared with cards-text.py | none: the game itself |
 | `talents.inject.js` (game-proto) | HD-052, round 6 (2026-11-01): the talent ICONS in the game's own class panel (17m, since 0.97.74) plus two sheets (one tree in every style with names; all nine trees in one style). Styles for all 54: A pictogram (a top-down diagram: you = filled dot, foe = hollow ring), B the HUD skill glyph of the tier's slot + a mark (faster, bigger, pierces, pulls...), C A's pictogram in a colour per tier. Rounds 1-5 (HD-045, the screen; d414c29): one screen per class, variants as an accordion, the tree as a spine with one fork per tier | none: the game itself |
 | `doors.inject.js` (game-proto) | HD-026 / decision 015: the two kinds of boon doors; upgrade-door icon A (gold orb + double chevron) / B (violet orb + double chevron) / C (violet gem + chevron) / D (today's orb + violet arrow badge), new-boon icon today or with a + badge, plates and the door tip lines, three door sets, four biomes, open / closed | none: the game itself |

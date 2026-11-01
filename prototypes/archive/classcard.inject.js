@@ -1,5 +1,5 @@
 // Prototype (HD-056, 2026-11-01): the hub class card for the INTERIM class look (decision 019, "Interim version", confirmed by Maciej).
-// python prototypes/game-proto.py prototypes/classcard.inject.js <out.html>   (the real game, sizes 1:1: letterbox + devicePixelRatio)
+// python prototypes/game-proto.py prototypes/archive/classcard.inject.js <out.html>   (the real game, sizes 1:1: letterbox + devicePixelRatio)
 // Part 1 is the interim figure: ONE drawing function (drawLookPlayer) that the build would call from drawPlayer AND from the hub card
 // (one source of truth, decision 019). Part 2 is the class card in the hub: Today (weapon art) / A figure in the medallion /
 // B a bigger figure + the weapon as a small badge, each with or without the class colour. The card shows the CHOSEN variant.

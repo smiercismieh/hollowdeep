@@ -1,5 +1,5 @@
 // Prototype (HD-058, night 2026-10-31): Binder's demon, new art. Built on the real game (prototypes/game-proto.py), so sizes are 1:1.
-// python prototypes/game-proto.py prototypes/demon.inject.js out.html
+// python prototypes/game-proto.py prototypes/archive/demon.inject.js out.html
 // Round 1: Today (0.97.74), A Bound Imp, B Shade Hound, C Hollow Familiar. Round 2 (Maciej picked C with class-colour marks): C1 Shroud, C2 Chains, C3 Halo.
 // Shared ally marks: cyan eyes and binding runes (the player's core), or the Occultist's violet (019 round 4: eye and runes in the class colour; toolbar); the body stays in dark ink / bone, away from the
 // enemy-telegraph hues (red / pink, orange, gold). Modes: "Play" = the bot plays Binder (god mode, real summons and fights);
