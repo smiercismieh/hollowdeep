@@ -60,7 +60,9 @@ says where things stand; the reasoning of older threads is in `docs/STATUS_HISTO
 - Open to clarify: what "not only visually" means for Downpour.
 - Left in TEST_BACKLOG: hub class cards and the strip under variant cards (0.97.64), Warded decimals and the REPLACES band click (0.97.55), Michał's bench on the RTX 3070 (HD-015), two questions (Volley / Glyphs, meta goals).
 
-**Ready to build (board `ready`):** HD-046 text sweep C1-C10 + Copy result removal + Shockwave numbers; HD-008 Anointed 2 -> 1; HD-053 circles instead of ellipses (Maul, Downpour); HD-020 Shade analysis and rework (Maciej queues it for the night); HD-022 Binder demon rework (with HD-023); HD-052 talent icons, bot option, Codex.
+**Night 2026-10-31 (branch `night/2026-10-31`, report `docs/night/2026-10-31.md`, decision 020):** 0.97.75 circles (HD-053, done), 0.97.76 Shade rework (HD-020), 0.97.77 Binder's demon (HD-022), Maul bot diagnosis (HD-059, FOR MACIEJ TO DECIDE), prototypes HD-057 (Quake) and HD-058 (demon). Open for Maciej: decision 020's list (two daggers, window length / ends on hit, demon crits, Binder aggro: the bot takes more damage with it).
+
+**Ready to build (board `ready`):** HD-046 text sweep C1-C10 + Copy result removal + Shockwave numbers; HD-008 Anointed 2 -> 1; HD-052 talent icons, bot option, Codex.
 
 **Decisions open (FOR MACIEJ TO DECIDE):** none from the 2026-10-26 review remain except the two clarifications above. Back in `inbox`: HD-006 / HD-010 (what the top of the Pact ladder gives; Feats, Lords III trophy), HD-055 (record with talents used), N1-N3 (names in records, Feats, Weekly; wait for the final class names).
 

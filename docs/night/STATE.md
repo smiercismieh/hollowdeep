@@ -1,5 +1,7 @@
 # Night 2026-10-31: working state
 
+**NIGHT DONE (~04:00Z):** every scope item finished; report `docs/night/2026-10-31.md`; heartbeats 6-9 deleted. Delete this file at the merge.
+
 - Branch: `night/2026-10-31` from `origin/main` 1fcd6cb (v0.97.74 + docs, decision 018).
 - Start: 2026-10-31T22:37Z (23:37 Warsaw). Budget: 8 h wall clock, ends 2026-11-01T06:37Z (07:37 Warsaw). At ~90% (05:50Z) the "Ending" rules apply.
 - heartbeat_handled: 5

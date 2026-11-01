@@ -85,3 +85,28 @@ Built on the night branch: Shade in 0.97.76, Binder in 0.97.77 (0.97.75 = HD-053
 2. Shade's window when you are hit: keeps running (built) or ends (Marta, Rafał).
 3. Binder's demon crits: the crit meter (built) or no crits at all (Tomasz, Agnieszka).
 4. Ranged foes and the demon: they may shoot it (built) or only melee foes switch (Marta).
+
+## Bot after (night 2026-10-31; same seeds 201-210, same personas and Pacts as the "before" table in the brief)
+
+```
+persona | variant | pact | n | wins | dmg/room b1-2 | dmg/room all | clear s | boss s | dealt shares (special/ally/attack)
+expert | blade·rogue (0.97.76) | hardHits1+horde3 | 10 | 9 | 5.5±1.5 | 6.7±1.9 | 23.1±1.2 | 92.1±13.9 | 7% / 0% / 81%
+expert | blade·rogue (0.97.76) | horde2 | 10 | 8 | 3.2±1.3 | 4.6±1.2 | 23.8±1.1 | 89.6±13.2 | 9% / 0% / 83%
+m20 | blade·rogue (0.97.76) | hardHits1+horde3 | 10 | 0 | 18.5±2.8 | 19.7±4.0 | 18.5±1.7 | 31.1±19.9 | 7% / 0% / 83%
+m20 | blade·rogue (0.97.76) | horde2 | 10 | 0 | 16.5±2.8 | 18.4±3.5 | 18.3±1.9 | 45.0±13.8 | 8% / 0% / 89%
+expert | staff·summoner (0.97.77) | hardHits1+horde3 | 10 | 0 | 6.9±2.1 | 7.3±2.3 | 32.6±2.1 | 88.7±8.8 | 0% / 26% / 67%
+expert | staff·summoner (0.97.77) | horde2 | 10 | 3 | 2.9±1.2 | 3.2±1.0 | 28.6±1.5 | 92.0±8.2 | 0% / 25% / 60%
+m20 | staff·summoner (0.97.77) | hardHits1+horde3 | 10 | 0 | 13.9±3.1 | 13.7±2.8 | 28.0±3.0 | 69.8±9.5 | 0% / 24% / 63%
+m20 | staff·summoner (0.97.77) | horde2 | 10 | 0 | 8.6±2.4 | 9.0±2.8 | 27.7±2.1 | 74.3±10.7 | 0% / 29% / 61%
+expert | staff·summoner (0.97.77, aggro off) | hardHits1+horde3 | 10 | 0 | 6.8±2.2 | 8.4±2.0 | 28.3±1.4 | 89.5±8.7 | 0% / 30% / 59%
+expert | staff·summoner (0.97.77, aggro off) | horde2 | 10 | 1 | 2.6±1.2 | 3.2±0.8 | 25.7±1.8 | 91.9±9.6 | 0% / 27% / 60%
+m20 | staff·summoner (0.97.77, aggro off) | hardHits1+horde3 | 10 | 0 | 9.2±2.5 | 9.3±2.5 | 23.9±1.4 | 74.4±11.0 | 0% / 31% / 60%
+m20 | staff·summoner (0.97.77, aggro off) | horde2 | 10 | 0 | 6.2±1.5 | 6.7±1.6 | 25.2±2.2 | 78.8±8.1 | 0% / 30% / 66%
+```
+
+- Shade: gates met for the bot (wins 2-3 → 8-9 of 10; damage per room now below the Blade's: possible overshoot). What-if `vanish.window` 1.2: expert 9 / 8 wins,
+  7.6 / 6.5 damage per room, 25 s rooms (Blade 10.1 / 6.4, 25 s): Blade level. The "special" column counts only the ambush
+  swing; the window's crits are Attack hits (logged as `windowSwing`).
+- Binder: total damage dealt per room unchanged (2356 vs 2387, −1%, computed: the power-shift rule held). Demon share 22-25% → 24-29%, below the 30% gate.
+  **Damage taken rose** with aggro (m20 +35-60%; Brutes, Hexers, Flarecasters doubled: blasts aimed at the demon land on you next to it). Without aggro the
+  m20 damage is back near the old level and the demon share is 27-31%. The council's premise (aggro adds safety) failed for the bot; FOR MACIEJ TO DECIDE.
