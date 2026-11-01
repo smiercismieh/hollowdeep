@@ -47,7 +47,9 @@ Final: Polish summary in chat + last commit hash. No dist to send (no build).
    (botbatch determinism check, run while botbatch.js was being edited under load); the check re-run alone: SAME (full and stage+talent).
 1. Done: topic 3 cards HD-062 (decide), HD-063 (decide), HD-064 (inbox), HD-065 (inbox). HD-060 -> decide.
    Tier 2-3 batch is chained to start automatically when tier1 ends (scratchpad tal/tier23.json, 864 runs, --tal-no-none).
-2. When tier1 is done: start tier 2-3 (run_tier.sh "2,3" tier23 --tal-no-none). Analysis script tools/talentsum.py.
+2. Done 22:44Z: tier1 (648 runs) -> docs/decisions/024-talent-net-power.md tier I section. Tier 2-3 running since 22:44Z (~80 min);
+   then m20 robustness batch auto-chained (scratchpad tal/run_m20.sh -> m20.json, tier I, biomes 2-3, seeds 301-306).
+   OLD: When tier1 is done: start tier 2-3 (run_tier.sh "2,3" tier23 --tal-no-none). Analysis script tools/talentsum.py.
 3. Topic 3 (combos): fixed-scene DPS harness in tools/, run while the tier 2-3 batch runs (jobs low).
 6. Report.
 
