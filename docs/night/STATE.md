@@ -4,6 +4,7 @@
 - Start: 2026-11-01T21:42:53Z (22:42 Warsaw). Budget 8 h wall clock: ends 2026-11-02T05:42Z (06:42 Warsaw).
   Usage limit resets ~02:00 Warsaw (01:00Z): part of the night may be lost.
 - heartbeat_handled: 0
+- Heartbeat ids (k=1..9, due 22:43Z + (k-1) h): trig_01LwCUJvZniSwoz6a9whaPvR, trig_01TWifGh7R2DnFX5bD5wYDzp, trig_01REHA1iwipbm64uhLZypR6p, trig_01PC9NRqwfLR31jnLtVREggZ, trig_015RQirD3uZqbbdk7EqdQNum, trig_01MfmSAXmE3g3hBijEBmEPnr, trig_01Nrd4Y4LHy2ysvhoYHKPw6C, trig_017MX39YHM5XNRQ7GzXHBpFs, trig_01KrsDBJ4XD9XhciAu7e88Xx
 - Night done: no
 
 ## Scope (Maciej's prompt, summarised)
@@ -32,18 +33,29 @@ Final: Polish summary in chat + last commit hash. No dist to send (no build).
 
 ## Done
 
-- (setup) branch, this file.
+- (setup) branch, this file, 9 heartbeats scheduled (21:43Z). Baseline suite: run in background (see report).
+- 21:50Z topic 1: botbatch.js options --variants / --src-dates / --tal-tier / --tal / --tal-no-none, compact bt, .part flush. Tier-I batch started
+  (scratchpad tal/run_tier.sh 1 tier1: sources blade 2026-10-24T14:26:02.405Z, bow 2026-10-24T14:44:40.504Z, staff/glyphs 2026-10-24T08:59:46.180Z;
+  Pact hardHits1+horde3; biomes 2-4; seeds 301-308; expert; 648 runs, ~9 s each). Output: scratchpad/tal/tier1.json (+ .part every 40 runs).
+- 22:05Z topic 2: tools/posesheet.js, sheets in docs/decisions/022-sheets/, proposal docs/decisions/022-figure-drawing-diagnosis.md.
 
 ## Next
 
-1. Heartbeats (9), task list, npm install, baseline suite.
-2. Read STATUS, decision 017, board cards #160/#165/#169/#170/HD-060/#19/#15/#52/#63; botbatch.js.
-3. Topic 1: botbatch talents option; start batch (tier I).
-4. Topic 2 while batch runs.
-5. Topic 3.
+1. Board: HD-060 card note; card for topic 1 / 3 (check existing).
+2. When tier1 is done: start tier 2-3 (run_tier.sh "2,3" tier23 --tal-no-none). Analysis script tools/talentsum.py.
+3. Topic 3 (combos): fixed-scene DPS harness in tools/, run while the tier 2-3 batch runs (jobs low).
 6. Report.
 
 ## Heartbeats
 
 | k | due (UTC) | arrived | action |
 |---|---|---|---|
+| 1 | 22:43 | | |
+| 2 | 23:43 | | |
+| 3 | 00:43 | | |
+| 4 | 01:43 | | |
+| 5 | 02:43 | | |
+| 6 | 03:43 | | |
+| 7 | 04:43 | | |
+| 8 | 05:43 | | |
+| 9 | 06:43 | | |

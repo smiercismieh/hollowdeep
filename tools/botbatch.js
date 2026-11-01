@@ -41,6 +41,17 @@
 //   Drain: per room reached (hpIn - hpOut) / maxHp in %, so healing (Drought) and Deadline count; the death room counts in full.
 //   Damage in biomes 1-2: combat rooms of crypt and cinder only, which almost every run reaches (later rooms are censored by deaths).
 //
+// Night 2026-11-01 (talents, decision 017 zero-net check; tool changes only):
+//     --variants LIST   biome mode: replay each logged run as each listed variant of ITS weapon class (base = no variant), e.g.
+//                       base,rogue,maul for Blade runs; a variant of another class is skipped. Without it: the run's own weapon (old rule)
+//     --src-dates LIST  biome mode: only these logged runs (their `date` fields, comma-separated)
+//     --tal-tier LIST   one row per talent of these tiers (1-3) and one "none" row, per variant: the talent alone in its tier
+//                       (G.tal = [id, null, null] for tier 1); rows are labelled by the talent id ("-" = none); fresh page per run
+//     --tal-no-none     leave out the none row (a later tier on the same seeds)
+//     --tal JSON        explicit talent sets instead: '[["longEdge",null,null],["quickHands","rootedSpin",null]]' (null = none)
+//   The talents are written to the save (tiers paid, the variant's record at lv 30) before the run starts, so talSetRun picks them;
+//   the run checks G.tal against the request and throws on a mismatch. Compact records keep bt (boss fight s) per boss room.
+//
 // Limits: the bot dodges with near-perfect timing at miss 0, never parries; it clears Blade rooms ~15-25% FASTER than Maciej
 // (night 2026-10-23, biome mode and full runs; the old "1.5-2x slower" is out of date); biome mode
 // rolls its own rooms and waves (G.rng), so the rooms differ from the logged run's: compare biome to biome, not room to room.
@@ -64,8 +75,21 @@ const upgrades = JSON.parse(arg('--upgrades', '{"arsenal":1,"sorcery":1}'));
 const JOBS = +arg('--jobs', 4), LIMIT = +arg('--limit', 1500), OUT = arg('--out');
 const stageFrom = arg('--stage-from'), biomes = arg('--biomes', '2,3,4').split(',').map(Number), versions = arg('--versions', '0.97.54,0.97.55').split(',');
 const withVariants = flag('--with-variants'), COMPACT = flag('--compact');
+const variantsAs = arg('--variants') ? arg('--variants').split(',') : null, srcDates = arg('--src-dates') ? arg('--src-dates').split(',') : null;   // night 2026-11-01
+const talTiers = arg('--tal-tier') ? arg('--tal-tier').split(',').map(Number) : null, talSets = arg('--tal') ? JSON.parse(arg('--tal')) : null;
 const pactLabel = p => Object.keys(p).sort().map(k => k + p[k]).join('+') || 'P0';
 
+// night 2026-11-01: the talent trees, read from the game source (src/10c_talents.js) so the tool never drifts from the game
+const TREES = (() => { const src = fs.readFileSync(path.join(ROOT, 'src', '10c_talents.js'), 'utf8'), m = /const TALENT_TREES = (\{[\s\S]*?\n\});/.exec(src); return m ? Function('return ' + m[1])() : {}; })();
+const VCLASS = { base: null, rogue: 'blade', maul: 'blade', bastion: 'blade', volley: 'bow', rain: 'bow', glyphs: 'staff', summoner: 'staff' };
+function talRows(weapon, variant) {   // [{label, pick}] for one variant: none + each talent of the asked tiers, or the explicit sets
+  if (talSets) return talSets.map(p => ({ label: p.map(x => x || '-').join('/'), pick: p }));
+  if (!talTiers) return [{ label: undefined, pick: undefined }];
+  const tree = TREES[variant || weapon]; if (!tree) return [{ label: undefined, pick: undefined }];
+  const rows = flag('--tal-no-none') ? [] : [{ label: '-', pick: [null, null, null] }];   // --tal-no-none: the none row came from an earlier batch (same seeds, deterministic)
+  for (const t of talTiers) for (const id of tree[t - 1]) { const p = [null, null, null]; p[t - 1] = id; rows.push({ label: id, pick: p }); }
+  return rows;
+}
 // --- the jobs ------------------------------------------------------------------------------
 const cfgs = JSON.parse(arg('--cfgs', '[{"name":""}]'));   // night 2026-10-31: what-if rows: [{name, cfg}], cfg deep-merged into HD.CONFIG of that run's page (tooling only, no game change)
 const jobs = [];
@@ -73,16 +97,18 @@ if (stageFrom) {
   const seen = new Map(), dir = path.join(ROOT, 'playtests');
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json') && f.includes(stageFrom) && !f.includes('lab'))) {
     let runs; try { runs = JSON.parse(fs.readFileSync(path.join(dir, f))).runs || []; } catch (e) { continue; }
-    for (const r of runs) if (r && !r.bot && !r.lab && r.log >= 2 && versions.includes(r.v) && (withVariants || !r.variant) && !r.week) seen.set(r.date, r);
+    for (const r of runs) if (r && !r.bot && !r.lab && r.log >= 2 && (srcDates ? srcDates.includes(r.date) : versions.includes(r.v)) && (withVariants || variantsAs || !r.variant) && !r.week) seen.set(r.date, r);
   }
   for (const r of [...seen.values()].sort((a, b) => a.date < b.date ? -1 : 1)) for (const B of biomes) {
     const b = B - 1, i = B === 1 ? r.rooms.findIndex(x => x && x.b === 0) : r.rooms.findIndex(x => x && x.b === b && x.kind === 'interlude');   // the Threshold that opens biome B (biome 1: the run's first room)
     if (i < 0 || !weapons.includes(r.weapon)) continue;
     const room = r.rooms[i], hp = B === 1 ? 1 : room.maxHp ? room.hpIn / room.maxHp : 1;
-    for (const persona of personas) for (const pk of pactsGiven ? pacts : [(r.pact && r.pact.ranks) || {}]) for (const seed of seeds) jobs.push({ mode: 'stage', persona, weapon: r.weapon, pact: pk, seed, biome: B, src: r.date, run: r, hp, variant: withVariants && r.variant || undefined });
+    const vs = variantsAs ? variantsAs.filter(v => v === 'base' || VCLASS[v] === r.weapon).map(v => v === 'base' ? undefined : v) : [withVariants && r.variant || undefined];
+    for (const variant of vs) for (const tr of talRows(r.weapon, variant))
+    for (const persona of personas) for (const pk of pactsGiven ? pacts : [(r.pact && r.pact.ranks) || {}]) for (const seed of seeds) jobs.push({ mode: 'stage', persona, weapon: r.weapon, pact: pk, seed, biome: B, src: r.date, run: r, hp, variant, talLabel: tr.label, talPick: tr.pick });
   }
 } else for (const persona of personas) for (const wv of weapons) for (const pact of pacts) for (const seed of seeds) {   // night 2026-10-31: weapon:variant (blade:rogue) plays that variant
-  const [weapon, variant] = wv.split(':'); for (const cf of cfgs) jobs.push({ mode: 'full', persona, weapon, pact, seed, variant: variant || undefined, cfgName: cf.name || undefined, cfg: cf.cfg || undefined });
+  const [weapon, variant] = wv.split(':'); for (const cf of cfgs) for (const tr of talRows(weapon, variant || undefined)) jobs.push({ mode: 'full', persona, weapon, pact, seed, variant: variant || undefined, cfgName: cf.name || undefined, cfg: cf.cfg || undefined, talLabel: tr.label, talPick: tr.pick });
 }
 if (!jobs.length) { console.error('no jobs (check --stage-from / --versions / --weapons)'); process.exit(1); }
 
@@ -96,6 +122,11 @@ async function play(browser, job) {
     if (job.cfg) { const merge = (t, s) => { for (const k in s) { if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k]) && t[k] && typeof t[k] === 'object') merge(t[k], s[k]); else t[k] = s[k]; } }; merge(HD.CONFIG, job.cfg); }   // --cfgs what-if
     HD.Save.reset(); HD.clearPact();
     const persona = HD.setPersona(job.persona);
+    if (job.talPick) {   // night 2026-11-01: talents (decision 017) through the save, as the hub would leave them: tiers paid, the record above every gate
+      const key = job.variant || job.weapon, P = HD.Pact.data;
+      if (job.variant) (P.bestV || (P.bestV = {}))[key] = { lv: 30 }; else (P.best || (P.best = {}))[key] = { lv: 30 };
+      (HD.Save.data.talents || (HD.Save.data.talents = {}))[key] = { paid: [true, true, true], pick: job.talPick.slice() };
+    }
     let b0 = 0, skipped = null;
     if (job.mode === 'stage' && job.biome === 1) {   // night 2026-10-23: biome 1 = a plain run from the start with the logged run's upgrades and Pact, stopped after the Warden
       Object.assign(HD.Save.data.upgrades, job.run.upgrades && typeof job.run.upgrades === 'object' ? job.run.upgrades : {});
@@ -119,6 +150,7 @@ async function play(browser, job) {
       HD.setWeapon(job.weapon); HD.newRun(job.seed); G.state = 'play';
       if (job.variant && G.variant !== job.variant) throw new Error('variant not applied: ' + G.variant);
     }
+    if (job.talPick) { const want = job.talPick.some(Boolean) ? JSON.stringify(job.talPick) : 'null'; if (JSON.stringify(G.tal) !== want) throw new Error('talents not applied: ' + JSON.stringify(G.tal) + ' want ' + want); }
     HD.setGod(false); HD.setBot(true);
     let t = 0;
     for (; t < LIMIT * 60 && G.state !== 'dead' && G.state !== 'complete' && !(job.mode === 'stage' && G.biome > b0); t += 30) HD.step(30);
@@ -131,7 +163,7 @@ async function play(browser, job) {
   await ctx.close();
   if (errs.length) out.errors = errs.slice(0, 3);
   if (out.log && job.mode === 'stage') out.log.rooms = out.log.rooms.filter(r => r && r.b === job.biome - 1 && r.dur !== undefined);   // the biome played, closed rooms only
-  return Object.assign({ mode: job.mode, weapon: job.weapon + (job.variant ? '·' + job.variant : '') + (job.cfgName ? ' [' + job.cfgName + ']' : ''), variant: job.variant, pact: job.pact, pactLabel: pactLabel(job.pact), seed: job.seed, biome: job.biome, src: job.src }, out);
+  return Object.assign({ mode: job.mode, weapon: job.weapon + (job.variant ? '·' + job.variant : '') + (job.cfgName ? ' [' + job.cfgName + ']' : '') + (job.talLabel ? ' {' + job.talLabel + '}' : ''), tal: job.talLabel, talPick: job.talPick, variant: job.variant, pact: job.pact, pactLabel: pactLabel(job.pact), seed: job.seed, biome: job.biome, src: job.src }, out);
 }
 
 // --- stats ---------------------------------------------------------------------------------------
@@ -174,11 +206,12 @@ function compact(r) {
     const o = { b: x.b, k: x.kind, hi: x.hpIn, ho: x.hpOut, mx: x.maxHp, d: x.dmg || 0, h: Object.values(x.hits || {}).reduce((s, h) => s + h[0], 0) };
     if (x.clearT !== undefined) o.c = x.clearT;
     if (x.bossHpPct !== undefined) o.bp = x.bossHpPct;
+    if (x.kind === 'boss' && x.fight && x.fight.phases) o.bt = +x.fight.phases.reduce((a, b) => a + b, 0).toFixed(2);   // night 2026-11-01: boss fight s (intro end to kill / death)
     if (x.up) o.up = x.up;
     if (x.hits) { o.x = {}; for (const k in x.hits) o.x[k] = x.hits[k][1]; }
     return o;
   });
-  return { persona: r.persona, weapon: r.weapon, pact: r.pact, pactLabel: r.pactLabel, seed: r.seed, biome: r.biome, src: r.src, mode: r.mode,
+  return { persona: r.persona, weapon: r.weapon, tal: r.tal, talPick: r.talPick, pact: r.pact, pactLabel: r.pactLabel, seed: r.seed, biome: r.biome, src: r.src, mode: r.mode,
     res: r.res, at: r.at, time: r.time, variant: r.log && r.log.variant || undefined, skipped: r.skipped && r.skipped.length || undefined, errors: r.errors, rooms };
 }
 const roomsOf = r => r.rooms || ((r.log && r.log.rooms) || []).filter(x => x).map(x => ({ b: x.b, k: x.kind, hi: x.hpIn, ho: x.hpOut, mx: x.maxHp, d: x.dmg || 0, c: x.clearT, bp: x.bossHpPct }));
@@ -295,6 +328,7 @@ const strip = log => JSON.stringify(log, (k, v) => (k === 'date' || k === 'env' 
   await Promise.all(Array.from({ length: Math.min(JOBS, jobs.length) }, async () => {
     while (next < jobs.length) {
       const j = jobs[next++], r = await play(browser, j); results.push(r);
+      if (OUT && COMPACT && results.length % 40 === 0) fs.writeFileSync(OUT + '.part', JSON.stringify({ tool: 'botbatch', partial: true, args: A, compact: true, runs: results.map(compact) }));   // night 2026-11-01: a partial file survives a stopped batch
       process.stderr.write(`\r${results.length}/${jobs.length} runs, ${((Date.now() - t0) / 1000).toFixed(0)} s   `);
     }
   }));
