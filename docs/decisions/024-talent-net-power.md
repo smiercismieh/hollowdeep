@@ -1,6 +1,6 @@
 # Decision 024 (PROPOSAL / MEASUREMENT): net power of the talents, the zero-net check of decision 017 (known issue #160; #165)
 
-Night 2026-11-01, analysis only: no `src/` change, no CONFIG numbers proposed. **Conclusions are a ranking and a list of outliers; what to do with them is
+Night 2026-11-01, analysis only: no `src/` change, no CONFIG numbers proposed. Full tables with medians and IQRs: `docs/decisions/024-talent-tables.md`. **Conclusions are a ranking and a list of outliers; what to do with them is
 FOR MACIEJ TO DECIDE.** Decision 017 asked for "bot pairs A / B / none, boss time-to-kill and room damage within ±5-10%". This is that check.
 
 ## Method
@@ -79,6 +79,91 @@ Downpour 27.7 / 5.2 / 105; Staff 26.0 / 6.2 / 78; Glyphs 23.7 / 2.3 / 68; Binder
   dodge sooner (guessed).
 - **Heartseeker (Shade):** no measurable effect: the bot rarely stands dead behind a foe (backstab zone 140° off facing) (guessed: the bot does not seek the back).
 
-## Tiers II-III
+## Tiers II-III (864 runs, paired with the same none runs)
 
-(filled in when the 864-run batch finishes)
+| Variant | Talent (tier) | cleared | clear × | boss × | dmg × | offence | defence | verdict |
+|---|---|---|---|---|---|---|---|---|
+| Blade | Rooted Spin (II) | 16 vs 16 | **1.09 [1.07, 1.11]** | **1.24 [1.14, 1.35]** | **0.64 [0.51, 0.81]** | 0.86 | 1.55 | trade-off, large both ways |
+| Blade | Piercing Lunge (II) | 16 vs 16 | 1.05 [1.02, 1.07] | 1.16 [1.05, 1.29] | 0.82 ~ | 0.91 | 1.22 | trade-off (leans weak on bosses) |
+| Blade | Light Feet (III) | 16 vs 16 | 0.98 ~ | 0.98 ~ | 0.94 ~ | 1.02 | 1.07 | in band |
+| Blade | Footwork Guard (III) | 16 vs 16 | 1.00 ~ | 0.99 ~ | **1.19 [1.09, 1.32]** | 1.00 | 0.84 | **WEAK** |
+| Shade | Thick Smoke (II) | 16 vs 16 | 0.99 ~ | 1.00 ~ | 1.04 ~ | 1.01 | 0.96 | DEAD (see bot note) |
+| Shade | Quick Smoke (II) | 16 vs 16 | 1.00 ~ | 1.02 ~ | 1.08 ~ | 0.99 | 0.93 | in band (see bot note) |
+| Shade | Smoke Cloak (III) | 16 vs 16 | 1.00 ~ | 1.00 ~ | 1.28 [0.92, 1.77] ~ | 1.00 | 0.78 | in band (see bot note) |
+| Shade | Shadow Run (III) | 16 vs 16 | 0.98 ~ | 1.00 ~ | 1.12 ~ | 1.01 | 0.89 | in band (see bot note) |
+| Maul | Fault Line (II) | 16 vs 16 | 0.97 ~ | 0.99 ~ | 1.01 ~ | 1.02 | 0.99 | **DEAD (no effect)** |
+| Maul | Epicentre (II) | 15 vs 16 | 1.03 ~ | 1.11 [1.02, 1.22] | 0.98 ~ | 0.93 | 1.02 | trade-off (bosses slower) |
+| Maul | Anchored Wind (III) | 15 vs 16 | 0.99 ~ | 1.00 ~ | **1.38 [1.09, 1.76]** | 1.00 | 0.72 | **WEAK** |
+| Maul | Rolling Wind (III) | 15 vs 16 | 1.02 ~ | 0.92 ~ | **1.36 [1.03, 1.80]** | 1.04 | 0.74 | **WEAK** |
+| Bow | Wide Fan (II) | 12 vs 11 | 1.03 ~ | 1.11 [1.00, 1.26] ~ | 1.37 ~ | 0.93 | 0.73 | in band (leans weak) |
+| Bow | Tight Fan (II) | 9 vs 11 | 1.02 ~ | 1.02 ~ | **1.50 [1.02, 2.31]** | 0.98 | 0.66 | **WEAK** |
+| Bow | Deflecting Draw (III) | 10 vs 11 | 1.04 ~ | **1.38 [1.11, 1.69]** | **1.56 [1.14, 2.29]** | 0.83 | 0.64 | **WEAK** |
+| Bow | Skirmisher (III) | 8 vs 11 (b3 0/3) | **1.15 [1.11, 1.19]** | 1.16 ~ | 1.18 ~ | 0.87 | 0.85 | **WEAK** |
+| Volley | Focal Recall (II) | 13 vs 8 (b3 5/1) | **0.91 [0.88, 0.94]** | 0.96 ~ | 0.79 ~ | 1.07 | 1.27 | trade-off (leans strong) |
+| Volley | Barbed Return (II) | 9 vs 8 | 0.99 ~ | 0.99 ~ | 1.04 ~ | 1.01 | 0.97 | **DEAD (no effect)** |
+| Volley | Tripwire (III) | 12 vs 8 | 0.96 ~ | **0.86 [0.75, 0.97]** | 0.86 ~ | 1.10 | 1.16 | trade-off (leans strong) |
+| Volley | Arrow Step (III) | 11 vs 8 | 0.97 ~ | 1.01 ~ | 0.71 ~ | 1.01 | 1.41 | in band (defence, noisy) |
+| Downpour | Homing Storm (II) | 11 vs 14 | 0.99 ~ | 1.06 ~ | 1.08 ~ | 0.98 | 0.93 | in band |
+| Downpour | Long Rain (II) | 12 vs 14 | 1.08 [1.04, 1.11] | 0.96 ~ | 1.25 ~ | 0.98 | 0.80 | in band (leans weak) |
+| Downpour | Rain Cloak (III) | 12 vs 14 | 1.02 ~ | 1.10 ~ | 0.69 ~ | 0.95 | 1.44 | in band (defence, noisy) |
+| Downpour | Stormrunner (III) | 12 vs 14 | 1.00 ~ | 1.06 ~ | 0.65 ~ | 0.97 | 1.53 | in band (defence, noisy) |
+| Staff | Snap Rune (II) | 11 vs 13 | 0.99 ~ | 0.97 ~ | 0.68 ~ | 1.02 | 1.46 | in band (defence, noisy) |
+| Staff | Echo Rune (II) | 12 vs 13 | 1.01 ~ | 0.98 ~ | 0.84 ~ | 1.01 | 1.19 | in band |
+| Staff | Charge Ward (III) | 16 vs 13 (b3 8/5) | 1.01 ~ | 1.04 ~ | 0.80 [0.66, 1.02] ~ | 0.98 | 1.24 | in band (leans strong) |
+| Staff | Strafing Casts (III) | 13 vs 13 | 1.00 ~ | 1.01 ~ | 0.59 [0.31, 1.07] ~ | 0.99 | 1.71 | in band (defence, noisy) |
+| Glyphs | Chain Glyphs (II) | 12 vs 10 | 1.00 ~ | 1.04 ~ | 1.07 ~ | 0.98 | 0.93 | in band |
+| Glyphs | Mine Field (II) | 14 vs 10 | 1.04 ~ | 1.07 [1.02, 1.13] | 1.28 ~ | 0.95 | 0.78 | in band (leans weak) |
+| Glyphs | Warding Glyphs (III) | 12 vs 10 | 1.00 ~ | 0.98 ~ | 0.84 ~ | 1.01 | 1.18 | in band |
+| Glyphs | Fleet Glyphs (III) | 15 vs 10 (b3 7/2) | 1.01 ~ | 1.09 [1.01, 1.18] | 0.87 ~ | 0.96 | 1.15 | in band (more clears, see below) |
+| Binder | Greater Demon (II) | 11 vs 10 | 1.06 [1.00, 1.11] | 1.00 ~ | 1.36 ~ | 0.97 | 0.73 | in band (leans weak) |
+| Binder | Bound Strikes (II) | 10 vs 10 | 1.08 [1.04, 1.11] | 1.06 ~ | **1.84 [1.25, 2.64]** | 0.93 | 0.54 | **WEAK** |
+| Binder | Blood Bond (III) | 14 vs 10 (b3 6/2) | 1.01 ~ | 0.99 ~ | **0.75 [0.62, 0.88]** | 1.00 | 1.34 | **DOMINANT (defence)** |
+| Binder | Soul Swap (III) | 10 vs 10 | 1.00 ~ | 0.98 ~ | 1.26 ~ | 1.01 | 0.79 | in band |
+
+Clear differences per biome are all inside chance (largest: Fleet Glyphs b3 7 vs 2 of 8, Fisher p ≈ 0.04 two-sided, one of 54 comparisons, so expected
+by chance; Blood Bond and Repelling Bolts 6 vs 2, p ≈ 0.13; computed).
+
+### The bot does not play the variants' own mechanics (important for Shade, Binder, Glyphs)
+
+`14_bot.js` has no rule per variant: Shade's vanish is pressed like the Blade's spin (two foes in reach or the target 140-230 px away), the bot never seeks a
+foe's back or uses the decoy; the demon and the glyphs are cast by the Staff's rune rule (Charge ≥ 66% or a pack). So **Shade's whole tree (backstab angles, smoke)
+measures nothing**, and the Binder / Glyphs talents are measured on a summoner that summons on a timer. A "DEAD" there means "dead for this bot", not dead in play.
+
+## Ranking and outliers (proposal; all 54 talents, tiers I-III)
+
+**Dominant (stronger on one axis, not weaker on the other; the zero-net rule of 017 fails):**
+1. **Lance (Staff I):** offence 1.24, defence 2.27. Mechanism computed: +47% paper DPS (no burst gap) plus pierce. The one result that is large, consistent in
+   rooms and bosses, and not explained by a bot habit.
+2. **Quick Nock (Downpour I):** offence 1.23, defence 1.91, but biome-3 clears 3 vs 7 (noise). Mostly the bot's full-draw habit (see Mechanisms); for a human it is
+   about +11% tap DPS for no charged shot. Treat as a bot artifact until a human log says otherwise.
+3. **Blood Bond (Binder III):** defence 1.34 [1.14, 1.61], offence unchanged: half of each hit goes to the demon. Expected by design; the cost (demon uptime) does not show
+   as offence for this bot.
+4. Quick Hands (Blade I) and Scatter (Staff I): defence 1.5-1.7 with offence unchanged; mechanism guessed (shorter commitments); the defence column is the noisiest.
+
+**Weak (losing on one axis without a gain on the other):** Deep Wind (Maul I, damage taken ×2.1), Longshot (Bow I), Marking Bolts and Spike Bolts (Binder I),
+Bound Strikes (Binder II, damage ×1.8), Footwork Guard (Blade III), Anchored Wind and Rolling Wind (Maul III), Tight Fan (Bow II), Deflecting Draw and Skirmisher
+(Bow III). Common thread: **every talent that lengthens a commitment (wind, draw) or removes armour costs the bot damage and gives no offence back**; the Bow tree is
+weak in all three tiers for this bot (it always draws fully, so a longer or slower draw is paid on every shot).
+
+**No measurable effect:** Heartseeker, Thick Smoke (Shade; bot cannot play them), Fault Line (Maul II), Barbed Return (Volley II).
+
+**Large trade-offs that pass as "in band":** Rooted Spin (bosses ×1.24 slower, damage ×0.64) and Through-Shot (bosses ×1.48 slower, rooms unchanged): the average
+hides a strong split by target.
+
+**Inside ±5-10% on both axes (the zero-net target met for this bot):** Long Edge, Flanker, Quick Wind, Close Quarters, Light Feet, Quick Smoke, Shadow Run, Homing
+Storm, Echo Rune, Chain Glyphs, Warding Glyphs, Soul Swap; most of the rest are within noise on defence.
+
+## Variants (none rows, same builds and seeds; offence and safety of the plain variants)
+
+Clear time per combat room / damage per room / boss time (medians, computed): Blade 22.9 / 9.2 / 73 s; Shade 23.5 / 5.7 / 65 s; Maul 26.2 / 8.0 / 99 s;
+Bow 30.6 / 5.7 / 111 s; Volley 27.1 / 3.5 / 78 s; Downpour 27.7 / 5.2 / 105 s; Staff 26.0 / 6.2 / 78 s; Glyphs 23.7 / 2.3 / 68 s; Binder 30.8 / 3.7 / 89 s.
+Within a class on the same build: the **Maul's bosses take 1.36× the Blade's** and the **Bow base's 1.42× Volley's** (Downpour 1.34×); Binder rooms are the slowest
+of the magic class (×1.18 the Staff). Shade is now at or above the Blade (decision 020's change holds for the bot). These are one build per class at Pact 4;
+the night of 2026-10-31 has full-run tables.
+
+## FOR MACIEJ TO DECIDE
+
+1. Lance: keep, or remove its burst-gap advantage (the cost would be a number; not proposed here).
+2. The weak list: accept (the bot overrates commitment cost) or plan a human check of Deep Wind, Longshot, Bound Strikes and the Bow tree first.
+3. Teach the bot the variants' own mechanics (Shade back / decoy, Binder, Glyphs) before tuning those trees (a tool task, card on the board).
+4. Whether "zero net" should be judged per target type (bosses vs rooms), since Rooted Spin and Through-Shot split strongly.

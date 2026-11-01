@@ -49,7 +49,7 @@ Final: Polish summary in chat + last commit hash. No dist to send (no build).
    Tier 2-3 batch is chained to start automatically when tier1 ends (scratchpad tal/tier23.json, 864 runs, --tal-no-none).
 2. Done 22:44Z: tier1 (648 runs) -> docs/decisions/024-talent-net-power.md tier I section. Tier 2-3 running since 22:44Z (~80 min);
    then m20 robustness batch auto-chained (scratchpad tal/run_m20.sh -> m20.json, tier I, biomes 2-3, seeds 301-306).
-   OLD: When tier1 is done: start tier 2-3 (run_tier.sh "2,3" tier23 --tal-no-none). Analysis script tools/talentsum.py.
+   23:30Z: tier 2-3 done (864 runs), 024 complete + 024-talent-tables.md. m20 robustness batch running (324 runs, ~30 min). (run_tier.sh "2,3" tier23 --tal-no-none). Analysis script tools/talentsum.py.
 3. Topic 3 (combos): fixed-scene DPS harness in tools/, run while the tier 2-3 batch runs (jobs low).
 6. Report.
 
