@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.80](v0.97.80.md) | Binder's demon: the new look (HD-058, prototype C2) |
 | [0.97.79](v0.97.79.md) | Maul: the Quake's aim preview and fault line (HD-057, prototype B) |
 | [0.97.78](v0.97.78.md) | Binder: only melee foes go for the demon (Maciej's answer to decision 020) |
 | [0.97.77](v0.97.77.md) | Binder: demon blows are Special hits (capped on-kill effects), nearby foes go for it, bolts 6, knockback 40, Bound Strikes a heavy first blow (HD-022, decision 020) |

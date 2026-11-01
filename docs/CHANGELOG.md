@@ -2,6 +2,9 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.80 (HD-058, prototype C2 picked by Maciej 2026-11-01)
+- `10b_variants.js` (HD-058, Maciej picked prototype C2 in round 2): the Binder's demon is drawn as the Hollow Familiar: a hovering hooded robe trailing smoke, bone mask with two horns and one glowing eye, a chest sigil, shackle bands on the arms with chains sagging to the floor, a violet swipe arc and a violet time-left arc. Its marks (summon, blows, death, damage numbers) use the class's violet (`196,166,255`). Drawing only: no gameplay number, no `G.rng`; PACT0_BASE unchanged.
+
 ## 0.97.79 (HD-057, prototype B picked by Maciej 2026-11-01)
 - `10b_variants.js` (HD-057, Maciej picked prototype B with the aim preview): while RMB is ready (not for the bot), the Maul shows the Quake's path as a dashed line and the far burst's circle (Epicentre: its circle round you). On the cast a crack runs along the ground and reaches each burst circle as it erupts; the circles wait dashed, then flash (the heavy last one double-rimmed). Drawing state in `QUAKE_FX` (never on G), numbers from `MC().quake` (Fault Line draws its 5 bursts). The bursts' particles are a depth burst + debris (the old `ringFx` rings are now drawn by `drawQuakeFx`). Visual only: no gameplay number, no `G.rng`; PACT0_BASE unchanged.
 - Regression: 'Quake 0.97.79' (a cast is recorded, drawn for its whole life without errors, then dropped; nothing on G).
