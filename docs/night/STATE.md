@@ -5,7 +5,7 @@
   Usage limit resets ~02:00 Warsaw (01:00Z): part of the night may be lost.
 - heartbeat_handled: 2
 - Heartbeat ids (k=1..9, due 22:43Z + (k-1) h): trig_01LwCUJvZniSwoz6a9whaPvR, trig_01TWifGh7R2DnFX5bD5wYDzp, trig_01REHA1iwipbm64uhLZypR6p, trig_01PC9NRqwfLR31jnLtVREggZ, trig_015RQirD3uZqbbdk7EqdQNum, trig_01MfmSAXmE3g3hBijEBmEPnr, trig_01Nrd4Y4LHy2ysvhoYHKPw6C, trig_017MX39YHM5XNRQ7GzXHBpFs, trig_01KrsDBJ4XD9XhciAu7e88Xx
-- Night done: no
+- Night done: YES (2026-11-01 ~23:55Z). Report: docs/night/2026-11-01.md. Heartbeats 3-9 deleted. Delete this file at the merge.
 
 ## Scope (Maciej's prompt, summarised)
 
@@ -59,10 +59,4 @@ Final: Polish summary in chat + last commit hash. No dist to send (no build).
 |---|---|---|---|
 | 1 | 22:43 | 22:43:41 (on time) | nudge (mid-work; tier-1 batch running) |
 | 2 | 23:43 | 23:43:22 (on time) | nudge (m20 batch running; report drafted) |
-| 3 | 00:43 | | |
-| 4 | 01:43 | | |
-| 5 | 02:43 | | |
-| 6 | 03:43 | | |
-| 7 | 04:43 | | |
-| 8 | 05:43 | | |
-| 9 | 06:43 | | |
+| 3-9 | 00:43-06:43 | deleted | scope finished |

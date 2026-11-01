@@ -129,6 +129,27 @@ by chance; Blood Bond and Repelling Bolts 6 vs 2, p ≈ 0.13; computed).
 foe's back or uses the decoy; the demon and the glyphs are cast by the Staff's rune rule (Charge ≥ 66% or a pack). So **Shade's whole tree (backstab angles, smoke)
 measures nothing**, and the Binder / Glyphs talents are measured on a summoner that summons on a timer. A "DEAD" there means "dead for this bot", not dead in play.
 
+## Robustness: tier I with the `m20` bot (324 runs)
+
+Same sources, Pact 4, biomes 2-3, seeds 301-306, the `m20` persona (misses 20% of telegraphs, 70% attack uptime): damage per room is 4-6× the expert's
+(16-33), so the defence column is less zero-inflated, but fewer bosses die (boss ratios mostly missing). Computed:
+
+| Talent | expert verdict | m20: clear × / dmg × | m20 verdict | reading |
+|---|---|---|---|---|
+| Lance | DOMINANT | 0.83 [0.77, 0.90] / 0.65 [0.42, 0.95]; boss 0.77; clears 9 vs 5 | DOMINANT | **holds** |
+| Quick Nock | DOMINANT | 0.88 [0.83, 0.93] / 0.60 [0.41, 0.83] | DOMINANT | holds (same full-draw habit in both personas) |
+| Deep Wind | WEAK | 1.04 / 1.33 [1.10, 1.64] | WEAK | **holds** |
+| Quick Hands | DOMINANT (defence) | 1.01 / 0.97 ~; boss 0.81 ~ | in band | **does not hold**: the expert's defence gain was noise or an expert-only effect |
+| Scatter | DOMINANT (defence) | 1.00 / 0.92 ~ | in band | **does not hold** |
+| Longshot | WEAK | 1.06 [1.01, 1.12] / 1.05 ~ | in band (leans weak) | weaker |
+| Marking / Spike Bolts | WEAK | 1.06 / 0.90 ~; 0.94 / 0.95 ~ | in band | **does not hold** |
+| Close Quarters | in band | 1.01 / 0.71 [0.56, 0.88] | DOMINANT (defence) | new, single persona: treat as noise until repeated |
+| Flanker | in band | 1.00 / 1.24 [1.06, 1.50]; clears 1 vs 5 | WEAK | new; Shade is not played by the bot (see above) |
+| Repelling Bolts | trade-off | 1.07 / 1.38 [1.00, 1.92] | WEAK | leans weak in both |
+
+So the robust outliers of tier I are **Lance (strong), Quick Nock (strong, bot habit) and Deep Wind (weak)**; the defence-only verdicts of the expert run did not
+survive a second persona.
+
 ## Ranking and outliers (proposal; all 54 talents, tiers I-III)
 
 **Dominant (stronger on one axis, not weaker on the other; the zero-net rule of 017 fails):**
@@ -138,7 +159,7 @@ measures nothing**, and the Binder / Glyphs talents are measured on a summoner t
    about +11% tap DPS for no charged shot. Treat as a bot artifact until a human log says otherwise.
 3. **Blood Bond (Binder III):** defence 1.34 [1.14, 1.61], offence unchanged: half of each hit goes to the demon. Expected by design; the cost (demon uptime) does not show
    as offence for this bot.
-4. Quick Hands (Blade I) and Scatter (Staff I): defence 1.5-1.7 with offence unchanged; mechanism guessed (shorter commitments); the defence column is the noisiest.
+4. Quick Hands (Blade I) and Scatter (Staff I): defence 1.5-1.7 with offence unchanged for the expert bot, **not confirmed by the `m20` bot** (in band there): noise.
 
 **Weak (losing on one axis without a gain on the other):** Deep Wind (Maul I, damage taken ×2.1), Longshot (Bow I), Marking Bolts and Spike Bolts (Binder I),
 Bound Strikes (Binder II, damage ×1.8), Footwork Guard (Blade III), Anchored Wind and Rolling Wind (Maul III), Tight Fan (Bow II), Deflecting Draw and Skirmisher
