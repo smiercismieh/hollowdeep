@@ -3,7 +3,7 @@
 - Branch: `night/2026-11-01` from `origin/main` ff4f489 (v0.97.81 + decision 021 docs).
 - Start: 2026-11-01T21:42:53Z (22:42 Warsaw). Budget 8 h wall clock: ends 2026-11-02T05:42Z (06:42 Warsaw).
   Usage limit resets ~02:00 Warsaw (01:00Z): part of the night may be lost.
-- heartbeat_handled: 1
+- heartbeat_handled: 2
 - Heartbeat ids (k=1..9, due 22:43Z + (k-1) h): trig_01LwCUJvZniSwoz6a9whaPvR, trig_01TWifGh7R2DnFX5bD5wYDzp, trig_01REHA1iwipbm64uhLZypR6p, trig_01PC9NRqwfLR31jnLtVREggZ, trig_015RQirD3uZqbbdk7EqdQNum, trig_01MfmSAXmE3g3hBijEBmEPnr, trig_01Nrd4Y4LHy2ysvhoYHKPw6C, trig_017MX39YHM5XNRQ7GzXHBpFs, trig_01KrsDBJ4XD9XhciAu7e88Xx
 - Night done: no
 
@@ -58,7 +58,7 @@ Final: Polish summary in chat + last commit hash. No dist to send (no build).
 | k | due (UTC) | arrived | action |
 |---|---|---|---|
 | 1 | 22:43 | 22:43:41 (on time) | nudge (mid-work; tier-1 batch running) |
-| 2 | 23:43 | | |
+| 2 | 23:43 | 23:43:22 (on time) | nudge (m20 batch running; report drafted) |
 | 3 | 00:43 | | |
 | 4 | 01:43 | | |
 | 5 | 02:43 | | |
