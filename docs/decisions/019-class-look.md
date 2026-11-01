@@ -1,0 +1,121 @@
+# Decision 019 (proposal): the look of the classes (HD-056)
+
+Status: **round 4 of the prototype, FOR MACIEJ TO DECIDE.** Nothing is built into `src/`. Branch `proto/visual-2026-10-31`.
+Prototype: `python prototypes/game-proto.py prototypes/classes.inject.js <out.html>` (true scale, real game; see `prototypes/README.md`).
+
+## Scope (Maciej, 2026-10-31)
+
+- Class level only: body, garment, palette. Weapons keep today's art (weapon = silhouette level), variants later (accent and effects, HD-019).
+- Shade (`rogue`) and Binder are reworked tonight; their look is not designed here.
+- Three levels, not nine bodies: class = body / garment / palette (3), weapon = silhouette (3), variant = accent and effects.
+
+## Rules the options follow
+
+- **A shared core marks the player** in every class: the cyan eye, the cyan hands, the three cyan motes and the cyan ground glow. Only the garment changes.
+  Without it a class palette would be the only cue that a body is you.
+- **Value before hue**: Duelist light (steel / white), Ranger mid (sage / moss), Occultist dark (ink / ash). Value survives at 1280x720 better than hue.
+- **Hues kept out of enemy telegraphs** (red / pink, orange, gold, saturated green; `COLORS.danger`, `enemyShot`, fire and Hexer greens) and away from
+  common foe bodies (Husk tan, Stalker teal, Bonecaller violet). Known risks: the Ranger's sage sits in the green family (desaturated and dark, unlike Hexer
+  `#62e39a`); the Occultist's ink is blue-violet next to the Bonecaller's `#9a6ad8` and the Staff's own violet bolts.
+- **One clear element per option**, read on the silhouette, not a small detail.
+
+## Options in round 1
+
+| Class | A | B | C | Palettes |
+|---|---|---|---|---|
+| Duelist (blade) | Cape: a long cape in the accent colour flowing back | Plume: three helm plumes sweeping back + a cheek guard | Tabard: a coloured panel down the front + a belt | Steel (blue cape) / Royal (white cape) |
+| Ranger (bow) | Scarf: a long pale scarf streaming back, longer at speed | Quiver: a quiver on the back, fletchings above the shoulder | Peaked cowl: a forward-peaked hood + a leather mantle | Sage / Moss |
+| Occultist (staff) | Halo: a cyan rune wheel behind the head | Tall cowl: a tall hood curling back + a long robe (no tatters) | Horns + stole: two bone horns from the cowl + two pale bands | Ink / Ash |
+
+Dropped during round 1 before showing (headless screenshots at 2x): a shoulder pauldron (merged with the hood into a white blob on the chest) and a bone mask
+(hidden behind the staff in the idle pose).
+
+## Hub card
+
+Today: the weapon illustration. A: the class figure in the medallion. B: a bigger figure breaking the medallion + the weapon art as a small badge.
+C: A with the medallion in the class colour. The approved figure code would be one function called by both `drawPlayer` and the hub (one source of truth).
+
+## Not tested
+
+Headless Chromium only, no real GPU, no audio. The motion view is recorded from the real simulation but shows body and weapon only (no slash arcs, shots or
+dash ghosts); "play it yourself" shows everything. The Shade's vanish filter, hurt blink and armour rim go through the copied `drawPlayer` code and were not
+checked per option. Colour checks are by eye against a few spawned foes, not against every telegraph in every biome.
+
+## FOR MACIEJ TO DECIDE
+
+1. One option (A / B / C or a mix) and one palette per class.
+2. Keep the shared cyan core (eye, hands, motes, glow) or let the class colour take over more of it.
+3. Hub card: Today / A / B / C.
+
+## Round 2 (Maciej's picks of round 1, 2026-10-31)
+
+Picks: Duelist **Tabard + Steel**, Ranger **Quiver + Sage**, Occultist **Tall cowl + Ink**. Objections: the Tabard looked bugged, "like an extra arm";
+the Tall cowl looked odd. Round 1's other options are dropped from the toolbar (still in git, commit c4a2f9e); each class shows Today, its round-1 pick and three new takes.
+
+Diagnosis (headless screenshots at 2x):
+- Tabard: a narrow strip hung right under the sword hand, with a pale vertical stripe and a round buckle: the stripe read as a forearm or a second hilt,
+  the buckle as a joint. A first fix with pale vertical side trims read as trouser legs. Rule: **no thin vertical pale lines on the front of the body**;
+  use wide shapes and horizontal accents.
+- Tall cowl: the hood was pale while the robe was dark, so it read as a separate hat; the glowing tip stood up like a fin; the cyan vertical line on the
+  robe read as a second staff; the robe without tatters became a heavy block.
+
+| Class | 1 | 2 | 3 |
+|---|---|---|---|
+| Duelist | Square tabard: one wide panel, straight bottom, pale horizontal hem band, thin belt without a buckle | + a pale diamond emblem on the chest | + the class colour inside the hood edge |
+| Ranger | Quiver + a short leather mantle | Long quiver (4 arrows well above the hood) + strap + hip pouch | Long quiver + mantle |
+| Occultist | Dark pointed cowl (hood in the robe's own dark cloth, no light on the tip, tatters kept, 3 cyan rune dots on the hem) | + a dark shoulder mantle with a cyan edge | Dark drooping cowl (the point folds back behind the head) |
+
+Rejected inside round 2 before showing: a leather trim around the Ranger's face opening (read as a brown ear), a rounded surcoat and a split skirt for the
+Duelist (read as a leg and shorts).
+
+## Round 3 (Maciej, 2026-10-31)
+
+- Ranger and Occultist: **round 1 stays as drawn** (Quiver, Tall cowl); the round-2 takes are dropped. (Earlier he found the Tall cowl odd; round 2's
+  "fixes" were worse, so the odd parts of round 1 are kept on purpose for now.)
+- Duelist: none of the round-2 tabards; look for something else. New: **Sash** (a wide waist sash, two tails flowing back), **Half cloak** (a short
+  cloak over the far shoulder to mid-back, pale lower edge, standing collar), **Sword sleeve + collar** (the sword arm in the class colour, so it moves with
+  every swing). The round-1 Tabard stays in the toolbar for comparison.
+- Palettes: keep Steel / Sage / Ink; the second palettes are replaced: Duelist **Ivory** (warm white, navy accent; risk: the Husk is tan, kept light so it
+  stays clear of it), Ranger **Slate** (cool blue-grey with leather; risk: close to the Duelist's Steel), Occultist **Plum** (dark desaturated red-violet;
+  far from the bright telegraph pink, but in the violet family with the Bonecaller and the Staff's bolts).
+- New view "Palettes": each class's chosen option in Today / palette 1 / palette 2.
+- Hub card: postponed until the figures are chosen (it is a layout question: weapon art or the figure in the medallion).
+
+## Round 4: the look moves to the variants (Maciej, 2026-10-31)
+
+Maciej's direction, agreed after a discussion: **the class is the palette** (Steel / Sage / Ink, final), shared by its variants; **each variant gets its own
+element**. Reason: the melee variants (Blade, Shade, Maul) have no common fantasy, so no single garment fits them (the council already objected to the name
+"Duelist" on a Maul, decision 014). A class element stays only where it fits every variant: the Ranger's quiver (every bow) and the Occultist's tall cowl
+(every staff), both as drawn in round 1. This replaces the three-level model above (class = body / garment / palette) for melee, and merges with HD-019
+(a look per variant). Variant elements must still read on the silhouette (round 1 showed small details vanish at 1:1).
+
+- Blade (base): Clean (palette only), Sallet helm (a rounded steel helm with a visor slit), Coat tails (a knee-length coat with two split tails, blue lining),
+  Sash (round 3, for comparison).
+- Maul: every option has a 12% wider body (the weapon is not scaled) and shorter tatters: Broad mantle (layered plate over both shoulders + fur collar),
+  Great helm (flat-topped bucket helm with a cross slit), both together.
+- Shade and Binder wait for tonight's rework; Volley / Downpour / Glyphs come in a later round.
+- **Glow per class** (Maciej): ground glow and motes, and with "accents" also the eye and the rune glints, in the class colour instead of today's cyan.
+  Duelist: Ice white / Steel blue; Ranger: Seafoam (risk: green family of the Hexer's telegraph) / Moonlight; Occultist: Violet (risk: Bonecaller and the
+  Staff's bolts; matches the Staff's own magic) / Ice blue. Not touched: the hands, the dash ghosts, the bow's charge ring and other weapon effects (still cyan).
+- The Maul's weapon is today's art (a longer sword); its own weapon silhouette belongs to the weapon level, not this round.
+
+## After round 4 (Maciej, 2026-10-31)
+
+- Variant elements: "not a fan of any"; the best of round 4 are the **Sallet helm** (Blade) and the **Great helm** (Maul). Provisional.
+  Observation for the next round: in the side view the head is the one part the weapon and the arm never cover, so headgear may be the right slot for
+  variant identity (Blade sallet, Maul great helm, Shade a deep hood or a face wrap after its rework).
+- Glow: **Ice white** (Duelist), **Seafoam** (Ranger), **Violet** (Occultist). The eye and the rune glints take the class colour too (Maciej).
+- Long term (Maciej): **each variant gets a whole look of its own**, not one element (this lifts the "not nine full bodies" rule of the scope above;
+  the class palette and glow stay shared so a variant still reads as its class). The "headgear = variant" idea is not the target.
+
+## Interim version (proposed for one build, FOR MACIEJ TO CONFIRM)
+
+Until the per-variant looks are designed (HD-019, after Shade's and Binder's rework):
+- Palettes Steel / Sage / Ink; glow and eye / rune glints Ice white / Seafoam / Violet (the hands, dash ghosts and weapon effects stay as today).
+- Ranger: the round-1 quiver; Occultist: the round-1 tall cowl (on every bow / staff variant).
+- Melee: Blade (base) the sallet helm, Maul the great helm (+12% body width); Shade and Binder keep today's body in the class palette until their rework.
+- One drawing function called by `drawPlayer` and by the hub card (one source of truth); the hub card layout is then a separate small question.
+
+- Confirmed by Maciej (2026-10-31): build the interim version in a separate session after tonight's Shade / Binder rework.
+- Also recorded (Maciej): the Maul's Special (Quake) needs a new look that shows its direction and reach (board HD-057, with HD-053); Binder's demon needs
+  a full redesign to the game's quality (HD-058, after the Binder rework). Both start as prototypes.
