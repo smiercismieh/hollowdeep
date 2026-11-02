@@ -13,6 +13,21 @@ is being reworked (board HD-061).
 A topic that is built or dropped moves to `archive/` (2026-11-01: the class look, the demon, the Quake, the doors, the card texts and icons, the HUD glyphs).
 The table below keeps every row; a closed one's file is in `archive/`.
 
+## Mockup layout (trial, HD-061, 2026-11-02; first used in `hd060/round2.inject.js`)
+
+Maciej asked for more readable mockups. The layout being tried (keep it when he confirms it, change it when he does not):
+- **Opens on a list** of what is left to decide: one row per topic with its A / B / C buttons, a one-line description of each option, a link into the topic.
+  Topics already picked are not shown again; they sit behind one button ("Runda 1 / decyzje") with the older rounds and the decisions they rest on.
+- **One topic per tab.** Its default view is a **comparison of ONE frame**: Today / A / B / C side by side at 3x (rendered at 3x, not scaled up),
+  and under each the same frame at 1:1 (true size). Pose and aim angle are chips above (keys Q W E and arrows), the weapon too (arrow keys up / down).
+- The **full grid** is a second view (key V): for each pose, Today / A / B / C adjacent at 1:1, angles as rows; a click on a cell opens it in the comparison.
+- **Game effects off by default** (swing smears, particles, slam / Quake circles, charge rings; key F): they covered the hands in round 1.
+- **A bottom bar** with every pick so far, what an unpicked topic uses meanwhile in the other topics' columns ("zastępczo"), and the keys.
+- Keys: 1 / 2 / 3 = pick A / B / C in a topic, Tab = next topic, Esc = the list. The game's cursor is drawn (the game hides the system one).
+- From decision 021: cells sized to their content (test in a window that is not 16:9), crops captured between frames, never inside `render`,
+  a status line while rendering, one page of crops in memory, one scale unless scale is the question.
+- A mockup about a figure uses the looks already picked for everything that is not the question (round 1 of HD-060 drew the old weapons and had to be redone).
+
 ## How a prototype is made
 
 - **One self-contained HTML file**, sent with `SendUserFile` so he opens it in his own browser (he plays at 2560×1440).
@@ -54,3 +69,4 @@ The table below keeps every row; a closed one's file is in `archive/`.
 | `classcard.inject.js` arms: A3 picked, built | 2026-11-01 19:02: Maciej picked A3; the class look was built in 0.97.81 (`src/16u_art_look.js`). The weapon switching hands in motion and the thick arms go to board HD-060 | none: the game itself |
 | `weaponlook/round1..3.inject.js` (game-proto) + `mockup-round1..3.html` | HD-019 stage 1, 2026-11-01 (decision 021): the look of the weapon variants as STILL frames from the real game (1:1 and a 2x view; rest, mid-action, Special, a crowd of 7 Husks) on the 0.97.81 skeleton: round 1 Maul / Shade dagger shape / Bow / Volley / Downpour A / B / C; round 2 D / E / F (rejected); round 3 believable D / E / F. The `.html` files are exactly what Maciej received (about 1.3 MB each, committed on purpose for the HD-060 analysis); rebuild with `python prototypes/game-proto.py prototypes/weaponlook/roundN.inject.js <out.html>`. Picks: Maul Sledge, Shade hybrid (not drawn), Bow Longbow, Volley Cord reel, Downpour Sky bow | none: the game itself |
 | `hd060/round1.inject.js` (game-proto) | HD-060 stage 1, 2026-11-02 (decision 022, option C): MOCKUP of the hand-and-weapon rig as still frames from the real game (1:1, 2x view): Today vs A / B / C for 1. arm and fist proportions, 2. the raised wind-up (Blade hit 1, Maul full wind: above the head / behind the head / on the shoulder, with layers back / mid (over the torso, under the hood) / front), 3. the Maul in two hands (together / spread / sliding grip), 4. Shade's two hands (far high / far behind / near high; the far hand always behind the body), 5. the bow inside the figure x1.27 (near or far hand on the grip, flattened pitch). Rows = five aim angles, columns = rest / wind-up / Special. Weapons keep today's shapes. The `.html` is not committed: `python prototypes/game-proto.py prototypes/hd060/round1.inject.js <out.html>` | none: the game itself |
+| `hd060/round2.inject.js` (game-proto) | HD-060 stage 1 round 2, 2026-11-02: arms C (picked in round 1); topics 2-5 again with the HD-019 weapon picks (Sledge, Shard/Stiletto hybrid, Longbow, Cord reel, Sky bow; bows x1.27 in the figure): 2 the raised wind-up (Blade, Maul), 3 the Maul in two hands, 4 Shade's two hands, 5 the bow's two hands (Bow / Volley / Downpour). First mockup in the trial layout above. `python prototypes/game-proto.py prototypes/hd060/round2.inject.js <out.html>` | none: the game itself |

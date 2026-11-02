@@ -7,6 +7,13 @@
 3. **The mirrored figure is accepted** (the weapon on the facing side, switching screen sides when the facing flips).
 4. **The Blade's Special keeps its burst** (it may hide the figure).
 
+## Mockup rounds (stage 1 of the visual rule)
+
+| Round | File | Shown | Picked (Maciej) |
+|---|---|---|---|
+| 1, 2026-11-02 | `prototypes/hd060/round1.inject.js` (f58aae0) | five topics, Today / A / B / C, five aim angles x rest / wind-up / Special; weapons in today's shapes (his brief) | **1. arms C (tapered):** upper arm 4.0 + outline 1.8 units (7.4 px at 1:1), wrist 2.3 + 1.8 (5.2 px), fist radius 3.3 (8.4 px across); upper arm and forearm 0.40 r each, elbow by IK on the lower side (today: 10.2 px, fist 7.1 px). Topics 2-5 redone in round 2: they did not use the weapon looks picked in HD-019 (decision 021), which decide the grips |
+| 2, 2026-11-02 | `prototypes/hd060/round2.inject.js` | topics 2-5 with the picked weapons (Maul Sledge, Shade Shard/Stiletto hybrid without the ribbon, Longbow, Cord reel, Sky bow; bows at the figure's scale x1.27) and the first try of the new mockup layout (board HD-061) | open |
+
 Next: the visual rule of 2026-11-01 applies (mockup of still frames, then a prototype in motion, then one build together with HD-019). The rest of this file is the
 night's diagnosis as written (2026-11-01).
 
