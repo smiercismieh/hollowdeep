@@ -53,6 +53,7 @@ _head.html
 16s_art_thorn_parts.js
 16t_art_pact.js
 16u_art_look.js
+16v_art_rig.js
 17a_ui_core_hud.js
 17b_ui_hub.js
 17c_ui_boons.js

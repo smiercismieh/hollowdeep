@@ -264,37 +264,13 @@ function drawArrows(alpha) {
   }
   ctx.restore();
 }
-function drawBow(p, x, y) {
-  const a = p.aim, W = bowCfg(), b = p.bow || { charging: false, t: 0 };
-  const k = b.charging ? clamp(b.t / W.chargeTime, 0, 1) : 0, full = k >= 1;
-  const c = Math.cos(a), s = Math.sin(a), nx = -s, ny = c;
-  const m = playerMuzzle(), R = 17, sw = 1.05, rest0 = R * Math.cos(sw);   // 0.97.57 (#2): the string at rest sits in the drawn hand (it follows the arm in side view); without it, out from the body centre as before
-  const cx = m ? x + m.x - c * rest0 : x + c * (p.r + 2), cy = m ? y + m.y - s * rest0 : y + s * (p.r + 2);
-  ctx.save(); ctx.lineCap = 'round';
-  // charge ring around the wraith
-  if (b.charging) {
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = full ? `rgba(220,255,255,${0.7 + 0.3 * Math.sin(AT * 20)})` : 'rgba(95,243,255,0.55)'; ctx.lineWidth = full ? 3 : 2;
-    ctx.beginPath(); ctx.arc(x, y, p.r + 12, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  // limbs of the bow
-  ctx.beginPath(); ctx.arc(cx, cy, R, a - sw, a + sw);
-  ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 5.5; ctx.stroke();
-  ctx.strokeStyle = '#bfe9f7'; ctx.lineWidth = 3; ctx.stroke();
-  const t1 = [cx + Math.cos(a - sw) * R, cy + Math.sin(a - sw) * R], t2 = [cx + Math.cos(a + sw) * R, cy + Math.sin(a + sw) * R];
-  const rest = R * Math.cos(sw), pull = rest - 3 - 10 * k;
-  const sx = cx + c * pull, sy = cy + s * pull;
-  ctx.strokeStyle = 'rgba(240,255,255,0.9)'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(...t1); ctx.lineTo(sx, sy); ctx.lineTo(...t2); ctx.stroke();
-  if (b.charging) {
-    ctx.strokeStyle = '#e9fdff'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx + c * (R + 8), cy + s * (R + 8)); ctx.stroke();
-    ctx.globalCompositeOperation = 'lighter';
-    glow(cx + c * (R + 8), cy + s * (R + 8), 6 + 12 * k, '160,250,255', 0.4 + 0.5 * k);
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  circlePath(ctx, sx, sy, 3); ctx.fillStyle = '#d4f7ff'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = COLORS.outline; ctx.stroke();
+function drawBow(p, x, y) {   // 0.97.82 (HD-060): the bow itself is drawn in the figure by the rig (16v); the charge ring stays round the body in the world
+  const W = bowCfg(), b = p.bow || { charging: false, t: 0 };
+  if (!b.charging) return;
+  const k = clamp(b.t / W.chargeTime, 0, 1), full = k >= 1;
+  ctx.save(); ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = full ? `rgba(220,255,255,${0.7 + 0.3 * Math.sin(AT * 20)})` : 'rgba(95,243,255,0.55)'; ctx.lineWidth = full ? 3 : 2;
+  ctx.beginPath(); ctx.arc(x, y, p.r + 12, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
   ctx.restore();
 }
 

@@ -7,6 +7,11 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.82: New arms and weapons (HD-060): Blade, Maul, Shade and the three bows in a run: is the weapon always in one readable hand, do the arms look right next to the body, does anything flicker in fast combos (the arm over the face in wind-up A, Shade's backhand)?
+- [ ] 0.97.82: The new weapon looks in a crowd and in boss rooms: Sledge, Shard/Stiletto, Longbow, Cord reel, Sky bow (46 px: still recognisable?).
+- [ ] 0.97.82: Quake strike pose and the bow Special poses at full speed: do they read, are they too short or too long? Does the hammer landing ~3 frames after the first burst bother you?
+- [ ] 0.97.82: Bow aimed straight up / down (the bow arm follows 60% of the aim): do the arrows still look like they leave the bow?
+- [ ] 0.97.82: Hub class cards: the Ranger's bow is taller now (does it touch the card's edge?); Shade and Maul with the new weapons.
 - [ ] 0.97.81: Class look: every variant in a run (Blade, Shade, Maul, the three bows, Staff, Glyphs, Binder): does each class read at a glance in a crowd? Does the Duelist's sword hand stay off the face? Does the Maul read as two-handed?
 - [ ] 0.97.81: Hub: the class cards (figure over the weapon sign, class bar): does the equipped variant show, does nothing cover the texts?
 - [ ] 0.97.80: Binder: does the new demon (C2) read in a crowd, and do you see where it is and how long it has left (the violet arc)?

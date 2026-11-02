@@ -123,28 +123,7 @@ function drawSideSword(hx, hy, th, L, k = 1) {   // k: foreshortening of the bla
   circlePath(ctx, -7, 0, 2.3); ctx.fillStyle = '#e0bf7d'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = COLORS.outline; ctx.stroke();
   ctx.restore();
 }
-function drawBladeSide(P, G2, r) {
-  const { sh, hand, th, L, k } = G2;
-  if (P.spin !== null) {
-    ctx.save(); ctx.translate(0, -r * 0.12); ctx.scale(1, 0.36);
-    smearArc(0, 0, r * 0.42 + L * 0.85, P.spin - 2.6, P.spin, 11, '170,245,255', 0.85 * P.fade);
-    ctx.restore();
-  } else if (P.smear) {   // the smear follows the blade tip around the hand's path
-    smearArc(sh[0], sh[1], r * 0.5 + L * 0.85, P.smear[0], P.smear[1], 10, '170,245,255', P.smear[2]);
-  }
-  if (P.streak > 0.02) {   // thrust: a hard streak ahead of the point
-    const tx = hand[0] + Math.cos(th) * L, ty = hand[1] + Math.sin(th) * L;
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = `rgba(190,250,255,${0.75 * P.streak})`; ctx.lineWidth = 3; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(tx - Math.cos(th) * L * 0.9, ty - Math.sin(th) * L * 0.9); ctx.lineTo(tx + Math.cos(th) * r * 0.7 * P.streak, ty + Math.sin(th) * r * 0.7 * P.streak); ctx.stroke();
-    ctx.restore();
-  }
-  if (!G2.arm) return;
-  const el = jointPts(sh, hand, r * 0.36, -1);
-  limbStroke(ctx, [sh, el, hand], 5, '#3aa6cc');
-  if (!G2.behind) drawSideSword(hand[0], hand[1], th, L, k);
-  circlePath(ctx, hand[0], hand[1], 2.8); ctx.fillStyle = '#c8f6ff'; ctx.fill(); outline(1);
-}
+// drawBladeSide (0.89-0.97.81) was replaced by the rig (16v, 0.97.82)
 
 // --- Husk: hunched ghoul on two legs, long arms nearly dragging --------------------------------
 function drawHuskProfile(e) {

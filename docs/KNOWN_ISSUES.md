@@ -141,12 +141,15 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 165 | Shade | Numbers guessed (window 1.5 s, reach 76, Smoke windows cd / 4); the bot check after the build is the only measurement; window crits make crit boons ~2.9× more frequent at base crit (computed) before the proc limits. | 0.97.76 | M |
 | 166 | Binder | Shots aimed at the demon fly to it and hit you only if you stand in their path; they do not hurt the demon (only melee blows and blasts drain it). | 0.97.77 | L |
 | 168 | Binder | Special on-hit augments (e.g. chain lightning on Special hits) now fire on every demon blow (~1.5 a second); only heals and refunds are capped per summon. Watch for one that is too strong. | 0.97.77 | M |
-| 169 | Art | The weapon reads in the near hand in some frames and in the far one in others (the blade is drawn behind the body when it points back, the figure flips sides); the arms look too thick for the body. Board HD-060 (rebuild how the figures are drawn and animated). Night 2026-11-01: diagnosed (decision 022): the arm is always drawn in front while the blade's depth follows its angle, and the hand path is decoupled from the blade. Maciej 2026-11-02: option C (rig the hands and weapons) before HD-019. | 0.97.81 | M |
-| 170 | Art | The Maul is still drawn as a longer sword (no hammer head). To be fixed by HD-060 (option C) + HD-019 (Sledge), decision 022. | 0.97.81 | L |
-| 171 | Art | The bow is drawn in world scale while the figure (and every sword) is drawn at the player's x1.27 (`drawBow` runs outside `drawLookProfile`'s scale), so it is only about 30 px tall and its tips sit on the string line in the drawing hand (the hand holds the string, not the grip). Found in the HD-019 mockup (2026-11-01): bow shapes A / B / C were indistinguishable at 1:1 until scaled x1.3-1.75. Belongs with HD-060 and HD-019. Part of HD-060 option C (decision 022). | 0.97.81 | L |
+
+| 172 | Art | The Occultist (Staff, Glyphs, Binder) is not on the rig yet: it keeps the old thick arms next to the Duelist's and the Ranger's new ones (Maciej 2026-11-02: its own topic together with its weapons, HD-019). | 0.97.82 | M |
+| 173 | Maul | The Quake's strike pose lands the hammer about 0.06 s (3 frames) after the first burst: the Quake has no wind-up in the game, and adding one would change the gameplay (a separate decision). | 0.97.82 | L |
+| 174 | Art | The staff pose still writes `p.staffAT` / `p.staffFire` / `p.staffCast` on the player and blends on the render clock (decision 022's side finding; moves with the Occultist rig). | 0.97.82 | L |
+| 175 | Hub | The Ranger card's Longbow (48 px x1.12 on the card) reaches the card's lower edge (checked only headless at 2560x1440). | 0.97.82 | L |
 
 ## Fixed
 
+- 0.97.82: HD-060 + HD-019 (known issues 169, 170, 171): the weapon read in the near or the far hand, the arms were too thick, the Maul was a longer sword, the bow was in world scale and held by the string: the hand-and-weapon rig, the picked weapon looks and the bow in the figure (decisions 021, 022).
 - 0.97.81: HD-056 / HD-020: the interim class look (decision 019) and the Duelist's arms (the fist no longer rests on the face) built.
 - 0.97.80: HD-058 (known issue 167): the demon's look was provisional; prototype C2 built (the aggro chevrons keep the class violet).
 - 0.97.79: HD-057: the Quake gave no sense of direction or reach (prototype B built).

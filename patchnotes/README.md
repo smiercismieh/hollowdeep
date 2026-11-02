@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.82](v0.97.82.md) | New arms and weapons for the Duelist and the Ranger (HD-060 + HD-019) |
 | [0.97.81](v0.97.81.md) | The class look: one figure for the run and the hub (decision 019) |
 | [0.97.80](v0.97.80.md) | Binder's demon: the new look (HD-058, prototype C2) |
 | [0.97.79](v0.97.79.md) | Maul: the Quake's aim preview and fault line (HD-057, prototype B) |

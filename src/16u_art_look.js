@@ -4,7 +4,7 @@
 // in the class glow; Blade the sallet helm, Maul the great helm (+12% body), every bow the quiver, Staff / Glyphs the tall cowl, Shade and Binder the plain
 // hood. Every Duelist (D1): a darker steel, a belt, a pauldron under the sword arm. The Duelist's arms (A3): the sword hand travels a wider, flatter path
 // in front of the chest (the fist no longer rests on the face; the blade angles are the game's), the Maul is held in both hands. Shade draws both daggers,
-// the hands alternating (prototype B). Drawing only: nothing here touches G.rng, gameplay or the resume state (p.sideFx is the old wraith's field).
+// the hands alternating (prototype B). 0.97.82 (HD-060): arms and weapons from the rig (16v). Drawing only: nothing here touches G.rng, gameplay or the resume state.
 // The hands, dash ghosts and weapon effects stay cyan. Prototype history: prototypes/classcard.inject.js.
 const LOOK_PAL = {
   melee: { cloak: ['#d6deee', '#8e9cba', '#46536f', '#1b2337'], hood: ['#eef2fa', '#a9b6cf', '#47556f'], tat: ['rgba(90,108,150,0.95)', 'rgba(60,78,120,0)'],
@@ -17,7 +17,6 @@ const LOOK_PAL = {
 const LOOK_GLOW = { melee: { base: '170,200,255', mote: '220,234,255' }, ranged: { base: '70,225,175', mote: '160,255,215' }, magic: { base: '135,95,255', mote: '196,166,255' } };
 const CLASS_RGB = { melee: '170,200,255', ranged: '70,225,175', magic: '135,95,255' };   // the class colour = its glow (hub card bar, tint, weapon sign)
 let LOOK_RUNE = '120,240,255', SLEEVE = null;   // the accent of the figure being drawn; the arm colour (limbStroke swaps the cyan arm for it)
-let TWO_HAND = null;                           // the Maul's far fist, drawn over the haft after the weapon
 
 function lookPoly(pts) { ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath(); }
 function lookGrad(x0, y0, x1, y1, cs) { const g = ctx.createLinearGradient(x0, y0, x1, y1); cs.forEach((c, i) => g.addColorStop(i / (cs.length - 1), c)); return g; }
@@ -116,54 +115,23 @@ const LOOKS = {
 };
 const lookOf = (w, v) => LOOKS[(v && LOOKS[v]) ? v : w] || LOOKS.blade;
 
-// the Duelist's arms (A3): the shoulder lower, the hand on a wider, flatter path than the blade (hand angle = th * 0.55 + 0.35): at rest the fist
-// is in front of the chest, below the face, while the blade keeps the game's angles. The spin and the thrust keep the game's paths (a shorter thrust reach).
-const LOOK_ARM = { sh: [0.14, -0.18], rx: 0.72, ry: 0.44, k: 0.55, off: 0.35 };
-function lookArmGeom(P, r) {
-  const G2 = bladeSideGeom(P, r), M = LOOK_ARM;
-  if (P.spin !== null) return G2;
-  const sh = [M.sh[0] * r, M.sh[1] * r]; G2.sh = sh;
-  if (P.stab !== null) { const d = r * (0.5 + 0.5 * P.stab); G2.hand = [sh[0] + Math.cos(P.th) * d, sh[1] + Math.sin(P.th) * d * 0.6]; return G2; }
-  const ha = clamp(P.th * M.k + M.off, -1.0, 1.3);
-  G2.hand = [sh[0] + Math.cos(ha) * r * M.rx * P.reach, sh[1] + Math.sin(ha) * r * M.ry * P.reach];
-  return G2;
-}
-function lookDaggerArm(P, G2, r, hot, near) {   // one dagger hand (Shade); the near hand's `behind` dagger was drawn already
-  const { sh, hand, th, L, k } = G2;
-  if (P.smear) smearArc(sh[0], sh[1], r * 0.5 + L * 0.85, P.smear[0], P.smear[1], 10, '170,245,255', P.smear[2]);
-  if (!G2.arm) return;
-  limbStroke(ctx, [sh, jointPts(sh, hand, r * 0.36, -1), hand], 5, '#3aa6cc');
-  if (!(near && G2.behind)) { SWORD_HOT = hot; drawSideSword(hand[0], hand[1], th, L, k); }
-  circlePath(ctx, hand[0], hand[1], 2.8); ctx.fillStyle = '#c8f6ff'; ctx.fill(); outline(1);
-}
-// the body (the old drawWraithProfile with the look's hooks)
+// the body (the old drawWraithProfile with the look's hooks); since 0.97.82 the Duelist's and the Ranger's arms and weapons come from the rig (16v)
 function drawLookProfile(p, x, y, vx, vy, sp, L, P) {
   const r = p.r, t = AT, a = p.aim, S = PROFILE_SCALE.player;
   const blade = G.weapon === 'blade', BP = blade ? bladeSidePose(p) : null;
-  // facing: a swing keeps the side it started on; otherwise flip only once the aim is clearly on the other side
-  const want = Math.cos(BP ? BP.dir : a);
-  if (p.atk || p.spec || !p.sideFx) p.sideFx = want < 0 ? -1 : 1;
-  else if (want * p.sideFx < -0.25) p.sideFx = -p.sideFx;
-  const fx = p.sideFx;
+  if (BP) rigQuakePose(p, BP);   // 0.97.82: the Maul's Quake strike (drawing only)
+  const fx = lookFacing(p, Math.cos(BP ? BP.dir : a));   // 0.97.82: kept in a WeakMap (was p.sideFx)
   ctx.save(); ctx.translate(x, y); PLAYER_BASE = ctx.getTransform();
   ctx.save(); ctx.scale(S, S); profileShadow(r, 0.8); ctx.restore();
   ctx.scale(fx * S, S);
+  const BX = G.weapon === 'bow' ? rigBowSpecPose(p) : null;   // 0.97.82: the bow Specials' follow-through
   const fwd = vx * fx, bob = Math.sin(t * 3.2) * 1.6 - (p.dash ? 2 : 0);
-  const lean = clamp(fwd / 1400, -0.18, 0.3) + (BP ? BP.lean : 0);
+  const lean = clamp(fwd / 1400, -0.18, 0.3) + (BP ? BP.lean : 0) + (BX ? BX.lean : 0);
   ctx.translate(BP ? BP.shift * r : 0, bob - r * 0.15); ctx.rotate(lean);
-  let BG = BP ? lookArmGeom(BP, r) : null, BP2 = BP, FAR = null;
   const HOT = G.variant === 'rogue' && p.critT > 0 ? clamp(p.critT / (p.critMax || 1), 0.35, 1) : 0;   // 0.97.76: Shade's crit window heats the daggers
-  SWORD_HOT = HOT;
-  if (G.variant === 'rogue' && BP && BP.spin === null && BP.stab === null) {   // Shade, both daggers: the far hand holds the second one; the second slash is the far hand's
-    const rest = bladeSidePose(Object.assign({}, p, { atk: null, spec: null }));
-    if (p.atk && p.atk.i === 1) { FAR = { P: BP, G: lookArmGeom(BP, r) }; BP2 = rest; BG = lookArmGeom(rest, r); }
-    else { const fp = Object.assign({}, rest, { th: 0.3 }); FAR = { P: fp, G: lookArmGeom(fp, r) }; }
-  }
-  if (BG && BG.behind) { SWORD_HOT = HOT; drawSideSword(BG.hand[0], BG.hand[1], BG.th, BG.L, BG.k); }   // raised back / far side of the spin: behind the body
-  if (FAR) {   // the far arm and dagger: behind the body, a step back and darker
-    ctx.save(); ctx.translate(-r * 0.16, r * 0.03); ctx.filter = 'brightness(0.68)';
-    SLEEVE = P.sleeve; lookDaggerArm(FAR.P, FAR.G, r, HOT); SLEEVE = null; ctx.restore();
-  }
+  const RL = { back: [], mid: [], front: [] };   // the rig's layers: before the body, between the cloak and the hood, after the body
+  if (BP) rigMelee(p, BP, r, P, HOT, RL); else if (G.weapon === 'bow') rigBow(p, r, P, fx, lean, RL, BX);
+  for (const f of RL.back) f();
   const trail = Math.min(sp, 700) * 0.035;
   const hemWave = i => Math.sin(t * 6 + i * 1.7) * 1.5;
   const sway = Math.sin(t * 3) * 2 + trail * 0.25;
@@ -189,6 +157,7 @@ function drawLookProfile(p, x, y, vx, vy, sp, L, P) {
   ctx.beginPath(); ctx.arc(0, -r * 0.1, r * 0.62, -2.3, -1.1); ctx.strokeStyle = P.rim; ctx.lineWidth = 1.6; ctx.stroke();
   if (L.overCloak) L.overCloak(E, P);
   if (L.overCloak2) L.overCloak2(E, P);
+  if (RL.mid.length) { ctx.save(); if (L.bodyW) ctx.scale(1 / L.bodyW, 1); for (const f of RL.mid) f(); ctx.restore(); }   // over the torso, under the hood
   const hood = L.hood ? L.hood(E) : [[r * 0.5, -r * 0.98], [r * 0.46, -r * 0.62], [r * 0.12, -r * 0.5], [-r * 0.28, -r * 0.62],
     [-r * 0.6 - sway, -r * 1.12], [-r * 0.12, -r * 1.3], [r * 0.3, -r * 1.24]];
   if (L.hoodPoly) lookPoly(hood); else smoothShape(ctx, hood);
@@ -201,23 +170,8 @@ function drawLookProfile(p, x, y, vx, vy, sp, L, P) {
   ctx.restore();
   SLEEVE = P.sleeve;
   if (L.pauldron && BP) lookPauldron(r, P);
-  if (L.twoHand && BG && BG.arm && !BG.behind) {   // the Maul in both hands: the far arm to a grip further up the haft (its fist is drawn over the haft)
-    const h2 = [BG.hand[0] + Math.cos(BG.th) * r * 0.34, BG.hand[1] + Math.sin(BG.th) * r * 0.34], s2 = [-r * 0.06, -r * 0.22];
-    ctx.save(); ctx.filter = 'brightness(0.7)'; limbStroke(ctx, [s2, jointPts(s2, h2, r * 0.42, -1), h2], 5, '#3aa6cc'); ctx.restore();
-    TWO_HAND = h2;
-  }
-  if (BP) {
-    if (FAR) lookDaggerArm(BP2, BG, r, HOT, true); else drawBladeSide(BP, BG, r);   // 0.89: the sword is held in the near hand and swung in the body's plane
-    if (TWO_HAND) { circlePath(ctx, TWO_HAND[0], TWO_HAND[1], 2.8); ctx.fillStyle = '#9fc4d6'; ctx.fill(); outline(1); TWO_HAND = null; }
-  } else if (G.weapon === 'staff') drawStaffSide(p, r);   // 0.96 (16o)
-  else {   // near arm reaching toward the aim (the bow is drawn over it, its grip in this hand since 0.97.57)
-    const ca = Math.abs(Math.cos(a)), sa = Math.sin(a);
-    const sh = [r * 0.12, -r * 0.36], hand = [ca * r * 0.92, -r * 0.1 + sa * r * 0.8];
-    const el = [(sh[0] + hand[0]) / 2 - r * 0.08, (sh[1] + hand[1]) / 2 + r * 0.14];
-    limbStroke(ctx, [sh, el, hand], 5, '#3aa6cc');
-    circlePath(ctx, hand[0], hand[1], 2.6); ctx.fillStyle = '#c8f6ff'; ctx.fill(); outline(1);
-    markPlayerMuzzle(hand[0], hand[1]);   // 0.97.57 (#2): the drawing hand; drawBow puts the string here
-  }
+  for (const f of RL.front) f();
+  if (G.weapon === 'staff') drawStaffSide(p, r);   // 0.96 (16o); the Occultist is not on the rig yet (its own topic, HD-019)
   SLEEVE = null; SWORD_HOT = 0;
   ctx.restore();
 }
@@ -249,7 +203,7 @@ function drawLookPlayer(p, x, y, o = {}) {
 const HUB_AIM = { blade: 0.55, bow: 0.25, staff: 0.35 };   // the run's idle pose, aimed a little down (keeps the raised blade off the class name)
 function drawClassFigure(w, v, x, y, s, glowR) {
   const ow = G.weapon, ov = G.variant; G.weapon = w; G.variant = v;
-  const p = { r: CONFIG.player.radius, aim: HUB_AIM[w] || 0, sideFx: 1, vx: 0, vy: 0, hurtT: 0, invulnT: 0, hidden: 0, critT: 0, atk: null, spec: null, dash: null, maul: null, maulRec: 0, comboT: 0, bow: null };
+  const p = { r: CONFIG.player.radius, aim: HUB_AIM[w] || 0, vx: 0, vy: 0, hurtT: 0, invulnT: 0, hidden: 0, critT: 0, atk: null, spec: null, dash: null, maul: null, maulRec: 0, comboT: 0, bow: null };
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   try { drawLookPlayer(p, 0, 0, { glowR, hub: true }); } finally { G.weapon = ow; G.variant = ov; ctx.restore(); }
 }

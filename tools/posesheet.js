@@ -44,7 +44,7 @@ fs.mkdirSync(OUT, { recursive: true });
         if (p.maul) s.push(`wind ${p.maul.t.toFixed(2)}`); else if (p.maulRec > 0) s.push('slam rec');
         if (p.bow && p.bow.charge !== undefined) s.push(`chg ${(+p.bow.charge || 0).toFixed(2)}`);
         if (p.hidden > 0) s.push('hidden');
-        s.push(p.sideFx < 0 ? 'faces L' : 'faces R');
+        s.push((typeof lookSide === 'function' ? lookSide(p) : p.sideFx) < 0 ? 'faces L' : 'faces R');   // 0.97.82: the facing lives in a WeakMap
         return s.join(' · ');
       };
       const grab = (i, j, p) => {

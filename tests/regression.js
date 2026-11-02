@@ -1979,13 +1979,51 @@ const check = (name, ok, info) => {
       try {
         HD.setWeapon(w); HD.newRun(81); G.state = 'play'; G.variant = v; HD.setManual(true); HD.step(20); HD.renderOnce();   // the look is drawing only: G.variant set after the run starts
         drawClassMedallion(w, v, 100, 100, true);
-        if (SLEEVE !== null || TWO_HAND !== null) r.errors.push('state left ' + (v || w));
+        if (SLEEVE !== null || SWORD_HOT !== 0) r.errors.push('state left ' + (v || w));
       } catch (e) { r.errors.push((v || w) + ': ' + e.message); }
     }
     HD.setManual(false); r.noErrors = r.errors.length === 0; HD.Save.reset();
     return r;
   });
   check('Class look 0.97.81 (019): drawPlayer and the hub card share drawLookPlayer, every variant has a look and draws in a run and on the card without errors', look.oneFigure && look.everyVariantHasLook && look.noErrors, look);
+
+  // --- 0.97.82 (HD-060, decision 022 option C): the hand-and-weapon rig (16v): every Duelist / Ranger state draws, nothing on the player or G ---
+  const rig = await page.evaluate(() => {
+    const G = HD.G, r = { errors: [] }; HD.Save.reset(); HD.Pact.reset();
+    const ids = [['blade', null], ['blade', 'rogue'], ['blade', 'maul'], ['bow', null], ['bow', 'volley'], ['bow', 'rain']];
+    const keys0 = new Set();
+    HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1;   // the bow unlocked (else setWeapon keeps the Blade)
+    for (const [w, v] of ids) {
+      try {
+        HD.setWeapon(w); HD.newRun(82); G.state = 'play'; G.variant = v; HD.setManual(true); HD.setGod(true); HD.step(10);
+        if (G.weapon !== w) r.errors.push('weapon not set: ' + w);
+        const p = G.player; Object.keys(p).forEach(k => keys0.add(k));
+        for (const aim of [-Math.PI / 2, -0.7, 0.3, Math.PI / 2, 2.8]) {
+          p.aim = aim; HD.renderOnce();
+          if (w === 'blade') {
+            for (let i = 0; i < bladeCombo().length; i++) for (const t of [0.02, 0.06, 0.12, 0.25]) { p.atk = { i, t, dir: aim, hit: true }; HD.renderOnce(); }
+            p.atk = null; p.comboT = 0.1; p.lastHit = 1; HD.renderOnce(); p.comboT = 0;
+            if (v === 'maul') { p.maul = { t: 0.4 }; HD.renderOnce(); p.maul = null; p.maulRec = 0.2; HD.renderOnce(); p.maulRec = 0;
+              p.specialCd = 0; startQuake(p); for (let k = 0; k < 40; k++) { HD.step(1); HD.renderOnce(); } }
+            else { p.spec = { t: 0.05, dir: aim, speed: 0, done: false }; HD.renderOnce(); p.spec = { t: 0.25, dir: aim, speed: 0, done: true }; HD.renderOnce(); p.spec = null; }
+          } else {
+            p.bow = Object.assign(p.bow || {}, { charging: true, t: 0.5 }); HD.renderOnce();
+            const m = playerMuzzle(), md = m ? Math.hypot(m.x, m.y) : -1; r.muzzleMax = Math.max(r.muzzleMax || 0, md);
+            r.muzzle = r.muzzle === false ? false : !!(m && md < 45);
+            p.bow.charging = false; const cd = p.specialCd; p.specialCd = 9; for (let k = 0; k < 4; k++) HD.renderOnce(); p.specialCd = cd;
+          }
+        }
+        if ('sideFx' in p) r.errors.push('sideFx back on the player: ' + (v || w));
+        if (SLEEVE !== null || SWORD_HOT !== 0) r.errors.push('state left ' + (v || w));
+      } catch (e) { r.errors.push((v || w) + ': ' + e.message); }
+    }
+    r.bowPx = Object.keys(FIG_RIG.bow.px).every(id => Math.abs(2 * rigBowSized(id).h * PROFILE_SCALE.player - FIG_RIG.bow.px[id]) < 0.01);
+    r.spread = Math.max(...Object.values(FIG_RIG.bow.px)) - Math.min(...Object.values(FIG_RIG.bow.px)) <= 5;
+    r.noDrawState = ['sideFx', 'rigFar', 'rigSpc'].every(k => !keys0.has(k) && !(k in G));
+    HD.setManual(false); HD.setGod(false); r.noErrors = r.errors.length === 0; HD.Save.reset();
+    return r;
+  });
+  check('Rig 0.97.82 (HD-060): Blade / Shade / Maul (wind, slam, Quake) / Bow / Volley / Downpour draw every state at 5 aims; arrows start at the nock; bows 48 / 43 / 46 px (within 5); no draw state on the player or G', rig.noErrors && rig.muzzle && rig.bowPx && rig.spread && rig.noDrawState, rig);
 
   // --- 0.97.67 (decision 014, HD-022): magic III, Binder: a demon called with the Staff's Charge (ally AI v1) ---
   const summ = await page.evaluate(() => {
