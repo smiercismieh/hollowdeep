@@ -183,7 +183,7 @@
   const SPC = new WeakMap();
   const BSP = { bow: 0.26, volley: 0.4, rain: 0.36 };
   function bowSpecPose(p) {
-    let st = SPC.get(p); if (!st) SPC.set(p, st = { prev: p.specialCd || 0, t0: -9 });
+    let st = SPC.get(p); if (!st) SPC.set(p, st = { prev: 0, t0: -9 });   // prev 0: a new player (every loop restarts the run) may already be past the cast on its first frame
     if ((p.specialCd || 0) > st.prev + 0.3) st.t0 = G.clock;
     st.prev = p.specialCd || 0;
     const v = G.variant || 'bow', D = BSP[v], t = G.clock - st.t0;
@@ -641,6 +641,6 @@
     else if (/^Digit[1-3]$/.test(e.code)) LIVE.speed = [1, 0.5, 0.25][+e.code[5] - 1];
     else if (e.code === 'KeyF') UI.fx = !UI.fx;
   });
-  window.__HD060 = { PICK, UI, LIVE, VERDICT, ALT, VARS, SEQ, copyLine };
+  window.__HD060 = { PICK, UI, LIVE, VERDICT, ALT, VARS, SEQ, copyLine, bx: () => { const p = G.player; return p && SPC.get(p); } };
   HD.setManual(true); G.state = 'title';
 })();
