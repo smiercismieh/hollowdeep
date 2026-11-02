@@ -25,7 +25,9 @@ way back to the hip looked unnatural; he asked for something like a backhand or 
 Specials. My view: add them, drawing only (a release recoil, a cord yank, a shot into the sky); they cannot be a wind-up, because the game fires the Special on the press.
 
 Prototype 2 verdicts (Maciej, 2026-11-02): **Shade D** (the far hand cuts as a backhand from the hip, normal grip, smooth return; the near hand pulls in meanwhile);
-everything else stays ok. The bow Special poses: not judged yet (he could not find them; prototype 2 got a "pokaż" button per item). **Bow heights:** not one number, but the three bows may differ by at most 5 px
+everything else stays ok. The bow Special poses: not judged yet (he could not find them; prototype 2 got a "pokaż" button per item).
+Then (after a fix: the poses never played in the live loop): **the bow Specials get their poses** (Bow release recoil 0.26 s, Volley cord yank 0.4 s,
+Downpour shot into the sky 0.36 s; drawing only, after the cast). Stage 2 closed 2026-11-02: every HD-060 pick is made; next is the build together with HD-019. **Bow heights:** not one number, but the three bows may differ by at most 5 px
 at 1:1 (decision 021).
 
 
