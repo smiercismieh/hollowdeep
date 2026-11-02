@@ -1,6 +1,17 @@
-# Decision 022 (PROPOSAL): how the player figure is drawn and animated: diagnosis and options (HD-060)
+# Decision 022: how the player figure is drawn and animated: diagnosis and options (HD-060)
 
-Night 2026-11-01, analysis only (no `src/` change, no build). **Nothing here is decided: every option and the recommendation are FOR MACIEJ TO DECIDE.**
+## Decided (Maciej, 2026-11-02)
+
+1. **Option C:** rig the hands and weapons only (grip table, IK arms, layer order); the body (cloak, hood, decision 019's looks) and the swing clocks stay.
+2. **HD-060 goes before HD-019's prototype and build** (the weapon looks are drawn on the new rig).
+3. **The mirrored figure is accepted** (the weapon on the facing side, switching screen sides when the facing flips).
+4. **The Blade's Special keeps its burst** (it may hide the figure).
+
+Next: the visual rule of 2026-11-01 applies (mockup of still frames, then a prototype in motion, then one build together with HD-019). The rest of this file is the
+night's diagnosis as written (2026-11-01).
+
+
+Night 2026-11-01, analysis only (no `src/` change, no build). Written as a proposal; Maciej's picks are at the top.
 Board: HD-060. Known issues: #169 (weapon in the near / far hand, thick arms), #170 (Maul = a longer sword), #171 (bow in world scale).
 This is a diagnosis of the current code, not a proposal for a look: no new looks, no mockups.
 

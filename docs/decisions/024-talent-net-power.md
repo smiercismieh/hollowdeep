@@ -1,5 +1,7 @@
 # Decision 024 (PROPOSAL / MEASUREMENT): net power of the talents, the zero-net check of decision 017 (known issue #160; #165)
 
+**Status (Maciej, 2026-11-02): discussion postponed, nothing changes in the game for now; the findings stay as written.**
+
 Night 2026-11-01, analysis only: no `src/` change, no CONFIG numbers proposed. Full tables with medians and IQRs: `docs/decisions/024-talent-tables.md`. **Conclusions are a ranking and a list of outliers; what to do with them is
 FOR MACIEJ TO DECIDE.** Decision 017 asked for "bot pairs A / B / none, boss time-to-kill and room damage within ±5-10%". This is that check.
 

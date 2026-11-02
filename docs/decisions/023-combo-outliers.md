@@ -1,5 +1,7 @@
 # Decision 023 (PROPOSAL): boon combinations that are too strong or do nothing (known issues #15, #19, #52, #63)
 
+**Status (Maciej, 2026-11-02): discussion postponed, nothing changes in the game for now; the findings stay as written.**
+
 Night 2026-11-01, analysis only: no `src/` change, no CONFIG numbers proposed (as asked). **Everything here is FOR MACIEJ TO DECIDE.**
 Tool: `tools/combosim.js` (new, read only). Raw export: not committed (re-run: `node tools/combosim.js --seeds 2701,2711,2721 --jobs 1 --out F`,
 about 30 min on 2 CPUs; `--defence` for the defensive table).
@@ -30,7 +32,7 @@ Blade 55 / 65, Bow 40 / 57, Staff 51 / 63 dealt per second on the Warden / Kiln;
 | # | Build (Rare, both augments) | boss × | crowd × (Bl / Bo / St) | synergy | Mechanism |
 |---|---|---|---|---|---|
 | 1 | **Frost crit: Frostbite + Brittle (Fracture, Permafrost) + Live Wire (High Voltage, Spark Gap) + Superconductor** | **1.81** | 1.43 / 1.74 / 1.81 | 3.9 (enablers) | A multiplicative chain against slowed foes, and Frostbite keeps nearly everything slowed: crit chance 12% + 25% (Superconductor) = 37%, crit ×2.5 (High Voltage) + 0.6 (Fracture) = ×3.1, then +15% (Brittle). If every hit lands on a slowed foe: 1 + 0.37 × 2.1 = 1.78, × 1.15 = **2.04** (computed from CONFIG); measured 1.81 (slow uptime < 100%). The strongest result tonight, on every weapon and both bosses. |
-| 2 | **Fire 4 + Funeral Pyre** (Searing Edge, Blazing Wake, Cinder Burst, Kindled Spirit with Stoke + Fan Flames) | **1.76** | 1.57 / 2.19 / 1.78 | 1.5 | Four Burns with their own source keys stack (`applyBurn`), Fan Flames keeps them all refreshed, and Kindled Spirit grows with the number of Burns: 30% + 12% × 3 extra Burns = **+66% to every hit on a burning foe** (computed at Rare; Stoke's 12% is not scaled by rarity in CONFIG `boons.aug.stoke`). Pyre adds little on a boss (+1-2%), more in crowds. |
+| 2 | **Fire 4 + Funeral Pyre** (Searing Edge, Blazing Wake, Cinder Burst, Kindled Spirit with Stoke + Fan Flames) | **1.76** | 1.57 / 2.19 / 1.78 | 1.5 | Four Burns with their own source keys stack (`applyBurn`; the strongest counts 100%, each further one 50%, at most 4, STATUS 0.94), Fan Flames keeps them all refreshed, and Kindled Spirit grows with the number of Burns: 30% + 12% × 3 extra Burns = **+66% to every hit on a burning foe** (computed at Rare; Stoke's 12% is not scaled by rarity in CONFIG `boons.aug.stoke`). Pyre adds little on a boss (+1-2%), more in crowds. |
 | 3 | **Fire 4** without Pyre | **1.74** | 1.43 / 2.12 / 1.53 | 1.4 | as 2; this is #15's stack: the outlier needs Kindled Spirit + Stoke, not two fire sources alone (see 14). |
 | 4 | Thermal Shock (Searing Edge + Glacial Step + Hoarfrost + Brittle + Thermal Shock) | 1.57 | 1.39 / 1.95 / 1.55 | 2.3 (enablers) | Burning + slowed shatters for 25 in 1.5 m every 2 s per foe; Brittle on top. Strong mostly through Searing Edge and the shatter. |
 | 5 | Crit without Superconductor (Live Wire + Brittle (Fracture) + Frostbite + Hoarfrost) | 1.56 | 1.41 / 1.01 / 1.45 | 2.3 (enablers) | as 1 without the +25%: Fracture + High Voltage alone give ×1.56. Bow crowd 1.01: one seed cleared in 71.5 s against 63.4 s without boons (per-seed clear times 50-72 s): the Bow's crowd clear time is set by wave pacing more than by damage, so its crowd column is noisy. |
