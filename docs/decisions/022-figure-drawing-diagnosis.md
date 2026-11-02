@@ -17,7 +17,12 @@ leaves at another angle than the bow for its first few pixels (the drawn offset 
 Maciej, 2026-11-02 (after stage 1): **the Maul's Quake gets a strike pose** (a blow into the ground on its own pose clock; today the figure stands at rest through the Quake).
 This goes beyond option C (new pose, not only new hands) and is drawn in the stage 2 prototype. Stage 2 started 2026-11-02: `prototypes/hd060/proto1.inject.js`. The pose: the hammer drops from overhead to the floor ahead in 0.06 s,
 stays down to 0.36 s, recovers by 0.6 s. The game's Quake has no wind-up (the first burst erupts on the cast), so the hammer lands about 3 frames after the first burst;
-adding a short wind-up would change the gameplay (a separate decision). **Bow heights:** not one number, but the three bows may differ by at most 5 px
+adding a short wind-up would change the gameplay (a separate decision).
+
+Prototype 1 verdicts (Maciej, 2026-11-02): arms C, wind-up A, Maul A, bow C, bow heights 43 / 46 / 48 px and the Quake pose **ok**; **Shade B to fix** (the far dagger's
+way back to the hip looked unnatural; he asked for something like a backhand or a karambit cut). He also asked whether the bow Specials should stay without a pose
+(today: none, or a few frames). Prototype 2 (`proto2.inject.js`) shows Shade D (backhand, normal grip) / E (reverse grip) and optional follow-through poses for the bow
+Specials. My view: add them, drawing only (a release recoil, a cord yank, a shot into the sky); they cannot be a wind-up, because the game fires the Special on the press. **Bow heights:** not one number, but the three bows may differ by at most 5 px
 at 1:1 (decision 021).
 
 
