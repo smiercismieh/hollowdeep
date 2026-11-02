@@ -9,10 +9,17 @@
 
 ## Mockup rounds (stage 1 of the visual rule)
 
+Stage 1 closed 2026-11-02 (Maciej): arms C, wind-up A, Maul A, Shade B, bow C. Next: stage 2, the prototype in motion. To watch there (my reading of still frames, not tested in motion):
+wind-up A puts the arm across the face in every overhead swing (the 0.90 rule "never over the face" is dropped on purpose); Shade B hides most of the far dagger behind the cloak at rest,
+so at rest the figure may read as holding one dagger (decision 020: two daggers, hands alternate); bow C points the bow at most 0.6 x the vertical aim, so straight up or down the arrow
+leaves at another angle than the bow for its first few pixels (the drawn offset merges into the ground path). Still open: the height of the three bows, the Quake strike pose, Shade's ribbon,
+the Occultist's arms (Staff, Glyphs, Binder get arms C).
+
+
 | Round | File | Shown | Picked (Maciej) |
 |---|---|---|---|
 | 1, 2026-11-02 | `prototypes/hd060/round1.inject.js` (f58aae0) | five topics, Today / A / B / C, five aim angles x rest / wind-up / Special; weapons in today's shapes (his brief) | **1. arms C (tapered):** upper arm 4.0 + outline 1.8 units (7.4 px at 1:1), wrist 2.3 + 1.8 (5.2 px), fist radius 3.3 (8.4 px across); upper arm and forearm 0.40 r each, elbow by IK on the lower side (today: 10.2 px, fist 7.1 px). Topics 2-5 redone in round 2: they did not use the weapon looks picked in HD-019 (decision 021), which decide the grips |
-| 2, 2026-11-02 | `prototypes/hd060/round2.inject.js` | topics 2-5 with the picked weapons (Maul Sledge, Shade Shard/Stiletto hybrid without the ribbon, Longbow, Cord reel, Sky bow; bows at the figure's scale x1.27) and the first try of the new mockup layout (board HD-061) | open |
+| 2, 2026-11-02 | `prototypes/hd060/round2.inject.js` | topics 2-5 with the picked weapons (Maul Sledge, Shade Shard/Stiletto hybrid without the ribbon, Longbow, Cord reel, Sky bow; bows at the figure's scale x1.27) and the first try of the new mockup layout (board HD-061) | **2. wind-up A** (above the head: the fist at the hood's top front, arm and weapon in front of the hood); **3. Maul A** (both fists at the end of the haft, also in the wind); **4. Shade B** (the far hand back at the hip, its dagger down, behind the body); **5. bow C** (the far hand on the grip, the near hand draws in front, the bow arm follows 60% of the vertical aim) |
 
 Next: the visual rule of 2026-11-01 applies (mockup of still frames, then a prototype in motion, then one build together with HD-019). The rest of this file is the
 night's diagnosis as written (2026-11-01).

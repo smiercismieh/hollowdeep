@@ -13,9 +13,9 @@ is being reworked (board HD-061).
 A topic that is built or dropped moves to `archive/` (2026-11-01: the class look, the demon, the Quake, the doors, the card texts and icons, the HUD glyphs).
 The table below keeps every row; a closed one's file is in `archive/`.
 
-## Mockup layout (trial, HD-061, 2026-11-02; first used in `hd060/round2.inject.js`)
+## Mockup layout (HD-061, 2026-11-02; first used in `hd060/round2.inject.js`)
 
-Maciej asked for more readable mockups. The layout being tried (keep it when he confirms it, change it when he does not):
+Maciej asked for more readable mockups; after round 2 of HD-060 he called the direction good (2026-11-02). Use this layout for new mockups:
 - **Opens on a list** of what is left to decide: one row per topic with its A / B / C buttons, a one-line description of each option, a link into the topic.
   Topics already picked are not shown again; they sit behind one button ("Runda 1 / decyzje") with the older rounds and the decisions they rest on.
 - **One topic per tab.** Its default view is a **comparison of ONE frame**: Today / A / B / C side by side at 3x (rendered at 3x, not scaled up),
@@ -23,6 +23,8 @@ Maciej asked for more readable mockups. The layout being tried (keep it when he 
 - The **full grid** is a second view (key V): for each pose, Today / A / B / C adjacent at 1:1, angles as rows; a click on a cell opens it in the comparison.
 - **Game effects off by default** (swing smears, particles, slam / Quake circles, charge rings; key F): they covered the hands in round 1.
 - **A bottom bar** with every pick so far, what an unpicked topic uses meanwhile in the other topics' columns ("zastępczo"), and the keys.
+- **A copy button** (Maciej, 2026-11-02; from the next mockup on): copies the picks as one line of text (e.g. `HD-060 r2: ręce C, zamach A, Maul A, Shade B, łuk C`)
+  for him to paste into the chat; `navigator.clipboard.writeText` with a fallback (a selected text box) for file:// pages where the clipboard is blocked.
 - Keys: 1 / 2 / 3 = pick A / B / C in a topic, Tab = next topic, Esc = the list. The game's cursor is drawn (the game hides the system one).
 - From decision 021: cells sized to their content (test in a window that is not 16:9), crops captured between frames, never inside `render`,
   a status line while rendering, one page of crops in memory, one scale unless scale is the question.
