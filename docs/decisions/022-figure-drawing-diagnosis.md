@@ -15,7 +15,9 @@ so at rest the figure may read as holding one dagger (decision 020: two daggers,
 leaves at another angle than the bow for its first few pixels (the drawn offset merges into the ground path). Still open: Shade's ribbon, the Occultist's arms (Staff, Glyphs, Binder get arms C).
 
 Maciej, 2026-11-02 (after stage 1): **the Maul's Quake gets a strike pose** (a blow into the ground on its own pose clock; today the figure stands at rest through the Quake).
-This goes beyond option C (new pose, not only new hands) and is drawn in the stage 2 prototype. **Bow heights:** not one number, but the three bows may differ by at most 5 px
+This goes beyond option C (new pose, not only new hands) and is drawn in the stage 2 prototype. Stage 2 started 2026-11-02: `prototypes/hd060/proto1.inject.js`. The pose: the hammer drops from overhead to the floor ahead in 0.06 s,
+stays down to 0.36 s, recovers by 0.6 s. The game's Quake has no wind-up (the first burst erupts on the cast), so the hammer lands about 3 frames after the first burst;
+adding a short wind-up would change the gameplay (a separate decision). **Bow heights:** not one number, but the three bows may differ by at most 5 px
 at 1:1 (decision 021).
 
 
