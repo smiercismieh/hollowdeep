@@ -22,7 +22,10 @@ adding a short wind-up would change the gameplay (a separate decision).
 Prototype 1 verdicts (Maciej, 2026-11-02): arms C, wind-up A, Maul A, bow C, bow heights 43 / 46 / 48 px and the Quake pose **ok**; **Shade B to fix** (the far dagger's
 way back to the hip looked unnatural; he asked for something like a backhand or a karambit cut). He also asked whether the bow Specials should stay without a pose
 (today: none, or a few frames). Prototype 2 (`proto2.inject.js`) shows Shade D (backhand, normal grip) / E (reverse grip) and optional follow-through poses for the bow
-Specials. My view: add them, drawing only (a release recoil, a cord yank, a shot into the sky); they cannot be a wind-up, because the game fires the Special on the press. **Bow heights:** not one number, but the three bows may differ by at most 5 px
+Specials. My view: add them, drawing only (a release recoil, a cord yank, a shot into the sky); they cannot be a wind-up, because the game fires the Special on the press.
+
+Prototype 2 verdicts (Maciej, 2026-11-02): **Shade D** (the far hand cuts as a backhand from the hip, normal grip, smooth return; the near hand pulls in meanwhile);
+everything else stays ok. The bow Special poses: not judged yet (he could not find them; prototype 2 got a "pokaż" button per item). **Bow heights:** not one number, but the three bows may differ by at most 5 px
 at 1:1 (decision 021).
 
 

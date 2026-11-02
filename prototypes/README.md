@@ -25,6 +25,8 @@ Maciej asked for more readable mockups; after round 2 of HD-060 he called the di
 - **A bottom bar** with every pick so far, what an unpicked topic uses meanwhile in the other topics' columns ("zastępczo"), and the keys.
 - **A copy button** (Maciej, 2026-11-02; from the next mockup on): copies the picks as one line of text (e.g. `HD-060 r2: ręce C, zamach A, Maul A, Shade B, łuk C`)
   for him to paste into the chat; `navigator.clipboard.writeText` with a fallback (a selected text box) for file:// pages where the clipboard is blocked.
+- **Every item to judge has a "pokaż →" button** that opens the exact view (tab, sequence, slow speed) and says in one line what to look at (Maciej, 2026-11-02:
+  he could not find the bow Special poses in prototype 2).
 - Keys: 1 / 2 / 3 = pick A / B / C in a topic, Tab = next topic, Esc = the list. The game's cursor is drawn (the game hides the system one).
 - From decision 021: cells sized to their content (test in a window that is not 16:9), crops captured between frames, never inside `render`,
   a status line while rendering, one page of crops in memory, one scale unless scale is the question.

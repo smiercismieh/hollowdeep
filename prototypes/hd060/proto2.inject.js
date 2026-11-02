@@ -422,7 +422,8 @@
     bowSpec: { name: 'Pozy Special łuków', alts: { on: 'z pozą', off: 'bez (dziś)' }, choices: { on: 'dodać', off: 'zostawić bez' } },
     bow: { name: 'Łuk C', alt: 'bow' }, height: { name: 'Łuki 43 / 46 / 48 px' }, quake: { name: 'Poza Quake' },
   };
-  const VERDICT = { prop: 'ok', wind: 'ok', maul: 'ok', bow: 'ok', height: 'ok', quake: 'ok' };   // item -> 'ok' | 'fix' | a choice; prototype 1's verdicts filled in
+  const VERDICT = { prop: 'ok', wind: 'ok', maul: 'ok', bow: 'ok', height: 'ok', quake: 'ok', shade: 'D' };   // prototype 2: Shade D picked
+  const SHOW = { prop: ['blade', 0], wind: ['blade', 0], maul: ['maul', 0], shade: ['rogue', 0], bowSpec: ['rain', 1], bow: ['bow', 0], height: ['rain', 0], quake: ['maul', 2] };   // where to look: tab + sequence (opened at 1/4 speed)   // item -> 'ok' | 'fix' | a choice; prototype 1's verdicts filled in
   const ALT = {};       // the option drawn in the "new" column (default: Maciej's pick); lets him compare the other options in motion
   const altOf = k => ALT[k] || PICK[k];
   const LIVE = { seq: 0, ang: 2, speed: 1, paused: false, tick: 0, acc: 0, last: 0, key: '', stepOnce: false, play: null };
@@ -500,12 +501,14 @@
   function verdictRow(k, x, y) {
     text(ITEMS[k].name, x, y + 15, 13, '#ffffff', 'left', '800');
     verdictBtns(k, x + 240, y, 300);
+    if (SHOW[k]) btn('show|' + k, 'pokaż →', x + 552, y, 90, 22, false, 11.5);
+    if (k === 'bowSpec') fitText('Kolumna „Nowe” tuż po Special: Downpour łuk w niebo, Volley szarpnięcie linki, Bow odrzut', x + 652, y + 15, 1240 - x - 652, 10.5, '#9fb0cc', 'left', '700');
   }
   function copyLine() {
     const parts = Object.keys(ITEMS).map(k => { const it = ITEMS[k], v = VERDICT[k]; return it.name + ' ' + (v === 'fix' ? 'popraw' : !v ? '?' : it.choices ? it.choices[v] : 'ok'); });
     return 'HD-060 prototyp 2: ' + parts.join(', ');
   }
-  let toast = { t: 0, s: '' };
+  let toast = { t: -1e9, s: '' };
   function copyNow() {   // the copy button (Maciej, 2026-11-02): the clipboard, or a selected text box where file:// blocks it
     const s = copyLine(); let ok = false;
     try { const ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e) { ok = false; }
@@ -618,6 +621,7 @@
     else if (k === 'seq') { LIVE.seq = +a; LIVE.key = ''; } else if (k === 'ang') { LIVE.ang = +a; LIVE.key = ''; }
     else if (k === 'spd') LIVE.speed = +a; else if (k === 'pause') LIVE.paused = !LIVE.paused; else if (k === 'fx') UI.fx = !UI.fx;
     else if (k === 'vd') VERDICT[a] = VERDICT[a] === b ? undefined : b; else if (k === 'alt' && a === 'bowSpec') UI.bowSpec = b === 'on'; else if (k === 'alt') ALT[a] = b === PICK[a] ? undefined : b;
+    else if (k === 'show') { const [pg, sq] = SHOW[a]; UI.page = pg; LIVE.seq = sq; LIVE.key = ''; LIVE.speed = 0.25; LIVE.paused = false; }
     else if (k === 'copy') copyNow(); else if (k === 'play') startPlay(VARS.find(q => q.id === UI.page) || VARS[0]);
   }
   canvas.addEventListener('mousedown', e => { if (LIVE.play) return; const [x, y] = logical(e); const h = HIT.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); if (h) act(h.id); });
