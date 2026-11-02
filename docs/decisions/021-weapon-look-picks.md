@@ -17,7 +17,11 @@ The scripts need `dist/hollowdeep.html` of 0.97.81 (it is in `dist/versions/`); 
 Maciej: the bow sizes are to be unified (one scale and one height for the three bows). The numbers are NOT set: they depend on KNOWN_ISSUES #171 (the bow is drawn in world scale,
 not x1.27 like the figure; the hand holds the string, not the grip) and on HD-060. Round 1 used x1.35 / x1.3 / x1.7; rounds 2-3 one scale x1.4 with heights 17-24.
 
-## What the rounds taught (my reading, not measured with players)
+**Bow heights (Maciej, 2026-11-02):** the three bows may differ by at most 5 px of height at 1:1 (not one fixed number). They are drawn inside the figure at its scale
+(x1.27, HD-060). Heights there today: Cord reel 43 px, Longbow 53 px, Sky bow 61 px (figure about 37 px). Proposal for the prototype (each bow scaled as a whole, so its shape stays):
+**Cord reel 43, Sky bow 46, Longbow 48** (spread 5 px; the Longbow stays the longest so it keeps its name; the Sky bow loses the most, about a quarter). To be confirmed in the prototype.
+
+ (my reading, not measured with players)
 
 - Round 1 (A / B / C beside Today): options differed in size as much as in shape (three bow scales: my mistake). In a crowd of 7 Husks the dagger options are indistinguishable (the
   dagger is 0.62 of the sword), and the Volley / Downpour add-ons (2-15 px) disappear: a variant's identity cannot live in the weapon alone (019: "a whole look per variant").

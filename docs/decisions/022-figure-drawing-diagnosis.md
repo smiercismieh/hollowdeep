@@ -12,8 +12,11 @@
 Stage 1 closed 2026-11-02 (Maciej): arms C, wind-up A, Maul A, Shade B, bow C. Next: stage 2, the prototype in motion. To watch there (my reading of still frames, not tested in motion):
 wind-up A puts the arm across the face in every overhead swing (the 0.90 rule "never over the face" is dropped on purpose); Shade B hides most of the far dagger behind the cloak at rest,
 so at rest the figure may read as holding one dagger (decision 020: two daggers, hands alternate); bow C points the bow at most 0.6 x the vertical aim, so straight up or down the arrow
-leaves at another angle than the bow for its first few pixels (the drawn offset merges into the ground path). Still open: the height of the three bows, the Quake strike pose, Shade's ribbon,
-the Occultist's arms (Staff, Glyphs, Binder get arms C).
+leaves at another angle than the bow for its first few pixels (the drawn offset merges into the ground path). Still open: Shade's ribbon, the Occultist's arms (Staff, Glyphs, Binder get arms C).
+
+Maciej, 2026-11-02 (after stage 1): **the Maul's Quake gets a strike pose** (a blow into the ground on its own pose clock; today the figure stands at rest through the Quake).
+This goes beyond option C (new pose, not only new hands) and is drawn in the stage 2 prototype. **Bow heights:** not one number, but the three bows may differ by at most 5 px
+at 1:1 (decision 021).
 
 
 | Round | File | Shown | Picked (Maciej) |
