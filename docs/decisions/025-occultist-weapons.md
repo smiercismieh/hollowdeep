@@ -128,7 +128,39 @@ Topics (Today / A / B / C; "zastępczo" = what other topics use meanwhile):
 - The glyph cast lasts 0.28 s in the game (`castT`); the scroll pose in it is about 17 frames.
 - The gripping-hand probe is a sketch at 4.6 x 6.4 units; at 1:1 it reads as a lighter, longer blob rather than a hand.
 
+## Mockup 1 picks (Maciej, 2026-11-04 17:11)
+
+| Topic | Pick |
+|---|---|
+| Staff fire | **A** today's formula (the head swings onto the aim) |
+| Staff Special (rune) | **C** the head points at the spot |
+| Glyphs scroll | **B changed:** at the front hip at rest; in the Special the scroll **floats** before the figure, **no hand on it**, a little further out than B |
+| Glyphs wand fire | **B** 60% of the angle |
+| Binder skull | **B** 0.9x |
+| Binder grip | **B** one hand |
+| Binder fire | **B** nearly upright, the skull tips 30% |
+| Binder demon call | **A** raised overhead |
+
+With Binder one-handed, **no Occultist variant holds its weapon in both hands**: the morning's rule (point 1 above) is fully replaced (Staff and Binder one hand,
+Glyphs wand + floating scroll). HD-074 (hands) no longer blocks HD-071. Note: Staff fire A and Binder fire B differ (I suggested the same pose for both; his pick stands).
+
+## Stage 2: prototype 1 in motion (2026-11-04)
+
+`prototypes/hd071/proto1.inject.js`, the HD-060 proto2 layout: the real simulation steps live in scripted loops (bolt burst, Special, burst + Special, walk + burst;
+five angles or a full turn; 1x / 1/2 / 1/4, pause, single step) and each tick is drawn twice, Today (the game) and New (the rig), at 2.6x and 1:1; "Zagraj" (P) plays a
+normal room with the new drawing. Verdicts ok / popraw per item and the copy button.
+- **The pose clock** (the build's shape for #174): `poseState(p)` keeps its state in a WeakMap keyed by the player and eases on the simulation clock `G.clock`
+  (today's `staffBlend` rates 26 / 9 and 30 / 7), so a tick drawn twice gets dt 0 and the pose no longer depends on the frame count. Nothing is written on the player.
+  Fire = today's condition (`f.n`, `f.flash`, `f.cd`); cast = `castT` (Staff, Glyphs), Binder = 0.45 s from a new demon in `G.allies` (the game has no cast clock for it).
+- **The floating scroll** (its own drawing clock from the glyph cast): out of the hip in 0.12 s, opens in 0.1 s, floats with a small bob, rolls up in 0.1 s and goes
+  back in 0.14 s; how long it stays out (0.5 / 0.8 / 1.1 s) and how far (1.15 / 1.4 / 1.65 r before the body, at -0.8 r) are the open choices.
+  While it is out the wand keeps the cast pose (pointing at the floor ahead); firing overrides it (the fire pose wins over the cast pose).
+
 ## FOR MACIEJ TO DECIDE
+
+1. Prototype 1: ok / popraw per item; the scroll's distance and length. Then one build with #172 / #174.
+
+## Superseded (mockup 1 questions)
 
 1. Mockup 1: A / B / C per topic (eight topics). Then the prototype in motion of the picks, then one build with #172 / #174.
 2. Binder's grip: two hands with circles, one hand, or wait for HD-074 (hands for every class).
