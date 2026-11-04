@@ -265,6 +265,8 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   variant for a test without buying anything and tags the log (`trial: 1`). Per-variant progress (`Save.data.vprog`) is the hook for the talent tree (HD-045).
 - The class look (0.97.81, `16u_art_look.js`, decision 019): `drawPlayer` and the hub card both call `drawLookPlayer`; a new variant gets a `LOOKS` entry
   (class palette + element hooks), a new Duelist variant inherits the belt / pauldron / arms. Drawing only: never on G (the resume check), no `G.rng`.
+  The arms and weapons come from the rig (16v, 0.97.82; the Occultist's `rigOccult` 0.97.83): a pose clock lives in a WeakMap keyed by the player and eases on `G.clock`, never on `AT`
+  (the 0.96 staff pose eased on AT and wrote on the player: #174); a new weapon marks its muzzle with `markPlayerMuzzle`.
 - Shade's decoy (0.97.65, 10b): while a foe acts on the decoy, `G.player` is a Proxy whose x / y / px / py are the decoy's (vx / vy 0) for that foe's
   `enemyThink`; a new foe that reads `G.player` works with it unchanged. Damage from inside a foe's update must go through `hurtPlayer` (or `hurtGround` for blasts,
   which the decoy rule treats as round): `decoyHurt` decides whether it also reaches the real player. Bosses act on it only in `*_w` / `*_c` states.

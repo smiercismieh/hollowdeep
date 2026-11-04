@@ -7,7 +7,7 @@
 // front), the Maul in both hands at the end of the haft, Shade's far hand at the hip behind the body and its cut a backhand from there (D), the bow
 // in the figure (x1.27) held by the far hand and drawn by the near one, the bow arm following 60% of the vertical aim, the bows 48 / 43 / 46 px tall,
 // a Quake strike pose and short follow-through poses for the bow Specials. Weapon looks: Sledge, Shard / Stiletto (no ribbon), Longbow, Cord reel, Sky bow.
-// The Occultist (staff family) is not on the rig yet (its own topic with its weapons, HD-019).
+// 0.97.83 (HD-071, decision 025): the Occultist too (rigOccult, at the end): one hand, the Staff's C2, Glyphs' wand + floating scroll, Binder's skull staff.
 // Drawing only: no G.rng, no gameplay number; the clocks of the new poses live in WeakMaps keyed by the player (never on G: the resume check).
 // Units: body units (r = 14; the figure is drawn x1.27, so 1 unit = 1.27 px at 1:1). Angles in the body frame: 0 = forward, -pi/2 = up.
 // =====================================================================================
@@ -255,5 +255,169 @@ function rigBow(p, r, P, fx, lean, RL, BX) {
     markPlayerMuzzle(sv[0], sv[1]);   // arrows start from the nock (0.97.57's muzzle, now on the string)
     if (BX && BX.cord) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(95,243,255,0.9)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(reel[0], reel[1]); ctx.lineTo(dh[0], dh[1]); ctx.stroke(); ctx.restore(); }
     rigDark(() => rigFist(grip))(); rigArm(shN, dh, col); rigFist(dh);
+  });
+}
+
+// --- the Occultist (0.97.83, HD-071, decision 025) ----------------------------------------------------------------------------------------------------
+// Maciej's picks (prototypes/hd071/): every Occultist holds its weapon in ONE hand (the far arm hangs behind the body). Staff: the C2 staff (an iron socket,
+// two iron horns, a spark between them), fire A (the head swings onto the aim: the 0.96 formula), rune C (the head points at the spot). Glyphs: a wand,
+// fire at 60% of the vertical aim; a rolled scroll at the front hip that, on the glyph cast, floats out before the figure (no hand), opens, stays, rolls up
+// and floats back (1.4 r out, 0.8 s); the wand points at the floor while it is out, firing wins. Binder: the E1 skull staff (skull 0.9x, fixed to the staff),
+// fire B (nearly upright, the skull tips 30%), the demon call A (raised, 0.45 s from a new demon: the game has no cast clock for it).
+// The poses ease on the SIMULATION clock (G.clock, exponential, so the ease composes over skipped ticks) with their state in a WeakMap keyed by the player:
+// a tick drawn twice is drawn the same, and nothing is written on the player (KNOWN_ISSUES #174; the 0.96 staffBlend eased on AT and wrote p.staffAT etc.).
+const OCC = {
+  staffL: 36, skull: 0.9, castB: 0.45,
+  rate: { fireUp: 26, fireDown: 9, castUp: 30, castDown: 7 },                     // the 0.96 staffBlend rates, now 1 - exp(-rate * dt)
+  rest: { N: [0.42, -0.02], th: -1.29, g: 0.4 },                                   // one hand, the staff upright and a little forward (the 0.96 idle)
+  scroll: { dist: 1.4, y: -0.8, dur: 0.8, go: 0.12, open: 0.1, close: 0.1, back: 0.14, hip: [0.44, 0.44], hipRot: 0.45, w: 9, h: 11 },
+  wand: { rest: [0.6, -0.1], restTh: -1.2, cast: [0.72, 0.3], castTh: 0.36, pitch: 0.6, reach: [8.6, 7] },
+  farHang: [0.12, 0.26],
+};
+const OCC_POSE = new WeakMap();
+const occExp = (rate, dt) => 1 - Math.exp(-rate * dt);
+function occPose(p) {
+  let S = OCC_POSE.get(p); if (!S) OCC_POSE.set(p, S = { clk: G.clock, fire: 0, cast: 0, prevCastT: 0, scroll0: -1e9, ally: null, ally0: -1e9 });
+  const dt = clamp(G.clock - S.clk, 0, 0.25), R = OCC.rate; S.clk = G.clock;
+  const f = p.staff || { n: 0, flash: 0, cd: 0, castT: 0 };
+  const wantFire = (f.n > 0 || f.flash > 0 || (f.cd > 0 && f.cd > CONFIG.staff.recovery * 0.4)) ? 1 : 0;   // the 0.96 condition
+  S.fire += (wantFire - S.fire) * occExp(wantFire ? R.fireUp : R.fireDown, dt);
+  if ((f.castT || 0) > S.prevCastT + 0.01) S.scroll0 = G.clock - (0.28 - f.castT);   // a cast just started (rune, glyph)
+  S.prevCastT = f.castT || 0;
+  const a = p === G.player && G.allies && G.allies[0];   // Binder: the call pose starts with a new demon (only for the run's player, not the hub card)
+  if (a && a !== S.ally) { S.ally = a; S.ally0 = G.clock - (a.t || 0); }
+  const v = G.variant, scrollOut = v === 'glyphs' && G.clock - S.scroll0 < OCC.scroll.dur - OCC.scroll.back;
+  const wantCast = v === 'summoner' ? (G.clock - S.ally0 < OCC.castB ? 1 : 0) : ((f.castT || 0) > 0 || scrollOut ? 1 : 0);
+  S.cast += (wantCast - S.cast) * occExp(wantCast ? R.castUp : R.castDown, dt);
+  return S;
+}
+const occPose0 = p => OCC_POSE.get(p);   // tests
+function occAimTh(aB) { const ca = Math.max(0, Math.cos(aB)), sa = Math.sin(aB); return Math.atan2(sa * 0.75, Math.max(ca, 0.25)) - 0.42; }
+
+// weapon drawing (local frame: +x from the butt / the grip)
+function occTaperPath(a, b, w0, w1) { ctx.beginPath(); ctx.moveTo(a, -w0 / 2); ctx.lineTo(b, -w1 / 2); ctx.arc(b, 0, w1 / 2, -Math.PI / 2, Math.PI / 2); ctx.lineTo(a, w0 / 2); ctx.arc(a, 0, w0 / 2, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); }
+function occTaper(a, b, w0, w1, cols) {
+  occTaperPath(a, b, w0 + 2.4, w1 + 2.4); ctx.fillStyle = COLORS.outline; ctx.fill();
+  const g = ctx.createLinearGradient(0, -w0, 0, w0); g.addColorStop(0, cols[0]); g.addColorStop(0.5, cols[1]); g.addColorStop(1, cols[2]);
+  occTaperPath(a, b, w0, w1); ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,235,210,0.22)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(a + 1, -w0 * 0.24); ctx.lineTo(b - 1, -w1 * 0.24); ctx.stroke();
+}
+const OCC_COL = { wood: ['#8a6448', '#5a3d2c', '#2e1f19'], dwood: ['#6a5068', '#3e2c45', '#1a1220'], iron: ['#b9c0d6', '#666f8e', '#262b40'], bone: ['#f2ecdc', '#c9bfa4', '#6e6652'],
+  wand: ['#5a4a6a', '#2c2238', '#120c1a'], parch: ['#cfc2a0', '#f1e9d3', '#d9ccab'], roll: ['#f6efdc', '#d8cba8', '#9c8e6c'], light: '#efe2ff' };
+function occBand(x, w, col = '#d8deec') { ctx.fillStyle = col; ctx.strokeStyle = COLORS.outline; ctx.lineWidth = 1; ctx.beginPath(); ctx.rect(x - 1.3, -w * 0.72, 2.6, w * 1.44); ctx.fill(); ctx.stroke(); }
+const occAdd = f => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; f(); ctx.restore(); };
+const occGlow = (x, y, R, a) => occAdd(() => glow(x, y, R, STAFF_RGB, a));
+function occFill(path, fill, lw = 1.1) { path(); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = COLORS.outline; ctx.stroke(); }
+function occLine(path, w, col) { path(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = COLORS.outline; ctx.lineWidth = w + 2; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); }
+const occGrad = (x0, y0, x1, y1, cs) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); cs.forEach((c, i) => g.addColorStop(i / (cs.length - 1), c)); return g; };
+function occRune(x, y, s, a = 0.9) {
+  occAdd(() => { glow(x, y, s * 2.6, STAFF_RGB, 0.55 * a); ctx.strokeStyle = `rgba(236,222,255,${a})`; ctx.lineWidth = 0.9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.7, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s * 0.7, y); ctx.closePath(); ctx.moveTo(x - s, y); ctx.lineTo(x + s, y); ctx.stroke(); });
+}
+function occStaffC2(L, k) {   // Staff: HD-071 round 2 C2 (an iron socket tapering into the shaft, two iron horns, a spark between their tips)
+  const s = L * 0.6, m = L * 0.72, C = OCC_COL;
+  for (const sg of [-1, 1]) occLine(() => { ctx.beginPath(); ctx.moveTo(m - 2.4, sg * 1.2); ctx.bezierCurveTo(m + 2.6, sg * 7.4, L - 5, sg * 8.4, L, sg * 4.2); }, 1.9, C.iron[0]);
+  occTaper(0, s + 1, 2.6, 2.4, C.wood); occBand(L * 0.04, 2.6); occBand(L * 0.44, 2.6);
+  occFill(rigPoly([[s - 1.2, -1.6], [m, -2.5], [m + 0.4, 0], [m, 2.5], [s - 1.2, 1.6]]), occGrad(0, -3, 0, 3, C.iron), 1);
+  ctx.strokeStyle = 'rgba(30,34,52,0.7)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(s + 2.2, -1.9); ctx.lineTo(s + 2.2, 1.9); ctx.stroke();
+  occGlow(m - 3.4, 0, 4, 0.7); occAdd(() => { circlePath(ctx, m - 3.4, 0, 0.8); ctx.fillStyle = C.light; ctx.fill(); });
+  for (const sg of [-1, 1]) occFill(rigPoly([[L - 2.4, sg * 3.6], [L + 2.2, sg * 3.7], [L - 1.6, sg * 5.8]]), C.iron[0], 0.9);
+  const x = L + 0.4, a = 3.5, j = Math.sin(G.clock * 40) * 0.5;
+  occGlow(x, 0, 8 + 4 * k, 0.6 + 0.3 * k);
+  occAdd(() => { ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const zz = () => { ctx.beginPath(); ctx.moveTo(x + 0.4, -a); ctx.lineTo(x - 1.6 + j, -a * 0.4); ctx.lineTo(x + 0.8 - j, a * 0.1); ctx.lineTo(x - 1.2 + j, a * 0.55); ctx.lineTo(x + 0.4, a); };
+    ctx.strokeStyle = 'rgba(200,160,255,0.55)'; ctx.lineWidth = 3; zz(); ctx.stroke(); ctx.strokeStyle = 'rgba(246,236,255,0.98)'; ctx.lineWidth = 1.3; zz(); ctx.stroke(); });
+  markPlayerMuzzle(L, 0);   // bolts leave the spark
+}
+function occWand(k) {   // Glyphs: an ebony wand, a bone pommel, a violet shard (grip at the origin)
+  const C = OCC_COL;
+  occTaper(-3.6, 19, 2.1, 1.5, C.wand);
+  circlePath(ctx, -4.6, 0, 1.7); ctx.fillStyle = C.bone[0]; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = COLORS.outline; ctx.stroke();
+  occBand(4.2, 2.0);
+  occGlow(20.6, 0, 9 + 4 * k, 0.7 + 0.25 * k);
+  occFill(rigPoly([[17.8, 0], [19.6, -1.9], [24.2, -0.3], [19.6, 1.7]]), '#a27ef0', 1); occFill(rigPoly([[17.8, 0], [19.6, -1.9], [24.2, -0.3]]), C.light, 0.6);
+  markPlayerMuzzle(23.6, 0);
+}
+function occScroll(w, h, k) {   // the scroll: origin at the top roller; h = how far it is open (below 0.6 = rolled up)
+  const C = OCC_COL;
+  if (h > 0.6) {
+    occFill(() => { ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.lineTo(w / 2 - 0.3, h); ctx.quadraticCurveTo(0, h + 0.8, -w / 2 + 0.3, h); ctx.closePath(); }, occGrad(-w / 2, 0, w / 2, 0, C.parch), 1);
+    ctx.save(); ctx.beginPath(); ctx.rect(-w / 2, 0, w, h); ctx.clip();
+    ctx.strokeStyle = 'rgba(125,79,214,0.8)'; ctx.lineWidth = 0.7; for (const y of [1.6, 9.0, 10.2]) { ctx.beginPath(); ctx.moveTo(-w / 2 + 1, y); ctx.lineTo(w / 2 - 1.4, y); ctx.stroke(); }
+    occGlow(0, 5, 10 + 6 * k, 0.5 + 0.4 * k); occRune(0, 5, 2.3, 1);
+    ctx.restore();
+    for (const y of [0, h + 0.3]) occLine(() => { ctx.beginPath(); ctx.moveTo(-w / 2 - 1, y); ctx.lineTo(w / 2 + 1, y); }, 1.8, '#6a4a34');
+    return;
+  }
+  for (const s of [-1, 1]) { circlePath(ctx, s * (w / 2 + 0.6), 0, 1.25); ctx.fillStyle = '#5a3d2c'; ctx.fill(); ctx.lineWidth = 0.9; ctx.strokeStyle = COLORS.outline; ctx.stroke(); }
+  occFill(rigPoly([[-w / 2, -1.7], [w / 2, -1.7], [w / 2, 1.7], [-w / 2, 1.7]]), occGrad(0, -1.7, 0, 1.7, C.roll), 0.9);
+  occFill(rigPoly([[-0.9, -2.0], [0.9, -2.0], [0.9, 2.0], [-0.9, 2.0]]), '#7d4fd6', 0.8);
+  occGlow(0, 0, 5, 0.6);
+}
+function occSkull(s, k) {   // Binder: the E1 skull (local upright frame: +x forward, +y down), at scale s
+  const C = OCC_COL, OL = COLORS.outline;
+  ctx.save(); ctx.scale(s, s); ctx.lineJoin = 'round';
+  const horn = (dx, col) => {
+    occFill(() => { ctx.beginPath(); ctx.moveTo(-2.4 + dx, -4.3); ctx.bezierCurveTo(-5.4 + dx, -5.0, -7.6 + dx, -7.4, -8.8 + dx, -11.2); ctx.bezierCurveTo(-6.6 + dx, -8.6, -3.6 + dx, -6.9, 0.4 + dx, -5.2); ctx.closePath(); }, col, 1);
+    ctx.strokeStyle = 'rgba(90,78,58,0.85)'; ctx.lineWidth = 0.7;
+    for (const [x, y, a] of [[-3.0, -5.1, 0.9], [-5.0, -6.2, 1.0], [-6.8, -8.0, 1.2]]) { ctx.beginPath(); ctx.moveTo(x + dx - Math.cos(a) * 0.9, y - Math.sin(a) * 0.9 + 0.2); ctx.lineTo(x + dx + Math.cos(a) * 0.9, y + Math.sin(a) * 0.9); ctx.stroke(); }
+  };
+  horn(1.6, C.bone[2]);
+  ctx.save(); ctx.translate(0, 2.0); ctx.rotate(0.05 + 0.25 * k);   // the jaw drops a little while it casts
+  occFill(rigPoly([[-0.4, 0.0], [4.6, 1.0], [4.6, 2.2], [1.8, 2.8], [-0.8, 1.6]]), C.bone[1], 1);
+  ctx.strokeStyle = OL; ctx.lineWidth = 0.55; for (const x of [2.6, 3.4, 4.2]) { ctx.beginPath(); ctx.moveTo(x, 0.7); ctx.lineTo(x, 1.4); ctx.stroke(); }
+  ctx.restore();
+  occFill(() => smoothShape(ctx, [[-4.6, 0.2], [-4.4, -2.8], [-2.6, -4.9], [0.4, -5.6], [3.0, -4.7], [4.6, -3.0], [4.4, -1.7], [5.6, -0.2], [5.8, 1.4], [5.0, 2.4], [2.0, 2.4], [0.0, 1.6], [-2.4, 2.0], [-4.0, 1.4]]), occGrad(0, -6, 0, 4.6, [C.bone[0], C.bone[1]]), 1.1);
+  occFill(rigPoly([[2.2, 1.9], [5.1, 2.0], [4.8, 2.9], [2.4, 2.8]]), C.bone[0], 0.7);
+  ctx.strokeStyle = OL; ctx.lineWidth = 0.55; for (const x of [3.0, 3.8, 4.5]) { ctx.beginPath(); ctx.moveTo(x, 2.0); ctx.lineTo(x, 2.8); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(96,84,62,0.85)'; ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.moveTo(0.6, -3.2); ctx.quadraticCurveTo(2.8, -3.6, 4.6, -2.6); ctx.stroke();   // the brow ridge
+  ctx.beginPath(); ctx.moveTo(0.4, 1.0); ctx.quadraticCurveTo(2.2, 0.2, 3.8, 1.0); ctx.stroke();      // the cheekbone
+  ctx.lineWidth = 0.65; ctx.beginPath(); ctx.moveTo(-0.6, -5.4); ctx.lineTo(-0.1, -4.3); ctx.lineTo(-0.9, -3.4); ctx.lineTo(-0.5, -2.6); ctx.stroke();   // a crack
+  ctx.fillStyle = '#1a1033'; ctx.beginPath(); ctx.moveTo(4.8, -0.6); ctx.lineTo(5.4, 0.7); ctx.lineTo(4.5, 0.8); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(2.6, -1.3, 1.55, 1.25, 0, 0, TAU); ctx.fill();
+  occGlow(2.6, -1.3, 5 + 2.5 * k, 0.75 + 0.1 * k); occAdd(() => { circlePath(ctx, 2.8, -1.3, 0.85); ctx.fillStyle = '#f2ecff'; ctx.fill(); });
+  markPlayerMuzzle(2.8, -1.3);   // bolts leave the eye socket
+  horn(0, C.bone[1]);
+  ctx.restore();
+}
+function occStaffE1(L, k) {   // Binder: a dark shaft 2.6 -> 2.0, a pact cord, an iron cup, the skull fixed on top
+  const e = L * 0.82, C = OCC_COL;
+  occTaper(0, e, 2.6, 2.0, C.dwood); occBand(L * 0.04, 2.6); occBand(L * 0.42, 2.4);
+  ctx.strokeStyle = '#8a5ad6'; ctx.lineWidth = 0.9; for (let x = e - 5.2; x < e - 1.4; x += 1.5) { ctx.beginPath(); ctx.moveTo(x, -1.6); ctx.lineTo(x + 0.9, 1.6); ctx.stroke(); }
+  occFill(rigPoly([[e - 1.2, -1.6], [e + 2.4, -2.9], [e + 2.4, 2.9], [e - 1.2, 1.6]]), occGrad(0, -3, 0, 3, C.iron), 1);
+  ctx.save(); ctx.translate(e + 2.4 + 4.6 * OCC.skull, 0); ctx.rotate(Math.PI / 2); occSkull(OCC.skull, k); ctx.restore();
+}
+
+// poses and layers
+function rigOccult(p, r, P, RL, fx) {
+  const v = G.variant, S = occPose(p), aB = Math.atan2(Math.sin(p.aim || 0), Math.cos(p.aim || 0) * fx), col = P.sleeve, k = Math.max(S.fire, S.cast);
+  const R = a => [a[0] * r, a[1] * r], L2 = rigLerp2, shN = R(FIG_RIG.shN), shF = R(FIG_RIG.shF);
+  RL.back.push(rigDark(() => rigArm(shF, R(OCC.farHang), col)));   // one hand: the far arm hangs behind the body
+  if (v === 'glyphs') {
+    const W = OCC.wand, fTh = aB * W.pitch, fireN = [shN[0] + Math.cos(fTh) * W.reach[0], shN[1] + Math.sin(fTh) * W.reach[1]];
+    let N = L2(R(W.rest), R(W.cast), S.cast), th = lerp(W.restTh, W.castTh, S.cast);   // rest -> cast, then firing wins
+    N = L2(N, fireN, S.fire); th = lerp(th, fTh, S.fire);
+    const SC = OCC.scroll, u = (G.clock - S.scroll0) / SC.dur, hip = R(SC.hip);
+    if (u >= 0 && u < 1) {
+      const tGo = SC.go / SC.dur, tOpen = SC.open / SC.dur, tClose = SC.close / SC.dur, tBack = SC.back / SC.dur;
+      const go = rigSm(u / tGo), back = rigSm((u - (1 - tBack)) / tBack), open = rigSm((u - tGo) / tOpen) * (1 - rigSm((u - (1 - tBack - tClose)) / tClose));
+      const pos = L2(L2(hip, [SC.dist * r, SC.y * r], go), hip, back), bob = Math.sin(G.clock * 5) * 0.7 * open;
+      RL.front.push(() => { ctx.save(); ctx.translate(pos[0], pos[1] + bob - 5.5 * open); ctx.rotate(lerp(SC.hipRot, 0, go) * (1 - back) + SC.hipRot * back);
+        if (open > 0.02) occGlow(0, 5, 14, 0.45 * open); occScroll(SC.w, SC.h * open, open); ctx.restore(); });
+    } else RL.mid.push(() => { ctx.save(); ctx.translate(hip[0], hip[1]); ctx.rotate(SC.hipRot);
+      occLine(() => { ctx.beginPath(); ctx.moveTo(-1.4, -4.2); ctx.lineTo(-0.6, -1.6); }, 0.8, '#4a3462'); occScroll(SC.w, 0, 0); ctx.restore(); });
+    RL.front.push(() => { ctx.save(); ctx.translate(N[0], N[1]); ctx.rotate(th); occWand(k); ctx.restore(); rigArm(shN, N, col); rigFist(N); });
+    return;
+  }
+  const binder = v === 'summoner', ca = Math.max(0, Math.cos(aB)), sa = Math.sin(aB), at = occAimTh(aB), Z = OCC.rest;
+  const fire = binder ? { N: [0.5 * r, -0.15 * r], th: lerp(Z.th, at, 0.3), g: 0.4 } : { N: [ca * r * 0.8, -r * 0.18 + sa * r * 0.5], th: at, g: 0.4 };
+  const cast = binder ? { N: [0.42 * r, -0.5 * r], th: -Math.PI / 2 - 0.12, g: 0.4 } : { N: [0.72 * r, -0.05 * r], th: at + 0.3, g: 0.3 };
+  let N = L2(R(Z.N), fire.N, S.fire), th = lerp(Z.th, fire.th, S.fire), g = lerp(Z.g, fire.g, S.fire);
+  N = L2(N, cast.N, S.cast); th = lerp(th, cast.th, S.cast); g = lerp(g, cast.g, S.cast);
+  const L = OCC.staffL, org = [N[0] - Math.cos(th) * L * g, N[1] - Math.sin(th) * L * g];
+  RL.front.push(() => {
+    ctx.save(); ctx.translate(org[0], org[1]); ctx.rotate(th); if (binder) occStaffE1(L, k); else occStaffC2(L, k); ctx.restore();
+    rigArm(shN, N, col); rigFist(N);
   });
 }

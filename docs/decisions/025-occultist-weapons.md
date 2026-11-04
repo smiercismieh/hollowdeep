@@ -156,9 +156,12 @@ normal room with the new drawing. Verdicts ok / popraw per item and the copy but
   back in 0.14 s; how long it stays out (0.5 / 0.8 / 1.1 s) and how far (1.15 / 1.4 / 1.65 r before the body, at -0.8 r) are the open choices.
   While it is out the wand keeps the cast pose (pointing at the floor ahead); firing overrides it (the fire pose wins over the cast pose).
 
-## FOR MACIEJ TO DECIDE
+## Prototype 1 verdicts (Maciej, 2026-11-04 17:39) and the build
 
-1. Prototype 1: ok / popraw per item; the scroll's distance and length. Then one build with #172 / #174.
+Every item ok; the scroll **1.4 r** out for **0.8 s**. Built in **0.97.83**: `rigOccult` in `src/16v_art_rig.js` (numbers in `OCC`), called from `drawLookProfile` (16u);
+`staffBlend` / `drawStaffSide` removed from 16o (`drawStaffShape` stays for the hub's weapon art). The pose clock as in the prototype, made exact over skipped ticks
+(`1 - exp(-rate * dt)` with the 0.96 rates). Known issues #172 and #174 fixed; new #176 (the hub's class sign is still the 0.96 crystal staff), #177 (Staff: rune vs fire pose
+straight ahead), #178 (Glyphs: the wand crosses the floating scroll when firing up-forward). Regression check "Rig 0.97.83".
 
 ## Superseded (mockup 1 questions)
 

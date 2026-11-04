@@ -142,13 +142,15 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 166 | Binder | Shots aimed at the demon fly to it and hit you only if you stand in their path; they do not hurt the demon (only melee blows and blasts drain it). | 0.97.77 | L |
 | 168 | Binder | Special on-hit augments (e.g. chain lightning on Special hits) now fire on every demon blow (~1.5 a second); only heals and refunds are capped per summon. Watch for one that is too strong. | 0.97.77 | M |
 
-| 172 | Art | The Occultist (Staff, Glyphs, Binder) is not on the rig yet: it keeps the old thick arms next to the Duelist's and the Ranger's new ones (Maciej 2026-11-02: its own topic together with its weapons, HD-019). | 0.97.82 | M |
 | 173 | Maul | The Quake's strike pose lands the hammer about 0.06 s (3 frames) after the first burst: the Quake has no wind-up in the game, and adding one would change the gameplay (a separate decision). | 0.97.82 | L |
-| 174 | Art | The staff pose still writes `p.staffAT` / `p.staffFire` / `p.staffCast` on the player and blends on the render clock (decision 022's side finding; moves with the Occultist rig). | 0.97.82 | L |
+| 176 | Hub | The Occultist's class sign on the hub card is still the 0.96 crystal staff, which no variant carries now (the sign is per class; a new sign was not mocked up). | 0.97.83 | L |
+| 177 | Art | Staff: with the cursor straight ahead the rune pose (C, the head points at the spot) is close to the firing pose (A, the head swings onto the aim): the Special is told by the glow. Maciej's picks; noted from the prototype. | 0.97.83 | L |
+| 178 | Art | Glyphs: firing up-forward while the scroll floats out, the wand crosses the scroll (firing wins over the cast pose). | 0.97.83 | L |
 | 175 | Hub | The Ranger card's Longbow (48 px x1.12 on the card) reaches the card's lower edge (checked only headless at 2560x1440). | 0.97.82 | L |
 
 ## Fixed
 
+- 0.97.83: HD-071 (known issues 172, 174): the Occultist kept the old thick arm and a one-hand staff off the rig, and its pose blended on the render clock while writing `p.staffAT` / `staffFire` / `staffCast` on the player: the Occultist is on the rig (one hand each, the new weapons), the pose eases on `G.clock` in a WeakMap.
 - 0.97.82: HD-060 + HD-019 (known issues 169, 170, 171): the weapon read in the near or the far hand, the arms were too thick, the Maul was a longer sword, the bow was in world scale and held by the string: the hand-and-weapon rig, the picked weapon looks and the bow in the figure (decisions 021, 022).
 - 0.97.81: HD-056 / HD-020: the interim class look (decision 019) and the Duelist's arms (the fist no longer rests on the face) built.
 - 0.97.80: HD-058 (known issue 167): the demon's look was provisional; prototype C2 built (the aggro chevrons keep the class violet).

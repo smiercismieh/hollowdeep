@@ -130,7 +130,7 @@ function drawLookProfile(p, x, y, vx, vy, sp, L, P) {
   ctx.translate(BP ? BP.shift * r : 0, bob - r * 0.15); ctx.rotate(lean);
   const HOT = G.variant === 'rogue' && p.critT > 0 ? clamp(p.critT / (p.critMax || 1), 0.35, 1) : 0;   // 0.97.76: Shade's crit window heats the daggers
   const RL = { back: [], mid: [], front: [] };   // the rig's layers: before the body, between the cloak and the hood, after the body
-  if (BP) rigMelee(p, BP, r, P, HOT, RL); else if (G.weapon === 'bow') rigBow(p, r, P, fx, lean, RL, BX);
+  if (BP) rigMelee(p, BP, r, P, HOT, RL); else if (G.weapon === 'bow') rigBow(p, r, P, fx, lean, RL, BX); else if (G.weapon === 'staff') rigOccult(p, r, P, RL, fx);   // 0.97.83: the Occultist on the rig
   for (const f of RL.back) f();
   const trail = Math.min(sp, 700) * 0.035;
   const hemWave = i => Math.sin(t * 6 + i * 1.7) * 1.5;
@@ -171,7 +171,6 @@ function drawLookProfile(p, x, y, vx, vy, sp, L, P) {
   SLEEVE = P.sleeve;
   if (L.pauldron && BP) lookPauldron(r, P);
   for (const f of RL.front) f();
-  if (G.weapon === 'staff') drawStaffSide(p, r);   // 0.96 (16o); the Occultist is not on the rig yet (its own topic, HD-019)
   SLEEVE = null; SWORD_HOT = 0;
   ctx.restore();
 }

@@ -1,20 +1,9 @@
 // =====================================================================================
-// §16o STAFF ART (0.96) — the Staff's bolts (the staff itself is drawn in the hand, 16k), the rune on the floor, the rune
+// §16o STAFF ART (0.96) — the Staff's bolts (the Occultist's weapons are drawn by the rig, 16v, since 0.97.83), the rune on the floor, the rune
 // preview at the cursor and the HUD glyph. Player magic is violet: never the red / orange /
 // green of enemy telegraphs, so a rune can't be mistaken for a threat.
 // =====================================================================================
 const STAFF_RGB = '190,140,255';
-
-// Firing / casting blend for the pose, eased over render time (visual only, not gameplay).
-function staffBlend(p) {
-  const f = p.staff || {}, last = p.staffAT === undefined ? AT : p.staffAT, dt = clamp(AT - last, 0, 0.1);
-  p.staffAT = AT;
-  const wantFire = (f.n > 0 || f.flash > 0 || (f.cd > 0 && f.cd > CONFIG.staff.recovery * 0.4)) ? 1 : 0;
-  const wantCast = f.castT > 0 ? 1 : 0;
-  p.staffFire = (p.staffFire || 0) + (wantFire - (p.staffFire || 0)) * Math.min(1, dt * (wantFire ? 26 : 9));
-  p.staffCast = (p.staffCast || 0) + (wantCast - (p.staffCast || 0)) * Math.min(1, dt * (wantCast ? 30 : 7));
-  return { fire: p.staffFire, cast: p.staffCast, flash: f.flash > 0 ? f.flash / 0.09 : 0, full: !!(f.charge >= CONFIG.staff.chargeMax) };
-}
 
 // The staff itself, in a frame where +x runs from the butt (0) to the head (L). k = glow 0..1.
 function drawStaffShape(L, k, full, t = AT) {
@@ -54,24 +43,8 @@ function drawStaffShape(L, k, full, t = AT) {
   ctx.restore();
 }
 
-// --- side view (inside drawLookProfile's body frame (16u): +x forward, -y up) -----------------
-// Idle: held upright and a little forward. Firing: the crystal swings onto the aim (tipped by how
-// far up / down the map you aim). Casting: raised overhead, then back.
-function drawStaffSide(p, r) {
-  const B = staffBlend(p), a = p.aim, ca = Math.abs(Math.cos(a)), sa = Math.sin(a);
-  const idle = -Math.PI / 2 + 0.28, aimTh = Math.atan2(sa * 0.75, Math.max(ca, 0.25)) - 0.42, raise = -Math.PI / 2 - 0.12;
-  let th = lerp(idle, aimTh, B.fire); th = lerp(th, raise, B.cast);
-  const hand = [lerp(r * 0.42, ca * r * 0.8, B.fire), lerp(-r * 0.02, -r * 0.18 + sa * r * 0.5, B.fire)];
-  hand[1] = lerp(hand[1], -r * 0.5, B.cast);
-  const sh = [r * 0.12, -r * 0.36], el = [(sh[0] + hand[0]) / 2 - r * 0.06, (sh[1] + hand[1]) / 2 + r * 0.16];
-  const L = r * 2.55, grip = 0.4;
-  ctx.save(); ctx.translate(hand[0] - Math.cos(th) * L * grip, hand[1] - Math.sin(th) * L * grip); ctx.rotate(th);
-  drawStaffShape(L, Math.max(B.flash, B.cast * 0.8), B.full);
-  markPlayerMuzzle(L * 0.89, 0);   // 0.97.57 (#23): bolts leave the crystal
-  ctx.restore();
-  limbStroke(ctx, [sh, el, hand], 5, '#3aa6cc');
-  circlePath(ctx, hand[0], hand[1], 2.8); ctx.fillStyle = '#c8f6ff'; ctx.fill(); outline(1);
-}
+// 0.97.83 (HD-071): the staff in the hand, its pose and the old blend (staffBlend, which eased on AT and wrote p.staffAT / staffFire / staffCast)
+// moved to the rig (16v, rigOccult). drawStaffShape stays for the hub's weapon art.
 
 // --- bolts ------------------------------------------------------------------------------------
 function drawBolt(a, alpha) {

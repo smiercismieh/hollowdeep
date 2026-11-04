@@ -7,6 +7,11 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.83: Occultist weapons (HD-071): Staff (C2), Glyphs (wand) and Binder (skull staff) in a run: do they read at a glance in a crowd, next to the Duelist and the Ranger? Is one hand enough everywhere?
+- [ ] 0.97.83: Glyphs: the scroll floating out on RMB (1.4 r, 0.8 s): readable at full speed, not in the way? Fire up-forward while it is out (the wand crosses the scroll).
+- [ ] 0.97.83: Staff: does the rune pose (head pointing at the spot) read as a cast, or too close to the firing pose when the cursor is straight ahead?
+- [ ] 0.97.83: Binder: the demon call pose (staff raised 0.45 s) and the upright firing pose (the skull tips 30%): does a burst read as firing?
+- [ ] 0.97.83: The Staff family at a low or capped frame rate (Settings > Frame cap): the poses should look the same at any frame rate now (#174).
 - [ ] 0.97.82: New arms and weapons (HD-060): Blade, Maul, Shade and the three bows in a run: is the weapon always in one readable hand, do the arms look right next to the body, does anything flicker in fast combos (the arm over the face in wind-up A, Shade's backhand)?
 - [ ] 0.97.82: The new weapon looks in a crowd and in boss rooms: Sledge, Shard/Stiletto, Longbow, Cord reel, Sky bow (46 px: still recognisable?).
 - [ ] 0.97.82: Quake strike pose and the bow Special poses at full speed: do they read, are they too short or too long? Does the hammer landing ~3 frames after the first burst bother you?

@@ -2025,6 +2025,35 @@ const check = (name, ok, info) => {
   });
   check('Rig 0.97.82 (HD-060): Blade / Shade / Maul (wind, slam, Quake) / Bow / Volley / Downpour draw every state at 5 aims; arrows start at the nock; bows 48 / 43 / 46 px (within 5); no draw state on the player or G', rig.noErrors && rig.muzzle && rig.bowPx && rig.spread && rig.noDrawState, rig);
 
+  // --- 0.97.83 (HD-071, decision 025): the Occultist on the rig (one hand; Staff C2, Glyphs wand + floating scroll, Binder skull staff) ---
+  const occ = await page.evaluate(() => {
+    const G = HD.G, r = { errors: [], muzzleMax: 0 }; HD.Save.reset();
+    HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1;
+    const ids = [null, 'glyphs', 'summoner'], keys0 = new Set(), md = () => { const m = playerMuzzle(); return m ? Math.hypot(m.x, m.y) : -1; };
+    for (const v of ids) {
+      try {
+        HD.setWeapon('staff'); HD.newRun(83); G.state = 'play'; G.variant = v; HD.setManual(true); HD.setGod(true); HD.step(10);
+        const p = G.player, f = staffState(p);
+        for (const aim of [-Math.PI / 2, -0.7, 0.3, Math.PI / 2, 2.8]) {
+          p.aim = aim; HD.renderOnce();                                   // rest
+          f.n = 2; f.flash = 0.05; HD.step(1); f.n = 2; HD.renderOnce();    // a burst
+          const m = md(); r.muzzleMax = Math.max(r.muzzleMax, m); if (!(m > 0 && m < 60)) r.errors.push('muzzle ' + (v || 'staff') + ' ' + m.toFixed(1));
+          f.n = 0; f.flash = 0; f.castT = 0.28; HD.step(1); for (let k = 0; k < 50; k++) { HD.step(1); HD.renderOnce(); }   // a cast (Glyphs: the scroll out and back)
+        }
+        // the pose eases on G.clock: drawing the same tick again changes nothing
+        f.n = 2; f.flash = 0.05; HD.step(1); HD.renderOnce(); const w1 = occPose0(p).fire; for (let k = 0; k < 5; k++) HD.renderOnce();
+        if (Math.abs(occPose0(p).fire - w1) > 1e-12) r.errors.push('pose moved without a tick ' + (v || 'staff'));
+        Object.keys(p).forEach(k => keys0.add(k));
+        if (SLEEVE !== null || SWORD_HOT !== 0) r.errors.push('state left ' + (v || 'staff'));
+      } catch (e) { r.errors.push((v || 'staff') + ': ' + e.message); }
+    }
+    for (const v of ids) { G.weapon = 'staff'; G.variant = v; try { G.state = 'hub'; HD.renderOnce(); } catch (e) { r.errors.push('hub ' + v + ': ' + e.message); } }
+    r.noPlayerState = ['staffAT', 'staffFire', 'staffCast'].every(k => !keys0.has(k));
+    HD.setManual(false); HD.setGod(false); G.weapon = 'blade'; G.variant = null; r.noErrors = r.errors.length === 0; HD.Save.reset();
+    return r;
+  });
+  check('Rig 0.97.83 (HD-071): Staff / Glyphs / Binder draw rest, burst and cast at 5 aims (and the hub card); bolts start at the weapon; the pose eases on G.clock and writes nothing on the player (#174)', occ.noErrors && occ.noPlayerState, occ);
+
   // --- 0.97.67 (decision 014, HD-022): magic III, Binder: a demon called with the Staff's Charge (ally AI v1) ---
   const summ = await page.evaluate(() => {
   const G = HD.G, C = HD.CONFIG, S = C.variants.summoner, D = S.demon, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false);
