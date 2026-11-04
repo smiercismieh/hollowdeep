@@ -76,6 +76,8 @@ Maciej's picks: arms C, wind-up A, Maul A (Sledge in both hands), Shade D (backh
 yet. Built as the rig (`16v_art_rig.js`) in 0.97.82. Next: the Occultist (Staff, Glyphs, Binder) as its own topic, weapons and rig together, starting from his concept sentences.
 Design system idea noted on the board (HD-070).
 
+**Day 2026-11-04 (HD-071, stage 0, nothing in `src/`):** Maciej: the Occultist holds the weapon in both hands (decision 025). Concept sheet `prototypes/hd071/concepts.inject.js`: five weapon concepts per variant (Staff, Glyphs, Binder) on the rig at rest, 3x + 1:1, a crowd and a lineup with the Duelist and Ranger. Waiting for his 1-2 picks per variant; then the mockup. Build task recorded: the staff pose off the render clock (#174).
+
 **Ready to build (board `ready`):** HD-046 text sweep C1-C10 + Copy result removal + Shockwave numbers; HD-008 Anointed 2 -> 1; HD-052 talent icons (prototype out 2026-11-01), bot option, Codex.
 
 **Decisions open (FOR MACIEJ TO DECIDE):** none from the 2026-10-26 review remain except the two clarifications above. Back in `inbox`: HD-006 / HD-010 (what the top of the Pact ladder gives; Feats, Lords III trophy), HD-055 (record with talents used), N1-N3 (names in records, Feats, Weekly; wait for the final class names).
