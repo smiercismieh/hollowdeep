@@ -67,7 +67,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   `safe.directory` is already set for the folder (it belongs to another Windows account than the one Git Bash runs as).
 - Committed on purpose: all of `dist/` (`dist/versions/` is needed by the regression suite, `PACT0_BASE`) and `playtests/` (private repo only:
   before the repo ever goes public, strip `playtests/` from the history first). `.gitignore` holds `node_modules/`, `dist/_check.js`, `Claude outputs/`,
-  `CLAUDE.local.md`, `.claude/settings.local.json`; `.gitattributes` sets `* text=auto eol=lf` (LF on Windows too, so a local build is byte-equal to a cloud one; 2026-11-04), `dist/versions/* -text` (archives keep their exact bytes; the build refuses to replace an archive
+  `CLAUDE.local.md`, `.claude/settings.local.json`, `package-lock.json` (made by the local `npm install`); `.gitattributes` sets `* text=auto eol=lf` (LF on Windows too, so a local build is byte-equal to a cloud one; 2026-11-04), `dist/versions/* -text` (archives keep their exact bytes; the build refuses to replace an archive
   with other content) and `*.bat text eol=crlf`.
 
 ## Local session (Claude Code in VS Code on Maciej's PC, 2026-11-04, HD-073)
