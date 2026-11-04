@@ -5,7 +5,7 @@ Known issues it closes when built: #172 (the Occultist keeps the old thick arm),
 
 ## Decided (Maciej, 2026-11-04)
 
-1. **The Occultist holds the weapon in both hands**, on every variant (Staff, Glyphs, Binder).
+1. **The Occultist holds the weapon in both hands**, on every variant (Staff, Glyphs, Binder). Changed for Glyphs the same day (round 1 picks below): a one-handed weapon + the scroll as an off-hand.
 2. He has no concepts of his own: the topic starts with a **concept sheet** (stage 0: several weapon concepts per variant, still frames), he picks 1-2 directions
    per variant, and the mockup (stage 1) is made on those.
 3. Settings for the sheet, not questions: arms C, the two-hand grip drawn on the rig, mirroring as in the game (decision 022), the class palette Ink with the violet glow,
@@ -54,10 +54,45 @@ letterboxed, dpr 1); keys 1-5 (at most 2 kept per variant), Tab, V, Esc, a click
 two captures of the same view about 150 frames apart give identical pixels for the figure; a 16 x 16 px spot of the room's background ambience (top-left of the crop) still differs.
 Not tested: motion, aim angles other than right / left, the hub card, the Codex.
 
+## Round 1 picks (Maciej, 2026-11-04 14:44)
+
+- **Staff C** (forked staff). Note: the top joins the shaft oddly (round 1 drew a square iron block wider than the shaft, a gem on it and the horns from its corners).
+- **Glyphs C** (rune scroll), but **as a classic off-hand to a one-handed weapon**, seen e.g. while casting the Special. So Glyphs leaves the two-hand hold of point 1:
+  a one-handed weapon in the near hand, the scroll in the far hand (both hands still busy, not with one weapon). Staff and Binder stay two-handed.
+- **Binder E** (horned skull staff): he likes the demon head; the skull needs more detail; the staff, its top above all, is too thick
+  (round 1 drew every shaft 2.9-3.2 units wide; today's staff is 2.6).
+- He invited new concepts on top of these.
+
+## Round 2 (2026-11-04)
+
+`prototypes/hd071/round2.inject.js`. Each variant shows Today, R1 (his round-1 pick as drawn) and three refinements; every shaft at most 2.6 units.
+- Staff: **C1** branching wood (the shaft itself splits into two branches, one outline, small iron tips), **C2** iron socket (a cone that tapers smoothly into the shaft,
+  two iron horns from its mouth), **C3** bone horns lashed to the sides of the shaft top. The spark is thicker (1.3 units + a glow) and the forks wider than round 1.
+- Glyphs (one-handed + scroll): **A** wand (ebony, bone pommel, a violet shard), **B** ritual quill (feather up at rest, the glowing nib points at the floor in the Special),
+  **C** censer (a short handle, a chain, a perforated globe with smoke). Where the scroll sits at rest is a separate pick: **at the hip** (rolled, on a cord) / **hidden**
+  (only in the Special) / **rolled in the far hand**. A "Special (sketch)" pose shows the far hand holding the scroll open in front of the face and the near hand pointing
+  the weapon at the floor ahead; the pose itself is the mockup's question. Glyphs is drawn in a wider crop at 2.4x (the Special reaches forward).
+- Binder: shaft 2.6 tapering to 2.0, an iron cup under the skull, a thin pact cord; the skull 1.15x round 1's (same in all three): **E1** detailed skull (brow ridge,
+  cheekbone, nose, teeth, jaw, a crack, ridged swept-back horns), **E2** ram skull (horns curled round the sides, the jaw a little open), **E3** the demon's own mask (C2):
+  a bone face plate, two small horns, one eye, a dark hood falling back.
+
+### Weak points of round 2 (my reading of headless still frames)
+
+- Staff C1's wooden U can read as a slingshot; C2's iron horns and cone merge into one Y at 1:1; C3 puts light bone at the top as Binder's skull does (two Occultists with
+  pale bone up high), and its lashing is a dark blob at 1:1.
+- Glyphs: every one-handed weapon is small at 1:1 (the wand about 25 px, the quill's feather about 13 px); in the crowd of 7 Husks only a violet point remains. The hip scroll
+  is a 10 x 4 px light strip at 1:1. The quill sits near the Ranger's fletchings; the censer's hanging glowing globe is close to round 1's lantern (not picked); smoke would be
+  a new effect in crowds. With the scroll hidden, Glyphs at rest is "a short wand", the least distinct of the three Occultists.
+- In the game the glyph cast lasts `castT` 0.28 s: a scroll shown only in that pose is on screen for about 17 frames. Holding it longer is drawing only (a clock in a WeakMap);
+  how long is a prototype question.
+- Binder: the skull detail (brow ridge, teeth, crack) is 1 px at 1:1; the jaw outline and the eye carry it from afar. E2 is lower and rounder than E1 (a pale ball in a crowd);
+  E3 is more cloth than bone, so it answers his "more detail" note least.
+
 ## FOR MACIEJ TO DECIDE
 
-1. 1-2 concepts per variant (Staff, Glyphs, Binder), then the mockup on them: Today + A / B / C, several aim angles; rest, shooting / casting, Special; the grip points of the
-   two hands, the layer order, the poses of the bolt bursts, placing the rune / glyph and the demon call.
+1. Round 2: one (at most two) per variant, and for Glyphs where the scroll sits at rest. Then the mockup: Today + A / B / C, several aim angles; rest, shooting / casting,
+   Special; the grip points, the layer order, the poses of the bolt bursts, placing the rune / glyph (scroll) and the demon call.
+2. To confirm: Glyphs one-handed + scroll replaces the two-hand hold for Glyphs only (my reading of his note).
 
 ## Tasks for the build (not done in the sheet)
 
