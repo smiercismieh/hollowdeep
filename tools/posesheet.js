@@ -18,8 +18,9 @@ const HOLD = [3, 7, 11, 16, 22, 30, 40, 52];   // ticks (1/60 s) after the Attac
 const SPEC = [3, 8, 14, 24];                   // ticks after a Special press
 fs.mkdirSync(OUT, { recursive: true });
 
+const exe = process.env.CHROMIUM_PATH || ['/opt/pw-browsers/chromium'].find(p => fs.existsSync(p));   // cloud path, else Playwright's own Chromium (local Windows)
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch(exe ? { executablePath: exe } : {});
   const page = await (await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 })).newPage();
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.goto('file://' + path.join(ROOT, 'dist', 'hollowdeep.html') + '?unlock=all');

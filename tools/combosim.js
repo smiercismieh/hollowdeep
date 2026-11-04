@@ -115,8 +115,9 @@ function report(res) {
   }
 }
 
+const exe = process.env.CHROMIUM_PATH || ['/opt/pw-browsers/chromium'].find(p => fs.existsSync(p));   // cloud path, else Playwright's own Chromium (local Windows)
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const browser = await chromium.launch(exe ? { executablePath: exe } : {});
   const t0 = Date.now(), res = []; let next = 0;
   await Promise.all(Array.from({ length: Math.min(JOBS, jobs.length) }, async () => {
     while (next < jobs.length) { const j = jobs[next++]; let r; try { r = await play(browser, j); } catch (e) { r = Object.assign({}, j, { errors: [String(e.message || e).slice(0, 200)], dealt: 0, el: 0 }); } res.push(r); process.stderr.write(`\r${res.length}/${jobs.length} runs, ${((Date.now() - t0) / 1000).toFixed(0)} s   `);

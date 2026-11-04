@@ -2,3 +2,5 @@ node_modules/
 dist/_check.js
 Claude outputs/
 __pycache__/
+CLAUDE.local.md
+.claude/settings.local.json

@@ -55,18 +55,32 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 ## Where things live
 
 - **GitHub `main` is the source of truth (Maciej, 2026-10-15).** Private repo `smiercismieh/hollowdeep`, remote `origin`.
-  A session clones it into the cloud workspace (`add_repo`, then `git clone`), builds and tests there and pushes (rules in
-  "Working on your own" below). Python, Node and Playwright are available; launch Chromium with `executablePath: '/opt/pw-browsers/chromium'`.
+  A cloud session clones it into the cloud workspace (`add_repo`, then `git clone`), builds and tests there and pushes (rules in
+  "Working on your own" below). Python, Node and Playwright are available; launch Chromium with `executablePath: '/opt/pw-browsers/chromium'`
+  (the Node tools pick it up themselves, or `CHROMIUM_PATH`; elsewhere they fall back to Playwright's own Chromium).
+  A local session (Claude Code in VS Code on Maciej's PC, 2026-11-04) works in his folder instead: see "Local session" below.
 - **Maciej's folder** `C:\Users\Runpecik\Hollowdeep` is a working copy of `main`. He updates it by double-clicking
   `aktualizuj.bat` (repo root: stops on any local change, `git pull --ff-only`, tags every `vX.YY.ZZ:` commit, pushes the tags,
-  shows the version). A session does not write into the folder (no `device_commit_files` there) except when he asks for a file
+  shows the version). A cloud session does not write into the folder (no `device_commit_files` there) except when he asks for a file
   outside git (`Claude outputs/` is gitignored). Never stage `dist/` from his disk; rebuild it.
-  A session has no shell on his PC unless `device_bash` is present, so it cannot run git there; tags come from `aktualizuj.bat`.
+  A cloud session has no shell on his PC unless `device_bash` is present, so it cannot run git there; tags come from `aktualizuj.bat`.
   `safe.directory` is already set for the folder (it belongs to another Windows account than the one Git Bash runs as).
 - Committed on purpose: all of `dist/` (`dist/versions/` is needed by the regression suite, `PACT0_BASE`) and `playtests/` (private repo only:
-  before the repo ever goes public, strip `playtests/` from the history first). `.gitignore` holds `node_modules/`, `dist/_check.js`, `Claude outputs/`;
-  `.gitattributes` sets `* text=auto`, `dist/versions/* -text` (archives keep their exact bytes; the build refuses to replace an archive
+  before the repo ever goes public, strip `playtests/` from the history first). `.gitignore` holds `node_modules/`, `dist/_check.js`, `Claude outputs/`,
+  `CLAUDE.local.md`, `.claude/settings.local.json`; `.gitattributes` sets `* text=auto eol=lf` (LF on Windows too, so a local build is byte-equal to a cloud one; 2026-11-04), `dist/versions/* -text` (archives keep their exact bytes; the build refuses to replace an archive
   with other content) and `*.bat text eol=crlf`.
+
+## Local session (Claude Code in VS Code on Maciej's PC, 2026-11-04, HD-073)
+
+- Works in `C:\Users\Runpecik\Hollowdeep` directly: no `add_repo`, no clone, no `device_*` tools; the cloud rule "does not write into the folder" does not apply.
+  Shell: Git Bash. Python may be `python` or `py`; Chromium is Playwright's own (`npx playwright install chromium`, `node_modules/` is gitignored).
+  Personal notes live in `CLAUDE.local.md` and `.claude/settings.local.json` (gitignored, never committed).
+- Git: the same rules as "Working on your own" (`git fetch` first, ALL PASSED before a push, one commit per build, attribution lines). Maciej approves
+  each push. Never push tags: `aktualizuj.bat` still makes them, so the build report still ends with the hash and "kliknij `aktualizuj.bat`".
+  A local and a cloud session never write to `main` at the same time; night sessions stay in the cloud on their `night/...` branch.
+- Delivery: no `SendUserFile`; name the files (`dist/hollowdeep.html`, prototypes) by path, he opens them from the folder.
+- Claude.ai Project copies (step 9): a local session has no `project_write`; it lists the changed docs in its report and the next cloud session or chat copies them.
+  The board: use `ArtifactData` if the session has it, else list the card changes in the report (as below).
 
 ## Working on your own (Maciej, 2026-10-15)
 
