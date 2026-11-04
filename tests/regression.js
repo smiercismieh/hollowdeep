@@ -181,7 +181,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     P.best.staff = { lv: 9, time: 2000, ranks: {}, v: 't', date: '' }; r.baseHigher = HD.weaponBest('staff').lv === 9 && !/Glyphs/.test(HD.pactRecordText('staff'));
     P.best.staff = { lv: 8, time: 1000, ranks: {}, v: 't', date: '' }; r.tieTime = !HD.weaponBest('staff').variant;
     delete P.best.staff; r.onlyVariant = HD.weaponBest('staff').variant === 'glyphs';
-    r.none = HD.pactRecordText('bow') === 'no victory yet';
+    r.none = HD.pactRecordText('bow') === 'no win yet';
     // the record keeps the higher level even when a lower level was faster
     r.levelFirst = HD.Pact.offer('blade', { lv: 2, time: 900, ranks: {} }) && HD.Pact.offer('blade', { lv: 8, time: 1500, ranks: {} }) && !HD.Pact.offer('blade', { lv: 2, time: 600, ranks: {} }) && P.best.blade.lv === 8;
     HD.Pact.reset();
@@ -521,21 +521,6 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
   });
   check('lords III 0.97.32: Warden echoes the Kiln rain, the King the Thornmother roots, the Thornmother the Warden orbs (src names the donor); rank 2 has none', Object.values(echo).every(v => v === true), echo);
   // --- 0.97.33 (decision 004): the result card ---
-  const card = await page.evaluate(() => {
-    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(true); HD.setBot(true);
-    HD.newRun(71); G.state = 'play';
-    for (let i = 0; i < 60 && G.combatCleared < 3; i++) { HD.step(300); if (G.state === 'boon') HD.pickBoon(0); }
-    HD.setGod(false); HD.setBot(false); const p = G.player; p.hp = 1; p.hurtT = 0; p.invulnT = 0; hurtPlayer(50, p.x + 10, p.y); HD.step(60);
-    const t = HD.resultCard(), t2 = HD.resultCard();
-    r.dead = G.state === 'dead';
-    r.lines = t.split('\n').length >= 4 && t.split('\n').length <= 8;
-    r.fields = t.includes('v' + VERSION) && t.includes('seed 71') && /Pact 0/.test(t) && /Attack: /.test(t) && /^code [0-9A-Z]{6}$/m.test(t);
-    r.stable = t === t2;
-    const body = t.split('\n').slice(0, -1).join('\n'); r.code = t.endsWith('code ' + HD.resultHash(body));
-    HD.Save.reset();
-    return r;
-  });
-  check('result card 0.97.33: after a run, 4-8 lines with version, weapon, Pact, seed, slots and a checksum code; stable', Object.values(card).every(v => v === true), card);
   // --- 0.97.34 (decision 004): the goals grid ---
   const goals = await page.evaluate(() => {
     const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.stats.wins = 2;
@@ -584,12 +569,11 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     HD.setGod(false); HD.setBot(false); const p = G.player; p.hp = 1; p.hurtT = 0; p.invulnT = 0; hurtPlayer(50, p.x + 10, p.y); HD.step(60);
     const rec = HD.Week.of(G.week ? G.week.id : HD.weekInfo().id);
     r.record = !!rec && rec.tries === 1 && !!rec.first && !!rec.best && HD.Save.data.embers === 100 && !Object.keys(HD.Pact.data.best).length;
-    r.card = /^WEEKLY \d{4}-W\d\d · code /.test(HD.resultCard());
     HD.goHub(); r.left = G.week === null;
     localStorage.removeItem(HD.CONFIG.week.key); HD.Week.load(); HD.Save.reset(); HD.Pact.reset();
     return r;
   });
-  check('weekly 0.97.36: UTC weeks, hand-checked Pacts 6-10, no upgrades / variants, room and offer streams survive extra combat RNG, its own record (no Embers, no Pact record), card line', Object.values(week).every(v => v === true), week);
+  check('weekly 0.97.36: UTC weeks, hand-checked Pacts 6-10, no upgrades / variants, room and offer streams survive extra combat RNG, its own record (no Embers, no Pact record)', Object.values(week).every(v => v === true), week);
   // --- 0.97.37: the Forge tip for players who saw the shrine tip before the Forge existed ---
   const ftip = await page.evaluate(() => {
     const G = HD.G, r = {}; HD.Save.reset(); HD.Save.data.settings.tips = true; HD.Save.data.settings.seen = { shrine: true };
@@ -2185,7 +2169,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     r.volleyNote = attackNote(W.bow, VARIANT_BY_ID.volley) !== W.bow.atkNote && !/charge/i.test(attackNote(W.bow, VARIANT_BY_ID.volley));
     r.rogueNote = !/3-hit/.test(attackNote(W.blade, VARIANT_BY_ID.rogue)) && !/3-hit/.test(attackNote(W.blade, VARIANT_BY_ID.maul));
     r.baseNote = attackNote(W.blade, null) === W.blade.atkNote && attackNote(W.staff, VARIANT_BY_ID.glyphs) === W.staff.atkNote;
-    r.dash = /untouchable/.test(DASH_NOTE) && !/invulnerable/.test(DASH_NOTE);
+    r.dash = /untouchable/i.test(DASH_NOTE) && !/invulnerable/i.test(DASH_NOTE);
     HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1;
     const rows = HD.goalRows().filter(x => !x.open && x.v);
     r.lockCase = rows.length > 0 && rows.every(x => /Pact|Embers/.test(x.why));
@@ -2193,6 +2177,21 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     return r;
   });
   check('text audit 0.97.71 (decision 016): variants carry their own Attack note (Volley has no charge, Shade / Maul no 3-hit combo); the dash reads "untouchable"; goal lock lines keep their capitals', Object.values(audit).every(v => v === true), audit);
+  // --- 0.97.84 (HD-046, decision 016): the text sweep C1-C10, Copy result gone, Shockwave without a number -------------------------
+  {
+    const tx = await page.evaluate(() => {
+      const G = HD.G, r = {}; HD.setManual(true); HD.Save.reset(); HD.clearPact();
+      const P = HD.PACT_BY_ID || Object.fromEntries(PACT.map(m => [m.id, m]));
+      r.goneCard = typeof copyResult === 'undefined' && typeof resultCard === 'undefined' && !HD.resultCard;
+      r.deadline = /^Each biome's chambers get \d+:\d\d in total; after that you lose \d+ HP per second until the boss\.$/.test(P.deadline.desc(1));
+      r.lords3 = !/As II/.test(P.lords.desc(3)) && P.lords.desc(3).includes(P.lords.desc(2).replace(/^.*, and recover /, '').replace(/\.$/, ''));
+      r.slots = ['blade', 'bow', 'staff'].every(w => { const H = WEAPON_HELP[w]; return !('atk' in H) && /\.$/.test(H.atkNote) && /\.$/.test(H.spNote) && /^[A-Z]/.test(H.atkNote) && /^[A-Z]/.test(H.spNote); });
+      r.variants = VARIANTS.every(v => !v.atkNote || (/^[A-Z]/.test(v.atkNote) && /\.$/.test(v.atkNote)));
+      const sw = AUG_BY_ID.shockwave; r.shock = !/\d\s*m\b/.test(sw.desc()) && !CARD_TEXT.shockwave.rows.some(row => /\d\s*m\b/.test(String(row[1])));
+      return r;
+    });
+    check('text sweep 0.97.84 (HD-046): Copy result gone, Deadline sentence, Wrathful Lords III spelled out, one Attack slot name, sentences in the notes, Shockwave without metres', Object.values(tx).every(v => v === true), tx);
+  }
 
   // --- menus: every button on the floor, or (utilities) inside the bottom wall strip -----------
   const menus = await page.evaluate(() => {
@@ -2211,7 +2210,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
   });
   check('menus: buttons on the floor or the bottom wall strip (title, hub, Pact, pause, boon pick, death)', Object.values(menus).every(v => v.startsWith('0/') && !v.endsWith('/0')), menus);
 
-  // --- 0.97.47 (Maciej): the run summary: one column, no overlapping lines, a gap above New Run, Copy result on the wall strip ---
+  // --- 0.97.47 (Maciej): the run summary: one column, no overlapping lines, a gap above New Run ---
   const sumL = await page.evaluate(() => {
     const G = HD.G, F = HD.CONFIG.arena.floor, out = {}; HD.newRun(5); G.state = 'play';
     const ids = HD.BOONS.map(b => b.id);
@@ -2224,12 +2223,12 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
       const ys = [L.sub, L.bosses, L.stats, L.stats + 70, ...L.info.map(l => l.y), L.boonLabel].filter(v => v !== null);
       const btn = HD.UI.buttons.map(b => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
       out[name] = { gapAbove: L.again - lastBoon, rowsOk: ys.every((v, i) => i === 0 || v - ys[i - 1] >= 18), hint: L.hint <= F.y1 - 8, title: L.title >= F.y0 + 30,
-        buttons: btn.length === 3 && btn.every(b => (b.x >= F.x0 && b.x + b.w <= F.x1 && b.y >= F.y0 && b.y + b.h <= F.y1) || (b.y >= F.y1 + 5 && b.y + b.h <= 715)) };
+        buttons: btn.length === 2 && btn.every(b => b.x >= F.x0 && b.x + b.w <= F.x1 && b.y >= F.y0 && b.y + b.h <= F.y1) };
     }
     G.summary = null; HD.quitToTitle();
     return out;
   });
-  check('summary 0.97.47: lines never overlap, ≥ 24 px between the boons and New Run, buttons on the floor / Copy result on the wall strip',
+  check('summary 0.97.47: lines never overlap, ≥ 24 px between the boons and New Run, buttons on the floor',
     Object.values(sumL).every(o => o.gapAbove >= 24 && o.rowsOk && o.hint && o.title && o.buttons), sumL);
 
   // --- HUD (0.88): one row in the bottom wall, boons from the centre, outside click closes the box ----
@@ -2304,7 +2303,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     // the live run: a hook after every enterRoom records the snapshot and a dump of G (everything JSON-able) and the player
     const FP = () => {
       const G = HD.G, skip = new Set(['pauseAsk', 'tutorial', 'clock', 'toasts', 'resumes', 'particles', 'texts', 'ambient', 'fade', 'hsWindow', 'hsSpent', 'boonUi', 'hubFlash', 'state',
-        'suspendAsk', 'suspendConfirm', 'player', 'stats', 'rng', 'ws', 'hover', 'sliderDrag', 'settingsOpen', 'resultMsg', 'shardFlash', 'bot', 'god', 'timeScale', 'labOpen',
+        'suspendAsk', 'suspendConfirm', 'player', 'stats', 'rng', 'ws', 'hover', 'sliderDrag', 'settingsOpen', 'shardFlash', 'bot', 'god', 'timeScale', 'labOpen',
         'boonsExpanded', 'goalsOpen', 'noParry', 'hurtSrc', 'variantFirst', 'variantNew', 'hitstop', 'trauma', 'lastKillX', 'lastKillY', 'hubConfirm', 'weekOpen', 'pactOpen', 'classOpen', 'decoyPass', 'decoy', 'allies', 'rains', 'pactRecord', 'pactHover', 'weekBest', 'weekTry']);   // UI, feel, end-of-run and one-call flags
       const g = {};
       for (const k of Object.keys(G)) { if (skip.has(k)) continue; try { const s = JSON.stringify(G[k]); if (s !== undefined && s.length < 200000) g[k] = s; } catch (e) { /* not JSON-able */ } }
@@ -2607,18 +2606,12 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     check('botbatch: the same seed and persona twice in fresh pages give the same run log', /SAME/.test(det), det.trim().split('\n').pop());
   }
 
-  // --- 0.97.57 (HD-012 bug pack): Copy result reaches the log (#125), a Lab stage from a variant run starts with that variant (#111),
+  // --- 0.97.57 (HD-012 bug pack): a Lab stage from a variant run starts with that variant (#111),
   // player shots are drawn from the bow / crystal (#2, #23), the Kiln's ember rain from its chimneys (#3) ------------------------------
   {
     const bp = await page.evaluate(() => {
       const G = HD.G, r = {}; HD.setManual(true);
-      // #125: copy after the run is filed
-      HD.Save.reset(); HD.clearPact(); HD.setWeapon('blade'); HD.newRun(71); G.state = 'play'; HD.setGod(false); HD.setBot(false);
-      HD.step(30); const p = G.player; p.hp = 1; p.hurtT = 0; p.invulnT = 0; hurtPlayer(50, p.x + 10, p.y); HD.step(60);
-      r.dead = G.state === 'dead' && !HD.RunLog.cur;
-      copyResult(); const ta = document.getElementById('hdResult'); if (ta) ta.remove();
-      const last = HD.RunLog.load().slice(-1)[0], lr = last && last.rooms[last.rooms.length - 1];
-      r.copied = !!(lr && lr.ev && lr.ev.resultCopied === 1);
+      HD.Save.reset(); HD.clearPact(); HD.setGod(false); HD.setBot(false);   // a clean start (0.97.84: this used to come with the removed Copy result check)
       // #111: the Lab's run source picks the run's variant
       const keep = HD.RunLog.load(), L = HD.Lab.ui;
       const fake = (date, variant) => ({ v: VERSION, log: 2, date, weapon: 'staff', variant, result: 'win', picks: [], rooms: [{ b: 1, kind: 'interlude', hpIn: 80, maxHp: 100 }] });
@@ -2645,7 +2638,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
       HD.setGod(false); HD.goHub && HD.goHub(); G.lab = null; HD.Save.reset();
       return r;
     });
-    check('bug pack 0.97.57: Copy result counts in the filed run (#125); a Lab stage from a Glyphs run defaults to Glyphs, a base run to base, the toggle still overrides (#111); arrows / bolts drawn from the bow / crystal (#2, #23); Kiln rain from the chimneys (#3)', Object.values(bp).every(v => v === true), bp);
+    check('bug pack 0.97.57: a Lab stage from a Glyphs run defaults to Glyphs, a base run to base, the toggle still overrides (#111); arrows / bolts drawn from the bow / crystal (#2, #23); Kiln rain from the chimneys (#3)', Object.values(bp).every(v => v === true), bp);
   }
 
   // --- 0.97.62 (Maciej, HD-043): small hit-stops are off; the big moments (>= 0.1 s) still play ---

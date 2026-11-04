@@ -62,3 +62,5 @@ regression's text checks updated.
 ## Maciej's answers (2026-10-31)
 
 C1-C10: yes, as in the table (HD-046). N1-N3 wait for the final class names (018).
+
+Built in 0.97.84 (2026-11-05, HD-046). Maciej also removed Copy result entirely, the Weekly mention included, and the Shockwave metres. Beyond the table: the "The torch is out" banner follows C5. C9 covers the tooltips, the pause view and Controls; the hub's class cards keep their shorter fragments. Wrathful Lords III reads "borrow another boss's attack", to fit one Pact row.

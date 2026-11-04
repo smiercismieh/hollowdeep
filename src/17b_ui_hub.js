@@ -188,7 +188,7 @@ function drawHub() {
   else {
   roundRectPath(ctx, wx, ry, ww, 76, 12); ctx.fillStyle = 'rgba(18,13,34,0.92)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(130,110,210,0.35)'; ctx.stroke();
   const best = progressLabel(s.bestDepth);
-  [['Runs', String(s.runs)], ['Victories', String(s.wins)], ['Best', s.runs ? best : '—']].forEach(([k, v], i) => {
+  [['Runs', String(s.runs)], ['Wins', String(s.wins)], ['Best', s.runs ? best : '—']].forEach(([k, v], i) => {
     const cx = wx + 60 + i * 120;
     fitText(v, cx, ry + 32, 112, i === 2 ? 15 : 22, '#ffffff', 'center', '800');
     text(k, cx, ry + 56, 11, COLORS.uiDim, 'center', '700');
@@ -199,7 +199,7 @@ function drawHub() {
   UI.button('descend', wx, 556, wk ? ww - 120 : ww, 60, pactUnlocked() && pactLevel() ? `Descend  ·  Pact ${pactLevel()}` : 'Descend', startGame, true);
   if (wk) UI.button('weekly', wx + ww - 110, 556, 110, 60, 'Weekly', () => { G.weekOpen = true; G.pactOpen = false; Sfx.play('ui'); });
   const ngo = pactUnlocked() ? nextGoal() : null;   // 0.97.37: one line with the next goal (decision 004, Ola); the grid is on the Pact screen
-  fitText(ngo ? `Enter to descend  ·  Next goal: ${ngo.row.name} at Pact ${ngo.step}` : 'Enter to descend', wx + ww / 2, 634, ww, 11, ngo ? '#ffe08a' : COLORS.uiDim, 'center', '600');
+  fitText(ngo ? `Enter to descend  ·  Next goal: ${ngo.step ? `${ngo.row.name} at Pact ${ngo.step}` : `a win with the ${ngo.row.name}`}` : 'Enter to descend', wx + ww / 2, 634, ww, 11, ngo ? '#ffe08a' : COLORS.uiDim, 'center', '600');
   // --- footer: reset + title ---
   // utilities on the bottom wall strip (656-720), the floor is kept for upgrades and weapons
   UI.button('title2', 60, 671, 120, 34, 'Menu', quitToTitle);

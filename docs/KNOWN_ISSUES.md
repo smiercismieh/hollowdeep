@@ -82,7 +82,6 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 93 | Pact | Wrathful Lords III: pairs, frequency (14 s) and numbers guessed; the bot cannot judge whether an echo is fair. Kiln (march) and Thornmother (orbs) checked only in the test, not on a screenshot. | 0.97.32 | H |
 | 94 | Pact | The King's echo (roots) can continue when the King goes into guard / riposte (a reaction to your blows): then two threats at once. The root lines are drawn under the court columns (without `columnAlpha`). | 0.97.32 | M |
 | 95 | Pact | A win with Lords III has no separate reward beyond the record (ranks stored in the record). Trophy / mark FOR MACIEJ TO DECIDE. | 0.97.32 | L |
-| 96 | Result card | The code at the end of the card is a checksum of the lines: it catches typos, not cheating (everything offline). The seed on the card does not let you repeat the run (one RNG stream: the first different decision derails the rest). | 0.97.33 | L |
 | 97 | Goals | The grid gives no rewards (on purpose: no power); thresholds guessed (Tomasz). Records from before 0.97.31 have no variants, so their rows start empty. | 0.97.34 | L |
 | 98 | Weekly | The same rooms / offers for everyone only on the same build and ruleset. Wave composition depends on live foes (shooter limits), boss attacks and crits are random for each player. Cheating (editing the file, localStorage) cannot be blocked offline. | 0.97.36 | M |
 | 99 | Weekly | The week's weapon may be locked in the hub (e.g. the bow without Arsenal): in week mode it is available anyway. Week results do not go into the hub stats (Runs / Victories). | 0.97.36 | L |
@@ -150,6 +149,7 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 
 ## Fixed
 
+- 0.97.84: #96 closed: the result card is gone (HD-046, Maciej: Copy result removed entirely).
 - 0.97.83: HD-071 (known issues 172, 174): the Occultist kept the old thick arm and a one-hand staff off the rig, and its pose blended on the render clock while writing `p.staffAT` / `staffFire` / `staffCast` on the player: the Occultist is on the rig (one hand each, the new weapons), the pose eases on `G.clock` in a WeakMap.
 - 0.97.82: HD-060 + HD-019 (known issues 169, 170, 171): the weapon read in the near or the far hand, the arms were too thick, the Maul was a longer sword, the bow was in world scale and held by the string: the hand-and-weapon rig, the picked weapon looks and the bow in the figure (decisions 021, 022).
 - 0.97.81: HD-056 / HD-020: the interim class look (decision 019) and the Duelist's arms (the fist no longer rests on the face) built.

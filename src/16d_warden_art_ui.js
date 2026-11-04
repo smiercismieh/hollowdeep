@@ -132,7 +132,7 @@ function drawBossBar() {
   }
   ctx.fillStyle = 'rgba(255,230,230,0.8)';
   for (const t of (B.phaseThresholds ? bossPhaseAt(B) : null) || (B.flare ? [B.flare.below] : [])) ctx.fillRect(x + w * t - 1, y - 2, 2, h + 4);
-  if (e.untargetable && e.state !== 'leap_air') text('INVULNERABLE', x + w - 2, 16, 11, '#ffb3be', 'right', '800');
+  if (e.untargetable && e.state !== 'leap_air') text('UNTOUCHABLE', x + w - 2, 16, 11, '#ffb3be', 'right', '800');
   else if (open || armored) drawVulnBadge(e, x + w + 12, y + h / 2, open);
   if (e.def.pressureBar && e.phase < 3) drawPressureBar(e, y + h + 6);
   if (e.def.subBar) e.def.subBar(e, y + h + 6);   // 0.97.04: the Thornmother's roots / petals

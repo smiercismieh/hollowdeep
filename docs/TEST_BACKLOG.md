@@ -7,6 +7,9 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.84: The Pact screen with high ranks: are the rows readable? Wrathful Lords III is the longest, at the smallest font.
+- [ ] 0.97.84: Deadline in a run: the counter "Deadline 2:35" and the "Deadline passed" moment.
+- [ ] 0.97.84: Pause > build view and Controls with each weapon: do the new sentences read well?
 - [ ] 0.97.83: Occultist weapons (HD-071): Staff (C2), Glyphs (wand) and Binder (skull staff) in a run: do they read at a glance in a crowd, next to the Duelist and the Ranger? Is one hand enough everywhere?
 - [ ] 0.97.83: Glyphs: the scroll floating out on RMB (1.4 r, 0.8 s): readable at full speed, not in the way? Fire up-forward while it is out (the wand crosses the scroll).
 - [ ] 0.97.83: Staff: does the rune pose (head pointing at the spot) read as a cast, or too close to the firing pose when the cursor is straight ahead?

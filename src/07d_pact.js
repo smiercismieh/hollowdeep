@@ -22,12 +22,12 @@ const PACT = [
     desc: r => ['No rerolls. Boon rarity no longer rises with depth.', 'No rerolls, flat rarity, and fewer boon doors.',
       'No rerolls, flat rarity, fewer boon doors, no boon in the Threshold.'][r - 1] },
   { id: 'deadline', name: 'Deadline', max: 3, cost: 1, rgb: '255,210,120',
-    desc: r => `${fmtTime(CONFIG.pact.deadline.limit[r - 1])} of chamber time per biome in total, then −${CONFIG.pact.deadline.drain} HP/s until the boss.` },   // 0.97.40 (#105): read as a limit per chamber
+    desc: r => `Each biome's chambers get ${fmtTime(CONFIG.pact.deadline.limit[r - 1])} in total; after that you lose ${CONFIG.pact.deadline.drain} HP per second until the boss.` },   // 0.97.40 (#105): read as a limit per chamber
   { id: 'lords', name: 'Wrathful Lords', max: 3, cost: 2, rgb: '255,70,90',   // 0.97.32: rank 3 = echoes (11g)
     desc: r => {
-      if (r >= 3) return 'As II, and every boss borrows one attack from another boss.';
-      const L = CONFIG.pact.lords, t = L.thresholds[r - 1].map(x => Math.round(x * 100) + '%').join(' and ');
-      return `Bosses change phase at ${t} health${L.rec[r - 1] < 1 ? `, and recover ${Math.round((1 - L.rec[r - 1]) * 100)}% faster` : ''}.`;
+      const L = CONFIG.pact.lords, t = L.thresholds[r - 1].map(x => Math.round(x * 100) + '%').join(' and '), rec = Math.round((1 - L.rec[r - 1]) * 100);
+      if (r >= 3) return `Bosses change phase at ${t} health, recover ${rec}% faster, and borrow another boss's attack.`;   // 0.97.84 (C4): spells out rank II
+      return `Bosses change phase at ${t} health${L.rec[r - 1] < 1 ? `, and recover ${rec}% faster` : ''}.`;
     } },
 ];
 const PACT_BY_ID = Object.fromEntries(PACT.map(m => [m.id, m]));
@@ -156,7 +156,7 @@ function updateDeadline(dt) {
   const d = G.deadline, p = G.player;
   d.t += dt;
   if (d.t < d.limit || !p || p.dead) return;
-  if (!d.out) { d.out = true; RunLog.ev('deadline:out'); banner('The torch is out', `−${D.drain} HP every second until the boss`, 1.8); Sfx.play('hurt'); }
+  if (!d.out) { d.out = true; RunLog.ev('deadline:out'); banner('Deadline passed', `−${D.drain} HP every second until the boss`, 1.8); Sfx.play('hurt'); }
   d.drain += D.drain * dt;
   if (d.drain >= 1) {
     const n = Math.floor(d.drain); d.drain -= n;

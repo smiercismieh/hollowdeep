@@ -156,7 +156,7 @@ window.HD = {
   pickBoon, rerollBoons, skipBoons, openBoonPick, BOONS,
   weekInfo, startWeekly, Week, weekRecordRun, isoWeekUTC,   // 0.97.36
   Suspend, SUSPEND_KEYS, noLeaveGuard(b) { HD_NO_LEAVE_GUARD.on = !!b; }, runInProgress,   // 0.97.46 (07f)
-  resultCard, resultHash, goalRows, goalBest, nextGoal,   // 0.97.33-34
+  goalRows, goalBest, nextGoal,   // 0.97.33-34
   openForge, closeForge, buyWare, rollForgeStock, shardsForClear, enterRoom,   // 0.97.30
   forgeWareText, forgeWareValid, emberDropValue, AUG_BY_ID, BOON_BY_ID,   // 0.97.40
   weaponBest, pactRecordText,   // 0.97.41

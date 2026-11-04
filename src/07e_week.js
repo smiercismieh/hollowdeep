@@ -76,11 +76,11 @@ function drawWeekScreen() {
   line('WEAPON', WEAPON_NAMES[W.weapon] + ' (base)', y0 + 118);
   line('PACT ' + W.lv, pactSummaryLine(W.pact), y0 + 148, '#ffb8ad');
   line('RULES', 'No hub upgrades, no variants, no Embers. Same seed for everyone on this build.', y0 + 178, COLORS.ui);
-  const fmt = r => r ? `${r.win ? 'VICTORY' : 'depth ' + r.depth + ' / ' + TOTAL_DEPTH} · ${fmtTime(r.time)} · try ${r.try}` : '—';
+  const fmt = r => r ? `${r.win ? 'WIN' : 'depth ' + r.depth + ' / ' + TOTAL_DEPTH} · ${fmtTime(r.time)} · try ${r.try}` : '—';
   line('FIRST TRY', fmt(rec && rec.first), y0 + 222);
   line('BEST', fmt(rec && rec.best), y0 + 252);
   text(rec ? `${rec.tries} tr${rec.tries === 1 ? 'y' : 'ies'} this week` : 'Not tried yet this week', x0 + 160, y0 + 280, 12, COLORS.uiDim, 'left', '600');
-  wrapLines('Compare with friends by first try (fair for short evenings) and by best. The result card (Copy result) names the week and its code.', w - 60).forEach((l, i) => text(l, x0 + 30, y0 + 318 + i * 16, 12, COLORS.uiDim, 'left', '500'));
+  wrapLines('Compare with friends by first try (fair for short evenings) and by best. The code above names this week.', w - 60).forEach((l, i) => text(l, x0 + 30, y0 + 318 + i * 16, 12, COLORS.uiDim, 'left', '500'));
   UI.button('weekBack', x0 + 30, y0 + h - 70, 200, 46, 'Back', () => { G.weekOpen = false; Sfx.play('ui'); });
   UI.button('weekGo', x0 + w - 250, y0 + h - 70, 220, 46, 'Descend', startWeekly, true);
 }

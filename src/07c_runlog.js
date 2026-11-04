@@ -158,12 +158,6 @@ const RunLog = {
   // (attacks started, windows opened), damage to the boss by armoured / normal / exposed, phase lengths.
   tintPaint() { if (this.pf) this.pf.paints++; },
   ev(name, n = 1) { const r = this.room; if (!r) return; const e = r.ev || (r.ev = {}); e[name] = (e[name] || 0) + n; },
-  // 0.97.57 (#125): a counter for the run already filed by end() (the post-run screen's Copy result), on its last room's ev
-  evDone(name, n = 1) {
-    const L = this.last; if (!L) return;
-    const runs = this.load(L.k), r = runs.find(x => x && x.date === L.date), x = r && r.rooms[r.rooms.length - 1]; if (!x) return;
-    const e = x.ev || (x.ev = {}); e[name] = (e[name] || 0) + n; this.store(runs, L.k);
-  },
   kill(e) { const r = this.room; if (!r) return; const k = r.killsBy || (r.killsBy = {}); k[e.type] = (k[e.type] || 0) + 1; },
   healed(n) { const r = this.room; if (!r || !(n > 0)) return; r.heal = (r.heal || 0) + n; },
   fight(e) {
@@ -220,7 +214,6 @@ const RunLog = {
     if (c.pact && c.pact.lv) { c.pact.embers = G.embersPact || 0; if (G.pactRecord) c.pact.record = true; }   // 0.97.23: Embers added by the Pact, new record for the weapon
     delete c.lastHit;
     const k = this.keyOf(c), runs = this.load(k); runs.push(c); this.store(runs, k);
-    this.last = { k, date: c.date };   // 0.97.57 (#125): evDone writes to the filed run
     this.cur = null;
     try { localStorage.removeItem(k + '.cur'); } catch (e) { /* blocked */ }
   },

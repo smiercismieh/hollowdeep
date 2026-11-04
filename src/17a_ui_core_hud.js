@@ -73,9 +73,9 @@ const UI = {
 
 // Weapon-aware controls text (the equipped weapon from the save, or the run's weapon).
 const WEAPON_HELP = {
-  blade: { lmb: 'Attack · hold to chain the 3-hit combo', rmb: 'Special · lunge + spinning burst', atk: 'ATTACK', atkNote: 'hold: 3-hit combo', spNote: 'lunge + spinning burst' },
-  bow: { lmb: 'Shoot · hold to charge (×2, pierces)', rmb: 'Special · fan of 3 arrows', atk: 'SHOOT', atkNote: 'hold: charge ×2, pierces', spNote: 'fan of 3 arrows' },
-  staff: { lmb: 'Cast · hold for bolt bursts, hits build Charge', rmb: 'Special · rune at the cursor, spends Charge', atk: 'CAST', atkNote: 'hold: bolts, hits build Charge', spNote: 'rune erupts, spends Charge' },
+  blade: { atkNote: 'Hold for a 3-hit combo.', spNote: 'Lunge, then a spinning burst.' },
+  bow: { atkNote: 'Shoot. Hold for a full draw: ×2, pierces.', spNote: 'A fan of 3 arrows.' },
+  staff: { atkNote: 'Hold to cast bolts; hits build Charge.', spNote: 'A rune erupts and spends your Charge.' },
 };
 function shownWeapon() { const w = (G.state === 'title' || G.state === 'hub') ? Save.data && Save.data.weapon : G.weapon; return WEAPON_HELP[w] ? w : 'blade'; }
 function specialCooldownBase() { return G.weapon === 'bow' ? CONFIG.bow.special.cooldown : G.weapon === 'staff' ? CONFIG.staff.rune.cooldown : CONFIG.blade.special.cooldown; }

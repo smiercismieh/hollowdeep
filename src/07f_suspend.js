@@ -5,7 +5,7 @@
 // G.rng number. Resuming restores that state and calls enterRoom(door, true) again, so the room is rebuilt exactly
 // (layout, doors, waves); the fight itself then differs (foes' AI also draws from G.rng). Leaving mid-room therefore
 // costs that room: it starts over with the HP you entered it with (Maciej: allowed, counted in the log as `resumes`,
-// shown on the result card and in a Weekly record). The snapshot goes when the run ends (bankRun), so a death or a win
+// kept in a Weekly record). The snapshot goes when the run ends (bankRun), so a death or a win
 // can't be resumed. A snapshot from another build is never loaded (no migrations, like the save): it can only be given
 // up, keeping half of the carried Embers like Abandon. Lab runs and the Codex never save one.
 // A new piece of run state that lives in G and outlasts a room must be added to SUSPEND_KEYS (the "resume" regression

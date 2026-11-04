@@ -32,9 +32,9 @@ function drawGoalsScreen() {
   ctx.fillStyle = 'rgba(4,2,10,0.82)'; ctx.fillRect(0, 0, 1280, 720);
   roundRectPath(ctx, x0, y0, W, H, 16); ctx.fillStyle = 'rgba(20,10,22,0.98)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,110,110,0.55)'; ctx.stroke();
   titleText('GOALS', x0 + 30, y0 + 44, 30, '#ffe0d8', 'left');
-  text('Win with each weapon and variant at a higher Pact. A lit cell = a victory at that level or above.', x0 + 30, y0 + 72, 13, COLORS.uiDim, 'left', '500');
+  text('Win with each weapon and variant at a higher Pact. A lit cell = a win at that level or above.', x0 + 30, y0 + 72, 13, COLORS.uiDim, 'left', '500');
   const rows = goalRows(), nameW = 230, cx0 = x0 + 30 + nameW, cw = Math.floor((W - 60 - nameW) / S.length), ry0 = y0 + 132, rh = Math.min(44, Math.floor((H - 70 - 132) / Math.max(1, rows.length)));   // 0.97.64: up to 9 rows (3 classes x 3) above the buttons
-  S.forEach((s, j) => text(`Pact ${s}`, cx0 + j * cw + cw / 2, ry0 - 18, 12, '#ff9a8a', 'center', '800'));
+  S.forEach((s, j) => text(s ? `Pact ${s}` : 'Any win', cx0 + j * cw + cw / 2, ry0 - 18, 12, '#ff9a8a', 'center', '800'));
   const ng = nextGoal();
   rows.forEach((r, i) => {
     const y = ry0 + i * rh, lv = goalBest(r.w, r.v), next = r.open ? S.find(s => s > lv) : undefined;
@@ -50,7 +50,7 @@ function drawGoalsScreen() {
     if (!r.open) { ctx.fillStyle = 'rgba(20,10,22,0.6)'; ctx.fillRect(cx0, y + 3, cw * S.length, rh - 6); fitText(r.why, cx0 + cw * S.length / 2, y + rh / 2, cw * S.length - 20, 12, '#c9a8ff', 'center', '700'); }
   });
   const by = y0 + H - 60;
-  fitText(ng ? `Next goal: win with the ${ng.row.name} at Pact ${ng.step} or higher.` : 'Every open goal is done.', x0 + 30, by + 21, W - 320, 14, '#ffe08a', 'left', '700');
+  fitText(ng ? (ng.step ? `Next goal: win with the ${ng.row.name} at Pact ${ng.step} or higher.` : `Next goal: a win with the ${ng.row.name}.`) : 'Every open goal is done.', x0 + 30, by + 21, W - 320, 14, '#ffe08a', 'left', '700');
   if (CONFIG.feats.on) UI.button('goalsfeats', x0 + W - 440, by, 190, 42, 'Feats ›', () => { goalsPage = 'feats'; Sfx.play('ui'); });
   UI.button('goalsdone', x0 + W - 230, by, 200, 42, 'Back', () => { G.goalsOpen = false; Sfx.play('ui'); }, true);
 }

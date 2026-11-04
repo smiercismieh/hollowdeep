@@ -5,7 +5,7 @@
 const ROMAN = ['', 'I', 'II', 'III'];
 function pactRecordText(w) {
   const b = weaponBest(w);   // 0.97.41: base or variant, whichever is higher (level first)
-  return b ? `Pact ${b.lv} · ${fmtTime(b.time)}${b.variant ? ' · ' + VARIANT_BY_ID[b.variant].name : ''}` : 'no victory yet';
+  return b ? `Pact ${b.lv} · ${fmtTime(b.time)}${b.variant ? ' · ' + VARIANT_BY_ID[b.variant].name : ''}` : 'no win yet';
 }
 // hub, under the weapons (replaces the Runs / Victories / Best box once the Pact is open)
 function drawPactBox(x, y, w, h) {
@@ -14,9 +14,9 @@ function drawPactBox(x, y, w, h) {
   roundRectPath(ctx, x, y, w, h, 12); ctx.fillStyle = over ? 'rgba(40,22,30,0.95)' : 'rgba(26,14,24,0.92)'; ctx.fill();
   ctx.lineWidth = 1.5; ctx.strokeStyle = lv ? `rgba(255,120,110,${over ? 0.9 : 0.6})` : `rgba(130,110,210,${over ? 0.7 : 0.35})`; ctx.stroke();
   text('THE PACT', x + 16, y + 18, 11, '#ff9a8a', 'left', '800');
-  text(`Runs ${D.stats.runs} · Victories ${D.stats.wins}`, x + w - 16, y + 18, 11, COLORS.uiDim, 'right', '700');
+  text(`Runs ${D.stats.runs} · Wins ${D.stats.wins}`, x + w - 16, y + 18, 11, COLORS.uiDim, 'right', '700');
   titleText(String(lv), x + 34, y + 54, 32, lv ? '#ffd6cc' : COLORS.ui, 'center');
-  text(lv ? `Embers ×${pactMultText(lv)}` : 'the plain game', x + 70, y + 43, 13, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
+  text(lv ? `Embers banked ×${pactMultText(lv)}` : 'the plain game', x + 70, y + 43, 13, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
   fitText(`${WEAPON_NAMES[D.weapon] || 'Blade'} best: ${pactRecordText(D.weapon)}`, x + 70, y + 62, w - 86 - 70, 12, COLORS.ui, 'left', '600');
   text(over ? 'Set the Pact ›' : 'Set ›', x + w - 16, y + 62, 11, over ? '#ffd6cc' : COLORS.uiDim, 'right', '700');
 }
@@ -41,8 +41,8 @@ function drawPactScreen() {
     if (r) { ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${m.rgb},0.45)`; ctx.stroke(); }
     drawPactIcon(m.id, rx + 26, cy, 12, r > 0);
     text(m.name, rx + 52, cy - 8, 16, r ? '#ffffff' : COLORS.ui, 'left', '700');
-    text(`${m.cost} per rank`, rx + 52 + Math.min(170, measureW(m.name, 16, '700')) + 12, cy - 8, 11, COLORS.uiDim, 'left', '600');
-    fitText(r ? m.desc(r) : 'Rank I: ' + m.desc(1), rx + 52, cy + 13, U.pipX - rx - 52 - 40, 12, r ? COLORS.ui : COLORS.uiDim, 'left', r ? '600' : '500');
+    text(`+${m.cost} level${m.cost === 1 ? '' : 's'} per rank`, rx + 52 + Math.min(170, measureW(m.name, 16, '700')) + 12, cy - 8, 11, COLORS.uiDim, 'left', '600');
+    fitText(`Rank ${ROMAN[r || 1]}: ${m.desc(r || 1)}`, rx + 52, cy + 13, U.pipX - rx - 52 - 40, 12, r ? COLORS.ui : COLORS.uiDim, 'left', r ? '600' : '500');
     // rank pips: click a pip to set that rank, click the current one to lower it by one
     for (let k = 1; k <= 3; k++) {
       const px = U.pipX + (k - 1) * U.pipGap, can = k <= m.max;
@@ -61,7 +61,7 @@ function drawPactScreen() {
   titleText(String(lv), sx, U.row0 + 52, 44, lv ? '#ffe0d8' : COLORS.ui, 'left');
   text(`of ${PACT_MAX}`, sx + measureW(String(lv), 44, '700') + 14, U.row0 + 50, 13, COLORS.uiDim, 'left', '600');
   text(lv ? `Embers banked ×${pactMultText(lv)}` : 'Level 0: the plain game', sx, U.row0 + 78, 14, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
-  text('BEST VICTORY PER WEAPON', sx, U.row0 + 112, 11, '#ff9a8a', 'left', '800');
+  text('BEST WIN PER WEAPON', sx, U.row0 + 112, 11, '#ff9a8a', 'left', '800');
   { const gx = sx + sw - 92, gy = U.row0 + 100, gov = Input.mouseX >= gx && Input.mouseX <= gx + 92 && Input.mouseY >= gy && Input.mouseY <= gy + 24;   // 0.97.34: the goals grid (17h)
     roundRectPath(ctx, gx, gy, 92, 24, 7); ctx.fillStyle = gov ? 'rgba(255,224,138,0.22)' : 'rgba(255,224,138,0.10)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,224,138,0.75)'; ctx.stroke();
     text('Goals ›', gx + 46, gy + 13, 12, '#ffe08a', 'center', '800');
@@ -71,7 +71,7 @@ function drawPactScreen() {
     text(WEAPON_NAMES[w], sx, yy, 13, weaponUnlocked(w) ? COLORS.ui : COLORS.uiDim, 'left', '700');
     fitText(pactRecordText(w), sx + 64, yy, sw - 64, 13, b ? '#ffffff' : COLORS.uiDim, 'left', b ? '700' : '500');
   });
-  if (Pact.data && Pact.data.wins) text(`Victories at Pact 1+: ${Pact.data.wins}`, sx, U.row0 + 200, 11, COLORS.uiDim, 'left', '600');
+  if (Pact.data && Pact.data.wins) text(`Wins at Pact 1+: ${Pact.data.wins}`, sx, U.row0 + 200, 11, COLORS.uiDim, 'left', '600');
   const hm = G.pactHover && PACT_BY_ID[G.pactHover];
   if (hm) {
     let yy = U.row0 + 232;
@@ -101,7 +101,7 @@ function drawPactHud(x) {
   const D = CONFIG.pact.deadline, cur = G.deadline && G.deadline.biome === G.biome ? G.deadline : null;
   const lim = cur ? cur.limit : pactAt(D.limit, 'deadline'), t = cur ? lim - cur.t : lim;
   const out = t <= 0, warn = !out && t <= D.warn, pulse = 0.6 + 0.4 * Math.sin(AT * 8);
-  const label = out ? `TORCH OUT  −${D.drain} HP/s` : `${fmtTime(Math.ceil(t))} left in biome`, lw = measureW(label, 12, '800') + 34;
+  const label = out ? `Deadline passed  −${D.drain} HP/s` : `Deadline ${fmtTime(Math.ceil(t))}`, lw = measureW(label, 12, '800') + 34;
   roundRectPath(ctx, x, 35, lw, 18, 9); ctx.fillStyle = 'rgba(20,10,8,0.8)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = out ? 'rgba(255,90,100,0.7)' : 'rgba(255,200,120,0.45)'; ctx.stroke();
   drawTorchGlyph(x + 12, 44, 8, out ? 0 : clamp(t / lim, 0, 1));
   text(label, x + 24, 44.5, 12, out ? `rgba(255,90,100,${pulse})` : warn ? `rgba(255,170,90,${pulse})` : '#ffd79a', 'left', '800');

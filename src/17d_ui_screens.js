@@ -204,7 +204,7 @@ function drawPauseAsk() {
 }
 
 // 0.97.47 (Maciej): one column top-down, each line its own row (the Pact and unlock lines overlapped), the boss times on
-// their own row (the subtitle ran off the screen), the buttons a fixed gap under the boons, Copy result on the bottom wall strip.
+// their own row (the subtitle ran off the screen), the buttons a fixed gap under the boons.
 function summaryLayout(sm, top = 134) {
   const L = {}, F = CONFIG.arena.floor;
   let y = top;
@@ -217,13 +217,13 @@ function summaryLayout(sm, top = 134) {
   const shrineTxt = sm.shrine ? `${sm.shrine} banked at the shrine  ·  ` : '';
   line(sm.victory || !sm.lost ? `${shrineTxt}${sm.kept} carried Embers banked  ·  ${sm.bank} in the bank`
     : `${shrineTxt}${sm.kept} of ${sm.kept + sm.lost} carried Embers kept, ${sm.lost} lost  ·  ${sm.bank} in the bank`, '#ffc56b');
-  if (sm.pactLevel) line(`Pact ${sm.pactLevel}  ·  Embers ×${pactMultText(sm.pactLevel)} (+${sm.pactEmbers})`
+  if (sm.pactLevel) line(`Pact ${sm.pactLevel}  ·  Embers banked ×${pactMultText(sm.pactLevel)} (+${sm.pactEmbers})`
     + (sm.pactRecord ? `  ·  New record for the ${WEAPON_NAMES[sm.weapon]}${sm.recVariant ? ' · ' + VARIANT_BY_ID[sm.recVariant].name : ''}!` : ''), sm.pactRecord ? '#ffe08a' : '#ffb8ad');
   else if (sm.victory && Save.data.stats.wins === 1) line('The Pact is open: set it in the hub before the next descent.', '#ffe08a');
   const cN = className(weaponClass(sm.weapon));   // 0.97.64 (decision 014): a variant opens free (Volley / Glyphs) or becomes buyable
   if (sm.variantNew || sm.variantFirst) line(sm.variantNew ? (variantGate(sm.variantNew).price ? `${VARIANT_BY_ID[sm.variantNew].name} can now be unlocked for ${variantGate(sm.variantNew).price} Embers: open the ${cN} card in the hub.`
     : `${VARIANT_BY_ID[sm.variantNew].name} unlocked: pick it on the ${cN} card in the hub.`)
-    : `First victory with ${VARIANT_BY_ID[sm.variant].name}: its crest is on the ${cN} card.`, '#ffe08a');
+    : `First win with ${VARIANT_BY_ID[sm.variant].name}: its crest is on the ${cN} card.`, '#ffe08a');
   y += 12;
   L.boonLabel = y; y += 22;
   const n = sm.boons.length, size = 40, gap = 10, per = Math.max(1, Math.floor((F.x1 - F.x0 - 80) / (size + gap))), rows = Math.max(1, Math.ceil(n / per));
@@ -284,10 +284,6 @@ function drawSummary() {
     UI.button('again', 540, L.again, 200, 52, sm.victory ? 'New Run' : 'Rise Again', startGame, true);
     UI.button('hub', 540, L.hub, 200, 44, 'Hub', goHub);
     text('Enter to go again  ·  Esc for the hub', 640, L.hint, 12, COLORS.uiDim, 'center', '500');
-    // utility on the bottom wall strip (0.97.47): the result card for friends / the Weekly (17g), also the C key
-    UI.button('copyResult', 60, 671, 170, 34, 'Copy result', copyResult);
-    if (G.resultMsg && G.clock - G.resultMsg.t < 4) fitText(G.resultMsg.m, 244, 688, 560, 12, '#9fd4ff', 'left', '700');
-    else text('C copies the result as text', 244, 688, 12, COLORS.uiDim, 'left', '500');
   }
   if (hover) boonTooltip(hover.b.id, hover.b.rarity, hover.b.mult, hover.x, hover.y - 22, hover.b.augs);
 }

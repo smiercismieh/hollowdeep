@@ -154,7 +154,6 @@ window.addEventListener('keydown', e => {
   if (c === 'Enter' && G.state === 'title') { Sfx.init(); if (!Suspend.has()) beginFromTitle(); else if (!Save.wasReset && Suspend.fits()) Suspend.resume(); }   // 0.97.46: a run to resume (07f)
   else if (c === 'Enter' && G.state === 'hub' && !G.hubConfirm) startGame();
   if (c === 'Escape' && G.state === 'hub' && G.hubConfirm) G.hubConfirm = false;
-  if (c === 'KeyC' && (G.state === 'dead' || G.state === 'complete') && G.summary && G.deathT > 0.6) copyResult();   // 0.97.33: result card
   if (G.state === 'forge') {   // 0.97.30: the Forge (13b)
     if (c === 'Escape') { closeForge(); return; }
     const k = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(c); if (k >= 0) { buyWare(k); return; }

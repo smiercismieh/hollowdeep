@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.83';
+const VERSION = '0.97.84';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -996,7 +996,6 @@ window.addEventListener('keydown', e => {
   if (c === 'Enter' && G.state === 'title') { Sfx.init(); if (!Suspend.has()) beginFromTitle(); else if (!Save.wasReset && Suspend.fits()) Suspend.resume(); }   // 0.97.46: a run to resume (07f)
   else if (c === 'Enter' && G.state === 'hub' && !G.hubConfirm) startGame();
   if (c === 'Escape' && G.state === 'hub' && G.hubConfirm) G.hubConfirm = false;
-  if (c === 'KeyC' && (G.state === 'dead' || G.state === 'complete') && G.summary && G.deathT > 0.6) copyResult();   // 0.97.33: result card
   if (G.state === 'forge') {   // 0.97.30: the Forge (13b)
     if (c === 'Escape') { closeForge(); return; }
     const k = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(c); if (k >= 0) { buyWare(k); return; }
@@ -1769,12 +1768,6 @@ const RunLog = {
   // (attacks started, windows opened), damage to the boss by armoured / normal / exposed, phase lengths.
   tintPaint() { if (this.pf) this.pf.paints++; },
   ev(name, n = 1) { const r = this.room; if (!r) return; const e = r.ev || (r.ev = {}); e[name] = (e[name] || 0) + n; },
-  // 0.97.57 (#125): a counter for the run already filed by end() (the post-run screen's Copy result), on its last room's ev
-  evDone(name, n = 1) {
-    const L = this.last; if (!L) return;
-    const runs = this.load(L.k), r = runs.find(x => x && x.date === L.date), x = r && r.rooms[r.rooms.length - 1]; if (!x) return;
-    const e = x.ev || (x.ev = {}); e[name] = (e[name] || 0) + n; this.store(runs, L.k);
-  },
   kill(e) { const r = this.room; if (!r) return; const k = r.killsBy || (r.killsBy = {}); k[e.type] = (k[e.type] || 0) + 1; },
   healed(n) { const r = this.room; if (!r || !(n > 0)) return; r.heal = (r.heal || 0) + n; },
   fight(e) {
@@ -1831,7 +1824,6 @@ const RunLog = {
     if (c.pact && c.pact.lv) { c.pact.embers = G.embersPact || 0; if (G.pactRecord) c.pact.record = true; }   // 0.97.23: Embers added by the Pact, new record for the weapon
     delete c.lastHit;
     const k = this.keyOf(c), runs = this.load(k); runs.push(c); this.store(runs, k);
-    this.last = { k, date: c.date };   // 0.97.57 (#125): evDone writes to the filed run
     this.cur = null;
     try { localStorage.removeItem(k + '.cur'); } catch (e) { /* blocked */ }
   },
@@ -1896,12 +1888,12 @@ const PACT = [
     desc: r => ['No rerolls. Boon rarity no longer rises with depth.', 'No rerolls, flat rarity, and fewer boon doors.',
       'No rerolls, flat rarity, fewer boon doors, no boon in the Threshold.'][r - 1] },
   { id: 'deadline', name: 'Deadline', max: 3, cost: 1, rgb: '255,210,120',
-    desc: r => `${fmtTime(CONFIG.pact.deadline.limit[r - 1])} of chamber time per biome in total, then −${CONFIG.pact.deadline.drain} HP/s until the boss.` },   // 0.97.40 (#105): read as a limit per chamber
+    desc: r => `Each biome's chambers get ${fmtTime(CONFIG.pact.deadline.limit[r - 1])} in total; after that you lose ${CONFIG.pact.deadline.drain} HP per second until the boss.` },   // 0.97.40 (#105): read as a limit per chamber
   { id: 'lords', name: 'Wrathful Lords', max: 3, cost: 2, rgb: '255,70,90',   // 0.97.32: rank 3 = echoes (11g)
     desc: r => {
-      if (r >= 3) return 'As II, and every boss borrows one attack from another boss.';
-      const L = CONFIG.pact.lords, t = L.thresholds[r - 1].map(x => Math.round(x * 100) + '%').join(' and ');
-      return `Bosses change phase at ${t} health${L.rec[r - 1] < 1 ? `, and recover ${Math.round((1 - L.rec[r - 1]) * 100)}% faster` : ''}.`;
+      const L = CONFIG.pact.lords, t = L.thresholds[r - 1].map(x => Math.round(x * 100) + '%').join(' and '), rec = Math.round((1 - L.rec[r - 1]) * 100);
+      if (r >= 3) return `Bosses change phase at ${t} health, recover ${rec}% faster, and borrow another boss's attack.`;   // 0.97.84 (C4): spells out rank II
+      return `Bosses change phase at ${t} health${L.rec[r - 1] < 1 ? `, and recover ${rec}% faster` : ''}.`;
     } },
 ];
 const PACT_BY_ID = Object.fromEntries(PACT.map(m => [m.id, m]));
@@ -2030,7 +2022,7 @@ function updateDeadline(dt) {
   const d = G.deadline, p = G.player;
   d.t += dt;
   if (d.t < d.limit || !p || p.dead) return;
-  if (!d.out) { d.out = true; RunLog.ev('deadline:out'); banner('The torch is out', `−${D.drain} HP every second until the boss`, 1.8); Sfx.play('hurt'); }
+  if (!d.out) { d.out = true; RunLog.ev('deadline:out'); banner('Deadline passed', `−${D.drain} HP every second until the boss`, 1.8); Sfx.play('hurt'); }
   d.drain += D.drain * dt;
   if (d.drain >= 1) {
     const n = Math.floor(d.drain); d.drain -= n;
@@ -2162,11 +2154,11 @@ function drawWeekScreen() {
   line('WEAPON', WEAPON_NAMES[W.weapon] + ' (base)', y0 + 118);
   line('PACT ' + W.lv, pactSummaryLine(W.pact), y0 + 148, '#ffb8ad');
   line('RULES', 'No hub upgrades, no variants, no Embers. Same seed for everyone on this build.', y0 + 178, COLORS.ui);
-  const fmt = r => r ? `${r.win ? 'VICTORY' : 'depth ' + r.depth + ' / ' + TOTAL_DEPTH} · ${fmtTime(r.time)} · try ${r.try}` : '—';
+  const fmt = r => r ? `${r.win ? 'WIN' : 'depth ' + r.depth + ' / ' + TOTAL_DEPTH} · ${fmtTime(r.time)} · try ${r.try}` : '—';
   line('FIRST TRY', fmt(rec && rec.first), y0 + 222);
   line('BEST', fmt(rec && rec.best), y0 + 252);
   text(rec ? `${rec.tries} tr${rec.tries === 1 ? 'y' : 'ies'} this week` : 'Not tried yet this week', x0 + 160, y0 + 280, 12, COLORS.uiDim, 'left', '600');
-  wrapLines('Compare with friends by first try (fair for short evenings) and by best. The result card (Copy result) names the week and its code.', w - 60).forEach((l, i) => text(l, x0 + 30, y0 + 318 + i * 16, 12, COLORS.uiDim, 'left', '500'));
+  wrapLines('Compare with friends by first try (fair for short evenings) and by best. The code above names this week.', w - 60).forEach((l, i) => text(l, x0 + 30, y0 + 318 + i * 16, 12, COLORS.uiDim, 'left', '500'));
   UI.button('weekBack', x0 + 30, y0 + h - 70, 200, 46, 'Back', () => { G.weekOpen = false; Sfx.play('ui'); });
   UI.button('weekGo', x0 + w - 250, y0 + h - 70, 220, 46, 'Descend', startWeekly, true);
 }
@@ -2177,7 +2169,7 @@ function drawWeekScreen() {
 // G.rng number. Resuming restores that state and calls enterRoom(door, true) again, so the room is rebuilt exactly
 // (layout, doors, waves); the fight itself then differs (foes' AI also draws from G.rng). Leaving mid-room therefore
 // costs that room: it starts over with the HP you entered it with (Maciej: allowed, counted in the log as `resumes`,
-// shown on the result card and in a Weekly record). The snapshot goes when the run ends (bankRun), so a death or a win
+// kept in a Weekly record). The snapshot goes when the run ends (bankRun), so a death or a win
 // can't be resumed. A snapshot from another build is never loaded (no migrations, like the save): it can only be given
 // up, keeping half of the carried Embers like Abandon. Lab runs and the Codex never save one.
 // A new piece of run state that lives in G and outlasts a room must be added to SUSPEND_KEYS (the "resume" regression
@@ -3466,7 +3458,7 @@ const AUGMENTS = [
     desc: () => `Attacks go through shields, and armour stops ${pct(AG().sunder.armor)} less of them.`,
     apply: s => { s.sunder = 1; } },
   { id: 'shockwave', boon: 'heavy_hand', name: 'Shockwave', flavor: 'The ground carries the blow.', weapons: ['blade', 'bow'], noVariants: ['volley', 'rogue'],   // the Staff has no heavy attack, Volley never charges (0.97.55); 0.97.65: the rogue's daggers have no heavy swing
-    desc: () => { const tail = ` also deal ${pct(AG().shockwave.share)} of their damage to foes within ${meters(AG().shockwave.radius)} of each foe they strike.`;   // 0.97.55 (Maciej): only the weapon you hold
+    desc: () => { const tail = ` also deal ${pct(AG().shockwave.share)} of their damage to foes around each foe they strike.`;   // 0.97.55 (Maciej): only the weapon you hold
       return WIKI_MODE ? 'Heavy attacks (third combo swing, fully charged shot)' + tail : G.weapon === 'bow' ? 'Fully charged shots' + tail : G.variant === 'maul' ? 'Full slams' + tail : G.weapon === 'blade' ? 'Third combo swings' + tail : 'Heavy attacks' + tail; },
     apply: s => { s.shockwave = 1; } },
   { id: 'defiance', boon: 'last_stand', name: 'Defiance', flavor: 'Not like this.',
@@ -4176,11 +4168,11 @@ function spinBurst(p) {
 //   Staff · Glyphs: RMB sets a trap rune (max 3) that erupts when a foe steps in.
 const VARIANTS = [   // slot 2 / 3 (decision 014): a class has a base (slot 1, G.variant null) and up to two variants
   { id: 'bastion', weapon: 'blade', slot: 2, def: 'shield', name: CONFIG.variants.names.bastion, line: 'Hold RMB: shield. Raise it just in time: riposte.', long: 'Hold RMB to raise a shield in front: blows deal a quarter, shots stop; not from behind, not ground marks or blasts (red crossed circle). A blow in the first moment of raising is a perfect guard: a burst, the foe reels, shots fly back, the next swing crits.' },
-  { id: 'maul', weapon: 'blade', slot: 3, def: 'heavy', name: CONFIG.variants.names.maul, atkNote: 'tap: jab · hold: slam that staggers', line: 'Tap: jab. Hold: slam that staggers. RMB: quake.', long: 'Tap LMB for a quick jab. Hold LMB to wind a slam (you take half damage while winding); at full wind it lands by itself: a heavy blow in front that makes Brutes and other foes reel (then they shrug off staggers for a while). RMB: three ground bursts in a line.' },
+  { id: 'maul', weapon: 'blade', slot: 3, def: 'heavy', name: CONFIG.variants.names.maul, atkNote: 'Tap: jab. Hold: slam that staggers.', line: 'Tap: jab. Hold: slam that staggers. RMB: quake.', long: 'Tap LMB for a quick jab. Hold LMB to wind a slam (you take half damage while winding); at full wind it lands by itself: a heavy blow in front that makes Brutes and other foes reel (then they shrug off staggers for a while). RMB: three ground bursts in a line.' },
   { id: 'summoner', weapon: 'staff', slot: 3, def: 'ally', name: CONFIG.variants.names.summoner, line: 'RMB: spend Charge to call a demon; its blows are your Special.', long: 'Bolts as the Staff, building Charge. RMB spends all Charge to call a demon that fights beside you for a while: more Charge, a longer and harder-hitting demon. Its blows are your Special (Special boons apply). Nearby foes go for it; each blow it takes shortens its time.' },
   { id: 'rain', weapon: 'bow', slot: 3, def: 'area', name: CONFIG.variants.names.rain, line: 'RMB: arrows rain on a spot after a moment.', long: 'Shoots as the Bow (tap, or hold for a piercing shot). RMB marks a spot near the cursor: after a short delay arrows rain there for a moment, hurting every foe inside the ring.' },
-  { id: 'volley', weapon: 'bow', slot: 2, def: 'range', name: CONFIG.variants.names.volley, atkNote: 'quick shots stay where they land', line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
-  { id: 'rogue', weapon: 'blade', slot: 2, def: 'decoy', name: CONFIG.variants.names.rogue, atkNote: 'alternating dagger slashes', line: 'Two daggers. RMB: vanish; striking out of it opens a crit window.', long: 'Two fast daggers, no swing armour; hits from behind a foe deal x1.5. RMB: vanish into smoke. Nearby foes go for the decoy you leave; shots, blasts and ground marks still hit you. Your first swing out of the shadow is a crit and counts as your Special (Special boons apply to it); it opens a 1.5 s window in which every slash crits.' },
+  { id: 'volley', weapon: 'bow', slot: 2, def: 'range', name: CONFIG.variants.names.volley, atkNote: 'Quick shots stay where they land.', line: 'No charge; RMB calls landed arrows back.', long: 'No charged shot: quick arrows stay where they land (up to 6); RMB calls them all back through foes.' },
+  { id: 'rogue', weapon: 'blade', slot: 2, def: 'decoy', name: CONFIG.variants.names.rogue, atkNote: 'Alternating dagger slashes.', line: 'Two daggers. RMB: vanish; striking out of it opens a crit window.', long: 'Two fast daggers, no swing armour; hits from behind a foe deal x1.5. RMB: vanish into smoke. Nearby foes go for the decoy you leave; shots, blasts and ground marks still hit you. Your first swing out of the shadow is a crit and counts as your Special (Special boons apply to it); it opens a 1.5 s window in which every slash crits.' },
   { id: 'glyphs', weapon: 'staff', slot: 2, def: 'traps', name: CONFIG.variants.names.glyphs, line: 'RMB sets up to 3 trap runes.', long: 'RMB sets a trap rune (up to 3) that arms, then erupts when a foe steps in; it fades after a while.' },
 ];
 const VARIANT_BY_ID = Object.fromEntries(VARIANTS.map(v => [v.id, v]));
@@ -4189,7 +4181,7 @@ const VC = () => CONFIG.variants;
 const VO = () => talCfg('volley');   // 0.97.74: Volley / Glyphs numbers through the talent copy (10c)
 const GLC = () => talCfg('glyphs');
 const attackNote = (H, V) => (V && V.atkNote) || H.atkNote;   // 0.97.71 (decision 016, B1): a variant's own Attack note (Volley, Shade, Maul)
-const DASH_NOTE = 'untouchable, passes through foes';   // 0.97.71 (decision 016, B3): decision 013's keyword, not "invulnerable"
+const DASH_NOTE = 'Untouchable, passes through foes.';   // 0.97.71 (decision 016, B3): decision 013's keyword, not "invulnerable"
 // --- classes (0.97.64, decision 014): stable ids melee / ranged / magic over today's weapons -----------------------------
 const CLASS_IDS = () => CONFIG.classes.order;
 const classWeapon = c => CONFIG.classes.weapon[c];
@@ -8914,7 +8906,7 @@ function drawBossBar() {
   }
   ctx.fillStyle = 'rgba(255,230,230,0.8)';
   for (const t of (B.phaseThresholds ? bossPhaseAt(B) : null) || (B.flare ? [B.flare.below] : [])) ctx.fillRect(x + w * t - 1, y - 2, 2, h + 4);
-  if (e.untargetable && e.state !== 'leap_air') text('INVULNERABLE', x + w - 2, 16, 11, '#ffb3be', 'right', '800');
+  if (e.untargetable && e.state !== 'leap_air') text('UNTOUCHABLE', x + w - 2, 16, 11, '#ffb3be', 'right', '800');
   else if (open || armored) drawVulnBadge(e, x + w + 12, y + h / 2, open);
   if (e.def.pressureBar && e.phase < 3) drawPressureBar(e, y + h + 6);
   if (e.def.subBar) e.def.subBar(e, y + h + 6);   // 0.97.04: the Thornmother's roots / petals
@@ -15455,9 +15447,9 @@ const UI = {
 
 // Weapon-aware controls text (the equipped weapon from the save, or the run's weapon).
 const WEAPON_HELP = {
-  blade: { lmb: 'Attack · hold to chain the 3-hit combo', rmb: 'Special · lunge + spinning burst', atk: 'ATTACK', atkNote: 'hold: 3-hit combo', spNote: 'lunge + spinning burst' },
-  bow: { lmb: 'Shoot · hold to charge (×2, pierces)', rmb: 'Special · fan of 3 arrows', atk: 'SHOOT', atkNote: 'hold: charge ×2, pierces', spNote: 'fan of 3 arrows' },
-  staff: { lmb: 'Cast · hold for bolt bursts, hits build Charge', rmb: 'Special · rune at the cursor, spends Charge', atk: 'CAST', atkNote: 'hold: bolts, hits build Charge', spNote: 'rune erupts, spends Charge' },
+  blade: { atkNote: 'Hold for a 3-hit combo.', spNote: 'Lunge, then a spinning burst.' },
+  bow: { atkNote: 'Shoot. Hold for a full draw: ×2, pierces.', spNote: 'A fan of 3 arrows.' },
+  staff: { atkNote: 'Hold to cast bolts; hits build Charge.', spNote: 'A rune erupts and spends your Charge.' },
 };
 function shownWeapon() { const w = (G.state === 'title' || G.state === 'hub') ? Save.data && Save.data.weapon : G.weapon; return WEAPON_HELP[w] ? w : 'blade'; }
 function specialCooldownBase() { return G.weapon === 'bow' ? CONFIG.bow.special.cooldown : G.weapon === 'staff' ? CONFIG.staff.rune.cooldown : CONFIG.blade.special.cooldown; }
@@ -15743,7 +15735,7 @@ function drawHub() {
   else {
   roundRectPath(ctx, wx, ry, ww, 76, 12); ctx.fillStyle = 'rgba(18,13,34,0.92)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(130,110,210,0.35)'; ctx.stroke();
   const best = progressLabel(s.bestDepth);
-  [['Runs', String(s.runs)], ['Victories', String(s.wins)], ['Best', s.runs ? best : '—']].forEach(([k, v], i) => {
+  [['Runs', String(s.runs)], ['Wins', String(s.wins)], ['Best', s.runs ? best : '—']].forEach(([k, v], i) => {
     const cx = wx + 60 + i * 120;
     fitText(v, cx, ry + 32, 112, i === 2 ? 15 : 22, '#ffffff', 'center', '800');
     text(k, cx, ry + 56, 11, COLORS.uiDim, 'center', '700');
@@ -15754,7 +15746,7 @@ function drawHub() {
   UI.button('descend', wx, 556, wk ? ww - 120 : ww, 60, pactUnlocked() && pactLevel() ? `Descend  ·  Pact ${pactLevel()}` : 'Descend', startGame, true);
   if (wk) UI.button('weekly', wx + ww - 110, 556, 110, 60, 'Weekly', () => { G.weekOpen = true; G.pactOpen = false; Sfx.play('ui'); });
   const ngo = pactUnlocked() ? nextGoal() : null;   // 0.97.37: one line with the next goal (decision 004, Ola); the grid is on the Pact screen
-  fitText(ngo ? `Enter to descend  ·  Next goal: ${ngo.row.name} at Pact ${ngo.step}` : 'Enter to descend', wx + ww / 2, 634, ww, 11, ngo ? '#ffe08a' : COLORS.uiDim, 'center', '600');
+  fitText(ngo ? `Enter to descend  ·  Next goal: ${ngo.step ? `${ngo.row.name} at Pact ${ngo.step}` : `a win with the ${ngo.row.name}`}` : 'Enter to descend', wx + ww / 2, 634, ww, 11, ngo ? '#ffe08a' : COLORS.uiDim, 'center', '600');
   // --- footer: reset + title ---
   // utilities on the bottom wall strip (656-720), the floor is kept for upgrades and weapons
   UI.button('title2', 60, 671, 120, 34, 'Menu', quitToTitle);
@@ -16435,7 +16427,7 @@ function drawPauseAsk() {
 }
 
 // 0.97.47 (Maciej): one column top-down, each line its own row (the Pact and unlock lines overlapped), the boss times on
-// their own row (the subtitle ran off the screen), the buttons a fixed gap under the boons, Copy result on the bottom wall strip.
+// their own row (the subtitle ran off the screen), the buttons a fixed gap under the boons.
 function summaryLayout(sm, top = 134) {
   const L = {}, F = CONFIG.arena.floor;
   let y = top;
@@ -16448,13 +16440,13 @@ function summaryLayout(sm, top = 134) {
   const shrineTxt = sm.shrine ? `${sm.shrine} banked at the shrine  ·  ` : '';
   line(sm.victory || !sm.lost ? `${shrineTxt}${sm.kept} carried Embers banked  ·  ${sm.bank} in the bank`
     : `${shrineTxt}${sm.kept} of ${sm.kept + sm.lost} carried Embers kept, ${sm.lost} lost  ·  ${sm.bank} in the bank`, '#ffc56b');
-  if (sm.pactLevel) line(`Pact ${sm.pactLevel}  ·  Embers ×${pactMultText(sm.pactLevel)} (+${sm.pactEmbers})`
+  if (sm.pactLevel) line(`Pact ${sm.pactLevel}  ·  Embers banked ×${pactMultText(sm.pactLevel)} (+${sm.pactEmbers})`
     + (sm.pactRecord ? `  ·  New record for the ${WEAPON_NAMES[sm.weapon]}${sm.recVariant ? ' · ' + VARIANT_BY_ID[sm.recVariant].name : ''}!` : ''), sm.pactRecord ? '#ffe08a' : '#ffb8ad');
   else if (sm.victory && Save.data.stats.wins === 1) line('The Pact is open: set it in the hub before the next descent.', '#ffe08a');
   const cN = className(weaponClass(sm.weapon));   // 0.97.64 (decision 014): a variant opens free (Volley / Glyphs) or becomes buyable
   if (sm.variantNew || sm.variantFirst) line(sm.variantNew ? (variantGate(sm.variantNew).price ? `${VARIANT_BY_ID[sm.variantNew].name} can now be unlocked for ${variantGate(sm.variantNew).price} Embers: open the ${cN} card in the hub.`
     : `${VARIANT_BY_ID[sm.variantNew].name} unlocked: pick it on the ${cN} card in the hub.`)
-    : `First victory with ${VARIANT_BY_ID[sm.variant].name}: its crest is on the ${cN} card.`, '#ffe08a');
+    : `First win with ${VARIANT_BY_ID[sm.variant].name}: its crest is on the ${cN} card.`, '#ffe08a');
   y += 12;
   L.boonLabel = y; y += 22;
   const n = sm.boons.length, size = 40, gap = 10, per = Math.max(1, Math.floor((F.x1 - F.x0 - 80) / (size + gap))), rows = Math.max(1, Math.ceil(n / per));
@@ -16515,10 +16507,6 @@ function drawSummary() {
     UI.button('again', 540, L.again, 200, 52, sm.victory ? 'New Run' : 'Rise Again', startGame, true);
     UI.button('hub', 540, L.hub, 200, 44, 'Hub', goHub);
     text('Enter to go again  ·  Esc for the hub', 640, L.hint, 12, COLORS.uiDim, 'center', '500');
-    // utility on the bottom wall strip (0.97.47): the result card for friends / the Weekly (17g), also the C key
-    UI.button('copyResult', 60, 671, 170, 34, 'Copy result', copyResult);
-    if (G.resultMsg && G.clock - G.resultMsg.t < 4) fitText(G.resultMsg.m, 244, 688, 560, 12, '#9fd4ff', 'left', '700');
-    else text('C copies the result as text', 244, 688, 12, COLORS.uiDim, 'left', '500');
   }
   if (hover) boonTooltip(hover.b.id, hover.b.rarity, hover.b.mult, hover.x, hover.y - 22, hover.b.augs);
 }
@@ -16568,7 +16556,7 @@ function drawAimMarker(alpha) {
 const ROMAN = ['', 'I', 'II', 'III'];
 function pactRecordText(w) {
   const b = weaponBest(w);   // 0.97.41: base or variant, whichever is higher (level first)
-  return b ? `Pact ${b.lv} · ${fmtTime(b.time)}${b.variant ? ' · ' + VARIANT_BY_ID[b.variant].name : ''}` : 'no victory yet';
+  return b ? `Pact ${b.lv} · ${fmtTime(b.time)}${b.variant ? ' · ' + VARIANT_BY_ID[b.variant].name : ''}` : 'no win yet';
 }
 // hub, under the weapons (replaces the Runs / Victories / Best box once the Pact is open)
 function drawPactBox(x, y, w, h) {
@@ -16577,9 +16565,9 @@ function drawPactBox(x, y, w, h) {
   roundRectPath(ctx, x, y, w, h, 12); ctx.fillStyle = over ? 'rgba(40,22,30,0.95)' : 'rgba(26,14,24,0.92)'; ctx.fill();
   ctx.lineWidth = 1.5; ctx.strokeStyle = lv ? `rgba(255,120,110,${over ? 0.9 : 0.6})` : `rgba(130,110,210,${over ? 0.7 : 0.35})`; ctx.stroke();
   text('THE PACT', x + 16, y + 18, 11, '#ff9a8a', 'left', '800');
-  text(`Runs ${D.stats.runs} · Victories ${D.stats.wins}`, x + w - 16, y + 18, 11, COLORS.uiDim, 'right', '700');
+  text(`Runs ${D.stats.runs} · Wins ${D.stats.wins}`, x + w - 16, y + 18, 11, COLORS.uiDim, 'right', '700');
   titleText(String(lv), x + 34, y + 54, 32, lv ? '#ffd6cc' : COLORS.ui, 'center');
-  text(lv ? `Embers ×${pactMultText(lv)}` : 'the plain game', x + 70, y + 43, 13, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
+  text(lv ? `Embers banked ×${pactMultText(lv)}` : 'the plain game', x + 70, y + 43, 13, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
   fitText(`${WEAPON_NAMES[D.weapon] || 'Blade'} best: ${pactRecordText(D.weapon)}`, x + 70, y + 62, w - 86 - 70, 12, COLORS.ui, 'left', '600');
   text(over ? 'Set the Pact ›' : 'Set ›', x + w - 16, y + 62, 11, over ? '#ffd6cc' : COLORS.uiDim, 'right', '700');
 }
@@ -16604,8 +16592,8 @@ function drawPactScreen() {
     if (r) { ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${m.rgb},0.45)`; ctx.stroke(); }
     drawPactIcon(m.id, rx + 26, cy, 12, r > 0);
     text(m.name, rx + 52, cy - 8, 16, r ? '#ffffff' : COLORS.ui, 'left', '700');
-    text(`${m.cost} per rank`, rx + 52 + Math.min(170, measureW(m.name, 16, '700')) + 12, cy - 8, 11, COLORS.uiDim, 'left', '600');
-    fitText(r ? m.desc(r) : 'Rank I: ' + m.desc(1), rx + 52, cy + 13, U.pipX - rx - 52 - 40, 12, r ? COLORS.ui : COLORS.uiDim, 'left', r ? '600' : '500');
+    text(`+${m.cost} level${m.cost === 1 ? '' : 's'} per rank`, rx + 52 + Math.min(170, measureW(m.name, 16, '700')) + 12, cy - 8, 11, COLORS.uiDim, 'left', '600');
+    fitText(`Rank ${ROMAN[r || 1]}: ${m.desc(r || 1)}`, rx + 52, cy + 13, U.pipX - rx - 52 - 40, 12, r ? COLORS.ui : COLORS.uiDim, 'left', r ? '600' : '500');
     // rank pips: click a pip to set that rank, click the current one to lower it by one
     for (let k = 1; k <= 3; k++) {
       const px = U.pipX + (k - 1) * U.pipGap, can = k <= m.max;
@@ -16624,7 +16612,7 @@ function drawPactScreen() {
   titleText(String(lv), sx, U.row0 + 52, 44, lv ? '#ffe0d8' : COLORS.ui, 'left');
   text(`of ${PACT_MAX}`, sx + measureW(String(lv), 44, '700') + 14, U.row0 + 50, 13, COLORS.uiDim, 'left', '600');
   text(lv ? `Embers banked ×${pactMultText(lv)}` : 'Level 0: the plain game', sx, U.row0 + 78, 14, lv ? '#ffc56b' : COLORS.uiDim, 'left', '700');
-  text('BEST VICTORY PER WEAPON', sx, U.row0 + 112, 11, '#ff9a8a', 'left', '800');
+  text('BEST WIN PER WEAPON', sx, U.row0 + 112, 11, '#ff9a8a', 'left', '800');
   { const gx = sx + sw - 92, gy = U.row0 + 100, gov = Input.mouseX >= gx && Input.mouseX <= gx + 92 && Input.mouseY >= gy && Input.mouseY <= gy + 24;   // 0.97.34: the goals grid (17h)
     roundRectPath(ctx, gx, gy, 92, 24, 7); ctx.fillStyle = gov ? 'rgba(255,224,138,0.22)' : 'rgba(255,224,138,0.10)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,224,138,0.75)'; ctx.stroke();
     text('Goals ›', gx + 46, gy + 13, 12, '#ffe08a', 'center', '800');
@@ -16634,7 +16622,7 @@ function drawPactScreen() {
     text(WEAPON_NAMES[w], sx, yy, 13, weaponUnlocked(w) ? COLORS.ui : COLORS.uiDim, 'left', '700');
     fitText(pactRecordText(w), sx + 64, yy, sw - 64, 13, b ? '#ffffff' : COLORS.uiDim, 'left', b ? '700' : '500');
   });
-  if (Pact.data && Pact.data.wins) text(`Victories at Pact 1+: ${Pact.data.wins}`, sx, U.row0 + 200, 11, COLORS.uiDim, 'left', '600');
+  if (Pact.data && Pact.data.wins) text(`Wins at Pact 1+: ${Pact.data.wins}`, sx, U.row0 + 200, 11, COLORS.uiDim, 'left', '600');
   const hm = G.pactHover && PACT_BY_ID[G.pactHover];
   if (hm) {
     let yy = U.row0 + 232;
@@ -16664,7 +16652,7 @@ function drawPactHud(x) {
   const D = CONFIG.pact.deadline, cur = G.deadline && G.deadline.biome === G.biome ? G.deadline : null;
   const lim = cur ? cur.limit : pactAt(D.limit, 'deadline'), t = cur ? lim - cur.t : lim;
   const out = t <= 0, warn = !out && t <= D.warn, pulse = 0.6 + 0.4 * Math.sin(AT * 8);
-  const label = out ? `TORCH OUT  −${D.drain} HP/s` : `${fmtTime(Math.ceil(t))} left in biome`, lw = measureW(label, 12, '800') + 34;
+  const label = out ? `Deadline passed  −${D.drain} HP/s` : `Deadline ${fmtTime(Math.ceil(t))}`, lw = measureW(label, 12, '800') + 34;
   roundRectPath(ctx, x, 35, lw, 18, 9); ctx.fillStyle = 'rgba(20,10,8,0.8)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = out ? 'rgba(255,90,100,0.7)' : 'rgba(255,200,120,0.45)'; ctx.stroke();
   drawTorchGlyph(x + 12, 44, 8, out ? 0 : clamp(t / lim, 0, 1));
   text(label, x + 24, 44.5, 12, out ? `rgba(255,90,100,${pulse})` : warn ? `rgba(255,170,90,${pulse})` : '#ffd79a', 'left', '800');
@@ -16772,50 +16760,6 @@ function drawForgeWareText(w, x, y0, W, H) {
   const all = richWrap(t.body, W - 30, 14), lines = all.slice(0, 6); lines.sp = all.sp;   // slice drops the space width
   drawRich(lines, cx, y, 18);
 }
-// --- 0.97.33 (night decision 004): the result card, a few lines of text to paste to friends ----------------------
-// Built from the summary, the build and the run log (boss fights). Pure reading: no RNG, no save. The code at the end is a
-// short checksum of the lines (it catches typos, not cheats: everything is offline, see decision 004).
-const BOSS_SHORT = { warden: 'Warden', kiln: 'Kiln', thorn: 'Thornmother', king: 'King' };
-function resultHash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36).toUpperCase().padStart(6, '0').slice(-6); }
-function resultCard(sm) {
-  sm = sm || G.summary; if (!sm) return '';
-  const W = (WEAPON_NAMES[sm.weapon] || sm.weapon) + (sm.variant && VARIANT_BY_ID[sm.variant] ? ` · ${VARIANT_BY_ID[sm.variant].name}` : '');
-  const ranks = PACT.filter(m => (G.pact || {})[m.id]).map(m => `${m.name} ${ROMAN[G.pact[m.id]]}`).join(', ');
-  const L = [];
-  if (G.week) L.push(`WEEKLY ${G.week.id} · code ${G.week.code} · try ${G.weekTry || 1}`);   // 0.97.36
-  L.push(`Hollowdeep v${VERSION} · ${W} · Pact ${sm.pactLevel || 0}${ranks ? ` (${ranks})` : ''}`);
-  const where = sm.victory ? 'VICTORY' : sm.bossReached ? `fell to ${sm.bossName}` : `fell in ${sm.biomeName}`;
-  L.push(`${where} · ${fmtTime(sm.time)} · ${sm.chambers} / ${TOTAL_CHAMBERS} chambers · ${sm.kills} foes · seed ${sm.seed}${G.resumes ? ` · resumed ×${G.resumes}` : ''}`);   // 0.97.46
-  // boss fights from the run log: time and damage taken
-  let log = null; try { const runs = RunLog.load(); log = runs.length ? runs[runs.length - 1] : null; } catch (e) { log = null; }
-  if (log && log.seed === sm.seed && log.rooms) {
-    const fights = log.rooms.filter(r => r.kind === 'boss' && r.fight && BOSS_SHORT[r.fight.who]);
-    if (fights.length) L.push('Bosses: ' + fights.map((r, i) => `${BOSS_SHORT[r.fight.who]} ${sm.bossTimes[i] ? fmtTime(sm.bossTimes[i]) : '—'} (${r.dmg ? r.dmg + ' dmg' : 'untouched'})`).join(' · '));
-    const taken = log.rooms.reduce((a, r) => a + (r.dmg || 0), 0); L.push(`Damage taken ${taken} · max HP ${G.player ? G.player.maxHp : '?'}`);
-  }
-  const R = CONFIG.boons.rarities, nm = b => `${BOON_BY_ID[b.id].name} (${R[b.rarity].name}${(b.augs || []).length ? `, ${b.augs.length} aug` : ''})`;
-  const slot = s => { const b = sm.boons.find(o => BOON_BY_ID[o.id].slot === s && !BOON_BY_ID[o.id].combo); return b ? nm(b) : '—'; };
-  L.push(`Attack: ${slot('Attack')} · Special: ${slot('Special')} · Dash: ${slot('Dash')}`);
-  const rest = sm.boons.filter(b => !CONFIG.boons.slots.includes(BOON_BY_ID[b.id].slot) || BOON_BY_ID[b.id].combo);
-  if (rest.length) L.push('Also: ' + rest.map(nm).join(', '));
-  L.push(`code ${resultHash(L.join('\n'))}`);
-  return L.join('\n');
-}
-// copy to the clipboard; a page opened from a file may refuse it, then a text box with the card selected (Esc / click to close)
-function copyResult() {
-  const t = resultCard(); if (!t) return;
-  if (RunLog.cur) RunLog.ev('resultCopied'); else RunLog.evDone('resultCopied');   // 0.97.57 (#125): the run is usually filed already
-  const say = m => { G.resultMsg = { m, t: G.clock }; };   // the summary screen shows no toasts: a line under the button
-  const done = () => { say('Copied: paste it to your friends'); Sfx.play('ui'); };
-  const box = () => {
-    let ta = document.getElementById('hdResult');
-    if (!ta) { ta = document.createElement('textarea'); ta.id = 'hdResult'; ta.readOnly = true; Object.assign(ta.style, { position: 'fixed', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: '640px', height: '200px', zIndex: 10, font: '13px monospace', background: '#120d22', color: '#e9fdff', border: '2px solid #5ff3ff', padding: '10px' }); ta.addEventListener('blur', () => ta.remove()); ta.addEventListener('keydown', e => { if (e.key === 'Escape') ta.remove(); }); document.body.appendChild(ta); }
-    ta.value = t; ta.focus(); ta.select();
-    let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    say(ok ? 'Copied (also shown: Esc to close)' : 'Select all and copy (Ctrl+C), Esc to close');
-  };
-  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, box); else box(); } catch (e) { box(); }
-}
 // --- 0.97.34 (night decision 004): the goals grid, a modal opened from the Pact screen -------------------------------
 // Rows: every weapon, base and variant. Columns: Pact thresholds (CONFIG.goals.steps). A cell is lit when the row's best
 // victory reached it; the lowest unlit cell of each open row is its next goal. Pure reading of the Pact records (no RNG, no save).
@@ -16850,9 +16794,9 @@ function drawGoalsScreen() {
   ctx.fillStyle = 'rgba(4,2,10,0.82)'; ctx.fillRect(0, 0, 1280, 720);
   roundRectPath(ctx, x0, y0, W, H, 16); ctx.fillStyle = 'rgba(20,10,22,0.98)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,110,110,0.55)'; ctx.stroke();
   titleText('GOALS', x0 + 30, y0 + 44, 30, '#ffe0d8', 'left');
-  text('Win with each weapon and variant at a higher Pact. A lit cell = a victory at that level or above.', x0 + 30, y0 + 72, 13, COLORS.uiDim, 'left', '500');
+  text('Win with each weapon and variant at a higher Pact. A lit cell = a win at that level or above.', x0 + 30, y0 + 72, 13, COLORS.uiDim, 'left', '500');
   const rows = goalRows(), nameW = 230, cx0 = x0 + 30 + nameW, cw = Math.floor((W - 60 - nameW) / S.length), ry0 = y0 + 132, rh = Math.min(44, Math.floor((H - 70 - 132) / Math.max(1, rows.length)));   // 0.97.64: up to 9 rows (3 classes x 3) above the buttons
-  S.forEach((s, j) => text(`Pact ${s}`, cx0 + j * cw + cw / 2, ry0 - 18, 12, '#ff9a8a', 'center', '800'));
+  S.forEach((s, j) => text(s ? `Pact ${s}` : 'Any win', cx0 + j * cw + cw / 2, ry0 - 18, 12, '#ff9a8a', 'center', '800'));
   const ng = nextGoal();
   rows.forEach((r, i) => {
     const y = ry0 + i * rh, lv = goalBest(r.w, r.v), next = r.open ? S.find(s => s > lv) : undefined;
@@ -16868,7 +16812,7 @@ function drawGoalsScreen() {
     if (!r.open) { ctx.fillStyle = 'rgba(20,10,22,0.6)'; ctx.fillRect(cx0, y + 3, cw * S.length, rh - 6); fitText(r.why, cx0 + cw * S.length / 2, y + rh / 2, cw * S.length - 20, 12, '#c9a8ff', 'center', '700'); }
   });
   const by = y0 + H - 60;
-  fitText(ng ? `Next goal: win with the ${ng.row.name} at Pact ${ng.step} or higher.` : 'Every open goal is done.', x0 + 30, by + 21, W - 320, 14, '#ffe08a', 'left', '700');
+  fitText(ng ? (ng.step ? `Next goal: win with the ${ng.row.name} at Pact ${ng.step} or higher.` : `Next goal: a win with the ${ng.row.name}.`) : 'Every open goal is done.', x0 + 30, by + 21, W - 320, 14, '#ffe08a', 'left', '700');
   if (CONFIG.feats.on) UI.button('goalsfeats', x0 + W - 440, by, 190, 42, 'Feats ›', () => { goalsPage = 'feats'; Sfx.play('ui'); });
   UI.button('goalsdone', x0 + W - 230, by, 200, 42, 'Back', () => { G.goalsOpen = false; Sfx.play('ui'); }, true);
 }
@@ -16921,7 +16865,7 @@ function beginFromTitle() { goHub(); }
 // is done; nothing waits or pauses. They use the tip id 'controls' (seen once done; Settings > "Show tips again" brings them back). -----
 const TUTORIAL = [
   { id: 'move', keys: () => ['up', 'left', 'down', 'right'].map(a => keyName(binds(a)[0] || binds(a)[1])), label: () => 'Move' },
-  { id: 'attack', keys: () => [bindName('attack')], label: () => { const H = WEAPON_HELP[shownWeapon()], V = G.variant && VARIANT_BY_ID[G.variant]; return `${H.atk[0] + H.atk.slice(1).toLowerCase()}  \u00b7  ${attackNote(H, V)}`; } },
+  { id: 'attack', keys: () => [bindName('attack')], label: () => { const H = WEAPON_HELP[shownWeapon()], V = G.variant && VARIANT_BY_ID[G.variant]; return `Attack  \u00b7  ${attackNote(H, V)}`; } },
   { id: 'special', keys: () => [bindName('special')], label: () => { const V = G.variant && VARIANT_BY_ID[G.variant]; return `Special  \u00b7  ${V ? withKeys(V.line) : WEAPON_HELP[shownWeapon()].spNote}`; } },
   { id: 'dash', keys: () => [bindName('dash')], label: () => 'Dash  \u00b7  untouchable, passes through foes' },
 ];
@@ -17284,7 +17228,7 @@ function drawSkillIcon(slot, x, y, s, o = {}, key = true) {
 function skillTooltip(slot, x, y) {
   const H = WEAPON_HELP[shownWeapon()], V = G.variant && VARIANT_BY_ID[G.variant];
   const body = slot === 'Attack' ? attackNote(H, V) : slot === 'Special' ? (V ? withKeys(V.line) : H.spNote) : DASH_NOTE;
-  const title = `${slot === 'Attack' ? H.atk[0] + H.atk.slice(1).toLowerCase() : slot}  ·  ${bindName(SLOT_ACT[slot])}`;
+  const title = `${slot}  ·  ${bindName(SLOT_ACT[slot])}`;
   const w = 280, h = 62, bx = clamp(x - w / 2, 10, 1270 - w), by = y - h - 10;
   panel(bx, by, w, h, 10);
   fitText(title, bx + 12, by + 20, w - 24, 14, '#ffffff', 'left', '700');
@@ -17600,7 +17544,7 @@ const CARD_TEXT = {
   leech: { head: '[Crits|crit] [heal|heal] you', rows: [['Per crit', '1 HP']] },
   sunder: { head: 'Attacks go through shields and armour', rows: [['Armour stops', '50% less']] },
   shockwave: { head: () => WIKI_MODE ? 'Heavy attacks send out a shockwave' : G.weapon === 'bow' ? 'Fully charged shots send out a shockwave' : G.variant === 'maul' ? 'Full slams send out a shockwave' : 'Third combo swings send out a shockwave',   // 0.97.66: the Maul's heavy hit is the full slam
-    rows: [['Damage', () => WIKI_MODE ? '50% of the heavy attack' : G.weapon === 'bow' ? '50% of the shot' : '50% of the swing'], ['Radius', '1.8 m around each foe']] },
+    rows: [['Damage', () => WIKI_MODE ? '50% of the heavy attack' : G.weapon === 'bow' ? '50% of the shot' : '50% of the swing'], ['Area', 'around each foe struck']] },
   defiance: { head: 'Dropping low makes you [untouchable|untouchable]', rows: [['When you drop below', '35% HP'], ['[Untouchable|untouchable]', '1.5 s'], ['Per room', 'once']] },
   adrenaline: { head: 'Move and attack faster while low on HP', rows: [['Speed', '+25%'], ['Below', '35% HP']] },
   cold_snap: { head: 'Starting your special [slows|slow] foes around you', rows: [['Radius', '2.8 m'], ['[Slow|slow]', 'like Hoarfrost']] },
@@ -18525,7 +18469,7 @@ window.HD = {
   pickBoon, rerollBoons, skipBoons, openBoonPick, BOONS,
   weekInfo, startWeekly, Week, weekRecordRun, isoWeekUTC,   // 0.97.36
   Suspend, SUSPEND_KEYS, noLeaveGuard(b) { HD_NO_LEAVE_GUARD.on = !!b; }, runInProgress,   // 0.97.46 (07f)
-  resultCard, resultHash, goalRows, goalBest, nextGoal,   // 0.97.33-34
+  goalRows, goalBest, nextGoal,   // 0.97.33-34
   openForge, closeForge, buyWare, rollForgeStock, shardsForClear, enterRoom,   // 0.97.30
   forgeWareText, forgeWareValid, emberDropValue, AUG_BY_ID, BOON_BY_ID,   // 0.97.40
   weaponBest, pactRecordText,   // 0.97.41

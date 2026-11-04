@@ -199,7 +199,7 @@ function drawSkillIcon(slot, x, y, s, o = {}, key = true) {
 function skillTooltip(slot, x, y) {
   const H = WEAPON_HELP[shownWeapon()], V = G.variant && VARIANT_BY_ID[G.variant];
   const body = slot === 'Attack' ? attackNote(H, V) : slot === 'Special' ? (V ? withKeys(V.line) : H.spNote) : DASH_NOTE;
-  const title = `${slot === 'Attack' ? H.atk[0] + H.atk.slice(1).toLowerCase() : slot}  ·  ${bindName(SLOT_ACT[slot])}`;
+  const title = `${slot}  ·  ${bindName(SLOT_ACT[slot])}`;
   const w = 280, h = 62, bx = clamp(x - w / 2, 10, 1270 - w), by = y - h - 10;
   panel(bx, by, w, h, 10);
   fitText(title, bx + 12, by + 20, w - 24, 14, '#ffffff', 'left', '700');

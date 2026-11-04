@@ -15,7 +15,7 @@ function beginFromTitle() { goHub(); }
 // is done; nothing waits or pauses. They use the tip id 'controls' (seen once done; Settings > "Show tips again" brings them back). -----
 const TUTORIAL = [
   { id: 'move', keys: () => ['up', 'left', 'down', 'right'].map(a => keyName(binds(a)[0] || binds(a)[1])), label: () => 'Move' },
-  { id: 'attack', keys: () => [bindName('attack')], label: () => { const H = WEAPON_HELP[shownWeapon()], V = G.variant && VARIANT_BY_ID[G.variant]; return `${H.atk[0] + H.atk.slice(1).toLowerCase()}  \u00b7  ${attackNote(H, V)}`; } },
+  { id: 'attack', keys: () => [bindName('attack')], label: () => { const H = WEAPON_HELP[shownWeapon()], V = G.variant && VARIANT_BY_ID[G.variant]; return `Attack  \u00b7  ${attackNote(H, V)}`; } },
   { id: 'special', keys: () => [bindName('special')], label: () => { const V = G.variant && VARIANT_BY_ID[G.variant]; return `Special  \u00b7  ${V ? withKeys(V.line) : WEAPON_HELP[shownWeapon()].spNote}`; } },
   { id: 'dash', keys: () => [bindName('dash')], label: () => 'Dash  \u00b7  untouchable, passes through foes' },
 ];

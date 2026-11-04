@@ -2,6 +2,13 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.84 (HD-046, decision 016, Maciej's answers 2026-10-31 and 2026-11-05)
+- C1-C10 as in the table of decision 016: "Wins" (hub, Pact box, Pact screen, Goals, summary; Weekly "WIN"), "Embers banked" (Pact box, summary), "+N level(s) per rank", a rank prefix on every Pact row, Wrathful Lords III spelled out (shortened so it fits the row), HUD "Deadline m:ss" / "Deadline passed", the Deadline sentence, Goals "Any win", "Attack" as the only slot name (`WEAPON_HELP` loses `atk` and the unused `lmb` / `rmb`), sentences in `atkNote` / `spNote` / `DASH_NOTE`, boss bar UNTOUCHABLE.
+- Beyond the table, same rule as C5: the "The torch is out" banner now reads "Deadline passed". The log's `hurtSrc` 'Deadline: torch out' stays, so older logs still compare.
+- Copy result removed: `17g_result.js` (`resultCard`, `resultHash`, `copyResult`), the summary button and hint, the C key, `G.resultMsg`, `RunLog.evDone` / `RunLog.last`, the Weekly screen's mention, the Codex paragraph. `logsum.py` keeps `resultCopied` for older logs.
+- Shockwave: no metres in `desc` or the card row (`Area`).
+- Regression: "text sweep 0.97.84"; the result card checks removed; the 0.97.57 bug pack now starts from a clean state itself. PACT0_BASE, Weekly ruleset and saveVersion unchanged (text only).
+
 ## 0.97.83 (HD-071, decision 025, Maciej's picks 2026-11-04)
 - The Occultist on the rig (`16v_art_rig.js`, `rigOccult`): one hand for every variant (the far arm hangs behind the body), arms C. Staff: the C2 staff (an iron socket, two iron horns, a spark between them), fire A (the 0.96 formula: the head swings onto the aim), rune C (the head points at the spot). Glyphs: an ebony wand, fire at 60% of the vertical aim; a rolled scroll at the front hip that, on the glyph cast, floats out 1.4 r before the figure, opens, stays and floats back (0.8 s, drawing only; the wand points at the floor meanwhile, firing wins). Binder: the E1 skull staff (detailed horned skull at 0.9x, fixed to the staff, shaft 2.6 -> 2.0), fire B (nearly upright, the skull tips 30%), the demon call A (raised, 0.45 s from a new demon). Bolts leave the spark / the wand's shard / the skull's eye (`markPlayerMuzzle`).
 - KNOWN_ISSUES #174: the pose eases on the simulation clock (`G.clock`, exponential so the ease composes over skipped ticks) with its state in a WeakMap (`OCC_POSE`); `staffBlend` and `drawStaffSide` (16o) are removed, so nothing writes `p.staffAT` / `p.staffFire` / `p.staffCast` any more. #172: the old thick arm is gone.
