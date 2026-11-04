@@ -12,9 +12,16 @@ const BALANCE = process.argv.includes('--balance');
 const exe = process.env.CHROMIUM_PATH || ['/opt/pw-browsers/chromium'].find(p => fs.existsSync(p));
 
 let failures = 0;
+const T0 = Date.now(); let lapT = T0; const laps = [];
 const check = (name, ok, info) => {
+  const now = Date.now(); laps.push({ name, ms: now - lapT }); lapT = now;   // lap = time since the previous check: checks reported together share one lap (the first gets it)
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${info !== undefined ? '  ' + JSON.stringify(info) : ''}`);
   if (!ok) failures++;
+};
+const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+const timing = () => {   // printed before the verdict, so ALL PASSED stays the last line
+  console.log(`\nTiming: ${clock(Date.now() - T0)} (m:ss) in total, ${laps.length} checks. Slowest:`);
+  for (const l of [...laps].sort((a, b) => b.ms - a.ms).slice(0, 10)) console.log(`${(l.ms / 1000).toFixed(1).padStart(7)} s  ${l.name.slice(0, 80)}`);
 };
 
 (async () => {
@@ -2829,6 +2836,7 @@ const check = (name, ok, info) => {
 
   check('no page errors', errors.length === 0, errors.slice(0, 3));
   await browser.close();
+  timing();
   console.log(failures ? `\n${failures} FAILED` : '\nALL PASSED');
   process.exit(failures ? 1 : 0);
-})().catch(e => { console.error('CRASH', e); process.exit(2); });
+})().catch(e => { timing(); console.error('CRASH', e); process.exit(2); });
