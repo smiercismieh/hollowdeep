@@ -88,7 +88,52 @@ Not tested: motion, aim angles other than right / left, the hub card, the Codex.
 - Binder: the skull detail (brow ridge, teeth, crack) is 1 px at 1:1; the jaw outline and the eye carry it from afar. E2 is lower and rounder than E1 (a pale ball in a crowd);
   E3 is more cloth than bone, so it answers his "more detail" note least.
 
+## Round 2 picks (Maciej, 2026-11-04 16:17)
+
+- **Staff C2** (iron socket), but **one-handed**: "with today's way of drawing the hands it looks very bad" (two circle fists stacked on a pole). He offered to prototype
+  another way to draw hands (not circles) within this task, my call.
+- **Glyphs A** (wand) with the scroll **at the hip** (looked best), but the scroll must not sit on one side of the figure at rest and on the other in the Special
+  (round 2: back hip at rest, before the face in the Special).
+- **Binder E1** (detailed skull); the ram skull was too detailed and too big; E1 too should be a little smaller (nearly the size of the figure's head).
+- Result for the morning's two-hand rule: Staff one hand, Glyphs wand + scroll, only Binder possibly two-handed (asked in the mockup).
+
+## Hands (my call, 2026-11-04)
+
+The hands are shared by all nine variants, the hub card and the Codex, and he picked arms C (fist 8.4 px) in HD-060, so a new hand shape is its own topic: board **HD-074**
+(mockup for every class). Inside HD-071 only a probe: the mockup topic "Binder: grip" option C draws both hands as a rounded grip with a thumb instead of circles.
+If he wants it, Binder's two-hand hold can wait for HD-074 instead of falling back to one hand.
+
+## Stage 1: mockup 1 (2026-11-04)
+
+`prototypes/hd071/mockup1.inject.js`, the HD-061 layout (list first, one topic per tab, one frame at 3x + 1:1, grid with V, effects off by default with F, "pokaż →",
+copy button). Five aim angles (-90, -40, 20, 75, 160), poses rest / fire (bolt burst) / Special. Poses are computed in the file, not from the game's clocks, so no frame
+depends on the frame count; "Today" pins the staff blend (fire = 1, cast = 1 in the Special; Binder has no cast pose today). Crops 88 x 92 logical px.
+Topics (Today / A / B / C; "zastępczo" = what other topics use meanwhile):
+- Staff fire: A today's formula (the head swings onto the aim), B nearly upright (the head tips 30% toward the aim), C raised over the shoulder, aiming from above.
+- Staff Special (rune): A raised overhead (today), B the butt struck on the floor ahead, C the head pointed at the spot (a little down).
+- Glyphs scroll, one side per option: A back hip -> opened behind the back; B front hip -> raised before the face; C front hip -> opened where it hangs (the far hand at the belt).
+- Glyphs fire (wand): A the full aim angle, B 60% of it (as the Ranger's bow), C fixed (slightly up), only the bolt aims.
+- Binder skull size: 1.0 / 0.9 / 0.8 of round 1 (round 2 was 1.15); it sits on the iron cup at every size.
+- Binder grip: A two hands (circles), B one hand (as the Staff), C two hands with the gripping-hand probe.
+- Binder fire: the Staff's three poses. The skull is fixed to the staff (upright when the staff is, facing the floor when it is level).
+- Binder demon call: A raised, B the butt struck on the floor, C pointed at the spot. A new pose: the game sets no cast clock for Binder (a WeakMap clock in the build).
+
+### Weak points (my reading of headless still frames)
+
+- Fire A (today's formula) levels the staff at forward aims: Binder's skull then faces the floor and its detail is lost; B keeps the skull upright but moves little,
+  so a burst may not read as "firing". The fire glow covers the skull detail at 1:1 in every pose.
+- Aimed straight up (-90) the wand (Glyphs A / B) and the staff (fire A / C) pass through the hood; aimed down (75) the wand and fire A reach the floor.
+- Glyphs C (scroll opened at the belt): the near arm crosses the top roller, so the open scroll is half covered; A (behind the back) is consistent but the open sheet is
+  mostly hidden by the robe; B is the clearest but the far hand must travel from the hip to the face (a motion question for the prototype).
+- The glyph cast lasts 0.28 s in the game (`castT`); the scroll pose in it is about 17 frames.
+- The gripping-hand probe is a sketch at 4.6 x 6.4 units; at 1:1 it reads as a lighter, longer blob rather than a hand.
+
 ## FOR MACIEJ TO DECIDE
+
+1. Mockup 1: A / B / C per topic (eight topics). Then the prototype in motion of the picks, then one build with #172 / #174.
+2. Binder's grip: two hands with circles, one hand, or wait for HD-074 (hands for every class).
+
+## Superseded (round 2 question)
 
 1. Round 2: one (at most two) per variant, and for Glyphs where the scroll sits at rest. Then the mockup: Today + A / B / C, several aim angles; rest, shooting / casting,
    Special; the grip points, the layer order, the poses of the bolt bursts, placing the rune / glyph (scroll) and the demon call.
