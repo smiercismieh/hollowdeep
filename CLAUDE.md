@@ -76,7 +76,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   Shell: Git Bash. Python may be `python` or `py`; Chromium is Playwright's own (`npx playwright install chromium`, `node_modules/` is gitignored).
   Personal notes live in `CLAUDE.local.md` and `.claude/settings.local.json` (gitignored, never committed).
 - Git: the same rules as "Working on your own" (`git fetch` first, ALL PASSED before a push, one commit per build, attribution lines). Maciej approves
-  each push. Never push tags: `aktualizuj.bat` still makes them, so the build report still ends with the hash and "kliknij `aktualizuj.bat`".
+  each push. Tags (Maciej, 2026-11-05): right after the approved push of a build, a local session tags it and pushes that one tag (`git tag vX.YY.ZZ <hash>`, `git push origin vX.YY.ZZ`; a lightweight tag, as the bat makes). Its build report ends with the hash; it does not ask him to click `aktualizuj.bat`: his folder is already up to date. The bat stays for what a cloud or night session pushes.
   A local and a cloud session never write to `main` at the same time; night sessions stay in the cloud on their `night/...` branch.
 - Delivery: no `SendUserFile`; name the files (`dist/hollowdeep.html`, prototypes) by path, he opens them from the folder.
 - Claude.ai Project copies (step 9): a local session has no `project_write`; it lists the changed docs in its report and the next cloud session or chat copies them.
@@ -91,7 +91,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   One commit per build, message `vX.YY.ZZ: <short description>` (the `aktualizuj.bat` tags read it) with the attribution lines;
   doc-only commits start with `docs:`. `git fetch` first: if `origin/main` moved, rebase only when nothing overlaps, else stop and ask.
 - **Never:** force-push, rewrite or squash pushed history, delete branches or tags you did not create, push tags (the session proxy
-  refuses them; the bat makes them), change repo settings, replace another version's archive, push anything from `node_modules/`
+  refuses them; the bat makes them; a local session tags its own builds, see "Local session"), change repo settings, replace another version's archive, push anything from `node_modules/`
   or a file over 2 MB except `dist/` builds.
 - **Decisions stay his:** autonomy covers implementing what he decided or asked for and fixing clear bugs. Anything the docs mark
   FOR MACIEJ TO DECIDE (older docs: DO DECYZJI MAĆKA), balance directions and new systems are proposed (decision file, question), not built on `main`.
