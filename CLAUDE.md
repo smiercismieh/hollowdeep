@@ -289,7 +289,7 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
 - Talents (0.97.74, `10c_talents.js`, decision 017): a talent number lives in `CONFIG.talents.n`; a talent that changes a config table changes the per-run copy
   in `TAL_MODS` (read through `talCfg` / `bowCfg` / `staffCfg` / `RG` / `MC` / `SC` / `RC` / `VO` / `GLC`), never CONFIG; every other hook starts with `tal(id)` or `if (G.tal)`,
   so `G.tal` null is the plain variant (Pact 0 replay). A new reader of a talent-changed number (art, HUD, bot too) uses the accessor. Armour goes through `armorNow(p, hit)`.
-  A new talent: `TALENT_TREES` + `TALENT_TEXT` (the card must fit: regression "talents 0.97.74") + `CONFIG.talents.n` + a line in the "tiers 2-3" check.
+  A new talent: `TALENT_TREES` + `TALENT_TEXT` (the card must fit: regression "talents 0.97.74") + `CONFIG.talents.n` + a `TALENT_ICON` entry (17n, 0.97.86) + a line in the "tiers 2-3" check.
 - Allies (0.97.67, Binder's demon, 10b): `G.allies` holds player-side bodies (updated in 15_update, drawn in `drawEntities`); their damage goes through `allyHit`
   (no boons, crits or on-hit effects) and a kill they make has `lastKind 'ally'`, which `killEnemy` uses to skip heals and on-kill effects. An ally never draws from `G.rng`.
   0.97.77 (decision 020): with `summoner.demon.special` its blows go through `demonStrike` = `hitEnemy` kind `special` + `o.ally` (+ `o.noRoll`: crits from a per-demon meter,

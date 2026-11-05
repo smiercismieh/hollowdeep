@@ -4,8 +4,7 @@
 // One screen per class. Left: its variants as an accordion (the open one in the card format of decision 013: headline + Attack / Special /
 // Defence, then Equip or its unlock). Right: the selected variant's tree, a spine from its medallion through one fork per tier; the fork
 // carries the tier's state (open, price to pay, or the condition). A and B cards on either side; a click picks or clears (none).
-// Esc or a click outside the panel closes it (03_input / the backdrop buttons). Talent icons: the base Blade's six glyphs (prototype);
-// every other talent shows its tier and letter until its own icon is drawn (a separate topic, decision 017).
+// Esc or a click outside the panel closes it (03_input / the backdrop buttons). Talent icons: 17n.
 const VTEXT = {
   blade: { head: 'Wide sweeps, [armour|armour] while you swing', rows: [['Attack', '3-hit combo with a wide arc; the 3rd hit lunges and knocks back'], ['Special', 'Lunge to the cursor, then a spinning burst'], ['Defence', 'Take **40%** less damage while swinging']] },
   rogue: { head: 'Strike from behind, then [vanish|vanish]', rows: [['Attack', 'Two fast daggers; **×1.5** damage from behind a foe'], ['Special', '[Vanish|vanish]: nearby foes chase your decoy. Striking out of it: **1.5 s** of [crits|crit]'], ['Defence', 'No swing armour; shots, blasts and ground marks still hit you']] },
@@ -27,44 +26,24 @@ Object.assign(CARD_GLOSS, {
 const TUI = { w: null, sel: 1 };
 const TC = { gold: '#ffe08a', lock: '#c9a8ff', rgb: '95,243,255', ph: '150,140,190', lockRgb: '190,150,255', goldRgb: '255,224,138' };
 
-// ---- talent glyphs (the base Blade's six from the prototype; a 44-unit box centred on 0,0) ---------------------------------------------
-const TR = Math.PI / 180;
-function tRing(r0, r1, a0, a1) { ctx.beginPath(); ctx.arc(0, 0, r1, a0, a1); ctx.arc(0, 0, r0, a1, a0, true); ctx.closePath(); }
-function tHero(x, y, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 7); ctx.fill(); }
-function tShield(x, y, s) { ctx.beginPath(); ctx.moveTo(x, y - 9 * s); ctx.lineTo(x + 7.5 * s, y - 6 * s); ctx.quadraticCurveTo(x + 7 * s, y + 5 * s, x, y + 10 * s); ctx.quadraticCurveTo(x - 7 * s, y + 5 * s, x - 7.5 * s, y - 6 * s); ctx.closePath(); }
-const TALENT_ICON = {
-  longEdge(col) { ctx.save(); ctx.translate(0, 12); ctx.fillStyle = col; tRing(15, 25, -90 * TR - 45 * TR, -90 * TR + 45 * TR); ctx.fill(); tHero(0, 0, col); ctx.restore(); },
-  quickHands(col) {
-    ctx.fillStyle = col;
-    [[-8, -4], [0, 4], [8, 12]].forEach(([dx, dy]) => { ctx.save(); ctx.translate(dx, dy); ctx.rotate(-0.5); ctx.beginPath(); ctx.ellipse(0, 0, 10, 3.2, 0, Math.PI, 2 * Math.PI); ctx.ellipse(0, -0.5, 9, 1.6, 0, 2 * Math.PI, Math.PI, true); ctx.fill(); ctx.restore(); });
-    ctx.fillRect(-17, 15, 6, 1.8); ctx.fillRect(-19, 19, 8, 1.8);
-  },
-  rootedSpin(col) { ctx.fillStyle = col; for (let i = 0; i < 3; i++) { const a = i * 2 * Math.PI / 3; tRing(14, 20, a, a + 1.6); ctx.fill(); } ctx.fillRect(-5, 3, 3.5, 6); ctx.fillRect(1.5, 3, 3.5, 6); tHero(0, -1, col); },
-  piercingLunge(col) {
-    ctx.save(); ctx.translate(0, 2); ctx.fillStyle = col; ctx.fillRect(-1.3, -12, 2.6, 28);
-    ctx.beginPath(); ctx.moveTo(-5, -10); ctx.lineTo(0, -18); ctx.lineTo(5, -10); ctx.closePath(); ctx.fill();
-    [[-6, 8], [6, 1], [-6, -6]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); ctx.fillRect(x < 0 ? x + 2 : -1, y - 0.8, 4, 1.6); });
-    tRing(5, 7.5, 0, 2 * Math.PI); ctx.save(); ctx.translate(0, -14); tRing(5, 7.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); ctx.restore();
-  },
-  lightFeet(col) {
-    ctx.fillStyle = col;
-    [[-6, 9, -0.2], [5, 1, 0.2], [-4, -9, -0.2]].forEach(([x, y, a]) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(0, 0, 3.4, 5.2, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(0, 7.2, 2.4, 2.2, 0, 0, 7); ctx.fill(); ctx.restore(); });
-    ctx.fillRect(10, -6, 8, 1.8); ctx.fillRect(12, -1, 7, 1.8); ctx.fillRect(10, 4, 8, 1.8);
-  },
-  footworkGuard(col) {
-    ctx.fillStyle = col;
-    ctx.beginPath(); ctx.moveTo(-19, -6); ctx.lineTo(-12, 1); ctx.lineTo(-19, 8); ctx.lineTo(-15, 8); ctx.lineTo(-8, 1); ctx.lineTo(-15, -6); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-11, -6); ctx.lineTo(-4, 1); ctx.lineTo(-11, 8); ctx.lineTo(-7, 8); ctx.lineTo(0, 1); ctx.lineTo(-7, -6); ctx.closePath(); ctx.fill();
-    tShield(10, 0, 1.15); ctx.fill();
-  },
-};
-function talentIcon(id, t, i, x, y, s, dim) {
-  obsidianIcon(x, y, s, TC.rgb, false, col => {
-    ctx.save(); ctx.scale(s / 52, s / 52);
-    if (TALENT_ICON[id]) TALENT_ICON[id](col);
-    else { ctx.font = `800 17px ${FONT_UI}`; ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(`${['I', 'II', 'III'][t]}${'AB'[i]}`, 0, 1); }
-    ctx.restore();
-  }, dim);
+// ---- talent icons: the pictograms and tier colours are in 17n -----------------------------------------------------------------------------
+const talLayer = document.createElement('canvas'), talLctx = talLayer.getContext('2d');
+function talentGlyph(id, col, s) {   // on its own layer: destination-out cuts in a glyph must stay inside the glyph
+  const draw = TALENT_ICON[id]; if (!draw) return;
+  const m = ctx.getTransform(), k = Math.hypot(m.a, m.b), R = Math.ceil(40 * k);
+  if (talLayer.width !== 2 * R) talLayer.width = talLayer.height = 2 * R;
+  talLctx.setTransform(1, 0, 0, 1, 0, 0); talLctx.clearRect(0, 0, 2 * R, 2 * R); talLctx.setTransform(k, 0, 0, k, R, R);
+  const keep = ctx; ctx = talLctx; try { ctx.save(); ctx.scale(s / 52, s / 52); draw(col); ctx.restore(); } finally { ctx = keep; }
+  ctx.save(); if (ctx.shadowBlur) ctx.shadowBlur *= k; ctx.setTransform(1, 0, 0, 1, m.e, m.f); ctx.drawImage(talLayer, -R, -R); ctx.restore();
+}
+function talentIcon(id, t, i, x, y, s, dim) { obsidianIcon(x, y, s, TALENT_TIER_RGB[t], false, col => talentGlyph(id, col, s), dim); }
+function talentTip(id, t, x, y) {   // the pause view's tooltip
+  const T = TALENT_TEXT[id], w = 290, lines = T[2].flatMap(p => cardWrap(cardSegs(p, 12, COLORS.ui, 600, 800), w - 24)), h = 66 + lines.length * 17;
+  const bx = clamp(x - w / 2, 10, 1270 - w), by = y < 240 ? y + 40 : Math.max(70, y - h - 12);
+  panel(bx, by, w, h, 10);
+  text(T[0], bx + 12, by + 18, 15, '#ffffff', 'left', '700');
+  fitText(`Tier ${['I', 'II', 'III'][t]} talent  ·  ${T[1]}`, bx + 12, by + 37, w - 24, 11, `rgb(${TALENT_TIER_RGB[t]})`, 'left', '700');
+  cardDraw(lines, bx + 12, by + 56, 17, 'left');
 }
 function variantMedal(w, V, x, y, s, sel) {   // the base weapon's art; a variant without art yet: its initial in a dashed ring
   if (!V) return drawWeaponArt(w, x, y, s, sel);

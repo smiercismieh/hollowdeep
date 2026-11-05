@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.86](v0.97.86.md) | Talent icons, talents in the pause view (HD-052) |
 | [0.97.85](v0.97.85.md) | Talents in the Codex (HD-052) |
 | [0.97.84](v0.97.84.md) | Text consistency, Copy result removed (HD-046) |
 | [0.97.83](v0.97.83.md) | The Occultist's weapons on the rig (HD-071) |

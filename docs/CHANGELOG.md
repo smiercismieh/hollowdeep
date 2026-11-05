@@ -2,6 +2,13 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.86 (HD-052: talent icons and talents in the pause view, Maciej's picks 2026-11-05)
+- All 54 talents have their icon (known issue 159, icon half): new module `17n_talent_icons.js`, `TALENT_ICON[id](col)`, one colour per tier (`TALENT_TIER_RGB`: I amber, II violet, III mint), line weight x1.3. Picked on the mockups: style C (round 6), tier III B, line B, all 17 redraws (round 2), Deep Wind C, Fault Line A, Tight Fan A (round 3).
+- `talentGlyph` (17m) stamps a glyph through an offscreen layer, because some glyphs cut holes with destination-out; the tier + letter placeholder is gone.
+- The pause build view lists the picked talents in a row under the header, option A (known issue 161): icon, name, a tooltip on hover (`talentTip`). With no talent picked the view is unchanged; with talents the slots move down 38 px.
+- Regression: "talents: icons and pause".
+- Drawing only: PACT0_BASE, Weekly ruleset and saveVersion unchanged.
+
 ## 0.97.85 (HD-052, Maciej's split 2026-11-05)
 - The Codex has a Talents section (known issue 161, Codex half): every class, base weapon and variant with its three tiers. `sectionTalents` / `talentTree` / `talentTile` / `drawTalentIcons` in `wiki.js`, CSS `.talent*` in `_head.html`, a nav link. Card texts come from `TALENT_TEXT`, the tags under them from `CONFIG.talents.n`, the icons from the game's `talentIcon`, so the 48 placeholders change by themselves once the icons are built.
 - Regression: the "codex" check also wants every talent listed with a drawn icon (`HDW.audit`: `talents`, `allTalents`, `talBlank`).

@@ -66,6 +66,7 @@ _head.html
 17k_boon_glyphs.js
 17l_card_text.js
 17m_ui_talents.js
+17n_talent_icons.js
 18_debug.js
 18b_lab.js
 19_main.js

@@ -131,9 +131,8 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 156 | Balance | Boon doors (offersim, computed): fewer combos per run (2.35 → 1.91 at random door picks; 1.11 if the upgrade door is taken in 2 of 3 eligible offers), Epic +0.7, mass unchanged at random picks and lower the more upgrade doors are taken. Real door picks not logged yet. Maciej, 2026-10-26: measure from his logs, then conclude. | 0.97.72 | M |
 | 157 | Bot | The bot takes a boon door before an upgrade door, so bot batches barely test upgrade doors. Maciej, 2026-10-26: calibrate its door choice once the logs hold enough real picks. | 0.97.72 | L |
 | 154 | Balance | Downpour adds safe area damage to the ranged class; decision 011 warned this widens the gap to melee unless range gets a cost (HD-004). Bot (3 seeds, P0): 1 of 3 wins, like the base Bow's 1 of 3 (both lose at the Thornmother). | 0.97.68 | M |
-| 159 | Talents | Only the base Blade's six talents have icons; the other 48 show tier + letter; six variants still use their initial as the medallion (icons and variant looks: separate topic, decision 017). Icon round 2 mockup: `prototypes/talents/icons2.inject.js` (2026-11-05, waiting for Maciej). | 0.97.74 | L |
+| 159 | Talents | Six variants still use their initial as the medallion (variant looks: separate topic, decision 017). The talent icons are done (0.97.86). | 0.97.74 | L |
 | 160 | Talents | Numbers guessed, zero net power never measured: the bot does not use talents and `botbatch.js` has no talent option yet (decision 017: bot pairs A / B / none, ±5-10%). Night 2026-11-01: measured with the bot (decision 024, `botbatch.js --tal-tier`): Lance dominant, a weak list (Deep Wind, Bow tree...), Shade / Binder / Glyphs trees not measurable (no bot rules). Postponed (Maciej 2026-11-02). | 0.97.74 | M |
-| 161 | Talents | The pause build view does not show talents (Codex done in 0.97.85). Mockup: `prototypes/talents/pause.inject.js` (2026-11-05, waiting for Maciej). | 0.97.74 | L |
 | 162 | Talents | Tells: Footwork Guard and Rain Cloak use the generic armour rim; Charge Ward's ready state is only the full-Charge ring; Blood Bond draws no link to the demon; Epicentre's wind-up is one ring. Board HD-076 (split from HD-052, 2026-11-05). | 0.97.74 | M |
 | 163 | Talents | Repelling / Drawing Bolts and Pinning Draw move or hold foes during wind-ups; decision 017 rule 3 (telegraphs drawn at the foe's live position) was not checked foe by foe. Board HD-076. | 0.97.74 | M |
 | 164 | Shade | The crit window's tell is provisional: a gold glow on the one drawn dagger and a status chip; both daggers are still not drawn (decision 020: a prototype first, with the variant look). | 0.97.76 | M |
@@ -149,6 +148,7 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 
 ## Fixed
 
+- 0.97.86: HD-052: #161 the pause build view shows the picked talents (option A), the Codex half came in 0.97.85; #159, icon half: all 54 talents have their icon.
 - 0.97.84: #96 closed: the result card is gone (HD-046, Maciej: Copy result removed entirely).
 - 0.97.83: HD-071 (known issues 172, 174): the Occultist kept the old thick arm and a one-hand staff off the rig, and its pose blended on the render clock while writing `p.staffAT` / `staffFire` / `staffCast` on the player: the Occultist is on the rig (one hand each, the new weapons), the pose eases on `G.clock` in a WeakMap.
 - 0.97.82: HD-060 + HD-019 (known issues 169, 170, 171): the weapon read in the near or the far hand, the arms were too thick, the Maul was a longer sword, the bow was in world scale and held by the string: the hand-and-weapon rig, the picked weapon looks and the bow in the figure (decisions 021, 022).

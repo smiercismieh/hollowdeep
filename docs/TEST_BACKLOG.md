@@ -7,6 +7,7 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.86: Class panel, all nine trees: does any icon read wrongly in the real cards? Pause with talents: 28 px icons beside the names (watch Deep Wind C); a full build late in a run (the slots sit 38 px lower, is anything cut off?); the hover tooltip.
 - [ ] 0.97.85: Codex > Talents: easy to find a talent? Do the CONFIG tags under each card help, or are they noise?
 - [ ] 0.97.84: The Pact screen with high ranks: are the rows readable? Wrathful Lords III is the longest, at the smallest font.
 - [ ] 0.97.84: Deadline in a run: the counter "Deadline 2:35" and the "Deadline passed" moment.

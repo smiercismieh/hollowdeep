@@ -125,7 +125,19 @@ function drawBuildView(x, y, w, h) {
   const pad = 24, V = G.variant && VARIANT_BY_ID[G.variant], H = WEAPON_HELP[G.weapon] || WEAPON_HELP.blade;
   text('BUILD', x + pad, y + 26, 13, COLORS.cyan, 'left', '800');
   fitText(`${WEAPON_NAMES[G.weapon] || ''}${V ? ' · ' + V.name : ''}`, x + w - pad, y + 26, 300, 13, COLORS.ui, 'right', '700');
-  let hover = null, ry = y + 52;
+  let hover = null, ry = y + 52, talHover = null;
+  const talents = (G.tal || []).map((id, t) => id && { id, t }).filter(Boolean);
+  if (talents.length) {   // 0.97.86 (HD-052, Maciej's option A): the picked talents; with none the slots stay where they were
+    const cw = (w - 2 * pad - 72) / 3;
+    text('TALENTS', x + pad, ry + 9, 11, COLORS.cyan, 'left', '800');
+    talents.forEach((p, i) => {
+      const cx = x + pad + 72 + i * cw;
+      talentIcon(p.id, p.t, 0, cx, ry - 5, 28, false);
+      fitText(TALENT_TEXT[p.id][0], cx + 34, ry + 9, cw - 40, 13, '#ffffff', 'left', '700');
+      if (Input.mouseX >= cx && Input.mouseX <= cx + cw - 4 && Input.mouseY >= ry - 5 && Input.mouseY <= ry + 23) talHover = { id: p.id, t: p.t, x: cx + 14, y: ry - 5 };
+    });
+    ry += 38;
+  }
   const tx = x + pad + SKILL_S + 18, tw = x + w - pad - tx;
   for (const slot of ['Attack', 'Special', 'Dash']) {
     const o = skillState(slot), b = o.boon, top = ry;
@@ -176,4 +188,5 @@ function drawBuildView(x, y, w, h) {
     });
   }
   if (hover) boonTooltip(hover.b.id, hover.b.rarity, hover.b.mult, hover.x, hover.y, hover.b.augs);
+  if (talHover) talentTip(talHover.id, talHover.t, talHover.x, talHover.y);
 }

@@ -351,6 +351,27 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     return r;
   });
   check('talents 0.97.74 (decision 017): 54 talents with numbers and cards that fit; tier gates (win with the variant, Pact 4 / 8) and prices; picks only in open tiers; save sanitized; G.tal frozen per run (Weekly none, none = plain config); tier 1 of every tree changes its copy; Quick Draw not heavy, Pinning Draw pins, Quick Nock taps', Object.values(tal1).every(v => v === true), tal1);
+  // --- 0.97.86 (HD-052): every talent has its icon; the pause build view lists the picked talents, with a tooltip ---
+  const talView = await page.evaluate(() => {
+    const G = HD.G, all = Object.values(TALENT_TREES).flat(2), r = { all: all.length === 54 };
+    r.icons = all.filter(id => !TALENT_ICON[id]).length === 0 && Object.keys(TALENT_ICON).length === all.length;
+    r.tierColours = new Set(TALENT_TIER_RGB).size === 3;
+    const drawn = [], tips = [], icon0 = talentIcon, tip0 = talentTip, mx = Input.mouseX, my = Input.mouseY;
+    talentIcon = function (id, t, i, x, y, s, dim) { drawn.push({ id, t, x, y, s }); return icon0(id, t, i, x, y, s, dim); };
+    talentTip = function (id, t, x, y) { tips.push(id); return tip0(id, t, x, y); };
+    const view = tal => { drawn.length = 0; tips.length = 0; G.tal = tal; HD.renderOnce(); return drawn.slice(); };
+    try {
+      HD.setWeapon('bow'); HD.newRun(86); G.state = 'pause'; Input.mouseX = 0; Input.mouseY = 0;
+      r.none = view(null).length === 0;
+      r.oneOf = view([null, 'tightFan', null]).map(d => d.id).join() === 'tightFan';
+      const three = view(['longshot', 'tightFan', 'skirmisher']);
+      r.three = three.map(d => d.id + d.t).join() === 'longshot0,tightFan1,skirmisher2' && three.every(d => d.s === 28 && d.x >= 460 && d.x + d.s <= 1240 && d.y >= 76);
+      Input.mouseX = three[2].x + 40; Input.mouseY = three[2].y + 14; view(['longshot', 'tightFan', 'skirmisher']);
+      r.tip = tips.join() === 'skirmisher';
+    } finally { talentIcon = icon0; talentTip = tip0; G.tal = null; G.state = 'title'; Input.mouseX = mx; Input.mouseY = my; }
+    return r;
+  });
+  check('talents: icons and pause (0.97.86, HD-052): an icon for each of the 54, three tier colours; the pause build view lists the picked talents inside its panel, none without picks, a tooltip on hover', Object.values(talView).every(v => v === true), talView);
   // --- 0.97.74 (decision 017): tiers 2-3 of every tree, each talent once in play (headless; numbers from CONFIG.talents.n) ---
   const tal23 = await page.evaluate(() => {
     const G = HD.G, r = {}, n = HD.CONFIG.talents.n; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1; HD.setGod(false);

@@ -147,6 +147,31 @@
     bloodBond() { hero(-16, 9, 4); horns(11, 7, 0.85); line(-10, 9, 1, 9, 2, [3, 2]); drop(-4, -5, 1.8); },
   };
 
+  // ---------------------------------------------------------------- round 8: Maciej's three (2026-11-05): new ideas, not redraws --------
+  const crack = (pts, w) => {   // a fissure: one filled shape, thick in the middle, thin at both ends
+    const n = pts.length - 1, h = i => (0.35 + 0.65 * Math.sin(i / n * Math.PI)) * w * LW;
+    ctx.beginPath(); pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y - h(i)));
+    for (let i = n; i >= 0; i--) ctx.lineTo(pts[i][0], pts[i][1] + h(i));
+    ctx.closePath(); fill();
+  };
+  const R3 = {
+    deepWind: {
+      A() { hammer(0, 0.5, Math.PI, 1.5); line(-21, 18, 21, 18, 2.8); line(-14, 9, -20, 3, 2.2); line(14, 9, 20, 3, 2.2); },
+      B() { hammer(-6, 1, -0.45, 1.4); clock(12, 11, 8.5); },
+      C() { hammer(-13, -8, -0.75, 1.05); ctx.beginPath(); ctx.arc(-1, 3, 18, -1.5, 0.75); ctx.save(); ctx.setLineDash([4, 3.5]); strokeW(2.2); ctx.restore(); star(12, 15, 8.5, 8); },
+    },
+    faultLine: {
+      A() { crack([[-23, -4], [-13, 3], [-6, -4], [3, 4]], 4.4); crack([[-1, 2], [3, 4], [11, -3], [14, -1], [23, -14]], 3); crack([[1, 2], [3, 4], [10, 10], [15, 8], [23, 15]], 2.6); },
+      B() { line(-22, 15, 22, 15, 2.6); [[-18, 11], [-9, 16], [0, 21], [9, 26], [18, 32]].forEach(([x, h]) => { ctx.beginPath(); ctx.moveTo(x - 4.2, 14); ctx.lineTo(x, 14 - h); ctx.lineTo(x + 4.2, 14); ctx.closePath(); fill(); }); },
+      C() { [[-19, 3.6], [-10.5, 4], [-1.5, 4.5], [7.5, 5]].forEach(([x, r]) => { ctx.beginPath(); ctx.arc(x, 0, r, 0, TAU); fill(); }); hero(17.5, 0, 3.2); ring(17.5, 0, 6.2, 1.9); },
+    },
+    tightFan: {
+      A() { foe(13, 0, 7.5); shot(-17, -11, 3, -3, 1.9); shot(-18, 0, 3, 0, 1.9); shot(-17, 11, 3, 3, 1.9); },
+      B() { line(-19, 0, 6, 0, 2.8); for (const x of [-3, 9, 21]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x - 11, -9.5); ctx.lineTo(x - 8, 0); ctx.lineTo(x - 11, 9.5); ctx.closePath(); fill(); } },
+      C() { hero(-19, 0, 3.8); for (const y of [-6.5, 0, 6.5]) shot(-13, y, 20, y, 1.7); for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-6, s * 20); ctx.lineTo(2, s * 13); ctx.lineTo(10, s * 20); strokeW(2.4); } },
+    },
+  };
+
   // ---------------------------------------------------------------- the carved glyph on its own layer --------------------------------
   // the carved glyph is drawn twice (a dark offset, then lit); destination-out cuts must stay inside the glyph pass, so each pass gets
   // its own layer: draw the glyph on an offscreen canvas and stamp it
@@ -169,10 +194,10 @@
   const TIER_I = '255,196,130', TIER_II = '196,150,255';
   const TIER_III = { A: '205,218,255', B: '150,240,180', C: '95,243,255' };
   const WEIGHT = { A: 1, B: 1.3, C: 1.6 };
-  const S = { iii: 'A', lw: 'A', keep: {} };   // keep[id]: true = round 6's drawing instead of the redraw
+  const S = { iii: 'B', lw: 'B', keep: {}, v: { deepWind: 'C', faultLine: 'A', tightFan: 'A' } };   // Maciej 2026-11-05: tier III B, line B, all 17 redraws, round 8 C / A / A. keep[id]: true = round 6's drawing; v[id]: round 8's option
   const tierRgb = (t, iii = S.iii) => t === 0 ? TIER_I : t === 1 ? TIER_II : TIER_III[iii];
   function icon(id, t, x, y, s, dim, o = {}) {
-    const old = o.old !== undefined ? o.old : !!S.keep[id], draw = !old && NEW[id] ? NEW[id] : PICT[id];
+    const old = o.old !== undefined ? o.old : !!S.keep[id], v = o.v !== undefined ? o.v : S.v[id], draw = R3[id] && R3[id][v] ? R3[id][v] : !old && NEW[id] ? NEW[id] : PICT[id];
     obsidianIcon(x, y, s, tierRgb(t, o.iii), false, col => {
       ctx.save(); ctx.scale(s / 52, s / 52); C = col; LW = WEIGHT[o.lw || S.lw]; draw(); LW = 1; ctx.restore();
     }, dim);
@@ -185,5 +210,5 @@
     const fallback = () => { const a = document.createElement('textarea'); a.value = text; Object.assign(a.style, { position: 'fixed', left: '20px', top: '20px', width: '640px', height: '60px', zIndex: 50 }); document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} if (ok) a.remove(); done(ok); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done(true), fallback); else fallback();
   }
-  window.TK = { S, PICT, NEW, icon, tierRgb, TIER_III, WEIGHT, KEYS, KNAME, KEY_OF, copyText };
+  window.TK = { S, PICT, NEW, R3, icon, tierRgb, TIER_III, WEIGHT, KEYS, KNAME, KEY_OF, copyText };
 })();
