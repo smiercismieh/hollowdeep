@@ -87,6 +87,16 @@ td.g { color: var(--dim); font-size: 12.5px; }
 .boons { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
 .boon { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; }
 .boon canvas { width: 56px; height: 56px; }
+.talent-cols { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+.talent-tree h3 { margin-top: 0; }
+.tier-h { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin: 12px 0 6px; }
+.talents { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+.talent { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; background: var(--panel2); border-radius: 8px; padding: 10px; }
+.talent canvas { width: 44px; height: 44px; }
+.talent h3, .talent p { margin: 0; }
+.talent ul { margin: 6px 0 0; padding: 0 0 0 14px; font-size: 13.5px; }
+.talent .nums { margin-top: 6px; }
+.talent .nums .tag { margin-bottom: 3px; }
 .boon .fam { font-size: 12px; }
 .boon .r { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; font-size: 13.5px; padding: 3px 0; border-top: 1px solid var(--line); }
 .boon .r b { font-weight: 600; font-size: 12px; }
@@ -152,7 +162,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
   <div class="brand">Hollowdeep Codex<small id="ver"></small></div>
   <nav>
     <a href="#foes">Foes</a><a href="#bosses">Bosses</a><a href="#scale">Scale and looks</a><a href="#poses">Side poses</a>
-    <a href="#boons">Boons</a><a href="#player">Player</a><a href="#biomes">Biomes</a><a href="#pact">Pact</a>
+    <a href="#boons">Boons</a><a href="#talents">Talents</a><a href="#player">Player</a><a href="#biomes">Biomes</a><a href="#pact">Pact</a>
   </nav>
 </div></header>
 <main id="main"><p class="lede" id="loading">Loading the Codex from the game code…</p></main>
@@ -178,7 +188,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.84';
+const VERSION = '0.97.85';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -19333,6 +19343,34 @@ const Wiki = (() => {
     }
   }
 
+  // ---- talents (0.97.85, HD-052, known issue 161; decision 017) -------------------------------
+  // The card texts are the class panel's (TALENT_TEXT, 10c), the numbers below them come from CONFIG.talents.n.
+  function talentTile(id, t, i) {
+    const [name, head, rows] = TALENT_TEXT[id], n = CONFIG.talents.n[id];
+    const nums = n ? flatten(n).map(([k, v]) => `<span class="tag">${esc(k)} ${esc(fmtVal(v))}</span>`).join('') : '';
+    return `<article class="talent" id="t-${id}"><canvas data-talent="${id}" data-t="${t}" data-i="${i}" width="112" height="112" aria-hidden="true"></canvas>
+      <div style="min-width:0"><h3 style="font-size:17px">${esc(name)}</h3><p class="flavor">${esc(head)}</p>
+      <ul>${rows.map(r => `<li>${kwHtml(r)}</li>`).join('')}</ul><div class="nums">${nums}</div></div></article>`;
+  }
+  function talentTree(key, name) {
+    const tiers = TALENT_TREES[key].map((pair, t) => `<div class="tier-h">Tier ${['I', 'II', 'III'][t]} · ${esc(TALENT_AXES[t])}</div><div class="talents">${pair.map((id, i) => talentTile(id, t, i)).join('')}</div>`).join('');
+    return `<div class="card talent-tree"><h3>${esc(name)}</h3>${tiers}</div>`;
+  }
+  function sectionTalents() {
+    const all = Object.values(TALENT_TREES).flat(2), T = CONFIG.talents;
+    const tiers = T.tiers.map((x, t) => `<b>Tier ${['I', 'II', 'III'][t]}</b> (${esc(TALENT_AXES[t])}): ${esc(tierGateText(t).replace(/^./, c => c.toLowerCase()))}, ${x.price} Embers`).join('; ');
+    const icons = all.filter(id => !TALENT_ICON[id]).length;
+    const groups = CLASS_IDS().map(c => { const w = classWeapon(c);
+      return `<div class="group-h">${esc(className(c))}</div><div class="cols talent-cols">${talentTree(w, WEAPON_NAMES[w])}${variantsOf(w).map(v => talentTree(v.id, v.name)).join('')}</div>`; }).join('');
+    return `<section id="talents"><h2>Talents</h2><p class="lede">${all.length} talents in ${Object.keys(TALENT_TREES).length} trees (0.97.74, decision 017): each base weapon and variant has three tiers of two talents. Pick one per tier or none, and switch any time in the class panel; with none picked the variant is the plain game. ${tiers}. The texts are the class panel's, the tags under them are the numbers in CONFIG. The numbers are first guesses; the bot's measurement is in decision 024.${icons ? ` ${icons} talents still show their tier and letter instead of an icon.` : ''}</p>${groups}</section>`;
+  }
+  function drawTalentIcons() {
+    for (const cv of document.querySelectorAll('canvas[data-talent]')) {
+      const g = cv.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 56, 56);
+      withCtx(g, () => talentIcon(cv.dataset.talent, +cv.dataset.t, +cv.dataset.i, 2, 2, 52, false));
+    }
+  }
+
   // ---- player / weapons / meta ------------------------------------------------------------
   function kv(obj, keys) { return `<table><tbody>${keys.map(([k, lab]) => `<tr><td>${esc(lab)}</td><td class="n">${esc(fmtVal(getPath(obj, k)))}</td></tr>`).join('')}</tbody></table>`; }
   function sectionPlayer() {
@@ -19623,9 +19661,9 @@ const Wiki = (() => {
     newRun(1); G.state = 'play'; G.god = true;
     $('#ver').textContent = 'v' + VERSION;
     document.title = 'Hollowdeep Codex ' + VERSION;
-    $('#main').innerHTML = sectionFoes() + sectionBosses() + sectionScale() + sectionPoses() + sectionBoons() + sectionPlayer() + sectionBiomes() + sectionPact()
+    $('#main').innerHTML = sectionFoes() + sectionBosses() + sectionScale() + sectionPoses() + sectionBoons() + sectionTalents() + sectionPlayer() + sectionBiomes() + sectionPact()
       + `<p class="lede" style="margin-top:40px">The Codex is built together with the game (tools/build.py) from the same code, so it shows exactly version ${VERSION}. Nothing here is written to the save or the run log.</p>`;
-    drawThumbs(); drawLineup(); drawPoseSheet(); drawIcons(); drawPactIcons();
+    drawThumbs(); drawLineup(); drawPoseSheet(); drawIcons(); drawPactIcons(); drawTalentIcons();
     document.addEventListener('click', onPageClick);
     document.addEventListener('keydown', onKey);
     let rt = 0; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { drawThumbs(); drawLineup(); }, 150); });
@@ -19641,7 +19679,9 @@ const Wiki = (() => {
       for (const s of [T.behavior, T.counter, ...T.attacks.map(a => a.text)]) fill(s, cfg, missing);
       if (ENEMY_DEFS[t].boss) for (const a of BOSS_ATTACKS[t] || []) if (!T.attacks.find(x => x.id === a)) missing.push(t + ':' + a);
     }
-    return { missing, noText, entries: document.querySelectorAll('article.entry').length, boons: document.querySelectorAll('article.boon').length };
+    const talBlank = [...document.querySelectorAll('canvas[data-talent]')].filter(c => !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v)).map(c => c.dataset.talent);
+    return { missing, noText, entries: document.querySelectorAll('article.entry').length, boons: document.querySelectorAll('article.boon').length,
+      talents: document.querySelectorAll('article.talent').length, allTalents: Object.values(TALENT_TREES).flat(2).length, talBlank };
   }
   function renderCells(type, Z, cells) {
     const probe = posedEnemy(type, HOME[type]), half = reach(type, probe.r) * Z, cell = Math.ceil(half * 2);

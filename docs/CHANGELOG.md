@@ -2,6 +2,12 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.85 (HD-052, Maciej's split 2026-11-05)
+- The Codex has a Talents section (known issue 161, Codex half): every class, base weapon and variant with its three tiers. `sectionTalents` / `talentTree` / `talentTile` / `drawTalentIcons` in `wiki.js`, CSS `.talent*` in `_head.html`, a nav link. Card texts come from `TALENT_TEXT`, the tags under them from `CONFIG.talents.n`, the icons from the game's `talentIcon`, so the 48 placeholders change by themselves once the icons are built.
+- Regression: the "codex" check also wants every talent listed with a drawn icon (`HDW.audit`: `talents`, `allTalents`, `talBlank`).
+- No game code changed. PACT0_BASE, Weekly ruleset and saveVersion unchanged.
+- Tools: `prototypes/game-proto.py` takes several inject scripts (run in order). Mockups, not in the build: `prototypes/talents/` (kit, icon round 2, pause view).
+
 ## 0.97.84 (HD-046, decision 016, Maciej's answers 2026-10-31 and 2026-11-05)
 - C1-C10 as in the table of decision 016: "Wins" (hub, Pact box, Pact screen, Goals, summary; Weekly "WIN"), "Embers banked" (Pact box, summary), "+N level(s) per rank", a rank prefix on every Pact row, Wrathful Lords III spelled out (shortened so it fits the row), HUD "Deadline m:ss" / "Deadline passed", the Deadline sentence, Goals "Any win", "Attack" as the only slot name (`WEAPON_HELP` loses `atk` and the unused `lmb` / `rmb`), sentences in `atkNote` / `spNote` / `DASH_NOTE`, boss bar UNTOUCHABLE.
 - Beyond the table, same rule as C5: the "The torch is out" banner now reads "Deadline passed". The log's `hurtSrc` 'Deadline: torch out' stays, so older logs still compare.

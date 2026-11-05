@@ -7,6 +7,7 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.85: Codex > Talents: easy to find a talent? Do the CONFIG tags under each card help, or are they noise?
 - [ ] 0.97.84: The Pact screen with high ranks: are the rows readable? Wrathful Lords III is the longest, at the smallest font.
 - [ ] 0.97.84: Deadline in a run: the counter "Deadline 2:35" and the "Deadline passed" moment.
 - [ ] 0.97.84: Pause > build view and Controls with each weapon: do the new sentences read well?

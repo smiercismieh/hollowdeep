@@ -2819,10 +2819,10 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
       const fams = {}; for (const v of ['ember', 'slot:Special', 'combo']) { press(v); fams[v] = shown() + '/' + (document.querySelector(`[data-act="bf"][data-v="${v}"]`).textContent.match(/\((\d+)\)/) || [0, '?'])[1]; }
       press('all'); view.filter = fams; view.filterOk = Object.values(fams).every(s => { const [a, b] = s.split('/'); return a === b && +a > 0; }) && shown() === HD.BOONS.length;
       const after = Object.keys(localStorage).sort().map(k => k + '=' + localStorage.getItem(k)).join('|');
-      return { view, missing: a.missing, noText: a.noText, entries: a.entries, defs: Object.keys(HD.ENEMY_DEFS).length, boons: a.boons, allBoons: HD.BOONS.length, ex, untouched: before === after, gameLoop: HD.G.state };
+      return { view, missing: a.missing, noText: a.noText, entries: a.entries, defs: Object.keys(HD.ENEMY_DEFS).length, boons: a.boons, allBoons: HD.BOONS.length, talents: a.talents, allTalents: a.allTalents, talBlank: a.talBlank, ex, untouched: before === after, gameLoop: HD.G.state };
     });
-    check('codex: side view only (no view switch), every pose row renders, every foe/boss described (no missing CONFIG keys), every boon listed, inspector runs all types, no storage writes',
-      wiki.view.noSwitch && wiki.view.poses && wiki.view.filterOk && !wiki.missing.length && !wiki.noText.length && wiki.entries === wiki.defs + 1 && wiki.boons === wiki.allBoons && !wiki.ex && wiki.untouched && !werr.length,
+    check('codex: side view only (no view switch), every pose row renders, every foe/boss described (no missing CONFIG keys), every boon listed, every talent listed with its icon (0.97.85), inspector runs all types, no storage writes',
+      wiki.view.noSwitch && wiki.view.poses && wiki.view.filterOk && !wiki.missing.length && !wiki.noText.length && wiki.entries === wiki.defs + 1 && wiki.boons === wiki.allBoons && wiki.talents === wiki.allTalents && wiki.talents > 0 && !wiki.talBlank.length && !wiki.ex && wiki.untouched && !werr.length,
       { ...wiki, werr: werr.slice(0, 2) });
     await wp.close();
   }

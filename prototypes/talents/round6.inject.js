@@ -1,6 +1,6 @@
 // Prototype (HD-052, 2026-11-01), round 6: the TALENT ICONS. Rounds 1-5 (HD-045, the screen) are in git up to d414c29; that screen is
 // the game's own since 0.97.74 (17m), so this round injects into the real class panel and only replaces talentIcon.
-//   python prototypes/game-proto.py prototypes/talents.inject.js <out.html>   (sizes 1:1: letterbox + devicePixelRatio)
+//   python prototypes/game-proto.py prototypes/talents/round6.inject.js <out.html>   (sizes 1:1: letterbox + devicePixelRatio)
 // Every icon sits in the game's obsidian frame (17j obsidianIcon, carved and lit from inside). Three styles for all 54 talents:
 //   A  Pictogram: a small top-down diagram of the rule (the language of the base Blade's six glyphs from round 5: you = a filled dot,
 //      a foe = a hollow ring, arcs / rings = reach and area, arrows = movement); cyan like today.
