@@ -203,7 +203,7 @@ function talArmor(p, hit) {   // armorNow (09): the talents' share of the damage
   return a;
 }
 function talAfterHurt(p, dmg) {   // hurtPlayer, after the damage: Blood Bond drains the demon by the half it took
-  if (tal('bloodBond') && G.allies && G.allies.length) { const al = G.allies[0]; al.t += dmg / talN('bloodBond').perSec; RunLog.ev('bloodBond'); }
+  if (tal('bloodBond') && G.allies && G.allies.length) { const al = G.allies[0]; al.t += dmg / talN('bloodBond').perSec; RunLog.ev('bloodBond'); tellBondHit(p); }
 }
 function talBoost(p, mult, dur) { p.boost = mult; p.boostT = dur; }
 function talPlayerTick(p, dt) {   // updatePlayer, before integrating: timed windows, Anchored Wind

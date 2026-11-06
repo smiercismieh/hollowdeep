@@ -443,6 +443,56 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     return r;
   });
   check('talents 0.97.74 (decision 017): tiers 2-3 of all nine trees in play (Rooted Spin ... Soul Swap: each talent does its rule once, headless)', Object.values(tal23).every(v => v === true), tal23);
+  // --- HD-076 (#163, decision 017 rule 3): a foe moved during a wind-up: its telegraph is drawn where the body is, not where the wind-up began; a pin holds no attack ---
+  const rule3 = await page.evaluate(() => {
+    const G = HD.G, r = { far: [], weak: [] }; HD.Save.reset(); HD.Pact.reset(); HD.setManual(true); setVariant('blade', null); HD.setWeapon('blade'); HD.newRun(76); G.state = 'play'; HD.setGod(true);
+    const dir = e => { e.dir = 0; e.aimDir = 0; }, CASES = [['husk', 'windup', c => c.windup], ['thrall', 'windup', c => c.windup], ['bulwark', 'windup', c => c.windup], ['swarmer', 'crouch', c => c.crouch], ['stalker', 'reveal', c => c.revealTime],
+      ['brute', 'windup', c => c.windup], ['elite', 'windup', c => c.windup], ['sporecap', 'swell', c => c.swell], ['oathknight', 'cut_w', c => c.cuts[0].windup], ['oathknight', 'riposte_w', c => c.riposteWindup],
+      ['champion', 'cut_w', c => c.cuts[0].windup], ['champion', 'cut_w', c => c.cuts[c.cuts.length - 1].windup, 'last'], ['champion', 'riposte_w', c => c.riposteWindup], ['champion', 'lunge_w', c => c.lunge.windup],
+      ['lancer', 'aim', c => c.aimTime], ['lancer', 'sweep_w', c => c.sweepWindup], ['bonecaller', 'aim', c => c.aimTime], ['adept', 'aim', c => c.castTime]];
+    const CALLS = ['translate', 'arc', 'lineTo', 'moveTo', 'ellipse'];
+    for (const [type, st, W, last] of CASES) {
+      G.enemies.length = 0; G.spawns.length = 0; const p = G.player; p.x = 300; p.y = 200;
+      const e = makeEnemy(type, 640, 300); e.age = 1; e.hp = e.maxHp = 1e6; G.enemies.push(e); e.state = st; e.t = 0; e.cut = last ? e.def.cfg.cuts.length - 1 : 0; dir(e);
+      const T = W(e.def.cfg) * 0.6, sp = 100 / T; for (let n = 0; e.t < T && e.state === st && n < 400; n++) { e.kvx = 0; e.kvy = sp; HD.step(1); }
+      const rec = [], real = {};   // every point the telegraph code draws at
+      for (const f of CALLS) { real[f] = ctx[f]; ctx[f] = function (x, y, ...a) { rec.push([x, y]); return real[f].call(this, x, y, ...a); }; }
+      try { drawGroundTelegraphs(1); drawLineTelegraphs(1); } finally { for (const f of CALLS) delete ctx[f]; }
+      const near = (x, y) => Math.min(...rec.map(q => Math.hypot(q[0] - x, q[1] - y))), tag = type + ':' + st + (last ? ':last' : '');
+      if (!(e.y - 300 > e.r + 12 + 20) || e.state !== st) r.weak.push(tag);   // the push must beat the tolerance, or the test proves nothing
+      if (!(near(e.x, e.y) <= e.r + 12)) r.far.push(tag);
+    }
+    G.enemies.length = 0; const h = makeEnemy('husk', 640, 300); h.age = 1; h.hp = h.maxHp = 1e6; G.enemies.push(h); G.player.x = 300; G.player.y = 200;
+    h.state = 'windup'; h.t = 0; h.dir = 0; h.pinT = 9; HD.step(3); r.pinKeepsWindup = h.state === 'windup';
+    h.state = 'lunge'; h.t = 0; h.hitDone = true; const x0 = h.x; HD.step(5); r.pinKeepsLunge = h.state === 'lunge' && h.x - x0 > 30;
+    r.bossesImmune = ['warden', 'kiln', 'thorn', 'king'].every(t => HD.ENEMY_DEFS[t].cfg.kbResist === 1);
+    HD.Save.reset(); HD.Pact.reset(); return r;
+  });
+  check('rule 3 HD-076 (decision 017): 18 foe wind-ups pushed mid-wind-up draw their telegraph at the live body; a pin stops no attack; bosses take no knockback', !rule3.far.length && !rule3.weak.length && rule3.pinKeepsWindup && rule3.pinKeepsLunge && rule3.bossesImmune, rule3);
+  // --- 0.97.87 (HD-076, #162): the five talent tells draw from the live state, replace the generic rim where they should, and draw nothing without the talent ---
+  const tells = await page.evaluate(() => {
+    const G = HD.G, r = {}, set = (w, v, tal) => { HD.Save.reset(); HD.Pact.reset(); HD.setManual(true); HD.setBot(false); HD.setGod(false); setVariant('blade', null); HD.setWeapon(w); HD.newRun(87); G.state = 'play'; G.enemies.length = 0; G.spawns.length = 0; G.variant = v; G.tal = tal; const p = G.player; p.x = p.px = 640; p.y = p.py = 400; p.invulnT = 0; p.hurtT = 0; return p; };
+    const ops = f => { let n = 0; const s = ctx.stroke, fl = ctx.fill; ctx.stroke = function (...a) { n++; return s.apply(this, a); }; ctx.fill = function (...a) { n++; return fl.apply(this, a); }; try { f(); } finally { delete ctx.stroke; delete ctx.fill; } return n; };
+    const g = () => ops(() => drawTalentGround(1)), o = () => ops(() => drawTalentOver(G.player, G.player.x, G.player.y));
+    // Epicentre: cracks only in the wind-up, no thin ring any more, the generic rim stays (the Maul's armour)
+    let p = set('blade', 'maul', [null, 'epicentre', null]); r.epiIdle = g() === 0; const n0 = G.particles.length; startQuake(p); r.epiNoRing = !G.particles.slice(n0).some(q => q.type === 'ring'); r.epiDraws = !!p.quake && g() > 20; r.epiRim = armorRimOn(p);
+    // Footwork Guard: only in the window, both layers; armour without the generic rim
+    p = set('blade', null, [null, null, 'footworkGuard']); r.footIdle = g() + o() === 0; p.guardT = 0.2; r.footDraws = g() > 0 && o() > 0; r.footRim = armorNow(p) < 1 && !armorRimOn(p);
+    // Charge Ward: nothing until armed, the shell, shards on the hit, the arc on cooldown, nothing once the cooldown is over without Charge
+    p = set('staff', null, [null, null, 'chargeWard']); staffState(p); p.staff.charge = 0; r.wardIdle = o() === 0; p.staff.charge = HD.CONFIG.staff.chargeMax; const armed = o(); r.wardArmed = armed > 0 && armorNow(p) < 1 && !armorRimOn(p);
+    hurtPlayer(10, p.x + 30, p.y); const shards = o(); r.wardShards = p.wardAt === G.clock && shards >= 12; p.wardAt = G.clock - 2; r.wardArc = o() === 2; p.wardAt = G.clock - 99; r.wardSpent = o() === 0;
+    // Blood Bond: the brand under both bodies with a demon only; a hit flashes
+    p = set('staff', 'summoner', [null, null, 'bloodBond']); staffState(p); r.bondIdle = g() === 0; const D = SC().demon;
+    G.allies = [{ x: 760, y: 380, px: 760, py: 380, vx: 0, vy: 0, r: D.radius, life: 6, t: 1, dmg: D.dmg, state: 'seek', st: 0, face: 0, target: null, ally: true }];
+    const rest = g(); r.bondBrand = rest === 2 && o() === 0 && !armorRimOn(p); hurtPlayer(10, p.x + 30, p.y); r.bondHit = g() > rest && o() > 0; G.allies.length = 0; r.bondNoDemon = o() === 0; G.allies = [];
+    // Rain Cloak: drawn while it shelters (the delay counts), not in the fade; the rule is the armour's own
+    p = set('bow', 'rain', [null, null, 'rainCloak']); const R = RC(); r.rainIdle = g() === 0; G.rains = [{ x: 640, y: 400, t: 0.1, next: 99, n: 0 }]; r.rainCast = g() >= 3 && armorNow(p) < 1 && !armorRimOn(p);
+    G.rains[0].t = R.delay + 0.5; p.x = 640 + R.radius + 20; r.rainOutside = g() === 1 && armorNow(p) === 1; p.x = 640; G.rains[0].t = R.delay + R.duration + 0.1; r.rainFade = g() === 0 && armorNow(p) === 1; G.rains = [];
+    // no talent: nothing, and drawing draws no gameplay randomness
+    p = set('blade', null, null); G.tal = null; const s0 = JSON.stringify(G.rng); p.guardT = 0.2; HD.renderOnce(); r.noTalent = JSON.stringify(G.rng) === s0; p.guardT = 0; r.rimPlain = (p.atk = { dir: 0 }, armorRimOn(p)); p.atk = null;
+    HD.Save.reset(); HD.Pact.reset(); return r;
+  });
+  check('talent tells 0.97.87 (HD-076, #162): five tells read the live state, replace the generic rim where picked, nothing without the talent', Object.values(tells).every(v => v === true), JSON.stringify(tells));
   // --- 0.97.53 (decision 010): Blade · Bastion: shield in front, chip / shot block, perfect guard (burst, stagger, reflect), behind not blocked, re-raise cooldown, tells ---
   const bast = await page.evaluate(() => {
     const G = HD.G, r = {}, B = HD.CONFIG.variants.bastion; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1;

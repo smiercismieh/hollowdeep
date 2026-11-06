@@ -510,7 +510,6 @@ function startQuake(p) {
   p.maul = null;
   p.quake = { t: 0, x: p.x, y: p.y, dir: p.aim, n: 0 };
   if (!Q.epicentre) QUAKE_FX.push({ x: p.x, y: p.y, dir: p.aim, c0: G.clock });   // 0.97.79 (HD-057, Maciej picked prototype B): the fault line is drawn from this
-  if (Q.epicentre) ringFx(p.x, p.y, Q.radius * 0.3, Q.radius, Q.windup, '#ffe6b0', 3);   // 0.97.74: Epicentre's wind-up tell
   p.specialCd = Q.cooldown * G.stats.specCdMult;
   RunLog.ev('quake'); Sfx.play('swingHeavy');
 }

@@ -7,6 +7,9 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.87: Talent tells in real runs, in a crowd and at bosses: Epicentre's cracks, Footwork Guard (two signals in 0.25 s: too much, or do you catch them?), Rain Cloak's edge when the circle is far from you.
+- [ ] 0.97.87: Charge Ward: a full run with the shell on: does it get in the way? Is the cooldown arc at the feet enough?
+- [ ] 0.97.87: Blood Bond: does the red brand under you ever read as a foe's circle (known issue, violet is the option)? Does the flash across the arena get confused with a telegraph?
 - [ ] 0.97.86: Class panel, all nine trees: does any icon read wrongly in the real cards? Pause with talents: 28 px icons beside the names (watch Deep Wind C); a full build late in a run (the slots sit 38 px lower, is anything cut off?); the hover tooltip.
 - [ ] 0.97.85: Codex > Talents: easy to find a talent? Do the CONFIG tags under each card help, or are they noise?
 - [ ] 0.97.84: The Pact screen with high ranks: are the rows readable? Wrathful Lords III is the longest, at the smallest font.

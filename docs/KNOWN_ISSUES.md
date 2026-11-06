@@ -133,8 +133,6 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 154 | Balance | Downpour adds safe area damage to the ranged class; decision 011 warned this widens the gap to melee unless range gets a cost (HD-004). Bot (3 seeds, P0): 1 of 3 wins, like the base Bow's 1 of 3 (both lose at the Thornmother). | 0.97.68 | M |
 | 159 | Talents | Six variants still use their initial as the medallion (variant looks: separate topic, decision 017). The talent icons are done (0.97.86). | 0.97.74 | L |
 | 160 | Talents | Numbers guessed, zero net power never measured: the bot does not use talents and `botbatch.js` has no talent option yet (decision 017: bot pairs A / B / none, ±5-10%). Night 2026-11-01: measured with the bot (decision 024, `botbatch.js --tal-tier`): Lance dominant, a weak list (Deep Wind, Bow tree...), Shade / Binder / Glyphs trees not measurable (no bot rules). Postponed (Maciej 2026-11-02). | 0.97.74 | M |
-| 162 | Talents | Tells: Footwork Guard and Rain Cloak use the generic armour rim; Charge Ward's ready state is only the full-Charge ring; Blood Bond draws no link to the demon; Epicentre's wind-up is one ring. Board HD-076 (split from HD-052, 2026-11-05). | 0.97.74 | M |
-| 163 | Talents | Repelling / Drawing Bolts and Pinning Draw move or hold foes during wind-ups; decision 017 rule 3 (telegraphs drawn at the foe's live position) was not checked foe by foe. Board HD-076. | 0.97.74 | M |
 | 164 | Shade | The crit window's tell is provisional: a gold glow on the one drawn dagger and a status chip; both daggers are still not drawn (decision 020: a prototype first, with the variant look). | 0.97.76 | M |
 | 165 | Shade | Numbers guessed (window 1.5 s, reach 76, Smoke windows cd / 4); the bot check after the build is the only measurement; window crits make crit boons ~2.9× more frequent at base crit (computed) before the proc limits. | 0.97.76 | M |
 | 166 | Binder | Shots aimed at the demon fly to it and hit you only if you stand in their path; they do not hurt the demon (only melee blows and blasts drain it). | 0.97.77 | L |
@@ -145,9 +143,12 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 177 | Art | Staff: with the cursor straight ahead the rune pose (C, the head points at the spot) is close to the firing pose (A, the head swings onto the aim): the Special is told by the glow. Maciej's picks; noted from the prototype. | 0.97.83 | L |
 | 178 | Art | Glyphs: firing up-forward while the scroll floats out, the wand crosses the scroll (firing wins over the cast pose). | 0.97.83 | L |
 | 175 | Hub | The Ranger card's Longbow (48 px x1.12 on the card) reaches the card's lower edge (checked only headless at 2560x1440). | 0.97.82 | L |
+| 179 | Talents | Blood Bond's brand is red, the family of the foes' telegraphs, under your own feet; the flash crosses the arena on every hit when the demon is far. Kept as picked on the prototype; violet is one line in `16w_art_tells.js` (`TELL_BOND_RGB`). Watch it in a real crowd. | 0.97.87 | L |
 
 ## Fixed
 
+- 0.97.87 (HD-076): #162 the five talent tells built from Maciej's picks (`16w_art_tells.js`): Epicentre's tell now follows the live body the blast is centred on; Charge Ward's ready and cooldown states are at the figure. `drawStaffChargeArc` (16o) stays unused.
+- 2026-11-06 (HD-076, no build): #163 checked, no bug: 18 foe wind-ups pushed 85 px mid-wind-up all draw their telegraph at the live body (`rule 3` regression check); bosses have kbResist 1 and Pinning Draw skips them. Strike phases keep a frozen lane while the body takes knockback: at most 8 px toward you (Drawing Bolts) or 22 px away (Repelling Bolts), inside the lane width, same order as the base bolts and the Blade.
 - 0.97.86: HD-052: #161 the pause build view shows the picked talents (option A), the Codex half came in 0.97.85; #159, icon half: all 54 talents have their icon.
 - 0.97.84: #96 closed: the result card is gone (HD-046, Maciej: Copy result removed entirely).
 - 0.97.83: HD-071 (known issues 172, 174): the Occultist kept the old thick arm and a one-hand staff off the rig, and its pose blended on the render clock while writing `p.staffAT` / `staffFire` / `staffCast` on the player: the Occultist is on the rig (one hand each, the new weapons), the pose eases on `G.clock` in a WeakMap.

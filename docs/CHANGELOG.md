@@ -2,6 +2,16 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.87 (HD-076: talent tells, Maciej's picks 2026-11-07)
+- New module `16w_art_tells.js` (known issue 162), `drawTalentGround` after the foes' telegraphs (16h), `drawTalentOver` over the figure (`drawPlayer`, so never in the hub): every tell reads the live state.
+- Epicentre B: cracks from the feet to a full edge, on the live body (the blast is centred there; the old ring stayed where the cast began and is gone). The armour rim stays: the wind-up armour is the Maul's.
+- Footwork Guard A+C: a rim closing on the feet and a draining shield over the head, for the 0.25 s window. Charge Ward C2: a glass shell while armed, shards on the hit, then a faint ring with an arc for the cooldown (stronger than the mockup: at 1:1 it was all but invisible).
+- Blood Bond C+B: a brand under you and the demon, a flash between them on each hit (`tellBondHit` from `talAfterHurt`; the clock is a WeakMap). Rain Cloak B: a strong edge while it shelters, from the cast, the armour's own rule; inside, the circle lights up and the feet answer.
+- `armorRimOn` (16w): those four talents no longer light the generic armour rim.
+- Regression: "talent tells 0.97.87"; "rule 3 HD-076" (no bug: known issue 163, 2026-11-06).
+- Drawing only, plus removing Epicentre's `ringFx`: `G.tal` null never reaches it. PACT0_BASE, Weekly ruleset and saveVersion unchanged.
+- Mockups and prototype, not in the build: `prototypes/archive/tells.inject.js`, `tells-proto.inject.js`.
+
 ## 0.97.86 (HD-052: talent icons and talents in the pause view, Maciej's picks 2026-11-05)
 - All 54 talents have their icon (known issue 159, icon half): new module `17n_talent_icons.js`, `TALENT_ICON[id](col)`, one colour per tier (`TALENT_TIER_RGB`: I amber, II violet, III mint), line weight x1.3. Picked on the mockups: style C (round 6), tier III B, line B, all 17 redraws (round 2), Deep Wind C, Fault Line A, Tight Fan A (round 3).
 - `talentGlyph` (17m) stamps a glyph through an offscreen layer, because some glyphs cut holes with destination-out; the tier + letter placeholder is gone.

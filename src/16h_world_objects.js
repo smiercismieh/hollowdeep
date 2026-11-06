@@ -872,6 +872,7 @@ function drawWorld(alpha) {
   drawHazardsAndRings(alpha);
   drawBossTelegraphs(alpha);
   drawGroundTelegraphs(alpha);
+  if (G.tal) drawTalentGround(alpha);   // 0.97.87: talent tells on the floor (16w)
   drawEchoes();   // 0.97.32: Wrathful Lords III (11g)
   drawRunes(); drawRunePreview();   // the Staff's runes (0.96, 16o)
   if (G.variant) drawVariantFx(alpha);   // 0.97.31 (10b)

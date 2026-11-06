@@ -184,7 +184,7 @@ function drawLookPlayer(p, x, y, o = {}) {
   ctx.globalCompositeOperation = 'lighter';
   glow(x, y, o.glowR || 56, GL.base, p.invulnT > 0 ? 0.42 : 0.22);
   if (p.hidden > 0) { ctx.globalAlpha *= 0.5; ctx.filter = 'brightness(0.35)'; }   // 0.97.65: the rogue's shadow (dark, see-through)
-  if (!o.hub && !(p.hidden > 0) && armorNow(p) < 1) {   // 0.97.74: any armour (swing, wind, talents) shows the rim
+  if (!o.hub && !(p.hidden > 0) && armorRimOn(p)) {   // 0.97.74: any armour (swing, wind, talents) shows the rim; 0.97.87 (16w): unless a talent tell says it
     glow(x, y - 16, 34, '235,245,255', 0.28);
     ctx.beginPath(); ctx.ellipse(x, y + 2, r + 10, (r + 10) * 0.42, 0, 0, TAU); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(235,245,255,0.75)'; ctx.stroke();
   }

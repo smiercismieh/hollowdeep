@@ -44,5 +44,5 @@ function hitSquash(e, amount = 1) { // short squash & stretch when hit
 }
 
 // --- player (0.97.81): the class look, one figure for the run and the hub card (16u) -----------
-function drawPlayer(p, x, y) { drawLookPlayer(p, x, y); }
+function drawPlayer(p, x, y) { drawLookPlayer(p, x, y); if (G.tal) drawTalentOver(p, x, y); }   // 0.97.87: talent tells over the figure (16w)
 

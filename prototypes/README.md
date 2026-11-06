@@ -9,8 +9,8 @@ option(s) in motion from the real game; 3. the **build**, once every open visual
 he has to decide (options A / B / C side by side, the picks so far as the default), older rounds behind one button. How to move between options and views
 is being reworked (board HD-061).
 
-**Layout:** this folder holds the tools (`game-proto.py`, `build.py`, `capture-frame.js`) and the prototypes of OPEN topics (now `talents/`, HD-052; `hd071/`, HD-071).
-A topic that is built or dropped moves to `archive/` (2026-11-01: the class look, the demon, the Quake, the doors, the card texts and icons, the HUD glyphs).
+**Layout:** this folder holds the tools (`game-proto.py`, `build.py`, `capture-frame.js`) and the prototypes of OPEN topics (now `talents/`, the rounds of HD-052; `hd071/`, HD-071).
+A topic that is built or dropped moves to `archive/` (2026-11-01: the class look, the demon, the Quake, the doors, the card texts and icons, the HUD glyphs; 2026-11-07: the talent tells).
 The table below keeps every row; a closed one's file is in `archive/`.
 
 ## Mockup layout (HD-061, 2026-11-02; first used in `hd060/round2.inject.js`)
@@ -29,6 +29,7 @@ Maciej asked for more readable mockups; after round 2 of HD-060 he called the di
   he could not find the bow Special poses in prototype 2).
 - Keys: 1 / 2 / 3 = pick A / B / C in a topic, Tab = next topic, Esc = the list. The game's cursor is drawn (the game hides the system one).
 - From decision 021: cells sized to their content (test in a window that is not 16:9), crops captured between frames, never inside `render`,
+- A scene built from a click (HD-076 round 1, the black screen): the mouse is still down while the scene runs `HD.step`, so call `Input.clear()` first and drop `p.atk` / `p.spec` if `G.variant` is set by hand; test a mockup by clicking, not only with keys. A failed crop leaves its clip on the page: reset the canvas in the catch (`canvas.width = canvas.width`) and do not retry every frame.
   a status line while rendering, one page of crops in memory, one scale unless scale is the question.
 - A mockup about a figure uses the looks already picked for everything that is not the question (round 1 of HD-060 drew the old weapons and had to be redone).
 
@@ -60,6 +61,8 @@ Maciej asked for more readable mockups; after round 2 of HD-060 he called the di
 | `cards-icons.inject.js` (game-proto) | #137: the boon icon on the pick cards in the obsidian look (A plain, B + family ring, C + glow) vs today's | none: the game itself |
 | `cards-text.inject.js` + `cards-text.py` | HD-024: card text variants (today / shorter prose / headline + value rows / rows + keyword colours), icon B; `python prototypes/archive/cards-text.py <out.html>` | none: the game itself |
 | `cards-sheet.inject.js` + `card-text.data.js` + `cards-sheet.py` | HD-024: review sheet of every boon, combo and augment card in the decision-013 format, drawn by the game's card face at game scale; flags texts that do not fit. `_cardface.py` is shared with cards-text.py | none: the game itself |
+| `archive/tells.inject.js` (game-proto) | HD-076, mockups rounds 1-2 (2026-11-06, 2026-11-07; round 2 = his combinations and Epicentre still to pick): the tells of Footwork Guard, Rain Cloak, Charge Ward, Blood Bond and Epicentre (#162): today + A / B / C per talent, zoomed and 1:1, per state; the options hook the ground layer and `drawLookPlayer`, no change to `src/` | none: the game itself |
+| `archive/tells-proto.inject.js` (game-proto) | HD-076, 2026-11-07, prototype 1: the picks of mockup round 2 (Epicentre B, Footwork A+C, Ward C2, Bond C+B, Rain B) in the real game on live state, one key per talent, O = today, T = speed, B = bot, J = a real hit, K = ready now, V = brand colour; Y / N / C copy a verdict line | none: the game itself |
 | `talents/icons3.inject.js` + `talents/kit.inject.js` (game-proto, kit first) | HD-052, 2026-11-05, mockup: three new options each for Deep Wind, Fault Line and Tight Fan, beside today's icon, at 62 / 40 / 28 px, in the tree rows and in the real class panel. Maciej's picks are the kit's defaults: tier III B, line B, all 17 redraws, Deep Wind C, Fault Line A, Tight Fan A; built in 0.97.86 (`src/17n_talent_icons.js`) | none: the game itself |
 | `talents/icons2.inject.js`, `talents/pause.inject.js` + `talents/kit.inject.js` (game-proto, kit first) | HD-052, 2026-11-05, mockups: icon round 2 (tier III colour, line weight, 17 redrawn pictograms, all 54 + the real class panel) and talents in the pause build view (A row under the header / B on the slot rows / C icons in the header; normal, full, one-talent and no-talent builds). `python prototypes/game-proto.py prototypes/talents/kit.inject.js prototypes/talents/icons2.inject.js <out.html>` | none: the game itself |
 | `talents/round6.inject.js` (game-proto) | HD-052, round 6 (2026-11-01; **Maciej picked style C**, the pictogram in the tier colour; the icons themselves need a second round, not a top priority; decision 019, last section): the talent ICONS in the game's own class panel (17m, since 0.97.74) plus two sheets (one tree in every style with names; all nine trees in one style). Styles for all 54: A pictogram (a top-down diagram: you = filled dot, foe = hollow ring), B the HUD skill glyph of the tier's slot + a mark (faster, bigger, pierces, pulls...), C A's pictogram in a colour per tier. Rounds 1-5 (HD-045, the screen; d414c29): one screen per class, variants as an accordion, the tree as a spine with one fork per tier | none: the game itself |
