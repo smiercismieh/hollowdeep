@@ -2,7 +2,7 @@
 
 Night 2026-11-07, analysis only (no change in `src/`, no build). Base 0.97.87 (`78abe4e`). Brief: `briefs/026-visual-audit.md`.
 Council: combat and casual only, readability only (Maciej's scope). Every number is **computed** from frames of the real game unless marked guessed.
-Status: **FOR MACIEJ TO DECIDE** (ranking below; mockups of the first three: `prototypes/hd077/`, stage 1 of the visual workflow).
+Status: mockup 1 picked (Maciej, 2026-11-07 12:11: "HD-077 m1: podłoga A, wybuchy B, rain cloak B"); **prototype 1 in motion** (`prototypes/hd077/proto1.inject.js`) waits for his test. Ranks 4-8 stay open.
 
 ## The question
 
@@ -221,6 +221,21 @@ the Warden's sweep uses the player's cyan swing smear (`11b` 314); colour-vision
 
 Vote: 2 / 2 for top 3 = L1 (floor order), L4 (white bursts), L5 (Rain Cloak). No conflict. (The council saw an earlier Bond figure of 28% threat hue from one
 frame; the peak-frame figure is 31-73%. It does not change their ranking.) Their red flags are in the night report's "could not be judged".
+
+## Mockup 1 picks and prototype 1 (2026-11-07)
+
+Picks: **floor A** (foe floor telegraphs drawn after the player's floor marks), **bursts B** (only the big bursts at 50%), **Rain Cloak B** (the edge in the rain
+colour, 2-2.6 px, no white, no fill; the feet rim stays). Prototype 1 plays them in the real game on live state (seven loadouts: Staff rune, Glyphs, Downpour +
+Rain Cloak, Maul, Maul + Epicentre, Blade + Cinder Burst + Glacial Step, Shade decoy; an endless crowd of the biome's foes; four biomes). Each pick toggles alone
+(Z / X / V), O = all today. Two things the mockup did not show are in it: with floor A the Maul's slam area moves to the floor layer too (key M puts it back over
+the telegraphs, as today), and the slam rim of #180 is restored (key R).
+- How bursts B is drawn live: per particle, in the original order; a big particle draws with every `globalAlpha` it sets halved (an instance accessor on the
+  context during that particle). Equivalent to the mockup's frame blend for additive particles. Draw cost: headless render times were bimodal (36 or 72 ms a
+  frame on 2 CPU cores, regardless of the option), so no cost can be read from them; a Lab bench on Maciej's GPU is the measure if the build keeps this route.
+- Rafał's gate (white core against the wind-ups it overlaps), computed (`audit/corecount.js`, 60 Hz frames, white = added brightness > 0.6 over more than
+  400 px² within 110 × 80 px of the player): Blade spin 11 frames today → 0 with B (peak 5911 → 327 px²); Cinder Burst 10 → 0 (4756 → 396); Glacial Step 3 → 0;
+  Staff rune blast 13 → 5 (4185 → 705); **Maul slam 25 → 23 frames (6360 → 977 px²)**: B shrinks the slam's white core to about a sixth but not its length;
+  25 frames = 0.42 s, longer than a Husk's 0.35 s wind-up. Whether that matters is for the motion test.
 
 ## What the next step must show (gates)
 
