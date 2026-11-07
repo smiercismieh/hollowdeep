@@ -19,6 +19,7 @@
   A.setOff = groups => { A.off = new Set(NOHUD); for (const g of groups) for (const n of GROUPS[g]) A.off.add(n); };
 
   A.base = (w, v, tal, biome = 0) => {
+    if (A.realWave) window.spawnWave = A.realWave;
     Input.clear(); Input.attackAt = -1e9; Input.specialAt = -1e9; Input.dashAt = -1e9;
     const u = HD.Save.data.upgrades; u.arsenal = u.arsenal || 1; u.sorcery = u.sorcery || 1; HD.Save.data.variants = HD.Save.data.variants || {};
     HD.Save.data.weapon = w; HD.Save.data.variants[w] = v; HD.setManual(true); HD.setBot(false);
@@ -31,7 +32,9 @@
     G.doors && (G.doors.length = 0);
     const p = G.player; p.atk = null; p.spec = null; p.x = p.px = 640; p.y = p.py = 380; p.vx = p.vy = 0; p.specialCd = 0; p.aim = 0; p.face = 0;
     if (w === 'staff') staffState(p);
-    A.aim(760, 380); G.trauma = 0; return p;
+    A.aim(760, 380); G.trauma = 0;
+    if (!A.realWave) A.realWave = window.spawnWave; window.spawnWave = function () {};   // hand-built scene: no further waves (a boss room composes waves from the biome table)
+    return p;
   };
   A.foe = (type, x, y, o = {}) => { const e = makeEnemy(type, x, y); e.age = 5; e.px = x; e.py = y; Object.assign(e, o); G.enemies.push(e); return e; };
   A.boon = (id, rarity = 'rare', mult = 1.4) => { G.boons.push({ id, rarity, mult }); recalcStats(); };
@@ -156,4 +159,3 @@
     return { worst: worst.o, at: worst.i, mean: +(out.reduce((a, b) => a + b, 0) / n).toFixed(2), curve: out, images: [{ tag: 'occl', url: worst.img }, { tag: 'occl_noF', url: worst.noF }, { tag: 'occl_noP', url: worst.noP }] };
   };
 })();
-window.spawnWave = function () {};   // audit scenes are hand-built; no waves

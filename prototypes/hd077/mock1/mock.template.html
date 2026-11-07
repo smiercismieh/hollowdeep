@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HD-077 mockup 1</title>
+<style>
+:root { --bg: #14111d; --panel: #1f1a2c; --line: #3a3150; --text: #e6e2f0; --dim: #a59fb8; --gold: #ffe08a; --pick: #7dffb0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; padding-bottom: 92px; }
+header { padding: 14px 18px 8px; border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+header h1 { font-size: 18px; margin: 0; color: var(--gold); }
+header .sub { color: var(--dim); font-size: 13px; }
+main { padding: 14px 18px; }
+button { font: inherit; color: var(--text); background: #2a2340; border: 1px solid var(--line); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+button:hover { background: #352c52; }
+button.on { border-color: var(--gold); color: var(--gold); background: #3a3020; }
+button.picked { border-color: var(--pick); color: var(--pick); }
+.row { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+.row h2 { margin: 0 0 4px; font-size: 16px; }
+.row .q { color: var(--dim); margin: 0 0 10px; max-width: 1100px; }
+.opts { display: flex; gap: 8px; flex-wrap: wrap; }
+.opt { width: 250px; text-align: left; padding: 8px 10px; }
+.opt b { display: block; } .opt span { color: var(--dim); font-size: 13px; display: block; } .opt i { color: #ffb3a0; font-size: 12.5px; font-style: normal; display: block; margin-top: 3px; }
+.tabs, .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.look { color: var(--gold); margin: 4px 0 10px; }
+.cmp { overflow-x: auto; padding-bottom: 6px; }
+.cmpin { display: flex; gap: 12px; width: max-content; }
+.col { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.col.sel { border-color: var(--pick); }
+.col > button { margin-bottom: 6px; }
+.col h3 { margin: 0 0 2px; font-size: 15px; } .col .d { color: var(--dim); font-size: 12.5px; margin-bottom: 6px; max-width: 300px; }
+.col img { display: block; image-rendering: auto; margin-bottom: 6px; border-radius: 3px; }
+.lbl { color: var(--dim); font-size: 12px; margin: 2px 0; }
+.grid td { padding: 4px; vertical-align: top; } .grid img { display: block; cursor: pointer; border: 2px solid transparent; } .grid img:hover { border-color: var(--gold); }
+.grid th { text-align: left; font-weight: 600; color: var(--dim); padding: 4px; }
+footer { position: fixed; left: 0; right: 0; bottom: 0; background: #0f0c17ee; border-top: 1px solid var(--line); padding: 8px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+footer .picks { font-weight: 600; } footer .keys { color: var(--dim); font-size: 12.5px; }
+#copyBox { position: fixed; bottom: 70px; left: 18px; width: min(700px, 90vw); display: none; }
+#copyBox textarea { width: 100%; height: 54px; font: 14px monospace; }
+.note { color: var(--dim); font-size: 13px; max-width: 1100px; }
+</style></head><body>
+<header><h1>HD-077 · mockup 1: czytelność efektów walki</h1><span class="sub">Stopklatki z gry 0.97.87 (headless Chromium). Każdy obraz to ta sama klatka; opcje zmieniają tylko kolejność rysowania albo przygaszenie. Ruchu, GPU i dźwięku tu nie widać.</span><span class="sub" id="status"></span></header>
+<main id="main"></main>
+<div id="copyBox"><div class="note">Schowek zablokowany (plik z dysku): zaznaczone, naciśnij Ctrl+C.</div><textarea id="copyTa"></textarea></div>
+<footer><span class="picks" id="picks"></span><button id="copyBtn">Kopiuj wybory (C)</button><button id="listBtn">Lista (Esc)</button><button id="gridBtn">Siatka (V)</button>
+<span class="keys">0 / 1 / 2 / 3 = Dziś / A / B / C w temacie · Tab = następny temat · Q W E albo ← → = scena · obrazy w skali 1:1 z grą przy 2560×1440 (powiększenie 3× rysowane w grze, nie skalowane)</span></footer>
+<script>
+'use strict';
+const TOPICS = __TOPICS__;
+const DATA = __DATA__;
+const OPT = ['T', 'A', 'B', 'C'], NAME = { T: 'Dziś', A: 'A', B: 'B', C: 'C' };
+const S = { view: 'list', topic: 0, scene: 0, picks: {} };
+const main = document.getElementById('main');
+const dpr = () => window.devicePixelRatio || 1;
+function img(src, extra = '') { const i = new Image(); i.src = src; i.onload = () => { i.style.width = (i.naturalWidth / dpr()) + 'px'; i.style.height = (i.naturalHeight / dpr()) + 'px'; }; if (extra) i.className = extra; return i; }
+function el(tag, props = {}, ...kids) { const e = document.createElement(tag); Object.assign(e, props); for (const k of kids) e.append(k); return e; }
+function pickLine() { return 'HD-077 m1: ' + TOPICS.map(t => `${t.short} ${S.picks[t.id] ? NAME[S.picks[t.id]] : '—'}`).join(', '); }
+function pick(tid, o) { S.picks[tid] = S.picks[tid] === o ? undefined : o; render(); }
+function open(ti, si = 0) { S.view = 'topic'; S.topic = ti; S.scene = si; render(); window.scrollTo(0, 0); }
+function render() {
+  main.textContent = '';
+  document.getElementById('picks').textContent = pickLine();
+  if (S.view === 'list') {
+    main.append(el('p', { className: 'note', textContent: 'Do wyboru są trzy tematy. W każdym: Dziś albo A / B / C. Kliknij opcję, żeby ją wybrać (drugie kliknięcie cofa), albo „pokaż →”, żeby zobaczyć klatki.' }));
+    TOPICS.forEach((t, ti) => {
+      const opts = el('div', { className: 'opts' });
+      for (const o of OPT) { const [n, d, r] = t.opts[o]; const b = el('button', { className: 'opt' + (S.picks[t.id] === o ? ' picked' : '') }, el('b', { textContent: o === 'T' ? n : `${NAME[o]}: ${n}` }), el('span', { textContent: d }), el('i', { textContent: r })); b.onclick = () => pick(t.id, o); opts.append(b); }
+      const show = el('button', { textContent: 'pokaż →' }); show.onclick = () => open(ti);
+      main.append(el('div', { className: 'row' }, el('h2', { textContent: `${ti + 1}. ${t.name}` }), el('p', { className: 'q', textContent: t.q }), opts, el('div', { style: 'margin-top:8px' }, show)));
+    });
+    return;
+  }
+  if (S.view === 'grid') {
+    for (const [ti, t] of TOPICS.entries()) {
+      main.append(el('h2', { textContent: t.name, style: 'font-size:16px;margin:8px 0' }));
+      const tb = el('table', { className: 'grid' }), hr = el('tr'); hr.append(el('th', { textContent: '' })); for (const o of OPT) hr.append(el('th', { textContent: `${NAME[o]}: ${t.opts[o][0]}` })); tb.append(hr);
+      t.scenes.forEach(([sid, sname, biome], si) => {
+        const tr = el('tr'); tr.append(el('th', { textContent: `${sname} (${biome})` }));
+        for (const o of OPT) { const im = img(DATA[`${t.id}_${sid}_${o}`].one); im.title = 'otwórz porównanie'; im.onclick = () => open(ti, si); tr.append(el('td', {}, im)); }
+        tb.append(tr);
+      });
+      main.append(el('div', { className: 'cmp' }, tb));
+    }
+    return;
+  }
+  const t = TOPICS[S.topic], [sid, sname, biome, look] = t.scenes[S.scene];
+  const tabs = el('div', { className: 'tabs' }); TOPICS.forEach((x, i) => { const b = el('button', { textContent: `${i + 1}. ${x.name}` + (S.picks[x.id] ? ` · ${NAME[S.picks[x.id]]}` : ''), className: i === S.topic ? 'on' : '' }); b.onclick = () => open(i); tabs.append(b); });
+  const chips = el('div', { className: 'chips' }); t.scenes.forEach(([, n, bio], i) => { const b = el('button', { textContent: `${'QWE'[i]} · ${n} (${bio})`, className: i === S.scene ? 'on' : '' }); b.onclick = () => { S.scene = i; render(); }; chips.append(b); });
+  main.append(tabs, el('p', { className: 'q', textContent: t.q }), chips, el('div', { className: 'look', textContent: 'Na co patrzeć: ' + look }));
+  const row = el('div', { className: 'cmpin' });
+  for (const o of OPT) {
+    const [n, d, r] = t.opts[o], D = DATA[`${t.id}_${sid}_${o}`];
+    const b = el('button', { textContent: S.picks[t.id] === o ? `wybrane: ${NAME[o]}` : `wybierz ${NAME[o]} (${OPT.indexOf(o)})`, className: S.picks[t.id] === o ? 'picked' : '' }); b.onclick = () => pick(t.id, o);
+    row.append(el('div', { className: 'col' + (S.picks[t.id] === o ? ' sel' : '') }, el("h3", { textContent: o === "T" ? "Dziś" : `${NAME[o]}: ${n}` }), el('div', { className: 'd', textContent: d }), b,
+      el('div', { className: 'lbl', textContent: 'powiększenie 3×' }), img(D.zoom), el('div', { className: 'lbl', textContent: '1:1 (tak jak w grze)' }), img(D.one)));
+  }
+  main.append(el('div', { className: 'cmp' }, row));
+  main.append(el('p', { className: 'note', textContent: 'Ryzyka: ' + OPT.filter(o => o !== 'T').map(o => `${o}: ${t.opts[o][2]}`).join(' · ') }));
+}
+function copy() {
+  const s = pickLine(), box = document.getElementById('copyBox'), ta = document.getElementById('copyTa'), st = document.getElementById('status');
+  const fallback = () => { box.style.display = 'block'; ta.value = s; ta.focus(); ta.select(); };
+  try { navigator.clipboard.writeText(s).then(() => { st.textContent = 'Skopiowano: ' + s; box.style.display = 'none'; }, fallback); } catch (e) { fallback(); }
+}
+document.getElementById('copyBtn').onclick = copy;
+document.getElementById('listBtn').onclick = () => { S.view = 'list'; render(); };
+document.getElementById('gridBtn').onclick = () => { S.view = S.view === 'grid' ? 'list' : 'grid'; render(); };
+window.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'TEXTAREA') return;
+  const k = e.key;
+  if (k === 'Escape') { S.view = 'list'; render(); return; }
+  if (k === 'v' || k === 'V') { S.view = S.view === 'grid' ? 'list' : 'grid'; render(); return; }
+  if (k === 'c' || k === 'C') { copy(); return; }
+  if (k === 'Tab') { e.preventDefault(); open((S.view === 'topic' ? S.topic + 1 : 0) % TOPICS.length); return; }
+  if (S.view !== 'topic') return;
+  const t = TOPICS[S.topic];
+  if ('0123'.includes(k) && k.length === 1) { pick(t.id, OPT[+k]); return; }
+  const qi = 'qwe'.indexOf(k.toLowerCase()); if (qi >= 0 && qi < t.scenes.length) { S.scene = qi; render(); return; }
+  if (k === 'ArrowRight') { S.scene = (S.scene + 1) % t.scenes.length; render(); }
+  if (k === 'ArrowLeft') { S.scene = (S.scene + t.scenes.length - 1) % t.scenes.length; render(); }
+});
+render();
+</script></body></html>

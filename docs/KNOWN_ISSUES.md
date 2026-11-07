@@ -144,6 +144,7 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 178 | Art | Glyphs: firing up-forward while the scroll floats out, the wand crosses the scroll (firing wins over the cast pose). | 0.97.83 | L |
 | 175 | Hub | The Ranger card's Longbow (48 px x1.12 on the card) reaches the card's lower edge (checked only headless at 2560x1440). | 0.97.82 | L |
 | 179 | Talents | Blood Bond's brand is red, the family of the foes' telegraphs, under your own feet; the flash crosses the arena on every hit when the demon is far. Kept as picked on the prototype; violet is one line in `16w_art_tells.js` (`TELL_BOND_RGB`). Watch it in a real crowd. | 0.97.87 | L |
+| 180 | Maul | The slam area's rim (gold, white from 85% of the wind: "about to land") is not drawn, most likely since 0.97.75 (the comment names HD-053; the shallow clone could not confirm it in git): a `//` comment in the middle of `drawMaulMarks`'s line (10b, ~584) swallows `ctx.strokeStyle = ...; ctx.stroke();`, so only the growing fill shows. Found by the visual audit (decision 026, #6); a one-line fix, not made on the analysis-only night. | 0.97.75 | M |
 
 ## Fixed
 

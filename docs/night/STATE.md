@@ -34,10 +34,13 @@ Output:
 Not judged (for Maciej): GPU, audio, feel of motion.
 
 ## Done
+- 00:45-01:15Z: runs finished (solo 188, crowd 76, foes, cases), council (2/2, two rounds), decision 026, report, mockup 1 (prototypes/hd077/mock1), KNOWN_ISSUES #180, board HD-077 done + HD-078-085 + HD-027 note.
 - 00:12Z setup: branch, heartbeats (6), board HD-077 -> doing.
 - 00:20-00:45Z harness `prototypes/hd077/audit/` (page lib aud.page.js, driver drv.js, scenes gen.js = solo effects x 4 biomes, gen2.js = crowd occlusion, gen3.js = foe reference). Runs write to the scratchpad (out*/results.json + PNG crops). Foe reference done (bosses could not be driven: they sit idle in a hand-built room; reference uses code values instead).
 
 ## Next
+- NIGHT DONE (01:15Z): report pushed; delete the remaining heartbeats. Delete this file at the merge.
+- (old plan below, all done)
 1. Wait for runs A (solo, 188 scenes) and O (crowd, 76) to finish; re-run kill / boon_pyre (fixed: a far foe keeps the room open).
 2. Tables from results.json; look at 1:1 crops per biome; ranking.
 3. Council combat + casual (readability only).

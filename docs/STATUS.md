@@ -100,3 +100,9 @@ research R-002 (ranged threat readability) and R-007 (sound), side view with mor
 - The log is saved in the browser's localStorage: another browser or cleared site data = a separate / empty log.
 - Keen Eye only affects roll weights, so the difference is hard to feel within one run.
 - The `--balance` table is not fully deterministic: the same seed gives a different result depending on earlier runs in the same page (some state leaks between runs). Treat before/after comparisons as noise of ±20–30%.
+
+**Night 2026-11-07 (branch `night/2026-11-07`, analysis only, report `docs/night/2026-11-07.md`, decision 026, HD-077):** visual audit of player skills and combat
+effects from real frames (4 biomes, solo and a posed crowd, brightness / contrast / threat hue / how much of the foe telegraphs survives). Maciej's hypothesis
+after HD-076: B (the tells are only louder) holds for Rain Cloak and Bond's red, not for Epicentre / Footwork / Ward; A (the rest lags) holds as craft and own
+information. The biggest cost to threat readability is older: the floor draw order (player marks over foe telegraphs), the white bursts of Specials / the Maul
+slam / the rune. Mockup 1 (top 3) sent; cards HD-078-085; bug #180 (the Maul slam rim is not drawn: a mid-line comment). FOR MACIEJ TO DECIDE: the mockup picks.
