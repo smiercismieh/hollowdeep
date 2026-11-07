@@ -131,7 +131,8 @@
     ctx.strokeStyle = on ? c : 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
     fitText(label, x + w / 2, y + h / 2 + 4, w - 6, 11.5, on ? c : '#dfe6f2', 'center', '800');
   };
-  const copyLine = () => 'HD-077 p1: ' + TOPICS.map(([k, n]) => n + ' ' + ({ y: 'OK', n: 'popraw' }[ST.verdict[k]] || '—')).join(', ');
+  const copyLine = () => 'HD-077 p1: ' + TOPICS.map(([k, n]) => n + ' ' + ({ y: 'OK', n: 'popraw' }[ST.verdict[k]] || '—') + (ST[k] ? '' : ' (wył.)')).join(', ')   // 2026-11-07 fix: every switch on the page goes into the line
+    + `, pole slamu ${ST.maulDown ? 'pod telegrafami' : 'nad (dziś)'}, obrys #180 ${ST.rim ? 'wł.' : 'wył.'}`;
   function copyPicks() {
     const s = copyLine(); ST.copied = 4;
     const fallback = () => {

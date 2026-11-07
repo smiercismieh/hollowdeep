@@ -2,7 +2,7 @@
 
 Night 2026-11-07, analysis only (no change in `src/`, no build). Base 0.97.87 (`78abe4e`). Brief: `briefs/026-visual-audit.md`.
 Council: combat and casual only, readability only (Maciej's scope). Every number is **computed** from frames of the real game unless marked guessed.
-Status: mockup 1 picked (Maciej, 2026-11-07 12:11: "HD-077 m1: podłoga A, wybuchy B, rain cloak B"); **prototype 1 in motion** (`prototypes/hd077/proto1.inject.js`) waits for his test. Ranks 4-8 stay open.
+Status: mockup 1 picked (Maciej, 2026-11-07 12:11: "HD-077 m1: podłoga A, wybuchy B, rain cloak B"); prototype 1 in motion (`prototypes/hd077/proto1.inject.js`): "HD-077 p1: wszystkie ok" (17:12). **Built in 0.97.88** (ranks 1-3 and #180). Ranks 4, 5, 7, 8 stay open (cards HD-081, 082, 084, 085).
 
 ## The question
 
@@ -236,6 +236,18 @@ the telegraphs, as today), and the slam rim of #180 is restored (key R).
   400 px² within 110 × 80 px of the player): Blade spin 11 frames today → 0 with B (peak 5911 → 327 px²); Cinder Burst 10 → 0 (4756 → 396); Glacial Step 3 → 0;
   Staff rune blast 13 → 5 (4185 → 705); **Maul slam 25 → 23 frames (6360 → 977 px²)**: B shrinks the slam's white core to about a sixth but not its length;
   25 frames = 0.42 s, longer than a Husk's 0.35 s wind-up. Whether that matters is for the motion test.
+
+## Build 0.97.88
+
+- `drawWorld` (16h): the player's floor marks first (talent tells, runes, glyphs, variant fx, the Maul's slam area), then every foe floor telegraph.
+- `drawMaulArea` (10b): the slam area out of `drawMaulMarks` (which keeps the stagger-immunity rings over the bodies), into the floor layer; the rim restored (#180).
+- `bigBurst` + `CONFIG.feel.bigBurst` (alpha 0.5, ringWidth 6, ringR 60): applied per particle inside `drawParticles` (every alpha the four big types set is
+  multiplied, so the result equals the prototype's halving). A foe's own particles are tagged in `addP` while `FX_FOE` is set around the foes' update passes
+  (15_update); `killEnemy` clears it, so a kill's burst is always the player's. The prototype dimmed foe bursts too (no boss was in it); the build does not,
+  because foe effects were reference only in this audit.
+- `tellRain` (16w): pick B. Regression: "visual audit 0.97.88"; "talent tells 0.97.87" now expects no fill for Rain Cloak.
+- Maciej's picks for M (the slam area under the telegraphs) and R (the rim) were not in the prototype's copy line (a fault of the copy button: it copied only
+  the three topics); the build uses the prototype's defaults he tested (M under, R on). If he switched either, say so.
 
 ## What the next step must show (gates)
 

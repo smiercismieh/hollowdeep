@@ -23,7 +23,7 @@ Maciej asked for more readable mockups; after round 2 of HD-060 he called the di
 - The **full grid** is a second view (key V): for each pose, Today / A / B / C adjacent at 1:1, angles as rows; a click on a cell opens it in the comparison.
 - **Game effects off by default** (swing smears, particles, slam / Quake circles, charge rings; key F): they covered the hands in round 1.
 - **A bottom bar** with every pick so far, what an unpicked topic uses meanwhile in the other topics' columns ("zastępczo"), and the keys.
-- **A copy button** (Maciej, 2026-11-02; from the next mockup on): copies the picks as one line of text (e.g. `HD-060 r2: ręce C, zamach A, Maul A, Shade B, łuk C`)
+- **A copy button** (Maciej, 2026-11-02; from the next mockup on; 2026-11-07, HD-077 prototype 1: the line must carry EVERY switch on the page, not only the topics: the slam-area and rim switches were missing and he noticed): copies the picks as one line of text (e.g. `HD-060 r2: ręce C, zamach A, Maul A, Shade B, łuk C`)
   for him to paste into the chat; `navigator.clipboard.writeText` with a fallback (a selected text box) for file:// pages where the clipboard is blocked.
 - **Every item to judge has a "pokaż →" button** that opens the exact view (tab, sequence, slow speed) and says in one line what to look at (Maciej, 2026-11-02:
   he could not find the bow Special poses in prototype 2).

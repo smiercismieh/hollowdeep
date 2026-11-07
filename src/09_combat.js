@@ -178,7 +178,11 @@ function emberDropValue(e, n) {
   const v = Math.floor(G.emberFrac + 1e-9); G.emberFrac -= v;
   return v;
 }
-function killEnemy(e, ang = 0) {
+function killEnemy(e, ang = 0) {   // 0.97.88 (decision 026): a kill's burst is the player's own, even when a foe's update made it (a burn tick, a blast)
+  const f = FX_FOE; FX_FOE = false;
+  try { killEnemyFx(e, ang); } finally { FX_FOE = f; }
+}
+function killEnemyFx(e, ang) {
   if (e.dead) return;
   if (e.def.part) {   // 0.97.04: a boss part (Thornmother roots, pods, petals) breaks: no kill, Embers, heal or on-kill effects
     e.dead = true; G.corpses.push({ e, t: 0, life: 0.32 });

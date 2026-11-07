@@ -460,6 +460,7 @@ const CONFIG = {
     hitstopKill: 0.035, hitstopHurt: 0.07,
     hitstopBudget: 0, hitstopWindow: 0.35,   // small hit-stops (< 0.1 s) at most this much pause per window. 0.97.62 (Maciej, HD-043): 0 = off; 0.07 held the world 6% of a fight, felt as freezes
     enemyFlash: 0.1,
+    bigBurst: { alpha: 0.5, ringWidth: 6, ringR: 60 },   // 0.97.88 (decision 026, HD-079, Maciej's pick B): the player's big bursts (rings >= ringWidth px or radius >= ringR, side-view pillars, heavy smears, the frost nova) at this alpha
   },
 
   // 0.97.23 build D (docs/LOOP_PLAN.md, Maciej 2026-10-14): the Pact. Modular difficulty, ranks 1-3, each rank costs

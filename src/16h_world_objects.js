@@ -714,11 +714,16 @@ function drawProjectiles(alpha) {
   ctx.restore();
 }
 
-function drawSlash(p, k) {
+function bigBurst(p) {   // 0.97.88 (decision 026): the player's big bursts, drawn at CONFIG.feel.bigBurst.alpha; a foe's own particles (p.foe) keep full light
+  if (p.foe) return false;
+  const B = CONFIG.feel.bigBurst;
+  return p.type === 'pillar' || p.type === 'frostnova' || (p.type === 'ring' && (p.width >= B.ringWidth || p.r1 >= B.ringR)) || (p.type === 'slash' && p.heavy);
+}
+function drawSlash(p, k, f = 1) {
   const t = 1 - k, a0 = p.ang - p.arc / 2, a1 = p.ang + p.arc / 2;
   const R = p.rOut * (0.88 + 0.12 * easeOutCubic(t)), T = (p.heavy ? 22 : 15) * (0.45 + 0.55 * k), N = 20;
   ctx.globalCompositeOperation = 'lighter';
-  ctx.globalAlpha = Math.min(1, k * 1.4);
+  ctx.globalAlpha = Math.min(1, k * 1.4) * f;
   ctx.beginPath();
   for (let i = 0; i <= N; i++) { const a = a0 + (a1 - a0) * i / N; ctx.lineTo(p.x + Math.cos(a) * R, p.y + Math.sin(a) * R); }
   for (let i = N; i >= 0; i--) { const a = a0 + (a1 - a0) * i / N, th = Math.sin(Math.PI * i / N) * T; ctx.lineTo(p.x + Math.cos(a) * (R - th), p.y + Math.sin(a) * (R - th)); }
@@ -731,7 +736,7 @@ function drawSlash(p, k) {
 function drawParticles() {
   ctx.save(); ctx.lineCap = 'round';
   for (const p of G.particles) {
-    const k = clamp(p.life / p.max, 0, 1);
+    const k = clamp(p.life / p.max, 0, 1), f = bigBurst(p) ? CONFIG.feel.bigBurst.alpha : 1;   // 0.97.88 (decision 026, HD-079)
     switch (p.type) {
       case 'spark':
         ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, k * 1.5);
@@ -747,15 +752,15 @@ function drawParticles() {
         ctx.fillStyle = p.color; circlePath(ctx, p.x, p.y, p.size * (1.6 - 0.6 * k)); ctx.fill();
         break;
       case 'ring': {
-        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k;
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k * f;
         ctx.strokeStyle = p.color; ctx.lineWidth = p.width * k + 0.5;
         const rr = lerp(p.r0, p.r1, easeOutCubic(1 - k));
         circlePath(ctx, p.x, p.y, rr); ctx.stroke();
-        if (p.width >= 4) for (let j = 1; j <= 3; j++) { ctx.globalAlpha = k * (1 - j / 4) * 0.6; ctx.lineWidth = Math.max(1, p.width * k * 0.5); circlePath(ctx, p.x, p.y - j * p.width * 0.9 * k, rr); ctx.stroke(); }   // a wall of light (side view)
+        if (p.width >= 4) for (let j = 1; j <= 3; j++) { ctx.globalAlpha = k * (1 - j / 4) * 0.6 * f; ctx.lineWidth = Math.max(1, p.width * k * 0.5); circlePath(ctx, p.x, p.y - j * p.width * 0.9 * k, rr); ctx.stroke(); }   // a wall of light (side view)
         break;
       }
       case 'pillar': {   // side view blast: a column of light that rises and fades
-        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = f;
         const u = 1 - k, h = p.r * (1.2 + 1.6 * u), w = p.r * (0.9 - 0.4 * u);
         const g = ctx.createLinearGradient(0, p.y, 0, p.y - h);
         g.addColorStop(0, `rgba(${p.color},${0.55 * k})`); g.addColorStop(0.4, `rgba(${p.color},${0.3 * k})`); g.addColorStop(1, `rgba(${p.color},0)`);
@@ -788,8 +793,8 @@ function drawParticles() {
       case 'frostnova': { // ice spikes burst out over a frost disc, then thaw
         const t = 1 - k, grow = easeOutCubic(Math.min(1, t * 2.2)), rad = p.R * grow, fade = t < 0.45 ? 1 : 1 - (t - 0.45) / 0.55;
         ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = 0.38 * fade; drawRadial('novaDisc', NOVA_STOPS, p.x, p.y, rad, rad, 1);
-        ctx.globalAlpha = 0.28 * fade; ctx.strokeStyle = '#e6fbff'; ctx.lineWidth = 1.1;
+        ctx.globalAlpha = 0.38 * fade * f; drawRadial('novaDisc', NOVA_STOPS, p.x, p.y, rad, rad, 1);
+        ctx.globalAlpha = 0.28 * fade * f; ctx.strokeStyle = '#e6fbff'; ctx.lineWidth = 1.1;
         for (let i = 0; i < 6; i++) { // snowflake etched into the frost
           const a = p.seed + i * TAU / 6, ex = p.x + Math.cos(a) * rad * 0.7, ey = p.y + Math.sin(a) * rad * 0.7;
           ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(ex, ey);
@@ -797,7 +802,7 @@ function drawParticles() {
           for (const s2 of [-1, 1]) { ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a + s2 * 0.7) * rad * 0.16, my + Math.sin(a + s2 * 0.7) * rad * 0.16); }
           ctx.stroke();
         }
-        ctx.globalAlpha = 0.65 * fade;
+        ctx.globalAlpha = 0.65 * fade * f;
         const N = 16;
         for (let i = 0; i < N; i++) { // ring of ice spikes pointing outwards
           const a = p.seed + (i + 0.5) * TAU / N, len = (i % 2 ? 0.28 : 0.4) * p.R * grow, base = rad - len * 0.35;
@@ -808,11 +813,11 @@ function drawParticles() {
           ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(len * 0.8, 0); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1; ctx.stroke();
           ctx.restore();
         }
-        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * (1 - t);
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * (1 - t) * f;
         ctx.strokeStyle = '#bff0ff'; ctx.lineWidth = 2; circlePath(ctx, p.x, p.y, rad); ctx.stroke();
         break;
       }
-      case 'slash': drawSlash(p, k); break;
+      case 'slash': drawSlash(p, k, f); break;
       case 'bolt': {
         ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k;
         const R = mulberry32(p.seed | 0), n = 6, dx = p.x2 - p.x, dy = p.y2 - p.y, l = Math.hypot(dx, dy) || 1;
@@ -865,6 +870,12 @@ function drawWorld(alpha) {
   drawShrine();
   drawForgeObj();   // 0.97.30 (17f)
   drawFires();
+  // 0.97.88 (decision 026, HD-078): the player's floor marks first ...
+  if (G.tal) drawTalentGround(alpha);   // 0.97.87: talent tells on the floor (16w)
+  drawRunes(); drawRunePreview();   // the Staff's runes (0.96, 16o)
+  if (G.variant) drawVariantFx(alpha);   // 0.97.31 (10b)
+  if (G.variant === 'maul') drawMaulArea(alpha);   // the slam's area (10b; was over the bodies)
+  // ... then everything that can hurt you on the floor, so a threat's edge and its timing fill always stay on top
   drawZones();
   drawFirePools();
   drawShaftPools();   // the court's light pools (16p)
@@ -872,10 +883,7 @@ function drawWorld(alpha) {
   drawHazardsAndRings(alpha);
   drawBossTelegraphs(alpha);
   drawGroundTelegraphs(alpha);
-  if (G.tal) drawTalentGround(alpha);   // 0.97.87: talent tells on the floor (16w)
   drawEchoes();   // 0.97.32: Wrathful Lords III (11g)
-  drawRunes(); drawRunePreview();   // the Staff's runes (0.96, 16o)
-  if (G.variant) drawVariantFx(alpha);   // 0.97.31 (10b)
   drawPickups(alpha);
   drawAimMarker(alpha);
   drawEntities(alpha);

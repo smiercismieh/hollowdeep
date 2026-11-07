@@ -7,6 +7,9 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.88: Floor order in real runs: runes, glyphs, rain, Quake, the decoy and the talent tells under the foes' telegraphs. Can you still find your own circles (rune radius, rain edge, Epicentre edge) in a crowd? The Maul's slam area under the telegraphs, with its rim back (white just before it lands).
+- [ ] 0.97.88: Big bursts at 50% (Blade spin, Maul slam, rune and glyph blasts, Cinder Burst, the frost nova): do hits still feel heavy on your GPU? The Maul slam's core stays as long as before (25 frames, computed), only smaller: does it hide a Husk's lunge?
+- [ ] 0.97.88: Rain Cloak: inside vs outside your rain at a glance, with the edge never the brightest line on the floor.
 - [ ] 0.97.87: Talent tells in real runs, in a crowd and at bosses: Epicentre's cracks, Footwork Guard (two signals in 0.25 s: too much, or do you catch them?), Rain Cloak's edge when the circle is far from you.
 - [ ] 0.97.87: Charge Ward: a full run with the shell on: does it get in the way? Is the cooldown arc at the feet enough?
 - [ ] 0.97.87: Blood Bond: does the red brand under you ever read as a foe's circle (known issue, violet is the option)? Does the flash across the arena get confused with a telegraph?

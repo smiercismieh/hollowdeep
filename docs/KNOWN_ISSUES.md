@@ -144,10 +144,10 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 178 | Art | Glyphs: firing up-forward while the scroll floats out, the wand crosses the scroll (firing wins over the cast pose). | 0.97.83 | L |
 | 175 | Hub | The Ranger card's Longbow (48 px x1.12 on the card) reaches the card's lower edge (checked only headless at 2560x1440). | 0.97.82 | L |
 | 179 | Talents | Blood Bond's brand is red, the family of the foes' telegraphs, under your own feet; the flash crosses the arena on every hit when the demon is far. Kept as picked on the prototype; violet is one line in `16w_art_tells.js` (`TELL_BOND_RGB`). Watch it in a real crowd. | 0.97.87 | L |
-| 180 | Maul | The slam area's rim (gold, white from 85% of the wind: "about to land") is not drawn, most likely since 0.97.75 (the comment names HD-053; the shallow clone could not confirm it in git): a `//` comment in the middle of `drawMaulMarks`'s line (10b, ~584) swallows `ctx.strokeStyle = ...; ctx.stroke();`, so only the growing fill shows. Found by the visual audit (decision 026, #6); a one-line fix, not made on the analysis-only night. | 0.97.75 | M |
 
 ## Fixed
 
+- 0.97.88 (HD-077 / decision 026, HD-083): #180 the Maul's slam area draws its rim again (a `//` comment in the middle of the line had swallowed the stroke, most likely since 0.97.75); the area moved to the floor layer (`drawMaulArea`, 10b).
 - 0.97.87 (HD-076): #162 the five talent tells built from Maciej's picks (`16w_art_tells.js`): Epicentre's tell now follows the live body the blast is centred on; Charge Ward's ready and cooldown states are at the figure. `drawStaffChargeArc` (16o) stays unused.
 - 2026-11-06 (HD-076, no build): #163 checked, no bug: 18 foe wind-ups pushed 85 px mid-wind-up all draw their telegraph at the live body (`rule 3` regression check); bosses have kbResist 1 and Pinning Draw skips them. Strike phases keep a frozen lane while the body takes knockback: at most 8 px toward you (Drawing Bolts) or 22 px away (Repelling Bolts), inside the lane width, same order as the base bolts and the Blade.
 - 0.97.86: HD-052: #161 the pause build view shows the picked talents (option A), the Codex half came in 0.97.85; #159, icon half: all 54 talents have their icon.

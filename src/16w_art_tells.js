@@ -87,13 +87,13 @@ function tellRain(p, x, y) {
   for (const q of G.rains || []) {
     if (q.t >= R.delay + R.duration) continue;   // the armour's own rule (talArmor): the cast counts, the rain's fade does not
     const inside = dist(q.x, q.y, p.x, p.y) <= R.radius; under = under || inside;
-    if (inside) { circlePath(ctx, q.x, q.y, R.radius); ctx.fillStyle = `rgba(${TELL_RAIN},0.12)`; ctx.fill(); }
-    circlePath(ctx, q.x, q.y, R.radius); tellStroke(inside ? 3.6 : 3, `rgba(${inside ? '230,252,255' : TELL_RAIN},${inside ? 0.95 : 0.8})`);
+    // 0.97.88 (decision 026, HD-080, Maciej's pick B): the edge in the rain's colour, no white and no fill (the white edge was the brightest line on the floor)
+    circlePath(ctx, q.x, q.y, R.radius); tellStroke(inside ? 2.6 : 2, `rgba(${TELL_RAIN},${inside ? 0.85 : 0.7})`);
   }
   if (under) tellRim(x, y, p.r + 9, TELL_RAIN, 0.95, 2.5);
 }
 
-function drawTalentGround(alpha) {   // the floor layer (16h, after the foes' telegraphs)
+function drawTalentGround(alpha) {   // the floor layer (16h; since 0.97.88 BEFORE the foes' telegraphs, decision 026)
   const p = G.player; if (!p || p.dead) return;
   const x = ix(p, alpha), y = iy(p, alpha);
   ctx.save();

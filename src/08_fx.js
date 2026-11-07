@@ -2,7 +2,8 @@
 // §8 FX — particles, damage numbers, shake, hit-stop, banners, toasts
 // =====================================================================================
 const MAX_PARTICLES = 700;
-function addP(p) { if (G.particles.length < MAX_PARTICLES) { p.max = p.life; G.particles.push(p); } }
+let FX_FOE = false;   // 0.97.88 (decision 026): true while foes and their shots / marks update; their particles keep full light (16h bigBurst)
+function addP(p) { if (G.particles.length < MAX_PARTICLES) { p.max = p.life; if (FX_FOE) p.foe = 1; G.particles.push(p); } }
 function sparks(x, y, ang, spread, n, speed, color, life = 0.3, size = 2) {
   for (let i = 0; i < n; i++) {
     const a = ang + fxRand(-spread, spread), s = speed * fxRand(0.35, 1.1);

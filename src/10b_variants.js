@@ -160,7 +160,7 @@ function noParryTell(e) {
 function drawNoParryMarks(alpha) {
   if (G.variant === 'rogue') { drawRogueMarks(alpha); return; }   // 0.97.65: "?" / "!" / the backstab notch
   if (G.variant === 'summoner') { drawDemonMarks(alpha); return; }   // 0.97.77: foes that go for the demon
-  if (G.variant === 'maul') { drawMaulMarks(alpha); return; }   // 0.97.66: stagger immunity rings, the slam area while winding
+  if (G.variant === 'maul') { drawMaulMarks(alpha); return; }   // 0.97.66: stagger immunity rings (the slam area moved to the floor layer in 0.97.88: drawMaulArea)
   if (G.variant !== 'bastion') return;
   drawShield(alpha);
   ctx.save();
@@ -579,11 +579,15 @@ function drawMaulMarks(alpha) {
     const x = ix(e, alpha), y = iy(e, alpha), k = clamp((e.maulImm - G.clock) / MC().immune, 0, 1);
     ctx.beginPath(); ctx.ellipse(x, y + 2, e.r + 8, (e.r + 8) * 0.42, 0, 0, TAU); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(230,236,255,${0.25 + 0.45 * k})`; ctx.stroke();
   }
-  if (p.maul && !p.dead) {   // the slam's area fills as the wind grows; white when it is about to land
-    const M = MC(), S = M.slam, u = clamp(p.maul.t / M.wind, 0, 1), x = ix(p, alpha) + Math.cos(p.aim) * S.ahead, y = iy(p, alpha) + Math.sin(p.aim) * S.ahead;
-    circlePath(ctx, x, y, S.radius); ctx.lineWidth = 2;   // 0.97.75 (HD-053): a true circle, as the hit test (was a 0.42 ellipse) ctx.strokeStyle = u >= 0.85 ? 'rgba(255,255,255,0.9)' : 'rgba(255,230,176,0.55)'; ctx.stroke();
-    circlePath(ctx, x, y, S.radius * u); ctx.fillStyle = `rgba(255,230,176,${0.10 + 0.18 * u})`; ctx.fill();
-  }
+  ctx.restore();
+}
+function drawMaulArea(alpha) {   // 0.97.88 (decision 026): the slam's area, now in the floor layer under the foes' telegraphs (16h drawWorld); it fills as the wind grows
+  const p = G.player; if (!p || !p.maul || p.dead) return;
+  const M = MC(), S = M.slam, u = clamp(p.maul.t / M.wind, 0, 1), x = ix(p, alpha) + Math.cos(p.aim) * S.ahead, y = iy(p, alpha) + Math.sin(p.aim) * S.ahead;
+  ctx.save();
+  circlePath(ctx, x, y, S.radius); ctx.lineWidth = 2;   // a true circle, as the hit test (0.97.75, HD-053); white when it is about to land
+  ctx.strokeStyle = u >= 0.85 ? 'rgba(255,255,255,0.9)' : 'rgba(255,230,176,0.55)'; ctx.stroke();   // #180: a mid-line comment had swallowed this line since 0.97.75
+  circlePath(ctx, x, y, S.radius * u); ctx.fillStyle = `rgba(255,230,176,${0.10 + 0.18 * u})`; ctx.fill();
   ctx.restore();
 }
 

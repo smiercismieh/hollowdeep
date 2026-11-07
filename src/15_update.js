@@ -41,24 +41,28 @@ function update(dt) {
     for (const e of G.enemies) { e.px = e.x; e.py = e.y; }
     updatePlayer(dt, inp); flushClears();
     if (G.state === 'play') {
+      FX_FOE = true;   // 0.97.88: particles made here are the foes' own (08_fx, 16h bigBurst)
       for (const e of G.enemies) if (!e.dead) { G.hurtSrc = hurtSrcOf(e); Calib.foe = e; updateEnemy(e, dt); }
+      FX_FOE = false;
       Calib.foe = null;   // 0.97.56: shots, marks and pools hurt without a foe (07g matches them by source name)
       flushClears();
       separateBodies();
       collideWorld(p, p.r);
       for (const e of G.enemies) if (!e.airborne) collideWorld(e, e.r);
-      updateProjectiles(dt); flushClears();
+      FX_FOE = true; updateProjectiles(dt); FX_FOE = false; flushClears();
       updateArrows(dt); flushClears();
       if (G.variant === 'volley') updateVolley(dt);   // 0.97.31 (10b)
       if (G.allies && G.allies.length) { updateAllies(dt); flushClears(); }   // 0.97.67: the summoner's demon (10b)
       if (G.rains && G.rains.length) updateRains(dt);   // 0.97.68: the rain of arrows (10b)
       updateRunes(dt); flushClears();
+      FX_FOE = true;
       updateHazards(dt); flushClears();
       updateRings(dt); flushClears();
       updateFires(dt); flushClears();
       updateFirePools(dt); flushClears();
       updateZones(dt); flushClears();
-      updateEchoLines(dt);   // 0.97.32 (11g)
+      updateEchoLines(dt);
+      FX_FOE = false;   // 0.97.32 (11g)
       updateShafts(dt); flushClears();   // the court's sunshafts (16p)
     }
     let w = 0;

@@ -291,6 +291,11 @@ playtests/      raw run-log exports Maciej sends (JSON, from 0.97.20 on), named 
   so `G.tal` null is the plain variant (Pact 0 replay). A new reader of a talent-changed number (art, HUD, bot too) uses the accessor. Armour goes through `armorNow(p, hit)`.
   A new talent: `TALENT_TREES` + `TALENT_TEXT` (the card must fit: regression "talents 0.97.74") + `CONFIG.talents.n` + a `TALENT_ICON` entry (17n, 0.97.86) + a line in the "tiers 2-3" check.
 - Talent tells (0.97.87, `16w_art_tells.js`, HD-076): a new tell reads the talent's live state and the same rule as its gameplay (Rain Cloak from the cast, Epicentre on the live body); it goes in `drawTalentGround` or `drawTalentOver`, and in `TELL_RIM_OFF` if it replaces the generic armour rim. Drawing only: a clock is a WeakMap keyed by the player.
+- Draw order (0.97.88, decision 026): in `drawWorld` the player's floor marks (talent tells, runes, variant fx, `drawMaulArea`) come BEFORE every foe floor
+  telegraph, so a threat's edge and timing fill stay on top; a new player floor mark goes in that first block, a new foe floor telegraph after it.
+  The player's big bursts (`bigBurst`, 16h: rings >= `CONFIG.feel.bigBurst.ringWidth` px or radius >= `ringR`, pillars, heavy smears, the frost nova) draw at
+  `bigBurst.alpha`; a new big particle type multiplies its alphas by `f` in `drawParticles`. A foe's own particles keep full light: `addP` tags them while
+  `FX_FOE` is set (15_update, around the foes' passes); `killEnemy` clears it.
 - Allies (0.97.67, Binder's demon, 10b): `G.allies` holds player-side bodies (updated in 15_update, drawn in `drawEntities`); their damage goes through `allyHit`
   (no boons, crits or on-hit effects) and a kill they make has `lastKind 'ally'`, which `killEnemy` uses to skip heals and on-kill effects. An ally never draws from `G.rng`.
   0.97.77 (decision 020): with `summoner.demon.special` its blows go through `demonStrike` = `hitEnemy` kind `special` + `o.ally` (+ `o.noRoll`: crits from a per-demon meter,

@@ -2,6 +2,18 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.88 (HD-077 / decision 026: readability of combat effects, Maciej's picks 2026-11-07: floor A, bursts B, Rain Cloak B)
+- `drawWorld` (16h): the player's floor marks (talent tells, runes, glyphs, rain, Quake, decoy, the Maul's slam area) are drawn first, then every foe floor
+  telegraph (zones, fire pools, light pools, spawns, hazards, boss telegraphs, wind-ups, echoes), so a threat's edge and its timing fill stay on top (HD-078).
+- The Maul's slam area moved out of `drawMaulMarks` (after the bodies) into `drawMaulArea` (10b) in the floor layer; its rim is drawn again (#180: a `//` comment
+  in the middle of the line had swallowed the stroke since 0.97.75; HD-083).
+- `drawParticles`: the player's big bursts (rings >= 6 px or radius >= 60, side-view pillars, heavy smears, the frost nova; `bigBurst`) at
+  `CONFIG.feel.bigBurst.alpha` 0.5 (HD-079). A foe's own particles keep full light: `addP` tags them (`p.foe`) while `FX_FOE` is set around the foes'
+  update passes (15_update); `killEnemy` clears it, so a kill's burst is the player's even when a burn tick or a blast made it.
+- Rain Cloak (16w `tellRain`): the edge in the rain's colour, 2 px (2.6 inside), no white and no fill; the feet rim stays (HD-080).
+- Regression: "visual audit 0.97.88" (draw order, the slam rim, big bursts dimmed and foe bursts not, the Rain Cloak edge).
+- Drawing only (the `p.foe` tag is a particle field): PACT0_BASE, Weekly ruleset and saveVersion unchanged.
+
 ## 0.97.87 (HD-076: talent tells, Maciej's picks 2026-11-07)
 - New module `16w_art_tells.js` (known issue 162), `drawTalentGround` after the foes' telegraphs (16h), `drawTalentOver` over the figure (`drawPlayer`, so never in the hub): every tell reads the live state.
 - Epicentre B: cracks from the feet to a full edge, on the live body (the blast is centred there; the old ring stayed where the cast began and is gone). The armour rim stays: the wind-up armour is the Maul's.

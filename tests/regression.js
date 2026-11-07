@@ -486,13 +486,45 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     G.allies = [{ x: 760, y: 380, px: 760, py: 380, vx: 0, vy: 0, r: D.radius, life: 6, t: 1, dmg: D.dmg, state: 'seek', st: 0, face: 0, target: null, ally: true }];
     const rest = g(); r.bondBrand = rest === 2 && o() === 0 && !armorRimOn(p); hurtPlayer(10, p.x + 30, p.y); r.bondHit = g() > rest && o() > 0; G.allies.length = 0; r.bondNoDemon = o() === 0; G.allies = [];
     // Rain Cloak: drawn while it shelters (the delay counts), not in the fade; the rule is the armour's own
-    p = set('bow', 'rain', [null, null, 'rainCloak']); const R = RC(); r.rainIdle = g() === 0; G.rains = [{ x: 640, y: 400, t: 0.1, next: 99, n: 0 }]; r.rainCast = g() >= 3 && armorNow(p) < 1 && !armorRimOn(p);
+    p = set('bow', 'rain', [null, null, 'rainCloak']); const R = RC(); r.rainIdle = g() === 0; G.rains = [{ x: 640, y: 400, t: 0.1, next: 99, n: 0 }]; r.rainCast = g() === 2 && armorNow(p) < 1 && !armorRimOn(p);   // 0.97.88 (decision 026): edge + feet rim, no fill
     G.rains[0].t = R.delay + 0.5; p.x = 640 + R.radius + 20; r.rainOutside = g() === 1 && armorNow(p) === 1; p.x = 640; G.rains[0].t = R.delay + R.duration + 0.1; r.rainFade = g() === 0 && armorNow(p) === 1; G.rains = [];
     // no talent: nothing, and drawing draws no gameplay randomness
     p = set('blade', null, null); G.tal = null; const s0 = JSON.stringify(G.rng); p.guardT = 0.2; HD.renderOnce(); r.noTalent = JSON.stringify(G.rng) === s0; p.guardT = 0; r.rimPlain = (p.atk = { dir: 0 }, armorRimOn(p)); p.atk = null;
     HD.Save.reset(); HD.Pact.reset(); return r;
   });
   check('talent tells 0.97.87 (HD-076, #162): five tells read the live state, replace the generic rim where picked, nothing without the talent', Object.values(tells).every(v => v === true), JSON.stringify(tells));
+
+  // 0.97.88 (HD-077, decision 026): Maciej's picks from the visual audit: floor A, bursts B, Rain Cloak B, and the slam rim of #180
+  const vis = await page.evaluate(() => {
+    const G = HD.G, r = {}, set = (w, v, tal) => { HD.Save.reset(); HD.Pact.reset(); HD.setManual(true); HD.setBot(false); HD.setGod(false); setVariant('blade', null); HD.setWeapon(w); HD.newRun(88); G.state = 'play'; G.variant = v; G.tal = tal; G.enemies.length = 0; G.particles.length = 0; const p = G.player; p.x = p.px = 640; p.y = p.py = 380; return p; };
+    // draw order: every player floor mark before the first foe floor telegraph
+    const names = ['drawTalentGround', 'drawRunes', 'drawVariantFx', 'drawMaulArea', 'drawZones', 'drawHazardsAndRings', 'drawBossTelegraphs', 'drawGroundTelegraphs', 'drawEntities'], seen = [], keep = {};
+    let p = set('blade', 'maul', [null, 'epicentre', null]); p.maul = { t: MC().wind * 0.9 };
+    for (const n of names) { keep[n] = window[n]; window[n] = function (...a) { seen.push(n); return keep[n].apply(this, a); }; }
+    try { HD.renderOnce(); } finally { for (const n of names) window[n] = keep[n]; }
+    const at = n => seen.indexOf(n);
+    r.order = ['drawTalentGround', 'drawRunes', 'drawVariantFx', 'drawMaulArea'].every(n => at(n) >= 0 && at(n) < at('drawZones')) && at('drawZones') < at('drawGroundTelegraphs') && at('drawGroundTelegraphs') < at('drawEntities');
+    // #180: the slam area's rim is stroked, white near the end of the wind
+    const strokes = []; const st = ctx.stroke; ctx.stroke = function (...a) { strokes.push(ctx.strokeStyle); return st.apply(this, a); };
+    try { drawMaulArea(1); } finally { ctx.stroke = st; }
+    r.slamRim = strokes.length === 1 && /^#ffffff|rgba\(255, ?255, ?255/.test(String(strokes[0]));
+    // big bursts at CONFIG.feel.bigBurst.alpha, a foe's own and small ones at full light
+    const alphaOf = q => { G.particles = [q]; let a = -1; const s2 = ctx.stroke; ctx.stroke = function (...x) { if (a < 0) a = ctx.globalAlpha; return s2.apply(this, x); }; try { drawParticles(); } finally { ctx.stroke = s2; } G.particles = []; return a; };
+    const ring = foe => Object.assign({ type: 'ring', x: 640, y: 380, r0: 10, r1: 90, width: 10, life: 0.3, max: 0.3, color: '#ffffff' }, foe ? { foe: 1 } : {});
+    const B = HD.CONFIG.feel.bigBurst, aP = alphaOf(ring(false)), aF = alphaOf(ring(true)), aS = alphaOf({ type: 'ring', x: 640, y: 380, r0: 4, r1: 20, width: 3, life: 0.3, max: 0.3, color: '#ffffff' });
+    r.bigDim = Math.abs(aP - aF * B.alpha) < 1e-6 && aF === 1 && aS === 1 && bigBurst({ type: 'pillar' }) && bigBurst({ type: 'slash', heavy: true }) && !bigBurst({ type: 'slash' }) && bigBurst({ type: 'frostnova' }) && !bigBurst({ type: 'spark' });
+    // FX_FOE tags a foe's particles; a kill made inside a foe's pass is the player's
+    FX_FOE = true; ringFx(640, 380, 10, 90, 0.3, '#fff', 10); const tagged = G.particles[G.particles.length - 1].foe === 1;
+    const e = makeEnemy('husk', 700, 380); G.enemies.push(e); const n0 = G.particles.length; killEnemy(e, 0); FX_FOE = false;
+    r.foeTag = tagged && G.particles.slice(n0).length > 0 && G.particles.slice(n0).every(q => !q.foe) && FX_FOE === false;
+    // Rain Cloak: the edge in the rain colour, no white and no fill
+    p = set('bow', 'rain', [null, null, 'rainCloak']); G.rains = [{ x: 640, y: 400, t: 0.1, next: 99, n: 0 }];
+    const cs = [], fills = []; const s3 = ctx.stroke, f3 = ctx.fill; ctx.stroke = function (...x) { cs.push(String(ctx.strokeStyle)); return s3.apply(this, x); }; ctx.fill = function (...x) { fills.push(1); return f3.apply(this, x); };
+    try { drawTalentGround(1); } finally { ctx.stroke = s3; ctx.fill = f3; }
+    r.rainB = fills.length === 0 && cs.length >= 2 && !cs.some(c => /230, ?252, ?255/.test(c)); G.rains = [];
+    HD.Save.reset(); HD.Pact.reset(); return r;
+  });
+  check('visual audit 0.97.88 (HD-077, decision 026): player floor marks under foe telegraphs, the slam rim back (#180), big bursts dimmed but not a foe\'s, Rain Cloak edge in rain colour', Object.values(vis).every(v => v === true), JSON.stringify(vis));
   // --- 0.97.53 (decision 010): Blade · Bastion: shield in front, chip / shot block, perfect guard (burst, stagger, reflect), behind not blocked, re-raise cooldown, tells ---
   const bast = await page.evaluate(() => {
     const G = HD.G, r = {}, B = HD.CONFIG.variants.bastion; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1;
