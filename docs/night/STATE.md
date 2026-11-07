@@ -3,6 +3,7 @@
 - Branch: `night/2026-11-07`, base `78abe4e` (v0.97.87, origin/main).
 - Start: 2026-11-07T00:10Z. Budget 5 h wall clock: wrap-up from ~04:40Z, hard end 05:10Z.
 - heartbeat_handled: 0
+- Heartbeat ids (send_later, due 01:10Z..06:10Z, 1/6..6/6): trig_01PNvsPcvrW4MmNX1FCCZm3D, trig_01K48wQVmZBYCrEZwoKaozLL, trig_011eqs8fRovuQXJHak9QAzVD, trig_01PUQaqMSg8pcFZSwyi7vpzT, trig_012MERhCAXk33Kp5km2VzK9q, trig_01REfGj4D6xHhVPrFhhmtD8e
 
 ## Plan (Maciej's scope, analysis only)
 
@@ -33,11 +34,14 @@ Output:
 Not judged (for Maciej): GPU, audio, feel of motion.
 
 ## Done
+- 00:12Z setup: branch, heartbeats (6), board HD-077 -> doing.
+- 00:20-00:45Z harness `prototypes/hd077/audit/` (page lib aud.page.js, driver drv.js, scenes gen.js = solo effects x 4 biomes, gen2.js = crowd occlusion, gen3.js = foe reference). Runs write to the scratchpad (out*/results.json + PNG crops). Foe reference done (bosses could not be driven: they sit idle in a hand-built room; reference uses code values instead).
 
 ## Next
-1. Read STATUS, council combat/casual, prototypes/README, 16w, HD-076 decision/notes.
-2. Inventory of effects (grep drawing code).
-3. Frame capture harness.
+1. Wait for runs A (solo, 188 scenes) and O (crowd, 76) to finish; re-run kill / boon_pyre (fixed: a far foe keeps the room open).
+2. Tables from results.json; look at 1:1 crops per biome; ranking.
+3. Council combat + casual (readability only).
+4. Decision 026, report, mockups top 3 (prototypes/hd077/), board cards.
 
 ## Heartbeats
 
