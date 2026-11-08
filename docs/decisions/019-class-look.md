@@ -1,6 +1,8 @@
-# Decision 019 (proposal): the look of the classes (HD-056)
+# Decision 019: the look of the classes (HD-056)
 
-Status: **round 4 of the prototype, FOR MACIEJ TO DECIDE.** Nothing is built into `src/`. Branch `proto/visual-2026-10-31`.
+Status: **the interim version is decided and built** (0.97.81, `src/16u_art_look.js`; the arms and weapons followed in 0.97.82, decision 021 / HD-060).
+Still open: a whole look of its own per variant (Maciej's long-term goal, "After round 4" below). The rounds below are kept as the history of the decision; the prototype branch `proto/visual-2026-10-31`
+was squashed into `main` (1fd0860) and deleted on 2026-11-08.
 Prototype: `python prototypes/game-proto.py prototypes/archive/classes.inject.js <out.html>` (true scale, real game; see `prototypes/README.md`).
 
 ## Scope (Maciej, 2026-10-31)
