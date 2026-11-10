@@ -1,4 +1,4 @@
-// HD-086 stage 2, prototype 2 (2026-11-10; 2b the same day: the Glyphs cap's tip on a signed, sprung drag, see capDrag; 2c: Binder's hanging chain with a fixed link count (chainN) on the same drag): the Occultist's picked look IN MOTION, all three variants: Staff C Shards, Binder A Heavy chain (on the horns),
+// HD-086 stage 2, prototype 2 (2026-11-10; 2b the same day: the Glyphs cap's tip on a signed, sprung drag, see capDrag; 2c: Binder's hanging chain with a fixed link count (chainN) on the same drag; 2d: Staff's shards and Glyphs' hip stones on it too): the Occultist's picked look IN MOTION, all three variants: Staff C Shards, Binder A Heavy chain (on the horns),
 // Glyphs C Rune stones (mockup 3; mockup 4's pointed caps declined, round 3's drooping cap kept), sign C rune. Prototype 1 + the new Glyphs.
 // python prototypes/game-proto.py prototypes/hd086/proto2.inject.js <out.html>   (needs dist/hollowdeep.html of 0.97.88)
 // Same page as prototype 1: the real game in scripted loops, every tick drawn twice (today / new LOOKS), the real hub (H, N, Q W E) and a room (P, N).
@@ -58,7 +58,7 @@
       for (const [x, y] of [[0.36, -0.12], [0.02, -0.06], [-0.4, -0.04]]) { circlePath(ctx, x * r, y * r, 1.2); ctx.fillStyle = IRON[0]; ctx.fill(); outline(0.8); }
     },
     back(E) {   // three iron shards floating behind the head and the back, bobbing, a faint spark chaining them
-      const { r, sway, t } = E;
+      const { r, t } = E, sway = Math.sin(t * 3) * 2 + dragX(E) * 0.25;   // 2d: the signed, sprung drag (E.sway carries the unsigned trail)
       const sh = [[-1.0, -1.58, -0.5], [-1.42, -1.12, -1.0], [-1.32, -0.62, -1.45]].map(([x, y, a], i) => [x * r - sway * 0.6, y * r + Math.sin(t * 2.2 + i * 1.9) * 1.2, a]);
       lookAdd(() => { sh.forEach(([x, y]) => glow(x, y, 6, LOOK_RUNE, 0.4)); for (let i = 0; i < 2; i++) sparkArc(sh[i][0], sh[i][1], sh[i + 1][0], sh[i + 1][1], 0.22 + 0.12 * Math.sin(t * 7 + i * 2)); });
       sh.forEach(([x, y, a]) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); fillPts([[0, -6.4], [2.5, -0.8], [0, 5.2], [-2.5, -0.8]], lookGrad(-2.5, 0, 2.5, 0, IRON), 1.3); ctx.restore(); });
@@ -110,10 +110,10 @@
     hood(E) { const { r, sway } = E, { s, lift } = capDrag(E); return [[r * 0.5, -r * 0.98], [r * 0.46, -r * 0.62], [r * 0.12, -r * 0.5], [-r * 0.28, -r * 0.62], [-r * 0.62 - sway, -r * 1.06], [-r * 1.0 - s * 1.5, -r * 1.22 - lift * 0.6], [-r * 1.3 - s * 1.9, -r * 1.0 - lift], [-r * 0.9 - s * 1.3, -r * 1.36 - lift * 0.6], [-r * 0.2, -r * 1.34], [r * 0.3, -r * 1.24]]; },
     overHood(E) { const { r, t } = E, { s, lift } = capDrag(E); runeStone(-r * 1.32 - s * 1.9, -r * 0.88 - lift, 3.4, t, 0); },
     overCloak(E) {
-      const { r, t, trail } = E;
+      const { r, t } = E, d = dragX(E);   // 2d: the signed, sprung drag
       ctx.beginPath(); ctx.moveTo(-r * 0.66, r * 0.12); ctx.quadraticCurveTo(-r * 0.05, r * 0.22, r * 0.46, r * 0.08); ctx.lineCap = 'round'; ctx.strokeStyle = OL(); ctx.lineWidth = 3.8; ctx.stroke(); ctx.strokeStyle = '#3a2f5c'; ctx.lineWidth = 1.8; ctx.stroke();
       [[-0.56, 0.42, 0], [-0.38, 0.56, 1.3], [-0.2, 0.44, 2.6]].forEach(([x, len, ph]) => {
-        const sw = Math.sin(t * 3 + ph) * 1.2 - trail * 0.4, x0 = x * r, y0 = r * 0.15, x1 = x0 + sw, y1 = y0 + len * r;
+        const sw = Math.sin(t * 3 + ph) * 1.2 - d * 0.4, x0 = x * r, y0 = r * 0.15, x1 = x0 + sw, y1 = y0 + len * r;
         ctx.strokeStyle = '#1a1033'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1 - 3); ctx.stroke();
         runeStone(x1, y1, 2.8, t, ph);
       });
@@ -232,7 +232,7 @@
     btn('vd|' + k + '|fix', 'popraw', x + bw + 4, y, bw, 22, VERDICT[k] === 'fix', 11, '', FIXC);
   }
   const SHORT = { sShards: 'Staff odłamki', sBody: 'Staff kaptur/naramiennik/szata', bChain: 'Binder łańcuch', bDemon: 'Binder obok demona', gCap: 'Glyphs kaptur', gStones: 'Glyphs kamienie', sign: 'znak runa' };
-  function copyLine() { return 'HD-086 prototyp 2c: ' + Object.keys(ITEMS).map(k => SHORT[k] + ' ' + (VERDICT[k] === 'fix' ? 'popraw' : VERDICT[k] === 'ok' ? 'ok' : '?')).join(', '); }
+  function copyLine() { return 'HD-086 prototyp 2d: ' + Object.keys(ITEMS).map(k => SHORT[k] + ' ' + (VERDICT[k] === 'fix' ? 'popraw' : VERDICT[k] === 'ok' ? 'ok' : '?')).join(', '); }
   let toast = { t: -1e9, s: '' };
   function copyNow() {
     const s = copyLine(); let ok = false;
