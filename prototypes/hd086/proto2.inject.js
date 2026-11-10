@@ -1,4 +1,4 @@
-// HD-086 stage 2, prototype 2 (2026-11-10): the Occultist's picked look IN MOTION, all three variants: Staff C Shards, Binder A Heavy chain (on the horns),
+// HD-086 stage 2, prototype 2 (2026-11-10; 2b the same day: the Glyphs cap's tip on a signed, sprung drag, see capDrag): the Occultist's picked look IN MOTION, all three variants: Staff C Shards, Binder A Heavy chain (on the horns),
 // Glyphs C Rune stones (mockup 3; mockup 4's pointed caps declined, round 3's drooping cap kept), sign C rune. Prototype 1 + the new Glyphs.
 // python prototypes/game-proto.py prototypes/hd086/proto2.inject.js <out.html>   (needs dist/hollowdeep.html of 0.97.88)
 // Same page as prototype 1: the real game in scripted loops, every tick drawn twice (today / new LOOKS), the real hub (H, N, Q W E) and a room (P, N).
@@ -76,10 +76,24 @@
     ctx.strokeStyle = `rgba(214,196,255,${0.75 + 0.2 * Math.sin(t * 3 + ph)})`; ctx.lineWidth = 0.7; ctx.lineCap = 'round'; const g = s * 0.55;
     ctx.beginPath(); ctx.moveTo(x, y - g); ctx.lineTo(x + g * 0.7, y); ctx.lineTo(x, y + g); ctx.lineTo(x - g * 0.7, y); ctx.closePath(); ctx.moveTo(x - g, y); ctx.lineTo(x + g, y); ctx.stroke();
   }
+  // The cap's tip after Maciej's prototype-2 note ("the pompom's physics is wrong when moving backwards"): the game's E.trail is unsigned (speed only),
+  // so a backpedalling figure (aiming one way, walking the other) still streamed the tip backwards, into the motion. Here the drag is signed along the
+  // facing (forward: the tip streams back; backwards: it swings forward and lifts) and goes through a damped spring, so the stone lags and overshoots a
+  // little when the direction flips. State: a WeakMap keyed by the player on the simulation clock (G.clock), like OCC_POSE; nothing on G.
+  const CAP = new WeakMap();
+  function capDrag(E) {
+    const p = G.player, idle = Math.sin(E.t * 3) * 2;
+    if (!p || G.state !== 'play') return { s: idle, lift: 0 };   // the hub card: no motion
+    let S = CAP.get(p); if (!S) CAP.set(p, S = { clk: G.clock, x: 0, v: 0 });
+    const dt = clamp(G.clock - S.clk, 0, 0.05); S.clk = G.clock;   // the same tick drawn twice gets dt 0
+    const f = p.vx * E.fx, tgt = Math.sign(f) * Math.min(Math.abs(f), 700) * 0.035;   // + moving forward, - backpedalling
+    if (dt > 0) { S.v += (70 * (tgt - S.x) - 10 * S.v) * dt; S.x += S.v * dt; }
+    return { s: idle + S.x * 0.32, lift: Math.max(0, -S.x) * 0.3 };
+  }
   const GLY_NEW = {
     cls: 'magic', tatters: 2, cloak: LOOK_TALLCOWL.cloak,
-    hood(E) { const { r, sway } = E; return [[r * 0.5, -r * 0.98], [r * 0.46, -r * 0.62], [r * 0.12, -r * 0.5], [-r * 0.28, -r * 0.62], [-r * 0.62 - sway, -r * 1.06], [-r * 1.0 - sway * 1.5, -r * 1.22], [-r * 1.3 - sway * 1.9, -r * 1.0], [-r * 0.9 - sway * 1.3, -r * 1.36], [-r * 0.2, -r * 1.34], [r * 0.3, -r * 1.24]]; },
-    overHood(E) { const { r, sway, t } = E; runeStone(-r * 1.32 - sway * 1.9, -r * 0.88, 3.4, t, 0); },
+    hood(E) { const { r, sway } = E, { s, lift } = capDrag(E); return [[r * 0.5, -r * 0.98], [r * 0.46, -r * 0.62], [r * 0.12, -r * 0.5], [-r * 0.28, -r * 0.62], [-r * 0.62 - sway, -r * 1.06], [-r * 1.0 - s * 1.5, -r * 1.22 - lift * 0.6], [-r * 1.3 - s * 1.9, -r * 1.0 - lift], [-r * 0.9 - s * 1.3, -r * 1.36 - lift * 0.6], [-r * 0.2, -r * 1.34], [r * 0.3, -r * 1.24]]; },
+    overHood(E) { const { r, t } = E, { s, lift } = capDrag(E); runeStone(-r * 1.32 - s * 1.9, -r * 0.88 - lift, 3.4, t, 0); },
     overCloak(E) {
       const { r, t, trail } = E;
       ctx.beginPath(); ctx.moveTo(-r * 0.66, r * 0.12); ctx.quadraticCurveTo(-r * 0.05, r * 0.22, r * 0.46, r * 0.08); ctx.lineCap = 'round'; ctx.strokeStyle = OL(); ctx.lineWidth = 3.8; ctx.stroke(); ctx.strokeStyle = '#3a2f5c'; ctx.lineWidth = 1.8; ctx.stroke();
@@ -124,6 +138,7 @@
   const SEQ = [
     ['Seria pocisków', [[['M0'], 70], [[], 34]]], ['Special', [[['M2'], 2], [[], 110]]], ['Chód + seria', [[['R', 'M0'], 50], [['L'], 40], [[], 20]], true],
     ['Dash w tę i z powrotem', [[['R'], 16], [['R', 'D'], 14], [[], 30], [['L'], 16], [['L', 'D'], 14], [[], 36]], true],
+    ['Cofanie (cel 20° / 160°)', [[['L'], 60], [[], 30], [['R'], 40], [[], 24]], true],
   ];
   const VARS = [
     { id: 'staff', v: 'staff', name: 'Staff · Odłamki', items: ['sShards', 'sBody'], note: 'Okrągły kaptur, nabijany naramiennik, szata do kolan; za głową i plecami trzy żelazne odłamki unoszą się i bujają, łączy je słaba iskra. Odłamki podążają za ciałem (dash, bieg), bez własnej fizyki.' },
@@ -137,9 +152,9 @@
   };
   const LOOK = { sShards: 'czy bujanie odłamków nie rozprasza i nie myli się z pociskiem; czy iskra nie miga za mocno', sBody: 'czy krótsza szata i naramiennik dobrze wyglądają w biegu',
     bChain: 'czy łańcuch czyta się w ruchu i nie „pływa” dziwnie przy dashu', bDemon: 'po Specialu: czy w 1:1 odróżniasz siebie od demona',
-    gCap: 'czy szpic z kamieniem buja się naturalnie i nie myli z pociskiem; czy w dashu nie odlatuje za daleko', gStones: 'czy kamienie czytają się jako kamienie run (pułapki), a nie jako plamy światła; czy nie gryzą się ze zwojem w Specialu', sign: 'Hub: czy runa czyta się za postacią i nie gryzie z odłamkami Staffa' };
+    gCap: 'poprawione: przy cofaniu (Chód + seria przy 160°, dash przy 20°) szpic przechyla się do przodu i unosi; przy zmianie kierunku kamień lekko się spóźnia', gStones: 'czy kamienie czytają się jako kamienie run (pułapki), a nie jako plamy światła; czy nie gryzą się ze zwojem w Specialu', sign: 'Hub: czy runa czyta się za postacią i nie gryzie z odłamkami Staffa' };
   const VERDICT = {};
-  const SHOW = { sShards: ['staff', 3], sBody: ['staff', 2], bChain: ['summoner', 3], bDemon: ['summoner', 1], gCap: ['glyphs', 3], gStones: ['glyphs', 2], sign: ['hub', 0] };
+  const SHOW = { sShards: ['staff', 3], sBody: ['staff', 2], bChain: ['summoner', 3], bDemon: ['summoner', 1], gCap: ['glyphs', 4], gStones: ['glyphs', 2], sign: ['hub', 0] };
   const LIVE = { seq: 0, ang: 2, speed: 1, paused: false, tick: 0, acc: 0, last: 0, key: '', stepOnce: false, play: null, hub: false, flat: [] };
   const ANGLES = [-90, -40, 20, 75, 160, 'spin'];
   const angName = a => a === 'spin' ? 'obrót' : a + '°';
@@ -202,7 +217,7 @@
     btn('vd|' + k + '|fix', 'popraw', x + bw + 4, y, bw, 22, VERDICT[k] === 'fix', 11, '', FIXC);
   }
   const SHORT = { sShards: 'Staff odłamki', sBody: 'Staff kaptur/naramiennik/szata', bChain: 'Binder łańcuch', bDemon: 'Binder obok demona', gCap: 'Glyphs kaptur', gStones: 'Glyphs kamienie', sign: 'znak runa' };
-  function copyLine() { return 'HD-086 prototyp 2: ' + Object.keys(ITEMS).map(k => SHORT[k] + ' ' + (VERDICT[k] === 'fix' ? 'popraw' : VERDICT[k] === 'ok' ? 'ok' : '?')).join(', '); }
+  function copyLine() { return 'HD-086 prototyp 2b: ' + Object.keys(ITEMS).map(k => SHORT[k] + ' ' + (VERDICT[k] === 'fix' ? 'popraw' : VERDICT[k] === 'ok' ? 'ok' : '?')).join(', '); }
   let toast = { t: -1e9, s: '' };
   function copyNow() {
     const s = copyLine(); let ok = false;
@@ -219,7 +234,7 @@
     ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(0, 676, 1280, 44);
     fitText(copyLine(), 24, 693, 1060, 11.5, '#ffe08a', 'left', '800');
     btn('copy', 'Kopiuj oceny', 1100, 680, 156, 22, false, 12, 'C');
-    fitText('↑ ↓ strona · Q W E R sekwencja · ← → kąt · Spacja pauza · . krok · 1 / 2 / 3 prędkość · F efekty · H hub · P zagraj · N dziś / nowe (hub, gra) · Esc lista · C kopiuj', 24, 711, 1232, 11, '#7f8ca6', 'left', '700');
+    fitText('↑ ↓ strona · Q W E R T sekwencja · ← → kąt · Spacja pauza · . krok · 1 / 2 / 3 prędkość · F efekty · H hub · P zagraj · N dziś / nowe (hub, gra) · Esc lista · C kopiuj', 24, 711, 1232, 11, '#7f8ca6', 'left', '700');
     if (performance.now() - toast.t < 2600) { ctx.fillStyle = 'rgba(20,16,30,0.95)'; ctx.fillRect(240, 630, 800, 34); ctx.strokeStyle = '#8af0a8'; ctx.strokeRect(240.5, 630.5, 799, 33); fitText(toast.s, 640, 652, 780, 12, '#8af0a8', 'center', '800'); }
   }
   function pageList() {
@@ -250,7 +265,7 @@
     text(V.name, 24, 66, 18, '#ffffff', 'left', '800');
     wrapText(V.note, 24, 86, 1232, 11.5, '#c9d3e6', 14);
     let x = 24; const y = 112;
-    SEQ.forEach((s, i) => { btn('seq|' + i, s[0], x, y, 168, 22, LIVE.seq === i, 11, 'QWER'[i]); x += 172; }); x += 8;
+    SEQ.forEach((s, i) => { btn('seq|' + i, s[0], x, y, 150, 22, LIVE.seq === i, 10.5, 'QWERT'[i]); x += 154; }); x += 8;
     ANGLES.forEach((a, i) => { btn('ang|' + i, angName(a), x, y, 50, 22, LIVE.ang === i, 11); x += 54; });
     const sx = 1256 - 280;
     [1, 0.5, 0.25].forEach((s, i) => btn('spd|' + s, s === 1 ? '1×' : s === 0.5 ? '½×' : '¼×', sx + i * 50, 50, 46, 22, LIVE.speed === s, 11));
@@ -345,7 +360,7 @@
     else if (e.code === 'KeyP') startPlay(V || VARS[0]);
     else if (e.code === 'KeyH') startHub(UI.page === 'summoner' ? 2 : UI.page === 'glyphs' ? 1 : 0);
     else if (!V) return;
-    else if ('KeyQ KeyW KeyE KeyR'.split(' ').includes(e.code)) { LIVE.seq = 'QWER'.indexOf(e.code[3]); LIVE.key = ''; }
+    else if ('KeyQ KeyW KeyE KeyR KeyT'.split(' ').includes(e.code)) { LIVE.seq = 'QWERT'.indexOf(e.code[3]); LIVE.key = ''; }
     else if (e.code === 'ArrowLeft') { LIVE.ang = Math.max(0, LIVE.ang - 1); LIVE.key = ''; }
     else if (e.code === 'ArrowRight') { LIVE.ang = Math.min(ANGLES.length - 1, LIVE.ang + 1); LIVE.key = ''; }
     else if (e.code === 'Space') { e.preventDefault(); LIVE.paused = !LIVE.paused; }
