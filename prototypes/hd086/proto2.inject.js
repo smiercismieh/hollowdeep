@@ -1,4 +1,4 @@
-// HD-086 stage 2, prototype 2 (2026-11-10; 2b the same day: the Glyphs cap's tip on a signed, sprung drag, see capDrag): the Occultist's picked look IN MOTION, all three variants: Staff C Shards, Binder A Heavy chain (on the horns),
+// HD-086 stage 2, prototype 2 (2026-11-10; 2b the same day: the Glyphs cap's tip on a signed, sprung drag, see capDrag; 2c: Binder's hanging chain with a fixed link count (chainN) on the same drag): the Occultist's picked look IN MOTION, all three variants: Staff C Shards, Binder A Heavy chain (on the horns),
 // Glyphs C Rune stones (mockup 3; mockup 4's pointed caps declined, round 3's drooping cap kept), sign C rune. Prototype 1 + the new Glyphs.
 // python prototypes/game-proto.py prototypes/hd086/proto2.inject.js <out.html>   (needs dist/hollowdeep.html of 0.97.88)
 // Same page as prototype 1: the real game in scripted loops, every tick drawn twice (today / new LOOKS), the real hub (H, N, Q W E) and a room (P, N).
@@ -32,6 +32,20 @@
       }
     }
   }
+  // 2c (Maciej: "the links jump and seem to vanish while moving"): chain() sizes each segment by its length, so a swinging segment gained and lost
+  // links and the oval / edge-on parity flipped. chainN lays a FIXED number of links along the whole polyline by arc length.
+  function chainN(pts, link, N) {
+    const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const tot = L[L.length - 1];
+    for (let j = 0; j < N; j++) {
+      const d = (j + 0.5) / N * tot; let i = 1; while (i < pts.length - 1 && L[i] < d) i++;
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], u = (d - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]), a = Math.atan2(y1 - y0, x1 - x0);
+      ctx.save(); ctx.translate(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u); ctx.rotate(a);
+      if (j % 2 === 0) { ctx.beginPath(); ctx.ellipse(0, 0, link * 0.62, link * 0.42, 0, 0, TAU); ctx.lineWidth = link * 0.95; ctx.strokeStyle = OL(); ctx.stroke(); ctx.lineWidth = link * 0.45; ctx.strokeStyle = IRON[0]; ctx.stroke(); }
+      else { ctx.beginPath(); ctx.moveTo(-link * 0.6, 0); ctx.lineTo(link * 0.6, 0); ctx.lineCap = 'round'; ctx.lineWidth = link; ctx.strokeStyle = OL(); ctx.stroke(); ctx.lineWidth = link * 0.48; ctx.strokeStyle = '#9aa3bf'; ctx.stroke(); }
+      ctx.restore();
+    }
+  }
   function shackle(x, y, R) { ctx.beginPath(); ctx.arc(x, y, R, -0.3, Math.PI * 1.3); ctx.lineCap = 'round'; ctx.lineWidth = R * 0.95 + 1.6; ctx.strokeStyle = OL(); ctx.stroke(); ctx.lineWidth = R * 0.5; ctx.strokeStyle = IRON[0]; ctx.stroke(); }
   const hoodDefault = E => { const { r, sway } = E; return [[r * 0.5, -r * 0.98], [r * 0.46, -r * 0.62], [r * 0.12, -r * 0.5], [-r * 0.28, -r * 0.62], [-r * 0.6 - sway, -r * 1.12], [-r * 0.12, -r * 1.3], [r * 0.3, -r * 1.24]]; };
   const cloakKnee = E => { const { r, trail, hw } = E; return [[0, -r * 0.62], [r * 0.34, -r * 0.46], [r * 0.46, -r * 0.05], [r * 0.4, r * 0.6 + hw(0)], [r * 0.12, r * 0.74 + hw(1)], [-r * 0.16, r * 0.62 + hw(2)], [-r * 0.44 - trail * 0.3, r * 0.8 + hw(3)], [-r * 0.72 - trail * 0.5, r * 0.52], [-r * 0.66 - trail * 0.2, r * 0.05], [-r * 0.36, -r * 0.5]]; };
@@ -62,9 +76,9 @@
     overCloak2(E, P) { horn(E.r, -2.2 - E.sway * 0.3, 1.2, P.acc[2]); },
     overHood(E, P) { horn(E.r, -E.sway * 0.3, 0, lookGrad(0, -E.r * 1.6, 0, -E.r * 1.1, [P.acc[0], P.acc[1]])); },
     overCloak(E) {
-      const { r, t, trail } = E, sw = Math.sin(t * 3) * 1.4 - trail * 0.5;
+      const { r, t } = E, sw = Math.sin(t * 3) * 1.4 - dragX(E) * 0.5;   // 2c: the signed, sprung drag (was the unsigned E.trail)
       chain(S(r, [[-0.66, 0.06], [-0.26, 0.16], [0.16, 0.16], [0.46, 0.06]]), 3.8);
-      chain([[-r * 0.5, r * 0.12], [-r * 0.56 + sw * 0.4, r * 0.46], [-r * 0.62 + sw, r * 0.8]], 3.8);
+      chainN([[-r * 0.5, r * 0.12], [-r * 0.56 + sw * 0.4, r * 0.46], [-r * 0.62 + sw, r * 0.8]], 3.8, 3);   // 2c: a fixed count (links no longer pop)
       shackle(-r * 0.62 + sw, r * 0.8 + 3.6, 3.1);
     },
   };
@@ -81,15 +95,16 @@
   // facing (forward: the tip streams back; backwards: it swings forward and lifts) and goes through a damped spring, so the stone lags and overshoots a
   // little when the direction flips. State: a WeakMap keyed by the player on the simulation clock (G.clock), like OCC_POSE; nothing on G.
   const CAP = new WeakMap();
-  function capDrag(E) {
-    const p = G.player, idle = Math.sin(E.t * 3) * 2;
-    if (!p || G.state !== 'play') return { s: idle, lift: 0 };   // the hub card: no motion
+  function dragX(E) {   // the signed, sprung drag (body units): + moving forward, - backpedalling; 0 on the hub card
+    const p = G.player;
+    if (!p || G.state !== 'play') return 0;
     let S = CAP.get(p); if (!S) CAP.set(p, S = { clk: G.clock, x: 0, v: 0 });
     const dt = clamp(G.clock - S.clk, 0, 0.05); S.clk = G.clock;   // the same tick drawn twice gets dt 0
-    const f = p.vx * E.fx, tgt = Math.sign(f) * Math.min(Math.abs(f), 700) * 0.035;   // + moving forward, - backpedalling
+    const f = p.vx * E.fx, tgt = Math.sign(f) * Math.min(Math.abs(f), 700) * 0.035;
     if (dt > 0) { S.v += (70 * (tgt - S.x) - 10 * S.v) * dt; S.x += S.v * dt; }
-    return { s: idle + S.x * 0.32, lift: Math.max(0, -S.x) * 0.3 };
+    return S.x;
   }
+  function capDrag(E) { const x = dragX(E); return { s: Math.sin(E.t * 3) * 2 + x * 0.32, lift: Math.max(0, -x) * 0.3 }; }
   const GLY_NEW = {
     cls: 'magic', tatters: 2, cloak: LOOK_TALLCOWL.cloak,
     hood(E) { const { r, sway } = E, { s, lift } = capDrag(E); return [[r * 0.5, -r * 0.98], [r * 0.46, -r * 0.62], [r * 0.12, -r * 0.5], [-r * 0.28, -r * 0.62], [-r * 0.62 - sway, -r * 1.06], [-r * 1.0 - s * 1.5, -r * 1.22 - lift * 0.6], [-r * 1.3 - s * 1.9, -r * 1.0 - lift], [-r * 0.9 - s * 1.3, -r * 1.36 - lift * 0.6], [-r * 0.2, -r * 1.34], [r * 0.3, -r * 1.24]]; },
@@ -151,10 +166,10 @@
     gCap: 'Glyphs: kaptur z kamieniem-pomponem (bieg, dash)', gStones: 'Glyphs: kamienie u biodra w ruchu', sign: 'Znak klasy: runa na karcie w hubie',
   };
   const LOOK = { sShards: 'czy bujanie odłamków nie rozprasza i nie myli się z pociskiem; czy iskra nie miga za mocno', sBody: 'czy krótsza szata i naramiennik dobrze wyglądają w biegu',
-    bChain: 'czy łańcuch czyta się w ruchu i nie „pływa” dziwnie przy dashu', bDemon: 'po Specialu: czy w 1:1 odróżniasz siebie od demona',
+    bChain: 'poprawione: stała liczba ogniw (nie przeskakują, nie znikają); koniec łańcucha z kierunkowym oporem jak pompon Glyphs (Cofanie, T)', bDemon: 'po Specialu: czy w 1:1 odróżniasz siebie od demona',
     gCap: 'poprawione: przy cofaniu (Chód + seria przy 160°, dash przy 20°) szpic przechyla się do przodu i unosi; przy zmianie kierunku kamień lekko się spóźnia', gStones: 'czy kamienie czytają się jako kamienie run (pułapki), a nie jako plamy światła; czy nie gryzą się ze zwojem w Specialu', sign: 'Hub: czy runa czyta się za postacią i nie gryzie z odłamkami Staffa' };
   const VERDICT = {};
-  const SHOW = { sShards: ['staff', 3], sBody: ['staff', 2], bChain: ['summoner', 3], bDemon: ['summoner', 1], gCap: ['glyphs', 4], gStones: ['glyphs', 2], sign: ['hub', 0] };
+  const SHOW = { sShards: ['staff', 3], sBody: ['staff', 2], bChain: ['summoner', 4], bDemon: ['summoner', 1], gCap: ['glyphs', 4], gStones: ['glyphs', 2], sign: ['hub', 0] };
   const LIVE = { seq: 0, ang: 2, speed: 1, paused: false, tick: 0, acc: 0, last: 0, key: '', stepOnce: false, play: null, hub: false, flat: [] };
   const ANGLES = [-90, -40, 20, 75, 160, 'spin'];
   const angName = a => a === 'spin' ? 'obrót' : a + '°';
@@ -217,7 +232,7 @@
     btn('vd|' + k + '|fix', 'popraw', x + bw + 4, y, bw, 22, VERDICT[k] === 'fix', 11, '', FIXC);
   }
   const SHORT = { sShards: 'Staff odłamki', sBody: 'Staff kaptur/naramiennik/szata', bChain: 'Binder łańcuch', bDemon: 'Binder obok demona', gCap: 'Glyphs kaptur', gStones: 'Glyphs kamienie', sign: 'znak runa' };
-  function copyLine() { return 'HD-086 prototyp 2b: ' + Object.keys(ITEMS).map(k => SHORT[k] + ' ' + (VERDICT[k] === 'fix' ? 'popraw' : VERDICT[k] === 'ok' ? 'ok' : '?')).join(', '); }
+  function copyLine() { return 'HD-086 prototyp 2c: ' + Object.keys(ITEMS).map(k => SHORT[k] + ' ' + (VERDICT[k] === 'fix' ? 'popraw' : VERDICT[k] === 'ok' ? 'ok' : '?')).join(', '); }
   let toast = { t: -1e9, s: '' };
   function copyNow() {
     const s = copyLine(); let ok = false;
