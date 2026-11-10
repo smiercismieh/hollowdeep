@@ -108,6 +108,7 @@
   ];
   const VARS = [
     { id: 'staff', v: 'staff', name: 'Staff · Odłamki', items: ['sShards', 'sBody'], note: 'Okrągły kaptur, nabijany naramiennik, szata do kolan; za głową i plecami trzy żelazne odłamki unoszą się i bujają, łączy je słaba iskra. Odłamki podążają za ciałem (dash, bieg), bez własnej fizyki.' },
+    { id: 'glyphs', v: 'glyphs', name: 'Glyphs · bez zmian', items: ['glyphs'], same: true, note: 'Glyphs zostaje przy dzisiejszym wysokim kapturze i szacie do ziemi (Twój wybór z rundy 1), więc obie kolumny są takie same. Porównaj sylwetkę z zakładkami Staff i Binder; Special (W) pokazuje zwój w powietrzu.' },
     { id: 'summoner', v: 'summoner', name: 'Binder · Ciężki łańcuch', items: ['bChain', 'bDemon'], note: 'Rogi i poszarpane strzępy; gruby łańcuch w pasie, długi koniec zwisa z tylnego biodra poniżej szaty i kołysze się z biegiem. Special przywołuje demona C2: sprawdź, czy postać nie myli się z nim.' },
   ];
   const ITEMS = {
@@ -119,7 +120,7 @@
     bChain: 'czy łańcuch czyta się w ruchu i nie „pływa” dziwnie przy dashu', bDemon: 'po Specialu: czy w 1:1 odróżniasz siebie od demona',
     glyphs: 'w hubie i w grze: czy Glyphs z wysokim kapturem wygląda na swój wariant, a nie na „niedokończony”', sign: 'Hub: czy runa czyta się za postacią i nie gryzie z odłamkami Staffa' };
   const VERDICT = {};
-  const SHOW = { sShards: ['staff', 3], sBody: ['staff', 2], bChain: ['summoner', 3], bDemon: ['summoner', 1], glyphs: ['hub', 1], sign: ['hub', 0] };
+  const SHOW = { sShards: ['staff', 3], sBody: ['staff', 2], bChain: ['summoner', 3], bDemon: ['summoner', 1], glyphs: ['glyphs', 1], sign: ['hub', 0] };
   const LIVE = { seq: 0, ang: 2, speed: 1, paused: false, tick: 0, acc: 0, last: 0, key: '', stepOnce: false, play: null, hub: false, flat: [] };
   const ANGLES = [-90, -40, 20, 75, 160, 'spin'];
   const angName = a => a === 'spin' ? 'obrót' : a + '°';
@@ -213,9 +214,9 @@
       btn('show|' + k, 'pokaż →', 624, y, 80, 22, false, 11);
       fitText(LOOK[k], 716, y + 15, 540, 10.5, '#9fb0cc', 'left', '700');
     });
-    VARS.forEach((V, i) => btn('page|' + V.id, V.name, 24 + i * 250, 430, 240, 26, false, 12));
-    btn('hub', 'Hub (prawdziwy)', 524, 430, 200, 26, false, 12, 'H');
-    btn('play', 'Zagraj (prawdziwy pokój)', 734, 430, 240, 26, false, 12, 'P');
+    VARS.forEach((V, i) => btn('page|' + V.id, V.name, 24 + i * 230, 430, 220, 26, false, 12));
+    btn('hub', 'Hub (prawdziwy)', 714, 430, 200, 26, false, 12, 'H');
+    btn('play', 'Zagraj (prawdziwy pokój)', 924, 430, 240, 26, false, 12, 'P');
     wrapText('Odłamki i łańcuch bujają się na zegarze animacji ciała (jak strzępy szaty) i odchylają z prędkością (dash, bieg); nie mają własnej fizyki. W buildzie to będą wpisy LOOKS na tych samych hookach, bez zmian w rozgrywce.', 24, 480, 1232, 11.5, '#c9d3e6', 15);
     fitText('Testowane tylko w headless Chromium (bez GPU, bez dźwięku): płynność na Twoim komputerze nie jest sprawdzona; strona rysuje świat 4 razy na klatkę.', 24, 652, 1232, 11.5, '#7f8ca6', 'left', '600');
   }
@@ -237,7 +238,7 @@
     btn('pause', LIVE.paused ? '▶' : '❚❚', sx + 150, 50, 30, 22, LIVE.paused, 11);
     btn('fx', UI.fx ? 'efekty: wł.' : 'efekty: wył.', sx + 184, 50, 96, 22, UI.fx, 11, 'F');
     const cw = Math.round(CW * 2.6), ch = Math.round(CH * 2.6), gap = 22, x0 = 24, y0 = 140;
-    [['Dziś (gra 0.97.88)', cT3, cT1], ['Nowe', cN3, cN1]].forEach(([lab, big, small], i) => {
+    [['Dziś (gra 0.97.88)', cT3, cT1], [V.same ? 'Nowe (bez zmian, to samo)' : 'Nowe', cN3, cN1]].forEach(([lab, big, small], i) => {
       const xx = x0 + i * (cw + gap);
       fitText(lab, xx + cw / 2, y0 + 12, cw, 12.5, i ? '#ffe08a' : '#9fb0cc', 'center', '800');
       ctx.drawImage(big, xx, y0 + 20, cw, ch); ctx.strokeStyle = i ? 'rgba(255,224,138,0.6)' : 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1; ctx.strokeRect(xx + 0.5, y0 + 20.5, cw - 1, ch - 1);
@@ -289,7 +290,7 @@
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1280, 720); ctx.clip();
     ctx.fillStyle = '#0d0a16'; ctx.fillRect(0, 0, 1280, 720);
     btn('page|list', 'Lista', 24, 12, 80, 28, UI.page === 'list', 13);
-    VARS.forEach((q, i) => btn('page|' + q.id, q.name, 112 + i * 230, 12, 224, 28, UI.page === q.id, 12.5));
+    VARS.forEach((q, i) => btn('page|' + q.id, q.name, 112 + i * 216, 12, 210, 28, UI.page === q.id, 12.5));
     btn('hub', 'Hub', 1036, 12, 106, 28, false, 13, 'H');
     btn('play', 'Zagraj', 1150, 12, 106, 28, false, 13, 'P');
     try { if (V) pageVariant(V); else pageList(); } catch (e) { UI.err = String(e && e.message || e); console.error(e); }
@@ -307,7 +308,7 @@
     else if (k === 'spd') LIVE.speed = +a; else if (k === 'pause') LIVE.paused = !LIVE.paused; else if (k === 'fx') UI.fx = !UI.fx;
     else if (k === 'vd') VERDICT[a] = VERDICT[a] === b ? undefined : b;
     else if (k === 'show') { const [pg, sq] = SHOW[a]; if (pg === 'hub') startHub(sq); else { UI.page = pg; LIVE.seq = sq; LIVE.key = ''; LIVE.speed = 0.5; LIVE.paused = false; } }
-    else if (k === 'copy') copyNow(); else if (k === 'play') startPlay(VARS.find(q => q.id === UI.page) || VARS[0]); else if (k === 'hub') startHub(UI.page === 'summoner' ? 2 : 0);
+    else if (k === 'copy') copyNow(); else if (k === 'play') startPlay(VARS.find(q => q.id === UI.page) || VARS[0]); else if (k === 'hub') startHub(UI.page === 'summoner' ? 2 : UI.page === 'glyphs' ? 1 : 0);
   }
   canvas.addEventListener('mousedown', e => { if (LIVE.play || LIVE.hub) return; const [x, y] = logical(e); const h = HIT.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); if (h) act(h.id); });
   window.addEventListener('keydown', e => {
@@ -323,7 +324,7 @@
     else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') { UI.page = ids[clamp(i + (e.code === 'ArrowDown' ? 1 : -1), 0, ids.length - 1)]; LIVE.seq = 0; LIVE.key = ''; }
     else if (e.code === 'KeyC') copyNow();
     else if (e.code === 'KeyP') startPlay(V || VARS[0]);
-    else if (e.code === 'KeyH') startHub(UI.page === 'summoner' ? 2 : 0);
+    else if (e.code === 'KeyH') startHub(UI.page === 'summoner' ? 2 : UI.page === 'glyphs' ? 1 : 0);
     else if (!V) return;
     else if ('KeyQ KeyW KeyE KeyR'.split(' ').includes(e.code)) { LIVE.seq = 'QWER'.indexOf(e.code[3]); LIVE.key = ''; }
     else if (e.code === 'ArrowLeft') { LIVE.ang = Math.max(0, LIVE.ang - 1); LIVE.key = ''; }
