@@ -161,3 +161,11 @@ HD-052 (talent icons), Maciej 2026-11-01: style C (the pictogram in the tier col
   of the chest; the Maul in both hands). Built in 0.97.81 with the card (B2, smaller sign), D1 and Shade's daggers B: `src/16u_art_look.js`.
 - Still wrong (Maciej): in motion the weapon sometimes reads as held in the near hand and sometimes in the far one; the arms are too thick for the body.
   Recorded as a topic of its own (rebuild how the figures are drawn and animated); not part of this build.
+
+## HD-086 (0.97.89, 2026-11-10): the Occultist's own look per variant
+
+The long-term goal of this decision, built for the Occultist first (mockups 1-5, prototypes 1-3 in `prototypes/hd086/`, Maciej's picks): Staff Shards
+(round hood, studded mantle, knee robe, iron shards behind the head), Glyphs Rune stones (no paper, the scroll is its weapon; a drooping cap tip with a
+rune stone, stones at the hip), Binder Horns + Heavy chain. Shared by the class: the Ink palette and the violet glow. The rule it sets for the other
+classes: the front of the torso is under the weapon at rest, so a look lives on the head, the back and the hem; dangling parts read the signed `E.drag`.
+The hub card's sign is a class rune (ring with four ticks + the class glyph) for every class, not the weapon.

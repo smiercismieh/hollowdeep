@@ -139,14 +139,14 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 168 | Binder | Special on-hit augments (e.g. chain lightning on Special hits) now fire on every demon blow (~1.5 a second); only heals and refunds are capped per summon. Watch for one that is too strong. | 0.97.77 | M |
 
 | 173 | Maul | The Quake's strike pose lands the hammer about 0.06 s (3 frames) after the first burst: the Quake has no wind-up in the game, and adding one would change the gameplay (a separate decision). | 0.97.82 | L |
-| 176 | Hub | The Occultist's class sign on the hub card is still the 0.96 crystal staff, which no variant carries now (the sign is per class; a new sign was not mocked up). | 0.97.83 | L |
 | 177 | Art | Staff: with the cursor straight ahead the rune pose (C, the head points at the spot) is close to the firing pose (A, the head swings onto the aim): the Special is told by the glow. Maciej's picks; noted from the prototype. | 0.97.83 | L |
 | 178 | Art | Glyphs: firing up-forward while the scroll floats out, the wand crosses the scroll (firing wins over the cast pose). | 0.97.83 | L |
-| 175 | Hub | The Ranger card's Longbow (48 px x1.12 on the card) reaches the card's lower edge (checked only headless at 2560x1440). | 0.97.82 | L |
 | 179 | Talents | Blood Bond's brand is red, the family of the foes' telegraphs, under your own feet; the flash crosses the arena on every hit when the demon is far. Kept as picked on the prototype; violet is one line in `16w_art_tells.js` (`TELL_BOND_RGB`). Watch it in a real crowd. | 0.97.87 | L |
+| 181 | Art | Backpedalling (aim one way, walk the other), today's hems and tatters of every class stream back into the motion: the look gets only the speed (`E.trail`), not its direction. The Occultist's new dangling parts read the signed `E.drag` since 0.97.89; the rest is card HD-087 (a mockup first). | 0.97.81 | L |
 
 ## Fixed
 
+- 0.97.89 (HD-086): #176 the Occultist's hub card shows the class rune (ring + diamond), as do the Duelist (blade) and the Ranger (bow); #175 the medallion is clipped to its card, so the Longbow (and the Occultist's shards, the Glyphs stone and Binder's shackle) no longer reach past it.
 - 0.97.88 (HD-077 / decision 026, HD-083): #180 the Maul's slam area draws its rim again (a `//` comment in the middle of the line had swallowed the stroke, most likely since 0.97.75); the area moved to the floor layer (`drawMaulArea`, 10b).
 - 0.97.87 (HD-076): #162 the five talent tells built from Maciej's picks (`16w_art_tells.js`): Epicentre's tell now follows the live body the blast is centred on; Charge Ward's ready and cooldown states are at the figure. `drawStaffChargeArc` (16o) stays unused.
 - 2026-11-06 (HD-076, no build): #163 checked, no bug: 18 foe wind-ups pushed 85 px mid-wind-up all draw their telegraph at the live body (`rule 3` regression check); bosses have kbResist 1 and Pinning Draw skips them. Strike phases keep a frozen lane while the body takes knockback: at most 8 px toward you (Drawing Bolts) or 22 px away (Repelling Bolts), inside the lane width, same order as the base bolts and the Blade.

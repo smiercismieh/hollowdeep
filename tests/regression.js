@@ -2081,6 +2081,36 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
   });
   check('Class look 0.97.81 (019): drawPlayer and the hub card share drawLookPlayer, every variant has a look and draws in a run and on the card without errors', look.oneFigure && look.everyVariantHasLook && look.noErrors, look);
 
+  // --- 0.97.89 (HD-086): the Occultist's own look per variant, the signed drag of dangling parts, the fixed-count chain, the class runes on the hub cards ---
+  const occLook = await page.evaluate(() => {
+    const G = HD.G, r = {}; HD.Save.reset(); HD.Pact.reset();
+    r.ownLooks = LOOKS.staff !== LOOKS.glyphs && !!LOOKS.staff.back && !!LOOKS.glyphs.overHood && !!LOOKS.summoner.overCloak && typeof LOOK_TALLCOWL === 'undefined';
+    const clk0 = G.clock, p = {}, run = (vx, fx, n) => { let x = 0; for (let i = 0; i < n; i++) { G.clock += 1 / 60; x = lookDrag(p, vx, fx); } return x; };
+    r.firstIsZero = lookDrag(p, 300, 1) === 0;
+    const fwd = run(300, 1, 60), same = lookDrag(p, 300, 1) === fwd, back = run(-300, 1, 60), mirrored = run(-300, -1, 60);
+    r.signed = fwd > 3 && back < -3 && mirrored > 3 && same;   // forward: parts stream back (+); backpedalling: forward (-); facing left and walking left = forward
+    G.clock = clk0;
+    const spy = CanvasRenderingContext2D.prototype.ellipse; let n = 0; CanvasRenderingContext2D.prototype.ellipse = function (...a) { n++; return spy.apply(this, a); };
+    const counts = [];
+    try { for (const len of [6, 10, 18]) { n = 0; lookChain([[0, 0], [2, len / 2], [4, len]], 3.8, 3); counts.push(n); } } finally { CanvasRenderingContext2D.prototype.ellipse = spy; }
+    r.chainFixed = counts.every(c => c === counts[0]) && counts[0] === 2;   // 3 links: two ovals, one edge-on, whatever the length
+    r.noWeaponSign = typeof drawWeaponSign === 'undefined' && ['melee', 'ranged', 'magic'].every(c => typeof CLASS_GLYPH[c] === 'function');
+    const errs = [];
+    for (const [w, v] of [['staff', null], ['staff', 'glyphs'], ['staff', 'summoner']]) {
+      try {
+        HD.Save.data.upgrades.sorcery = 1; HD.setWeapon(w); HD.newRun(89); G.state = 'play'; G.variant = v; HD.setManual(true); HD.setGod(true); HD.step(5);
+        const pl = G.player, k0 = Object.keys(pl).sort().join(), g0 = Object.keys(G).sort().join();
+        for (const vx of [0, 280, -280]) { pl.vx = vx; HD.step(1); pl.vx = vx; HD.renderOnce(); }
+        if (Object.keys(pl).sort().join() !== k0 || Object.keys(G).sort().join() !== g0) errs.push('state written by the look: ' + (v || w));
+        for (const c of ['blade', 'bow', 'staff']) drawClassMedallion(c, null, 100, 100, true);
+      } catch (e) { errs.push((v || w) + ': ' + e.message); }
+    }
+    r.drawsClean = errs.length === 0; r.errs = errs;
+    HD.setGod(false); HD.setManual(false); HD.Save.reset();
+    return r;
+  });
+  check('Occultist look 0.97.89 (HD-086): own looks per variant, dangling parts on a signed drag (backpedalling swings them forward), a fixed-count chain, class runes on the hub cards, nothing written on G or the player', Object.entries(occLook).every(([k, v]) => k === 'errs' || v === true), occLook);
+
   // --- 0.97.82 (HD-060, decision 022 option C): the hand-and-weapon rig (16v): every Duelist / Ranger state draws, nothing on the player or G ---
   const rig = await page.evaluate(() => {
     const G = HD.G, r = { errors: [] }; HD.Save.reset(); HD.Pact.reset();

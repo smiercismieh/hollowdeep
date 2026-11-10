@@ -2,6 +2,21 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.89 (HD-086: the Occultist's own look per variant + class runes on the hub cards, Maciej's picks 2026-11-10)
+- `LOOKS` (16u): Staff `LOOK_SHARDS` (round hood, studded shoulder mantle, knee robe, three iron shards floating behind the head and back with a faint
+  spark), Glyphs `LOOK_RUNESTONES` (no paper, the scroll is its weapon: a hood with a long drooping tip carrying a rune stone, three rune stones on cords at
+  the back hip, floor robe), Binder `LOOK_HORNCHAIN` (bone horns, ragged tatters, a thick waist chain with a long end and a shackle at the back hip).
+  `LOOK_TALLCOWL` removed (the interim 0.97.81 look of Staff and Glyphs).
+- `E.drag` (16u `lookDrag`): the trail of dangling parts signed along the facing and put through a damped spring; a WeakMap keyed by the figure on
+  `G.clock` (nothing on G or the player; a tick drawn twice gets dt 0; the hub figure gets 0). The new parts read it, so backpedalling swings them forward
+  (the unsigned `E.trail` streamed them into the motion). Today's hems and tatters of every class still use `E.trail` (#181, HD-087).
+- `lookChain`: a fixed number of links laid along the polyline by arc length (a count from the segment lengths made the swinging chain gain and lose links).
+- Hub class cards: `drawClassRune` (ring with four ticks + the class glyph: blade with a crossguard, bow with an arrow, the Occultist's diamond) replaces
+  `drawWeaponSign` (#176); 0.8 of the sign size, alpha 1.3x (violet 1.6x as before). `drawHub` clips the medallion to its card (the shards, the Glyphs stone
+  and Binder's shackle reached past it; #175 the Longbow too).
+- Regression: "Occultist look 0.97.89" (own looks, the signed drag, the fixed-count chain, the runes, nothing written on G or the player).
+- Drawing only: PACT0_BASE, Weekly ruleset and saveVersion unchanged.
+
 ## 0.97.88 (HD-077 / decision 026: readability of combat effects, Maciej's picks 2026-11-07: floor A, bursts B, Rain Cloak B)
 - `drawWorld` (16h): the player's floor marks (talent tells, runes, glyphs, rain, Quake, decoy, the Maul's slam area) are drawn first, then every foe floor
   telegraph (zones, fire pools, light pools, spawns, hazards, boss telegraphs, wind-ups, echoes), so a threat's edge and its timing fill stay on top (HD-078).

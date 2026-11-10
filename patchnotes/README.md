@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.89](v0.97.89.md) | The Occultist's own looks, class runes in the hub (HD-086) |
 | [0.97.88](v0.97.88.md) | Readability of combat effects (HD-077) |
 | [0.97.87](v0.97.87.md) | Talent tells (HD-076) |
 | [0.97.86](v0.97.86.md) | Talent icons, talents in the pause view (HD-052) |

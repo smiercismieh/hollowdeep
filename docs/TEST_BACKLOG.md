@@ -7,6 +7,9 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.89: The Occultist's new looks in real runs (HD-086): Staff (shards behind the head), Glyphs (rune-stone cap, stones at the hip), Binder (horns, chain): do the three variants read apart at a glance in a crowd and next to the Duelist and the Ranger? Binder next to his demon after a Special.
+- [ ] 0.97.89: Backpedalling (aim one way, walk the other) and dashes: the cap tip, the hip stones, the chain end and the shards swing forward, then settle; nothing pops or flickers.
+- [ ] 0.97.89: Hub: the class runes behind all three cards (too faint or too strong on your screen?) and the figures cut at the card's edge (Staff's shards on the left, Binder's shackle at the bottom).
 - [ ] 0.97.88: Floor order in real runs: runes, glyphs, rain, Quake, the decoy and the talent tells under the foes' telegraphs. Can you still find your own circles (rune radius, rain edge, Epicentre edge) in a crowd? The Maul's slam area under the telegraphs, with its rim back (white just before it lands).
 - [ ] 0.97.88: Big bursts at 50% (Blade spin, Maul slam, rune and glyph blasts, Cinder Burst, the frost nova): do hits still feel heavy on your GPU? The Maul slam's core stays as long as before (25 frames, computed), only smaller: does it hide a Husk's lunge?
 - [ ] 0.97.88: Rain Cloak: inside vs outside your rain at a glance, with the edge never the brightest line on the floor.

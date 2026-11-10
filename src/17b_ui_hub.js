@@ -173,7 +173,9 @@ function drawHub() {
     ctx.save(); roundRectPath(ctx, wx, y, ww, h, 12); ctx.clip(); ctx.fillStyle = `rgba(${crgb},${sel ? 0.95 : 0.6})`; ctx.fillRect(wx, y, 4, h); ctx.restore();   // the class bar
     ctx.save(); ctx.globalAlpha = w.locked ? 0.45 : 1;
     const vid = w.locked ? null : chosenVariant(w.id), V = vid && VARIANT_BY_ID[vid];   // the card shows the equipped variant (Ola, Agnieszka)
+    ctx.save(); roundRectPath(ctx, wx + 1, y + 1, ww - 2, h - 2, 11); ctx.clip();   // 0.97.89 (HD-086): the figure stays inside its card
     drawClassMedallion(w.id, vid, wx + 44, y + h / 2, sel && !w.locked);
+    ctx.restore();
     const tx = wx + 100;   // the text column 16 px further right, so the bigger figure keeps clear of the name
     text(w.name, tx, y + 24, 20, '#ffffff', 'left', '700', FONT_TITLE);
     fitText(`${WEAPON_NAMES[w.id]} · ${V ? V.name : 'Base'}`, tx, y + 45, ww - 206, 13, V ? '#ffe08a' : COLORS.ui, 'left', '700');
