@@ -1,0 +1,1392 @@
+{
+ "tool": "p1_leak",
+ "created": "2026-11-11T16:56:25.536Z",
+ "jobs": [
+  {
+   "weapon": "blade",
+   "reaction": 0.25,
+   "seed": 201
+  },
+  {
+   "weapon": "blade",
+   "reaction": 0.25,
+   "seed": 202
+  },
+  {
+   "weapon": "blade",
+   "reaction": 0.25,
+   "seed": 203
+  },
+  {
+   "weapon": "blade",
+   "reaction": 99,
+   "seed": 201
+  },
+  {
+   "weapon": "blade",
+   "reaction": 99,
+   "seed": 202
+  },
+  {
+   "weapon": "blade",
+   "reaction": 99,
+   "seed": 203
+  },
+  {
+   "weapon": "bow",
+   "reaction": 0.25,
+   "seed": 201
+  },
+  {
+   "weapon": "bow",
+   "reaction": 0.25,
+   "seed": 202
+  },
+  {
+   "weapon": "bow",
+   "reaction": 0.25,
+   "seed": 203
+  },
+  {
+   "weapon": "bow",
+   "reaction": 99,
+   "seed": 201
+  },
+  {
+   "weapon": "bow",
+   "reaction": 99,
+   "seed": 202
+  },
+  {
+   "weapon": "bow",
+   "reaction": 99,
+   "seed": 203
+  },
+  {
+   "weapon": "staff",
+   "reaction": 0.25,
+   "seed": 201
+  },
+  {
+   "weapon": "staff",
+   "reaction": 0.25,
+   "seed": 202
+  },
+  {
+   "weapon": "staff",
+   "reaction": 0.25,
+   "seed": 203
+  },
+  {
+   "weapon": "staff",
+   "reaction": 99,
+   "seed": 201
+  },
+  {
+   "weapon": "staff",
+   "reaction": 99,
+   "seed": 202
+  },
+  {
+   "weapon": "staff",
+   "reaction": 99,
+   "seed": 203
+  }
+ ],
+ "fresh": [
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 974,
+   "bosses": [
+    50,
+    115,
+    103,
+    118
+   ],
+   "rooms": 24,
+   "dmg": 2.8333333333333335,
+   "clear": 20.662499999999998
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1051,
+   "bosses": [
+    54,
+    97,
+    133,
+    159
+   ],
+   "rooms": 24,
+   "dmg": 6.25,
+   "clear": 21.662499999999994
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1029,
+   "bosses": [
+    59,
+    123,
+    106,
+    150
+   ],
+   "rooms": 24,
+   "dmg": 0.5416666666666666,
+   "clear": 20.675
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 106,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 22.5,
+   "clear": 13.6
+  },
+  {
+   "state": "dead",
+   "at": "0:combat6",
+   "time": 100,
+   "bosses": [],
+   "rooms": 5,
+   "dmg": 17.4,
+   "clear": 14.039999999999997
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 126,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 13.166666666666666,
+   "clear": 15.183333333333332
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1393,
+   "bosses": [
+    84,
+    132,
+    173,
+    197
+   ],
+   "rooms": 24,
+   "dmg": 1.1666666666666667,
+   "clear": 29.429166666666674
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 770,
+   "bosses": [
+    75,
+    81
+   ],
+   "rooms": 18,
+   "dmg": 9.777777777777779,
+   "clear": 25.65555555555555
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1146,
+   "bosses": [
+    59,
+    96,
+    131,
+    159
+   ],
+   "rooms": 24,
+   "dmg": 3.7083333333333335,
+   "clear": 24.825000000000003
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 170,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 6.5,
+   "clear": 17.76666666666667
+  },
+  {
+   "state": "dead",
+   "at": "1:combat3",
+   "time": 326,
+   "bosses": [
+    71
+   ],
+   "rooms": 8,
+   "dmg": 16.375,
+   "clear": 24.3875
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 200,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 3.6666666666666665,
+   "clear": 23.48333333333333
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 696,
+   "bosses": [
+    56,
+    77
+   ],
+   "rooms": 18,
+   "dmg": 2.888888888888889,
+   "clear": 21.18333333333333
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 693,
+   "bosses": [
+    54,
+    93
+   ],
+   "rooms": 18,
+   "dmg": 2.1666666666666665,
+   "clear": 20.983333333333334
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 924,
+   "bosses": [
+    53,
+    86,
+    115,
+    101
+   ],
+   "rooms": 24,
+   "dmg": 0,
+   "clear": 19.42916666666667
+  },
+  {
+   "state": "dead",
+   "at": "1:boss",
+   "time": 380,
+   "bosses": [
+    51
+   ],
+   "rooms": 12,
+   "dmg": 4.916666666666667,
+   "clear": 18
+  },
+  {
+   "state": "dead",
+   "at": "1:boss",
+   "time": 335,
+   "bosses": [
+    44
+   ],
+   "rooms": 12,
+   "dmg": 12.25,
+   "clear": 18.816666666666666
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 159,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 4.833333333333333,
+   "clear": 17.95
+  }
+ ],
+ "fresh2": [
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 974,
+   "bosses": [
+    50,
+    115,
+    103,
+    118
+   ],
+   "rooms": 24,
+   "dmg": 2.8333333333333335,
+   "clear": 20.662499999999998
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1051,
+   "bosses": [
+    54,
+    97,
+    133,
+    159
+   ],
+   "rooms": 24,
+   "dmg": 6.25,
+   "clear": 21.662499999999994
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1029,
+   "bosses": [
+    59,
+    123,
+    106,
+    150
+   ],
+   "rooms": 24,
+   "dmg": 0.5416666666666666,
+   "clear": 20.675
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 106,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 22.5,
+   "clear": 13.6
+  },
+  {
+   "state": "dead",
+   "at": "0:combat6",
+   "time": 100,
+   "bosses": [],
+   "rooms": 5,
+   "dmg": 17.4,
+   "clear": 14.039999999999997
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 126,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 13.166666666666666,
+   "clear": 15.183333333333332
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1393,
+   "bosses": [
+    84,
+    132,
+    173,
+    197
+   ],
+   "rooms": 24,
+   "dmg": 1.1666666666666667,
+   "clear": 29.429166666666674
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 770,
+   "bosses": [
+    75,
+    81
+   ],
+   "rooms": 18,
+   "dmg": 9.777777777777779,
+   "clear": 25.65555555555555
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1146,
+   "bosses": [
+    59,
+    96,
+    131,
+    159
+   ],
+   "rooms": 24,
+   "dmg": 3.7083333333333335,
+   "clear": 24.825000000000003
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 170,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 6.5,
+   "clear": 17.76666666666667
+  },
+  {
+   "state": "dead",
+   "at": "1:combat3",
+   "time": 326,
+   "bosses": [
+    71
+   ],
+   "rooms": 8,
+   "dmg": 16.375,
+   "clear": 24.3875
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 200,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 3.6666666666666665,
+   "clear": 23.48333333333333
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 696,
+   "bosses": [
+    56,
+    77
+   ],
+   "rooms": 18,
+   "dmg": 2.888888888888889,
+   "clear": 21.18333333333333
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 693,
+   "bosses": [
+    54,
+    93
+   ],
+   "rooms": 18,
+   "dmg": 2.1666666666666665,
+   "clear": 20.983333333333334
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 924,
+   "bosses": [
+    53,
+    86,
+    115,
+    101
+   ],
+   "rooms": 24,
+   "dmg": 0,
+   "clear": 19.42916666666667
+  },
+  {
+   "state": "dead",
+   "at": "1:boss",
+   "time": 380,
+   "bosses": [
+    51
+   ],
+   "rooms": 12,
+   "dmg": 4.916666666666667,
+   "clear": 18
+  },
+  {
+   "state": "dead",
+   "at": "1:boss",
+   "time": 335,
+   "bosses": [
+    44
+   ],
+   "rooms": 12,
+   "dmg": 12.25,
+   "clear": 18.816666666666666
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 159,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 4.833333333333333,
+   "clear": 17.95
+  }
+ ],
+ "shared": [
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 974,
+   "bosses": [
+    50,
+    115,
+    103,
+    118
+   ],
+   "rooms": 24,
+   "dmg": 2.8333333333333335,
+   "clear": 20.662499999999998
+  },
+  {
+   "state": "dead",
+   "at": "3:boss",
+   "time": 1089,
+   "bosses": [
+    56,
+    101,
+    155
+   ],
+   "rooms": 24,
+   "dmg": 4.416666666666667,
+   "clear": 22.541666666666668
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1020,
+   "bosses": [
+    39,
+    92,
+    110,
+    173
+   ],
+   "rooms": 24,
+   "dmg": 3.5833333333333335,
+   "clear": 21.1125
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 495,
+   "bosses": [
+    29,
+    44
+   ],
+   "rooms": 18,
+   "dmg": 26.22222222222222,
+   "clear": 17.116666666666664
+  },
+  {
+   "state": "dead",
+   "at": "0:combat6",
+   "time": 97,
+   "bosses": [],
+   "rooms": 5,
+   "dmg": 18.2,
+   "clear": 15.039999999999997
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 117,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 18.166666666666668,
+   "clear": 15.366666666666667
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1080,
+   "bosses": [
+    64,
+    83,
+    116,
+    126
+   ],
+   "rooms": 24,
+   "dmg": 0.5416666666666666,
+   "clear": 24.033333333333335
+  },
+  {
+   "state": "play",
+   "at": "3:boss",
+   "time": 1500,
+   "bosses": [
+    81,
+    163,
+    266
+   ],
+   "rooms": 24,
+   "dmg": 1.375,
+   "clear": 31.420833333333324
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 1119,
+   "bosses": [
+    88,
+    117
+   ],
+   "rooms": 18,
+   "dmg": 3.8333333333333335,
+   "clear": 38.016666666666666
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 219,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 8,
+   "clear": 21.233333333333334
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 181,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 7.5,
+   "clear": 21.349999999999998
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 211,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 12,
+   "clear": 22.2
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 758,
+   "bosses": [
+    55,
+    84
+   ],
+   "rooms": 18,
+   "dmg": 4.222222222222222,
+   "clear": 23.211111111111112
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 811,
+   "bosses": [
+    47,
+    65,
+    70,
+    93
+   ],
+   "rooms": 24,
+   "dmg": 0,
+   "clear": 18.3875
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 738,
+   "bosses": [
+    64,
+    87
+   ],
+   "rooms": 18,
+   "dmg": 1.1111111111111112,
+   "clear": 23.527777777777782
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 168,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 6,
+   "clear": 17.549999999999997
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 141,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 11,
+   "clear": 16.333333333333332
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 164,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 1.8333333333333333,
+   "clear": 17.183333333333334
+  }
+ ],
+ "reverse": [
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1063,
+   "bosses": [
+    58,
+    83,
+    125,
+    171
+   ],
+   "rooms": 24,
+   "dmg": 2.2916666666666665,
+   "clear": 22.400000000000002
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 954,
+   "bosses": [
+    48,
+    110,
+    106,
+    120
+   ],
+   "rooms": 24,
+   "dmg": 5.041666666666667,
+   "clear": 19.941666666666666
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1092,
+   "bosses": [
+    49,
+    100,
+    160,
+    154
+   ],
+   "rooms": 24,
+   "dmg": 2.5,
+   "clear": 22.170833333333334
+  },
+  {
+   "state": "dead",
+   "at": "0:combat5",
+   "time": 79,
+   "bosses": [],
+   "rooms": 4,
+   "dmg": 20.25,
+   "clear": 12.925
+  },
+  {
+   "state": "dead",
+   "at": "0:combat5",
+   "time": 79,
+   "bosses": [],
+   "rooms": 4,
+   "dmg": 22.75,
+   "clear": 14.475
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 125,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 14.333333333333334,
+   "clear": 15.783333333333333
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 1135,
+   "bosses": [
+    93,
+    99
+   ],
+   "rooms": 18,
+   "dmg": 11.333333333333334,
+   "clear": 29.983333333333334
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 956,
+   "bosses": [
+    94,
+    125
+   ],
+   "rooms": 18,
+   "dmg": 2.6666666666666665,
+   "clear": 26.48888888888889
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 1201,
+   "bosses": [
+    92,
+    198
+   ],
+   "rooms": 18,
+   "dmg": 1.2777777777777777,
+   "clear": 34.82222222222222
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 161,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 9,
+   "clear": 16.766666666666666
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 180,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 4.5,
+   "clear": 19.333333333333332
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 205,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 13.166666666666666,
+   "clear": 23.28333333333333
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1095,
+   "bosses": [
+    58,
+    86,
+    154,
+    149
+   ],
+   "rooms": 24,
+   "dmg": 0,
+   "clear": 22.941666666666674
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 890,
+   "bosses": [
+    49,
+    85,
+    79,
+    89
+   ],
+   "rooms": 24,
+   "dmg": 0,
+   "clear": 20.279166666666665
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 922,
+   "bosses": [
+    57,
+    90,
+    95,
+    110
+   ],
+   "rooms": 24,
+   "dmg": 0,
+   "clear": 19.48333333333333
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 142,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 11.166666666666666,
+   "clear": 16.883333333333333
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 153,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 6.5,
+   "clear": 17.28333333333333
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 159,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 4.833333333333333,
+   "clear": 17.95
+  }
+ ],
+ "reset": [
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 974,
+   "bosses": [
+    50,
+    115,
+    103,
+    118
+   ],
+   "rooms": 24,
+   "dmg": 2.8333333333333335,
+   "clear": 20.662499999999998
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1051,
+   "bosses": [
+    54,
+    97,
+    133,
+    159
+   ],
+   "rooms": 24,
+   "dmg": 6.25,
+   "clear": 21.662499999999994
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1005,
+   "bosses": [
+    39,
+    92,
+    121,
+    161
+   ],
+   "rooms": 24,
+   "dmg": 2.75,
+   "clear": 20.8
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 112,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 18.166666666666668,
+   "clear": 14.283333333333333
+  },
+  {
+   "state": "dead",
+   "at": "0:combat6",
+   "time": 100,
+   "bosses": [],
+   "rooms": 5,
+   "dmg": 17.4,
+   "clear": 14.039999999999997
+  },
+  {
+   "state": "dead",
+   "at": "0:combat6",
+   "time": 101,
+   "bosses": [],
+   "rooms": 5,
+   "dmg": 24.6,
+   "clear": 15.219999999999999
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1393,
+   "bosses": [
+    84,
+    132,
+    173,
+    197
+   ],
+   "rooms": 24,
+   "dmg": 1.1666666666666667,
+   "clear": 29.429166666666674
+  },
+  {
+   "state": "dead",
+   "at": "1:boss",
+   "time": 549,
+   "bosses": [
+    82
+   ],
+   "rooms": 12,
+   "dmg": 4,
+   "clear": 25.166666666666668
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1146,
+   "bosses": [
+    59,
+    96,
+    131,
+    159
+   ],
+   "rooms": 24,
+   "dmg": 3.7083333333333335,
+   "clear": 24.825000000000003
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 205,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 10.5,
+   "clear": 23.466666666666665
+  },
+  {
+   "state": "dead",
+   "at": "1:combat3",
+   "time": 326,
+   "bosses": [
+    71
+   ],
+   "rooms": 8,
+   "dmg": 16.375,
+   "clear": 24.3875
+  },
+  {
+   "state": "dead",
+   "at": "1:combat1",
+   "time": 263,
+   "bosses": [
+    55
+   ],
+   "rooms": 6,
+   "dmg": 9.5,
+   "clear": 26.599999999999998
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 696,
+   "bosses": [
+    56,
+    77
+   ],
+   "rooms": 18,
+   "dmg": 2.888888888888889,
+   "clear": 21.18333333333333
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 693,
+   "bosses": [
+    54,
+    93
+   ],
+   "rooms": 18,
+   "dmg": 2.1666666666666665,
+   "clear": 20.983333333333334
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 980,
+   "bosses": [
+    46,
+    81,
+    115,
+    127
+   ],
+   "rooms": 24,
+   "dmg": 0.3333333333333333,
+   "clear": 21.3125
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 169,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 0,
+   "clear": 17.683333333333334
+  },
+  {
+   "state": "dead",
+   "at": "1:boss",
+   "time": 335,
+   "bosses": [
+    44
+   ],
+   "rooms": 12,
+   "dmg": 12.25,
+   "clear": 18.816666666666666
+  },
+  {
+   "state": "dead",
+   "at": "1:combat4",
+   "time": 263,
+   "bosses": [
+    61
+   ],
+   "rooms": 9,
+   "dmg": 2,
+   "clear": 16.766666666666666
+  }
+ ],
+ "reset2": [
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 974,
+   "bosses": [
+    50,
+    115,
+    103,
+    118
+   ],
+   "rooms": 24,
+   "dmg": 2.8333333333333335,
+   "clear": 20.662499999999998
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1051,
+   "bosses": [
+    54,
+    97,
+    133,
+    159
+   ],
+   "rooms": 24,
+   "dmg": 6.25,
+   "clear": 21.662499999999994
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1005,
+   "bosses": [
+    39,
+    92,
+    121,
+    161
+   ],
+   "rooms": 24,
+   "dmg": 2.75,
+   "clear": 20.8
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 112,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 18.166666666666668,
+   "clear": 14.283333333333333
+  },
+  {
+   "state": "dead",
+   "at": "0:combat6",
+   "time": 100,
+   "bosses": [],
+   "rooms": 5,
+   "dmg": 17.4,
+   "clear": 14.039999999999997
+  },
+  {
+   "state": "dead",
+   "at": "0:combat6",
+   "time": 101,
+   "bosses": [],
+   "rooms": 5,
+   "dmg": 24.6,
+   "clear": 15.219999999999999
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1393,
+   "bosses": [
+    84,
+    132,
+    173,
+    197
+   ],
+   "rooms": 24,
+   "dmg": 1.1666666666666667,
+   "clear": 29.429166666666674
+  },
+  {
+   "state": "dead",
+   "at": "1:boss",
+   "time": 549,
+   "bosses": [
+    82
+   ],
+   "rooms": 12,
+   "dmg": 4,
+   "clear": 25.166666666666668
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1146,
+   "bosses": [
+    59,
+    96,
+    131,
+    159
+   ],
+   "rooms": 24,
+   "dmg": 3.7083333333333335,
+   "clear": 24.825000000000003
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 205,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 10.5,
+   "clear": 23.466666666666665
+  },
+  {
+   "state": "dead",
+   "at": "1:combat3",
+   "time": 326,
+   "bosses": [
+    71
+   ],
+   "rooms": 8,
+   "dmg": 16.375,
+   "clear": 24.3875
+  },
+  {
+   "state": "dead",
+   "at": "1:combat1",
+   "time": 263,
+   "bosses": [
+    55
+   ],
+   "rooms": 6,
+   "dmg": 9.5,
+   "clear": 26.599999999999998
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 696,
+   "bosses": [
+    56,
+    77
+   ],
+   "rooms": 18,
+   "dmg": 2.888888888888889,
+   "clear": 21.18333333333333
+  },
+  {
+   "state": "dead",
+   "at": "2:boss",
+   "time": 693,
+   "bosses": [
+    54,
+    93
+   ],
+   "rooms": 18,
+   "dmg": 2.1666666666666665,
+   "clear": 20.983333333333334
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 980,
+   "bosses": [
+    46,
+    81,
+    115,
+    127
+   ],
+   "rooms": 24,
+   "dmg": 0.3333333333333333,
+   "clear": 21.3125
+  },
+  {
+   "state": "dead",
+   "at": "0:boss",
+   "time": 169,
+   "bosses": [],
+   "rooms": 6,
+   "dmg": 0,
+   "clear": 17.683333333333334
+  },
+  {
+   "state": "dead",
+   "at": "1:boss",
+   "time": 335,
+   "bosses": [
+    44
+   ],
+   "rooms": 12,
+   "dmg": 12.25,
+   "clear": 18.816666666666666
+  },
+  {
+   "state": "dead",
+   "at": "1:combat4",
+   "time": 263,
+   "bosses": [
+    61
+   ],
+   "rooms": 9,
+   "dmg": 2,
+   "clear": 16.766666666666666
+  }
+ ],
+ "repeat": [
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 974,
+   "bosses": [
+    50,
+    115,
+    103,
+    118
+   ],
+   "rooms": 24,
+   "dmg": 2.8333333333333335,
+   "clear": 20.662499999999998
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 1006,
+   "bosses": [
+    48,
+    85,
+    144,
+    159
+   ],
+   "rooms": 24,
+   "dmg": 1.6666666666666667,
+   "clear": 20.108333333333338
+  },
+  {
+   "state": "complete",
+   "at": "3:boss",
+   "time": 945,
+   "bosses": [
+    52,
+    81,
+    97,
+    147
+   ],
+   "rooms": 24,
+   "dmg": 3.2083333333333335,
+   "clear": 19.999999999999996
+  }
+ ],
+ "same": {
+  "fresh2": 18,
+  "shared": 1,
+  "reverse": 1,
+  "reset": 9,
+  "reset2": 9
+ }
+}

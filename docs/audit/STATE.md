@@ -7,7 +7,7 @@ Plan: `PLAN.md`. Update this file after every finished sub-step.
 | Part | Topics | Status | Report | Sessions |
 |---|---|---|---|---|
 | P0 | setup + council | done | `P0-council.md` | 1 |
-| P1 | 9, 8 | todo | - | 0 |
+| P1 | 9, 8 | doing | - | 1 |
 | P2 | 5 | todo | - | 0 |
 | P3 | 3, 4 | todo | - | 0 |
 | P4 | 6, 7 | todo | - | 0 |
@@ -20,13 +20,36 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 
 ## Current part
 
-None in progress. P0 finished on 2026-11-11 (session 1).
+**P1 in progress** (session 2, started 2026-11-11). Topic 9 (tools) first, then topic 8 (CONFIG evidence). If the context gets heavy after 1.5,
+P1 splits into P1a (1.1-1.5, tools) and P1b (1.6-1.10, numbers); the report file stays one (`P1-measurement-evidence.md`).
 
-**Next action:** start P1 (`PLAN.md`, "P1, measurement trust, then number evidence"): copy its sub-steps here first. Topic 9 (tools) before topic 8 (CONFIG
-evidence). Council: `methodologist` (+ `systems` if needed), by the revised `docs/council/README.md`.
+**Next action:** write `data/p1-tools.md` (1.1, 1.2, 1.5: the notes are in this file below), then the topic 9 half of the report.
 
-Checklist of the current part (copy its sub-steps here when you start it, tick them as you go):
-- [ ] ...
+Results on disk so far (all `computed`, dist 0.97.89, bot runs):
+- `tools/audit/p1_leak.js` -> `data/p1-leak.json`: a fresh page repeats a run exactly (18 / 18); inside one shared page only the first run matches (1 / 18);
+  resetting `Bot.rng` / `strafe` / `strafeT` explains half (9 / 18), also resetting `Bot.src` and `Bot.nav` changes nothing more: a second leak is unidentified.
+- `tools/audit/p1_noise.py` -> `data/p1-noise.md` (1080 runs, seeds 301-360), `data/p1-noise-placebo.md` (480, seeds 361-420), `data/p1-noise-placebo3.md`
+  (960, seeds 421-540). The `.json` next to them hold one line per run (reduced; the raw exports of 1-3 MB are not kept, a rerun is minutes).
+  Spread, smallest detectable difference, "three seeds", placebo (speed 259 / 261, accel 24.1: r about 0, 35-52% of results flip) and +10% max HP (r 0.7-0.99).
+  The +20 pp "gain" of the Staff bot at speed 261 in batch 1 did not repeat (+3 pp, then -4 pp at n = 120): chance. Prediction written before batch 3 failed.
+- `tools/audit/p1_human_runs.py` -> `data/p1-human-runs.md`: 100 human runs (Maciej 72, of them 30 short test starts); none after 0.97.74; Maciej's newest 0.97.73.
+- `tools/audit/p1_config_inventory.py` -> `data/p1-config-inventory.md` + `.csv`: 1805 numbers, 134 groups; 90% of the lines carry no provenance word.
+- Notes for the tools table (read in 1.1-1.2, sources): `tools/botbatch.js` header; `src/14_bot.js` (personas, first-card pick `botBoonPick`); decision 012
+  (step 2 fit: miss 0.05 fits damage and hits on 6 Blade runs, found by search, clears 14-25% faster, wins 6 / 10 where Maciej won 6 / 6; step 3: ranged win rates
+  are a bot defect at the Thornmother's roots); 023 (combosim: god mode, 3 seeds, noise +-3-12%); 024 (talents: 8 seeds a side, defence ratios x0.4-x2);
+  KNOWN_ISSUES #18 #22 #43 #48 #66 #67 #81 #82 #88 #100 #117 #129 #132 #157; no bot export of 012 / 023 / 024 is in the repo (scratchpad).
+
+Checklist of P1:
+- [ ] 1.1 Tool inventory: what each tool runs and measures (regression `--balance`, botbatch, offersim, logsum, meleesum, talentsum, combosim, run log, Lab bench, the bot itself) -> `data/tools-inventory.md`
+- [ ] 1.2 Known biases collected (STATUS "Known limitations", KNOWN_ISSUES #18 #66 #81 #82 and other tool rows, decisions 012 / 023 / 024, night reports)
+- [x] 1.3 Noise measured where cheap: same seed repeated on a fresh page, same seed inside one page (the leak), seed-to-seed spread -> `tools/audit/p1_noise.js`, `data/p1-noise-*.json`
+- [x] 1.4 Bot against the human logs on the same quantities (damage taken, room time, deaths) -> `tools/audit/`, `data/p1-bot-vs-human.md`
+- [ ] 1.5 "Can prove / cannot prove" table per tool; checkpoint commit
+- [ ] 1.6 CONFIG inventory by system (script) -> `tools/audit/p1_config_inventory.py`, `data/p1-config-inventory.csv`
+- [ ] 1.7 Evidence grade per system and per key group (sources: CHANGELOG, decisions, PLAYTESTS, KNOWN_ISSUES) -> `data/p1-config-evidence.md`; checkpoint commit
+- [ ] 1.8 Risk map for the balance phase (weak evidence x how much it matters)
+- [ ] 1.9 Challenge: methodologist persona (session model) + a source spot-check of the central tables (`model: "sonnet"`)
+- [ ] 1.10 `P1-measurement-evidence.md`, handoff, STATE, commit
 
 Finished checklist of P0 (for the record):
 - [x] 0.1 STATE.md matches the plan; git clean
