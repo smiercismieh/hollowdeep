@@ -54,6 +54,27 @@ Finished checklist of P0 (for the record):
 - [x] 0.7 Challenge by one methodologist subagent -> `data/council-P0-r1-methodologist.md`; 8 of 13 checked rows corrected, one factual error
 - [x] 0.8 Handoff, commit
 
+## Night run (unattended, cloud)
+
+- Branch: `night/2026-11-11` (UTC date at start), from `origin/main` b45f29c. No older unmerged `night/*` branch existed (`git ls-remote` empty).
+- Start: 2026-11-11T22:41:06Z. Budget: 8 h wall clock -> end 2026-11-12T06:41Z; "Ending" rules from ~05:53Z (90%).
+- Scope (Maciej, 2026-11-11 23:40 local): audit only, no builds, nothing in `src/`, `dist/`, CONFIG, VERSION. Order: Next action, then P1b, P2, P3, P4, P5, P6, P7;
+  P8 only if P1-P7 are done and >= 1.5 h is left. A blocked part: record the block, go to P6 or P7, come back later.
+  Commit "docs: audit P<n> ..." and push to the branch after every checkpoint. Never commit to `main`, never push tags.
+- Subagents: `council-persona` (Opus), `spot-check` (Sonnet), `lookup` (Haiku); if not listed, general-purpose with explicit model. Never without a model.
+- End: `docs/night/2026-11-11.md` (English), Next action here, push, `git ls-remote` check, delete unused heartbeats, Polish message.
+- Heartbeat ids: (filled after scheduling)
+- heartbeat_handled: 0
+
+### Heartbeats
+
+| k | due (UTC) | arrived | action |
+|---|---|---|---|
+
+### Night choices (made without Maciej, with reasons)
+
+- (none yet)
+
 ## In flight (long steps running right now; empty = nothing)
 
 None.
