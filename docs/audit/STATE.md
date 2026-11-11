@@ -25,6 +25,10 @@ None yet. **Next action:** start P0 (`PLAN.md`, "P0, setup and council").
 Checklist of the current part (copy its sub-steps here when you start it, tick them as you go):
 - [ ] ...
 
+## In flight (long steps running right now; empty = nothing)
+
+None.
+
 ## Open questions for Maciej (non-blocking)
 
 None.

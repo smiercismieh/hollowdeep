@@ -128,10 +128,25 @@ items. Move HD-088 to `decide`. Final report to Maciej in Polish.
 - Update `STATE.md` after every finished sub-step, not only at the end: a session can end at any moment (context, time).
 - Intermediate data (tables, extracted inventories) go into `docs/audit/data/` as CSV / JSON / MD, so the next session does not recompute them.
 - Commit at every checkpoint: `docs: audit P<n> <what>` with the attribution lines; only `docs/audit/`, `tools/audit/`, and the files this plan allows.
+- **Before a long step** (a bot batch, a script over a few minutes, council subagents), write it into `STATE.md` under "In flight": what runs,
+  its command, where its output goes. Remove the line when the output is saved. Long scripts write their output incrementally (one line or file per
+  run), so a cut-off run keeps what it finished. Save each council persona's answer to `docs/audit/data/council-P<n>-r<round>-<persona>.md` as it arrives.
+- Write data files whole (build in memory, then write), or end them with a marker line (`# complete`), so a cut-off file is recognisable.
+
+## Recovery after an interruption (session limit, crash, closed window)
+
+A session can stop at any moment, mid tool call. The next session, before "Next action":
+1. `git status --short` and `git log -1`: what was left uncommitted since the last checkpoint.
+2. Read "In flight" in `STATE.md`: each listed step was cut off. Keep its partial output if it is complete per run / per file, otherwise rerun it.
+3. Check the leftover files: a data file without its end marker, or a report section that stops mid-sentence, is redone, not trusted.
+4. Bring `STATE.md` in line with what is actually on disk (ticks, "Next action"), add a session-log line "recovered after an interruption: <what>",
+   and commit `docs: audit P<n> recovered after interruption`. Then continue.
 
 ## Git (local session)
 
-- Start: `git status --short` (stop and ask if there are changes this plan did not make), `git fetch`, then `git pull --ff-only` if `origin/main` moved
+- Start: `git status --short`. Uncommitted changes only in the paths this plan allows are leftovers of an interrupted session: follow
+  "Recovery after an interruption" below. Changes anywhere else, or a rebase / merge in progress: stop and ask.
+  Then `git fetch`, and `git pull --ff-only` if `origin/main` moved
   and nothing is unpushed; with unpushed audit commits, rebase onto `origin/main` only if nothing overlaps (it should not: `docs/audit/` is new), else stop.
 - Commits go to `main` (docs only, no game change). A push needs Maciej's approval: ask at the end of the session; if he is away, leave the
   commits local and note "unpushed" in `STATE.md`. No tags (no build).
