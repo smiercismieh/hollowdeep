@@ -10,8 +10,9 @@ Five from 2026-10-15, combat and progression from 2026-10-16; the procedure was 
   framing". It is not evidence, not seven independent opinions, and never a decision. Decisions stay Maciej's.
 - **Good for:** holes, costs, collisions and facts that can be checked in the code or the logs; ranking options against stated criteria;
   "do not build this" and "measure first".
-- **Weak for:** predicting how something feels in play (melee, timing windows, crowds, a new variant's strength). Its record there is poor
-  (`TRACK.md`). For such a question the council may say what to measure and how; the answer comes from a prototype or a Lab scene in Maciej's hands.
+- **Weak for:** predicting how something feels in play (melee, timing windows, crowds, a new variant's strength). Three melee packages in a row
+  did not survive the first human run (`TRACK.md`); whether that was the personas or the thin data in the briefs cannot be told apart, and either way the
+  answer comes from play. For such a question the council may say what to measure and how.
 - **Not for:** taste (looks: Maciej picks from mockups), clear bugs, questions one grep answers.
 
 ## Procedure
@@ -30,9 +31,10 @@ Five from 2026-10-15, combat and progression from 2026-10-16; the procedure was 
    Nobody changes position because the others disagree; only because of a fact.
 5. **Synthesis** in `docs/decisions/NNN-topic.md` (English): positions by name, conflicts named, **minority proposals kept as alternatives with the measurement
    that would pick between them**, and FOR MACIEJ TO DECIDE. Votes are reported as counts. A number that comes from votes (a median, "the council's 74 DPS")
-   is tagged **guessed (council)**, never computed. A gate must measure the outcome Maciej cares about, not a proxy for it (decision 008's parry rate).
+   is tagged **guessed (council)**, never computed. A gate is written before the runs it is tested on and says what happens if it fails (decision 008 did).
 6. **Keep the raw answers:** `docs/decisions/briefs/NNN-r<round>-<persona>.md`, written as each answer arrives.
-7. **Track:** when a human verdict on the topic arrives (Maciej's answer, a logged run), add or update its line in `TRACK.md`.
+7. **Track:** when a human verdict on the topic arrives (Maciej's answer, a logged run), add or update its line in `TRACK.md`. Its coding rule
+   is in that file: a rule the brief fixed is not the council's advice, and a bot result is not a verdict.
 
 Whether a night session may build something on a council majority is set by Maciej's night scope, not by this file (open question in audit P0).
 
