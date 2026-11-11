@@ -9,8 +9,8 @@ Plan: `PLAN.md`. Update this file after every finished sub-step.
 | P0 | setup + council | done | `P0-council.md` | 1 |
 | P1a | 9 (tools) | done | `P1-measurement-evidence.md` | 1 |
 | P1b | 8 (CONFIG evidence, risk map) | done | same file, 3.11-3.12 | 1 (night) |
-| P2 | 5 | doing | `P2-threat-fairness.md` | night |
-| P3 | 3, 4 | todo | - | 0 |
+| P2 | 5 | done | `P2-threat-fairness.md` | 1 (night) |
+| P3 | 3, 4 | doing | `P3-build-identity.md` | night |
 | P4 | 6, 7 | todo | - | 0 |
 | P5 | 1, 2 | todo | - | 0 |
 | P6 | 11, 14 | todo | - | 0 |
@@ -23,9 +23,11 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 
 P1a finished on 2026-11-11 (session 2). **P1b is next and not started.**
 
-**Next action (night 2026-11-11):** P2 report written (`P2-threat-fairness.md`); waiting for its spot-check, then apply it, tick P2 done, board note.
-Then P3: (3) variant identity matrix from `src/10b_variants.js`, `CONFIG.variants`, `src/10c_talents.js`, decisions 014 / 017 / 020 / 024 / 025;
-(4) boon x variant matrix from the hooks in `src/09b_boons.js`, `09c`, `09d` (which kind each variant's attack / special / dash hits with: `hitEnemy` kinds).
+**Next action (night 2026-11-11):** P3. In flight: the hit-kind batch (see In flight). Then: reduce with `tools/audit/p3_kinds.py` -> `data/p3-kinds.md`;
+boon x variant matrix (`data/p3-boon-matrix.md`) from the hooks (`src/09_combat.js:4-69`: attack on-hit = Searing / Frostbite / Static; special on-hit =
+Hoarfrost / Cinder; stats: Heavy Hand atkDmg, Gale Force attack speed, Overcharge / Updraft / Reaping on the Special; dash boons on the dash) and the
+kind shares; identity matrix of the 9 variants (`src/10b_variants.js:9-15` lines, `src/17a_ui_core_hud.js:76-78` base notes, talents `src/10c_talents.js`);
+panel combat + roguelite_fan + systems (plan) only if it adds something; spot-check; report.
 
 Old next action: P1b = topic 8 of `PLAN.md` ("P1, measurement trust, then number evidence", second half). Read section 7 of `P1-measurement-evidence.md`
 (handoff to P1b) first. Then the checklist below. The report file stays one: add the topic 8 findings as new subsections (3.11 on), extend sections 4-7.
@@ -92,8 +94,6 @@ Finished checklist of P0 (for the record):
   Staff 20-40% (rune), Glyphs 30-60%, Binder: demon damage logged as 'ally' (not 'special'), so Binder's Special share near 0 in the log although its
   boons fire. If cut off: rerun (about 2-3 min).
 
-- P2 spot-check (Sonnet) of `P2-threat-fairness.md` 3.2-3.6 and `data/p2-attacks.md` against CONFIG / code; answer -> `data/council-P2-spotcheck.md`.
-  If cut off: rerun it. Everything else of P2 is written.
 
 ## Open questions for Maciej (non-blocking)
 

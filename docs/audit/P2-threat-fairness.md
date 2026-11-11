@@ -49,15 +49,15 @@ the visible wind-up (a countdown), not reacted to the lock.
   cuts 2-5 0.28 s (0.23 s); King lunge spin 0.30 s (0.25 s).
 - **A (8):** Swarmer pounce 0.49, Thrall lunge 0.44, Warden stomp 0.50 (0.38 in phase 3), Sporecap death cloud 0.45, Vinelasher bite 0.45, Lancer sweep 0.45,
   Champion cuts (chained, 0.30 s for cut 2 after a 0.48 s opener), King combo opener 0.50 (0.42).
-- **T (3):** Thornmother lash (aim locks 0.2 s before the strike; 0.16 s in phase 3), Champion cut chain, King lunge (lock 0.2 s + travel).
-- **G:** the other 43, including every ranged shot and lob (cue-to-damage 0.8-1.7 s), every ground mark, all Kiln attacks, and every Pact addition
+- **T flag (3; a flag, not a class):** Thornmother lash (aim locks 0.2 s before the strike; 0.16 s in phase 3), Champion cut chain (also A), King lunge (lock 0.2 s + travel); the lash and the lunge are class G by cue-to-damage.
+- **G:** the other 46 (59 - 5 R - 8 A), including every ranged shot and lob (cue-to-damage 0.8-1.7 s), every ground mark, all Kiln attacks, and every Pact addition
   (Lords echo cue 0.7 s and +0.15 s on the donor's tell; Anointed mortar 1.45 s; volatile death blast 0.9 s).
 - Ranged threats (the plan's "fair and readable" constraint): none is R or A. The shortest aimed windows are the Vinelasher vine (lock 0.25 s + 0.20 s
   flight at 216 px: 0.45 s) and the Lancer thrust (0.22 s + about 0.17 s: 0.39 s), both after a 0.85 s visible aim.
 
 ### 3.3 Human hit share per attack (`log`, 19 runs, `data/p2-tells-human.md`; walking out of reach counts as a dodge)
 
-| Highest hit share (hits / in-range telegraphs) | Tell class | Note |
+| Highest hit share (hits / in-range telegraphs; attacks with at least 20 in range; Elite Gilded 2 / 9 and Champion riposte 1 / 6 left out as too small) | Tell class | Note |
 |---|---|---|
 | Elite slam (all elite brutes together) 19 / 100 (19%); Slag 8 / 26 (31%) | G (0.8 s) | mean tell-to-hit of the hits 1.1-1.4 s: the hits come from the **ring** after the slam, not the slam (`code`: ring from r 90 to 360 at 280 px/s, `src/11_enemies.js:455`); the ring is faster than the player (260 px/s), so the answers are being farther than 360 px at the slam, or a timed dash through it |
 | King riposte 9 / 30 (30%) | R | 351 damage, the second largest single source in the logs |
@@ -71,7 +71,7 @@ The lowest: every ranged shot and lob 0-4% (Bonecaller 3%, Flarecaster 0%, Adept
 Thrall 7% (short tells, low hit share: these are the most-seen attacks, 100-470 telegraphs each, and the player learns them). Tell-to-hit histogram of the
 249 hits that came from a telegraph: 6 under 0.3 s, 79 at 0.3-0.5 s, 72 at 0.5-0.8 s, 62 at 0.8-1.2 s, 30 later.
 
-### 3.4 Where the damage comes from in boss fights (`log` + `computed`, per player)
+### 3.4 Where the damage comes from in boss fights (`log` + `computed`, per player; `data/p2-tells-human.md` section 5)
 
 | Boss | Maciej: fights, damage per fight | Michał: fights, damage per fight |
 |---|---|---|
@@ -80,7 +80,7 @@ Thrall 7% (short tells, low hit share: these are the most-seen attacks, 100-470 
 | Thornmother | 5, 28 | 5, 34 |
 | King | 5, 52 (combo + riposte: 15) | 5, 231 (combo + riposte: 205) |
 
-The King's combo and riposte are 78% of all King damage in these logs (1098 of 1404), and nearly all of it is Michał's: five fights on 0.97.74 at
+The King's combo and riposte are 78% of all King damage in these logs (1098 of 1411; `data/p2-tells-human.md` section 5), and nearly all of it is Michał's: five fights on 0.97.74 at
 Pact 2-4 with the new variants (Maul, Shade, Binder and others). Maciej's five King fights (0.97.57-0.97.73, Pact 0-2) took 15 per fight from the same
 two attacks. One player, five fights: this is where to look, not a verdict on the attacks.
 
@@ -104,9 +104,9 @@ two attacks. One player, five fights: this is where to look, not a verdict on th
 
 | Case | What overlaps | Limits in code | Risk |
 |---|---|---|---|
-| F2 thrall packs | thrall lunges (0.44 s) + death flares (0.6 s, r 62) + burning pools + Flarecaster lobs (up to 3 ranged) | no cap on thralls attacking at once; ranged cap 3 (`rangedCap`) | the shortest unlimited melee tell in the game in groups; human hit share stays low (7%, 126 in range) |
-| F3 Vinelasher pull -> bite | the vine pulls you about 135 px toward the lasher, then the bite (0.45 s) is in range | one pull at a time per lasher; up to 3 ranged | 24% bite hit share: the pull delivers the player into an A-class attack |
-| Elite slam ring in a crowded room | an unlocked ring that outruns the player (280 vs 260 px/s) over other telegraphs | elites in chambers 3 and 6 | 19% hit share at a 0.8 s tell (3.3) |
+| F2 thrall packs | thrall lunges (0.44 s) + death flares (0.6 s, r 62) + burning pools + Flarecaster lobs (up to 3 ranged) | no attack cap found for thralls (no `maxAttacking` / `maxPouncing` in their code: absence of a match); ranged cap 3 (`rangedCap`) | the shortest unlimited melee tell in the game in groups; human hit share stays low (7%, 126 in range) |
+| F3 Vinelasher pull -> bite | the vine pulls you up to about 136 px toward the lasher (0.22 s x 620 px/s, stopping at its body: `src/11c_enemies_roots.js:77`), then the bite (0.45 s) is in range | up to 3 ranged foes (`rangedCap`) | 24% bite hit share: the pull delivers the player into an A-class attack |
+| Elite slam ring in a crowded room | an unlocked ring that outruns the player (280 vs 260 px/s) over other telegraphs | elite chambers 3 and 6 in biomes 1-3, chamber 6 in biome 4 (`eliteChambers`) | 19% hit share at a 0.8 s tell (3.3) |
 | Court: 2 melee attackers + 2 ranged + a sunshaft | knight cuts (0.5 s) / ripostes (0.34 s) + Lancer lanes + Adept crescents (out and back) + drifting shafts | 2 melee attackers at once (`courtTurnFree`), ranged cap 2 | the cap was designed for this; the crescent's return path is a second, delayed threat from one cast |
 | Wrathful Lords III | a donor attack every 14 s on top of the host's own | echo only when the host is idle and about to pick (CHANGELOG 0.97.32); the King does not guard while his echo's root lines are live (`16r_boss_king.js:64`, 0.97.35) | #94 says the root echo can continue into a guard / riposte; the code line above blocks a NEW guard while lines are live, so #94 may be partly fixed: not checked in play |
 | Boss phase 3 | every boss wind-up shortened by 1.2-1.3 (`bossT`) | floor at 60% (`bossT`) | moves the Warden stomp and King combo opener from G to A |

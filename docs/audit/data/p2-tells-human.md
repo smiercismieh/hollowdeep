@@ -125,4 +125,19 @@ All sources: 317 hits, 5658 damage.
 
 0: 74 / 1: 97 / 2: 117 / 3: 29 (of 317)
 
+## 5. Boss fights per player (room damage `dmg`; King combo + riposte from `hx`)
+
+| player | boss (log b, 0-based) | fights | damage per fight | King combo + riposte per fight |
+|---|---|---|---|---|
+| maciej | 0 | 8 | 25 | 0 |
+| maciej | 1 | 5 | 13 | 0 |
+| maciej | 2 | 5 | 28 | 0 |
+| maciej | 3 | 5 | 52 | 15 |
+| michal | 0 | 6 | 46 | 0 |
+| michal | 1 | 6 | 77 | 0 |
+| michal | 2 | 5 | 34 | 0 |
+| michal | 3 | 5 | 231 | 205 |
+
+King fights, damage by source summed over all players: total 1411, combo 747, riposte 351.
+
 # complete

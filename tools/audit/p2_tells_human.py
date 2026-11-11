@@ -24,11 +24,17 @@ for f in sorted(glob.glob(os.path.join(HERE, '..', '..', 'playtests', '*.json'))
     for r in j.get('runs') or []:
         if not r or r.get('bot') or r.get('lab'): continue
         if any(x and 'tg' in x for x in (r.get('rooms') or [])): runs[(player(f), r.get('date'))] = (player(f), r)
+bossp = defaultdict(lambda: [0, 0.0, 0.0]); kingsrc = defaultdict(float)
 tg = defaultdict(lambda: [0, 0, 0, 0, 0.0]); hx = defaultdict(lambda: [0, 0.0]); tth = defaultdict(int); dc = [0, 0, 0, 0]; per = defaultdict(int); vers = set()
 for (pl, _), (_, r) in runs.items():
     per[pl] += 1; vers.add(r.get('v'))
     for rm in r['rooms']:
         if not rm: continue
+        if rm.get('kind') == 'boss':
+            b = bossp[(pl, rm.get('b'))]; b[0] += 1; b[1] += rm.get('dmg') or 0
+            b[2] += sum(v[1] for k, v in (rm.get('hx') or {}).items() if 'King: combo' in k or 'King: riposte' in k)
+            if rm.get('b') == 3:
+                for k, v in (rm.get('hx') or {}).items(): kingsrc[k.split('|')[0]] += v[1]
         for k, v in (rm.get('tg') or {}).items():
             a = tg[k]
             for i in range(4): a[i] += v[i]
@@ -53,4 +59,7 @@ tot = sum(a[1] for a in hx.values()); print(f"\nAll sources: {sum(a[0] for a in 
 print("\n## 3. Tell-to-hit histogram (hits that came from a telegraph; buckets <0.3, <0.5, <0.8, <1.2, >=1.2 s)\n")
 print(' / '.join(f"{k}: {v}" for k, v in sorted(tth.items())) or 'no tth field')
 print(f"\n## 4. Hits by dash charges left at the hit (`dc`)\n\n0: {dc[0]} / 1: {dc[1]} / 2: {dc[2]} / 3: {dc[3]} (of {sum(dc)})")
+print("\n## 5. Boss fights per player (room damage `dmg`; King combo + riposte from `hx`)\n\n| player | boss (log b, 0-based) | fights | damage per fight | King combo + riposte per fight |\n|---|---|---|---|---|")
+for (pl, b), v in sorted(bossp.items()): print(f"| {pl} | {b} | {v[0]} | {v[1] / v[0]:.0f} | {v[2] / v[0]:.0f} |")
+print(f"\nKing fights, damage by source summed over all players: total {sum(kingsrc.values()):.0f}, combo {kingsrc.get('The Eclipsed King: combo', 0):.0f}, riposte {kingsrc.get('The Eclipsed King: riposte', 0):.0f}.")
 print("\n# complete")
