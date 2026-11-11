@@ -98,8 +98,8 @@ From P1a (`P1-measurement-evidence.md`, section 6):
 ## Session log
 
 - 2026-11-11 (session 2): P1 split. P1a (topic 9) done: `P1-measurement-evidence.md`; scripts `tools/audit/p1_*.{js,py}`; data `data/p1-*`. 3240 bot runs,
-  leak test, human-run and CONFIG inventories; spot-check (Sonnet) and methodologist challenge applied. P1b (topic 8) not started. Commits local,
-  **unpushed** until Maciej approves (see the end-of-session report). Board: HD-088 note.
+  leak test, human-run and CONFIG inventories; spot-check (Sonnet) and methodologist challenge applied. P1b (topic 8) not started. Pushed to `main` on 2026-11-11
+  (f3a3cef, with Maciej's approval). Board: HD-088 note.
 - 2026-11-11 (session 1, later): on Maciej's request, outside the audit: `CLAUDE.md` shortened and split into `docs/rules/`, `lookup` agent added,
   subagent model rule. Not a part of the audit; noted for P7.
 - 2026-11-11 (session 1): P0 done. Council reviewed (12 runs, 122 subagent runs, 36 advice rows with outcomes), procedure revised, three personas
