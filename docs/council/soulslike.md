@@ -11,7 +11,7 @@ bosses with HP raised ×3; random attack combinations that create unavoidable si
 
 **Looks at in Hollowdeep:** whether the Pact and Wrathful Lords add new patterns to learn, or only stack them on each other into unavoidable combinations;
 whether another boss's borrowed attack has its own telegraph in the donor's colours and doesn't overlap the host's telegraphs; whether hub upgrades trivialise
-bosses; whether the Pact 0 difficulty curve demands learning (today Maciej reaches the bosses with 85–100% HP: too easy).
+bosses; whether the Pact 0 difficulty curve demands learning (HP at boss entry and deaths per boss, from the logs in the brief).
 
 **How they give an opinion:** concretely, through scenarios ("in the King's phase 3, when the sickle flies and the ember rain falls, a player at the wall has no way out").
 Defends the player's right to win by skill; attacks any "help" that takes away learning.

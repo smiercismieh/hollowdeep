@@ -30,14 +30,14 @@ Each part is meant to fit one session. Order follows dependencies: tools before 
 | Part | Topics | Needs | Council (if it pays off) |
 |---|---|---|---|
 | P0 | Setup + council review (improve it before parts that use it) | - | reviews itself |
-| P1 | 9 then 8: what our measurements prove; which numbers rest on what | - | systems (optional) |
+| P1 | 9 then 8: what our measurements prove; which numbers rest on what | - | methodologist, systems (optional) |
 | P2 | 5: threat fairness table | - | combat, soulslike |
 | P3 | 3 + 4: variant identity, boon x variant | P1 (evidence grades) | combat, roguelite_fan, systems |
 | P4 | 6 + 7: meta economy and progression, run variety | P1 | systems, progression, casual |
-| P5 | 1 + 2: names (with proposals) and texts | P3 (what each variant does) | casual, roguelite_fan, + a naming persona if P0 adds one |
+| P5 | 1 + 2: names (with proposals) and texts | P3 (what each variant does) | wordsmith (added by P0), casual, roguelite_fan |
 | P6 | 11 + 14: visual style inventory, sound coverage | - | none expected |
-| P7 | 12 + 13: tech debt, process cost | - | producer (+ an engineering persona if P0 adds one) |
-| P8 | Synthesis: conclusions, direction, decisions for Maciej, board cards | P0-P7 | optional final round |
+| P7 | 12 + 13: tech debt, process cost | - | maintainer (added by P0), producer |
+| P8 | Synthesis: conclusions, direction, decisions for Maciej, board cards | P0-P7 | optional: methodologist as challenger |
 
 A part that does not fit one session stops at a checkpoint (see "Progress") and the next session continues it. A part may be split further
 (P1a / P1b); write the split into `STATE.md` before starting it.
@@ -58,7 +58,8 @@ A part that does not fit one session stops at a checkpoint (see "Progress") and 
   Exception: P0 may improve the council itself (Maciej, 2026-11-11). Value (1-3) on the board is his alone.
 - **Names (P5):** proposals are welcome (Maciej, 2026-11-11): 2-3 candidates per flagged name with the criteria they meet. Original IP: no names
   from Hades, Dark Souls, Hollow Knight or other games. Web searches never contain the project's name or private details.
-- **Council:** use it only where it adds something the analysis cannot (`docs/council/README.md`); pick the relevant personas, not all seven;
+- **Council:** use it only where it adds something the analysis cannot (`docs/council/README.md`, revised by P0: a panel of 2-3, a challenge instead of
+  round 2, facts and what to measure rather than predictions of feel); pick the relevant personas, not all seven;
   write in the part report which ones ran and why, or why none did.
 
 ## Each part produces

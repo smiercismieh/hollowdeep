@@ -12,9 +12,9 @@ progress that survives a bad evening (a loss still moves something).
 (if per-weapon levels add damage, Pact 8 becomes Pact 4); daily chores and streaks; unlocks that dilute the pool with weaker options;
 cosmetics used as the only reward for skill when the audience is small; systems that need a server to make sense in an offline game.
 
-**Looks at in Hollowdeep:** what is left after the hub is bought and Pact 8 is won (today nothing unlocks above Pact 8: a bare ladder up to 30);
-the pace of Embers vs the hub (7 080 total, Pact multiplier 0.05 per point); weapon variants and the goal grid as horizontal unlocks;
-the Weekly Descent as a reason to come back; the audience (Maciej and a few friends now, designed as if it could be released later).
+**Looks at in Hollowdeep:** what a player has left to do after the hub is bought and the highest gated unlock is won; the pace of Embers against the sinks
+(hub, variant unlocks, talent tiers); variants, talents and the goal grid as horizontal unlocks; whether the Weekly Descent, Feats and records are used at all
+(`TRACK.md`); the audience (Maciej and a few friends now, designed as if it could be released later). Gates and prices come from the brief and the code.
 
 **How they give an opinion:** with a time-to-goal estimate per player type (runs and hours, marked computed / guessed), the curve it
 produces (what the player has after run 5, 20, 50) and a list of what could inflate. Always answers "what does a player at Pact 12

@@ -28,13 +28,16 @@ Checklist:
 - [x] 0.1 STATE.md exists and matches the plan (9 parts, same topics); git clean, 1 unpushed docs commit (1d72039)
 - [x] 0.2 Inventory: where the council ran (decisions 001-026, night reports), per topic: personas, rounds, what it advised -> `data/council-usage.md`
 - [x] 0.3 Effect: did its advice change the decision; did Maciej's answers / playtests confirm or overturn it -> same file
-- [ ] 0.4 Cost of the procedure (subagents x rounds, words) and gaps for this audit (names / writing, code maintenance)
-- [ ] 0.5 Apply the clear improvements to `docs/council/` (lighter procedure, new personas), each listed with its reason
-- [ ] 0.6 Write `P0-council.md` (7 sections), handoff into this file, commit
+- [x] 0.4 Cost of the procedure (subagents x rounds, words) and gaps for this audit (names / writing, code maintenance)
+- [x] 0.5 Apply the clear improvements to `docs/council/` (lighter procedure, new personas), each listed with its reason
+- [x] 0.6 Write `P0-council.md` (draft committed)
+- [ ] 0.7 Challenge: one methodologist subagent checks the report and a sample of rows against the decisions -> `data/council-P0-r1-methodologist.md`; fold in what holds
+- [ ] 0.8 Handoff into this file, P0 = done, commit
 
 ## In flight (long steps running right now; empty = nothing)
 
-None.
+- 0.7: one subagent (persona `docs/council/methodologist.md`) reviewing `docs/audit/P0-council.md` + `data/council-usage.md`; its answer is saved by the
+  session to `docs/audit/data/council-P0-r1-methodologist.md`. If that file is missing or has no `# complete` line, rerun the step (or skip it and say so).
 
 ## Open questions for Maciej (non-blocking)
 

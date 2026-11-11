@@ -11,9 +11,9 @@ reversible decisions (a switch in CONFIG, a separate save key).
 maintain); new art drawn every frame without measuring; changes that break existing regression tests or the Pact 0 replay without a clear reason;
 save resets without a notice.
 
-**Looks at in Hollowdeep:** one HTML file, vanilla JS + Canvas, ~14k lines; regression suite ~3 min; known performance issues #61 (old Radeon),
-#62 (stutters on the King), #83 (tint on large bodies). The hub has 9 upgrades in a grid; doors have 4 reward kinds (boon, max HP, heal, Embers) + the fountain.
-Assesses: the cost of each proposal in builds (S / M / L), the performance risk, what has to be added to the Codex, tests, log and Lab; whether a new player will understand it;
-what to do first so that every build is playable.
+**Looks at in Hollowdeep:** one HTML file, vanilla JS + Canvas; the regression suite and the Pact 0 replay every change must pass; the open performance issues
+(`docs/KNOWN_ISSUES.md`). Assesses: the cost of each proposal in builds (S / M / L), the performance risk, what has to be added to the Codex, tests, log and
+Lab; whether a new player will understand it; what to do first so that every build is playable; whether the thing will be played at all (several night builds
+were never played: `TRACK.md`). Sizes and counts come from the brief and the code, not from this file.
 
 **How they give an opinion:** a list with cost and risk, a recommended order, what to cut. Says "no" to expensive things with little effect.

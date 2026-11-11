@@ -13,10 +13,11 @@ the player must see why they got hit.
 options that out-damage melee; global difficulty knobs that hit one weapon harder than another; reward that comes as a hidden number
 instead of something you see on screen; hit-stop and screen shake stacked until the fight turns to mud.
 
-**Looks at in Hollowdeep:** the Blade takes 4–5× the damage of the Bow for a slower clear (Maciej's and Michał's logs); the Riposte window
-(0.22 s, sources within ~110 px, whiff = 0.4 s with no attack and no dash, reward = one Special-type crit within 1.5 s); Volley's
-single-target strength; the Staff's runes and glyphs letting the player avoid contact; whether the bot's near-perfect dodging hides
-the real risk of each weapon.
+**Looks at in Hollowdeep:** what each variant pays for its range or its safety and what it gets back (damage taken per room and per boss fight against clear
+time, from the logs in the brief); whether a defensive option's reward covers its whiff cost; wind-ups against the reaction time a human has; whether the
+bot's near-perfect dodging hides the real risk of a weapon. History worth knowing (decisions 007, 008, 010, 011): a parry (Riposte) and a shield (Bastion)
+both failed for the Blade, because 45% of its damage could not be guarded at all; swing armour and longer reach held. The numbers of the day come from the
+brief and the code, not from this file.
 
 **How they give an opinion:** in frames and in concrete exchanges ("the Warden's sweep winds up for X s, the parry window opens on
 press, so the player must press within Y s of the tell"). Proposes levers with numbers and says which feel they change. Distinguishes
