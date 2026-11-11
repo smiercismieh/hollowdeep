@@ -23,10 +23,9 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 
 P1a finished on 2026-11-11 (session 2). **P1b is next and not started.**
 
-**Next action (night 2026-11-11):** P2 (threat fairness). Done: (1) `data/p2-attacks.md`, (2) `data/p2-tells-human.md`, (3) references found (Woods 2015; Claypool WPI), brief `data/p2-brief.md`. Now: panel (5), then report, spot-check (6). Plan was: (1) `tools/audit/p2_attacks.py` -> `data/p2-attacks.md`: per foe / boss attack the wind-up,
-travel time at typical ranges, area, avoid; (2) `tools/audit/p2_tells_human.py` -> `data/p2-tells-human.md`: the calibration log's `tg` (telegraphs, in range,
-dodged, hit) and `hx` from human logs 0.97.56+ (Maciej 0.97.57-58, Michał 0.97.74); (3) reaction-time references (web, cited); (4) overlaps (#37, #93-94);
-(5) panel combat + soulslike (2 council personas, Opus) on the draft table; (6) spot-check; report.
+**Next action (night 2026-11-11):** P2 report written (`P2-threat-fairness.md`); waiting for its spot-check, then apply it, tick P2 done, board note.
+Then P3: (3) variant identity matrix from `src/10b_variants.js`, `CONFIG.variants`, `src/10c_talents.js`, decisions 014 / 017 / 020 / 024 / 025;
+(4) boon x variant matrix from the hooks in `src/09b_boons.js`, `09c`, `09d` (which kind each variant's attack / special / dash hits with: `hitEnemy` kinds).
 
 Old next action: P1b = topic 8 of `PLAN.md` ("P1, measurement trust, then number evidence", second half). Read section 7 of `P1-measurement-evidence.md`
 (handoff to P1b) first. Then the checklist below. The report file stays one: add the topic 8 findings as new subsections (3.11 on), extend sections 4-7.
@@ -86,8 +85,8 @@ Finished checklist of P0 (for the record):
 
 ## In flight (long steps running right now; empty = nothing)
 
-- P2 panel round 1: `combat` and `soulslike` persona subagents (Opus) on `data/p2-brief.md`; answers -> `data/council-P2-r1-combat.md`,
-  `data/council-P2-r1-soulslike.md`. If cut off: rerun the missing one.
+- P2 spot-check (Sonnet) of `P2-threat-fairness.md` 3.2-3.6 and `data/p2-attacks.md` against CONFIG / code; answer -> `data/council-P2-spotcheck.md`.
+  If cut off: rerun it. Everything else of P2 is written.
 
 ## Open questions for Maciej (non-blocking)
 

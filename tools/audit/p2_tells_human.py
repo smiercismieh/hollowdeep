@@ -24,7 +24,7 @@ for f in sorted(glob.glob(os.path.join(HERE, '..', '..', 'playtests', '*.json'))
     for r in j.get('runs') or []:
         if not r or r.get('bot') or r.get('lab'): continue
         if any(x and 'tg' in x for x in (r.get('rooms') or [])): runs[(player(f), r.get('date'))] = (player(f), r)
-tg = defaultdict(lambda: [0, 0, 0, 0, 0.0]); hx = defaultdict(lambda: [0, 0.0]); tth = defaultdict(int); per = defaultdict(int); vers = set()
+tg = defaultdict(lambda: [0, 0, 0, 0, 0.0]); hx = defaultdict(lambda: [0, 0.0]); tth = defaultdict(int); dc = [0, 0, 0, 0]; per = defaultdict(int); vers = set()
 for (pl, _), (_, r) in runs.items():
     per[pl] += 1; vers.add(r.get('v'))
     for rm in r['rooms']:
@@ -35,6 +35,7 @@ for (pl, _), (_, r) in runs.items():
             a[4] += v[4] if len(v) > 4 else 0
         for k, v in (rm.get('hx') or {}).items():
             hx[k][0] += v[0]; hx[k][1] += v[1]
+        for i, n in enumerate(rm.get('dc') or []): dc[min(i, 3)] += n
         t = rm.get('tth')
         if isinstance(t, list):
             for i, n in enumerate(t): tth[i] += n
@@ -51,4 +52,5 @@ for k, a in sorted(hx.items(), key=lambda kv: -kv[1][1])[:40]: print(f"| {k} | {
 tot = sum(a[1] for a in hx.values()); print(f"\nAll sources: {sum(a[0] for a in hx.values())} hits, {tot:.0f} damage.")
 print("\n## 3. Tell-to-hit histogram (hits that came from a telegraph; buckets <0.3, <0.5, <0.8, <1.2, >=1.2 s)\n")
 print(' / '.join(f"{k}: {v}" for k, v in sorted(tth.items())) or 'no tth field')
+print(f"\n## 4. Hits by dash charges left at the hit (`dc`)\n\n0: {dc[0]} / 1: {dc[1]} / 2: {dc[2]} / 3: {dc[3]} (of {sum(dc)})")
 print("\n# complete")

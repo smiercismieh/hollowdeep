@@ -121,4 +121,8 @@ All sources: 317 hits, 5658 damage.
 
 0: 6 / 1: 79 / 2: 72 / 3: 62 / 4: 30
 
+## 4. Hits by dash charges left at the hit (`dc`)
+
+0: 74 / 1: 97 / 2: 117 / 3: 29 (of 317)
+
 # complete
