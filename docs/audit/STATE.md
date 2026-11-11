@@ -60,9 +60,15 @@ From P0 (`P0-council.md`, section 7; they go into decision 027 in P8):
 - **P0 -> P4:** Lords III, Weekly, goal grid, Feats, anything above Pact 2-4: no human data (18 `[closed-not-played]` items).
 - **P0 -> P5:** "Duelist" objection (014, 019); the Ashcaller / Bonecaller / Flarecaster cluster.
 - **P0 -> P7:** process question = night builds on a council vote; `TRACK.md` is new upkeep.
+- **Outside the audit -> P7 (Maciej, 2026-11-11):** `CLAUDE.md` was shortened on his request (36.7 KB -> 11.2 KB; area rules moved unchanged into
+  `docs/rules/*.md`, 8 files; a `lookup` agent on Haiku in `.claude/agents/`). P7 topic 13 measures the new structure, not the old one: which moved
+  rules a regression check already enforces, and whether sessions actually open the area files. The night skill still says "add gotchas to CLAUDE.md".
+- **Subagent models:** a source spot-check runs with `model: "sonnet"`, a plain search with the `lookup` agent (PLAN, rules).
 
 ## Session log
 
+- 2026-11-11 (session 1, later): on Maciej's request, outside the audit: `CLAUDE.md` shortened and split into `docs/rules/`, `lookup` agent added,
+  subagent model rule. Not a part of the audit; noted for P7.
 - 2026-11-11 (session 1): P0 done. Council reviewed (12 runs, 122 subagent runs, 36 advice rows with outcomes), procedure revised, three personas
   added, report challenged by one subagent and corrected. Commits local, unpushed (waiting for Maciej's approval). Board: HD-088 note.
 - 2026-11-11: plan and state written (scope set by Maciej in the planning session); board card HD-088. No part started.
