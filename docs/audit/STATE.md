@@ -85,6 +85,13 @@ Finished checklist of P0 (for the record):
 
 ## In flight (long steps running right now; empty = nothing)
 
+- P3 batch (prediction committed before the run): `node tools/botbatch.js --weapons blade,blade:rogue,blade:maul,bow,bow:volley,bow:rain,staff,staff:glyphs,staff:summoner
+  --seeds 301-320 --jobs 4 --limit 600 --compact? no: --out /tmp/claude-0/p3/kinds.json` (expert, Pact 0, hub weapons only). Reduced by `tools/audit/p3_kinds.py` ->
+  `data/p3-kinds.md` (damage by hit kind and special / dash uses per variant). **Prediction:** every variant deals some Special-kind damage except none;
+  Special share: Blade 10-25%, Shade 5-20% (ambush counts as special), Maul 10-30% (Quake), Bow 10-25% (fan), Volley 15-35% (recall), Downpour 20-40% (rain),
+  Staff 20-40% (rune), Glyphs 30-60%, Binder: demon damage logged as 'ally' (not 'special'), so Binder's Special share near 0 in the log although its
+  boons fire. If cut off: rerun (about 2-3 min).
+
 - P2 spot-check (Sonnet) of `P2-threat-fairness.md` 3.2-3.6 and `data/p2-attacks.md` against CONFIG / code; answer -> `data/council-P2-spotcheck.md`.
   If cut off: rerun it. Everything else of P2 is written.
 
