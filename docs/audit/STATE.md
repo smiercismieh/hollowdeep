@@ -34,7 +34,7 @@ Checklist of P1b:
       #97 #107 #120 #147-#165), `data/p1-human-runs.md` (which build bands a human played). Grades: human (which band, n) / bot (n, metric) / calculation /
       guessed / unknown; a bot result under 20 seeds or on a win count = guessed (P1a). Group to about 30-40 systems, not 1805 numbers.
 - [ ] 1.8 Risk map for the balance phase (HD-016): weak evidence x how much the system matters
-- [ ] 1.9 Source spot-check of the evidence table (`model: "sonnet"`); methodologist only if the risk map needs a second reading
+- [ ] 1.9 Source spot-check of the evidence table (the `spot-check` agent); methodologist (the `council-persona` agent) only if the risk map needs a second reading
 - [ ] 1.10 Report sections, handoff, STATE, commit
 
 Finished checklist of P1a (for the record):
@@ -93,7 +93,7 @@ From P1a (`P1-measurement-evidence.md`, section 6):
   the Thornmother (not a difficulty measure). Any change re-rolls the run: "same seeds" pairs nothing; rows compared with one shared base move together,
   so a flagged cell is rerun on new seeds with a new base. No human log exists for 0.97.75-0.97.89; Maciej has none above Pact 2. Details per part:
   report section 7. Commit a prediction before its test runs.
-- **Subagent models:** a source spot-check runs with `model: "sonnet"`, a plain search with the `lookup` agent (PLAN, rules).
+- **Subagent models:** `spot-check` agent (Sonnet), `council-persona` agent (Opus), `lookup` agent (Haiku); no `general-purpose` (PLAN, rules).
 
 ## Session log
 
