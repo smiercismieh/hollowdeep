@@ -23,7 +23,7 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 
 P1a finished on 2026-11-11 (session 2). **P1b is next and not started.**
 
-**Next action (night 2026-11-11):** P2 (threat fairness). Plan: (1) `tools/audit/p2_attacks.py` -> `data/p2-attacks.md`: per foe / boss attack the wind-up,
+**Next action (night 2026-11-11):** P2 (threat fairness). Done: (1) `data/p2-attacks.md`, (2) `data/p2-tells-human.md`, (3) references found (Woods 2015; Claypool WPI), brief `data/p2-brief.md`. Now: panel (5), then report, spot-check (6). Plan was: (1) `tools/audit/p2_attacks.py` -> `data/p2-attacks.md`: per foe / boss attack the wind-up,
 travel time at typical ranges, area, avoid; (2) `tools/audit/p2_tells_human.py` -> `data/p2-tells-human.md`: the calibration log's `tg` (telegraphs, in range,
 dodged, hit) and `hx` from human logs 0.97.56+ (Maciej 0.97.57-58, Michał 0.97.74); (3) reaction-time references (web, cited); (4) overlaps (#37, #93-94);
 (5) panel combat + soulslike (2 council personas, Opus) on the draft table; (6) spot-check; report.
@@ -86,7 +86,8 @@ Finished checklist of P0 (for the record):
 
 ## In flight (long steps running right now; empty = nothing)
 
-None.
+- P2 panel round 1: `combat` and `soulslike` persona subagents (Opus) on `data/p2-brief.md`; answers -> `data/council-P2-r1-combat.md`,
+  `data/council-P2-r1-soulslike.md`. If cut off: rerun the missing one.
 
 ## Open questions for Maciej (non-blocking)
 
