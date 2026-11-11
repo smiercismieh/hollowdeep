@@ -8,8 +8,8 @@ Plan: `PLAN.md`. Update this file after every finished sub-step.
 |---|---|---|---|---|
 | P0 | setup + council | done | `P0-council.md` | 1 |
 | P1a | 9 (tools) | done | `P1-measurement-evidence.md` | 1 |
-| P1b | 8 (CONFIG evidence, risk map) | todo (two inventories ready) | same file, sections to add | 0 |
-| P2 | 5 | todo | - | 0 |
+| P1b | 8 (CONFIG evidence, risk map) | done | same file, 3.11-3.12 | 1 (night) |
+| P2 | 5 | doing | `P2-threat-fairness.md` | night |
 | P3 | 3, 4 | todo | - | 0 |
 | P4 | 6, 7 | todo | - | 0 |
 | P5 | 1, 2 | todo | - | 0 |
@@ -23,7 +23,10 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 
 P1a finished on 2026-11-11 (session 2). **P1b is next and not started.**
 
-**Next action (night 2026-11-11):** P1b 1.8 risk map + 1.10 report sections 3.11-3.12 (draft in progress), then apply the spot-check (1.9). After P1b: P2.
+**Next action (night 2026-11-11):** P2 (threat fairness). Plan: (1) `tools/audit/p2_attacks.py` -> `data/p2-attacks.md`: per foe / boss attack the wind-up,
+travel time at typical ranges, area, avoid; (2) `tools/audit/p2_tells_human.py` -> `data/p2-tells-human.md`: the calibration log's `tg` (telegraphs, in range,
+dodged, hit) and `hx` from human logs 0.97.56+ (Maciej 0.97.57-58, Michał 0.97.74); (3) reaction-time references (web, cited); (4) overlaps (#37, #93-94);
+(5) panel combat + soulslike (2 council personas, Opus) on the draft table; (6) spot-check; report.
 
 Old next action: P1b = topic 8 of `PLAN.md` ("P1, measurement trust, then number evidence", second half). Read section 7 of `P1-measurement-evidence.md`
 (handoff to P1b) first. Then the checklist below. The report file stays one: add the topic 8 findings as new subsections (3.11 on), extend sections 4-7.
@@ -36,9 +39,9 @@ Checklist of P1b:
       (headings list every logged playtest), KNOWN_ISSUES rows with "guessed" / "by eye" / "tuned with the bot" (#22 #28 #34 #39 #44 #53 #63 #67 #84 #86 #89 #93
       #97 #107 #120 #147-#165), `data/p1-human-runs.md` (which build bands a human played). Grades: human (which band, n) / bot (n, metric) / calculation /
       guessed / unknown; a bot result under 20 seeds or on a win count = guessed (P1a). Group to about 30-40 systems, not 1805 numbers.
-- [ ] 1.8 Risk map for the balance phase (HD-016): weak evidence x how much the system matters
-- [ ] 1.9 Source spot-check of the evidence table (the `spot-check` agent); methodologist (the `council-persona` agent) only if the risk map needs a second reading
-- [ ] 1.10 Report sections, handoff, STATE, commit
+- [x] 1.8 (night) report 3.12. Old text: Risk map for the balance phase (HD-016): weak evidence x how much the system matters
+- [x] 1.9 (night) `data/council-P1b-spotcheck.md`: 13 of 15 rows hold, 2 corrected; no methodologist (not needed). Old text: Source spot-check of the evidence table (the `spot-check` agent); methodologist (the `council-persona` agent) only if the risk map needs a second reading
+- [x] 1.10 (night) report sections 2, 3.11-3.12, 4.9-4.11, 5 I-K, 6.7-6.9, 7
 
 Finished checklist of P1a (for the record):
 - [x] 1.1-1.2 Tools read, known biases collected (report 3.8, 3.10)
@@ -76,11 +79,14 @@ Finished checklist of P0 (for the record):
 
 ### Night choices (made without Maciej, with reasons)
 
-- (none yet)
+- Custom agent types (`spot-check`, `council-persona`, `lookup`) are not loaded in this cloud session: general-purpose subagents with an explicit model and
+  the agent file's rules pasted into the prompt (Maciej's fallback rule).
+- PLAN.md says audit commits go to `main`; tonight they go to `night/2026-11-11` (Maciej's night prompt overrides).
+- P1b: grades per system (39 rows), not per number (PLAN 1.7 said 30-40 systems).
 
 ## In flight (long steps running right now; empty = nothing)
 
-- P1b 1.9: `spot-check` subagent (Sonnet) on `data/p1-config-evidence.md`; its answer goes to `data/council-P1b-spotcheck.md`. If cut off: rerun it.
+None.
 
 ## Open questions for Maciej (non-blocking)
 

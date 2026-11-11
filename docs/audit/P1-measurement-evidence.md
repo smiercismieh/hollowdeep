@@ -1,7 +1,8 @@
 # Audit P1: what the measurements prove, and what the numbers rest on
 
 Part of the audit HD-088 (`PLAN.md`). Session 2, 2026-11-11, game 0.97.89 (no game change). P1 is split: **P1a = topic 9 (the measuring tools), done here;
-P1b = topic 8 (evidence grade of the CONFIG numbers and the risk map), not started** except for two inventories (3.9, section 7).
+P1b = topic 8 (evidence grade of the CONFIG numbers and the risk map), done in the unattended session of 2026-11-11 (night branch): sections 3.11-3.12 and the P1b
+lines of sections 2, 4-7.**
 Evidence tags: `code` (file:line), `computed` (script in `tools/audit/`), `log` (human exports, n given), `bot`, `doc` (a project file says so; not rechecked).
 
 ## 1. Question
@@ -32,6 +33,13 @@ Evidence tags: `code` (file:line), `computed` (script in `tools/audit/`), `log` 
   012 and 024) may be less or more noisy.
 - The raw batch exports (1-3 MB) are not in the repo; `data/p1-noise-*.json` hold one line of metrics per run and reproduce every table. Fresh-page runs are
   deterministic, so the batches can be rerun exactly (commands in each `.md` header; about 13 minutes together).
+
+- **P1b (night 2026-11-11):** `tools/audit/p1_evidence_trace.py` lists, per system, the CHANGELOG entries, decisions and KNOWN_ISSUES rows that mention it,
+  with provenance words marked (a reading aid); the grades in `data/p1-config-evidence.md` were set by reading those hits. `tools/audit/p1_exposure.py` ->
+  `data/p1-exposure.md`: human play per version band (boss fights, combat rooms per biome). The 134 CONFIG groups of `p1-config-inventory.csv` are mapped to
+  39 systems (table rows). Review: one source spot-check of the evidence table (`data/council-P1b-spotcheck.md`); no persona (the risk map is arithmetic on
+  the table plus a stated importance rule, nothing a persona's feel adds). Not done: a grade per single number; reading every decision in full (only the
+  lines the trace found); code comments beyond the inventory's first pass.
 
 ## 3. Findings
 
@@ -205,6 +213,65 @@ Crit chance 5% -> 15% (crits deal x2, so expected damage x1.095), paired on seed
 | Lab bench | frame times of fixed scenes on the machine that runs it | scenes drift when gameplay changes (#82); bot in god mode | a performance change on that machine between two builds with unchanged scenes | anything about play; another machine |
 | Calibration log (`07g_calib.js`) | per room: telegraphs in reach, dodged, tell-to-hit time, uptime; same code for bot and human | human side: 5 runs with a result | whether the bot dodges like he does, once there are runs | - |
 
+### 3.11 What the CONFIG numbers rest on (P1b; `computed` counts, grades set by reading the sources; `data/p1-config-evidence.md`)
+
+Grades: **H-cal** (a number set or changed from a logged human run, and played after), **H-exp** (played in logged human runs on today's numbers, never
+set from them), **bot** (meets the P1a bar), **calc**, **guessed** (incl. bot under the P1a bar, "by eye", council medians), **unknown**.
+
+| First grade of the system | Systems | Numbers | Share of the 1697 gameplay numbers |
+|---|---|---|---|
+| guessed | 24 | 1074 | 63% |
+| H-exp | 8 | 382 | 23% |
+| H-cal | 2 (Blade, F3 foes) | 112 | 7% |
+| calc | 5 | 106 | 6% |
+| bot (meets the bar) | 1 (combos, `combosim` offence ratios) | 23 | 1% |
+
+(105 non-gameplay numbers and the 3 `ranged` caps, provenance unknown, left out.) Facts behind the shares:
+
+1. **"Guessed" mostly means guessed and then played through, not unplayed.** The four bosses after the Warden and the court foes (538 numbers) are graded
+   guessed ("by eye", #28 #34; or "tuned with the bot" on 9 god-mode runs, #39 #44), yet humans fought them 47-52 times each and got past 44-49 of those
+   (`p1-exposure.md`). What is missing for them is not exposure but any number set from it: the one human check of a boss time against its target
+   (Thornmother 41 / 39 s against 51-62 s, #44) was recorded and not acted on.
+2. **Unplayed and guessed: 272 numbers (16%).** Talents (136; 2 logged runs carry talents), the reworked Shade (36) and Binder (23) (no human run after
+   0.97.76 / 0.97.77), Wrathful Lords (26; no human Lords III run found), the Weekly (31; one run), Feats and Goals (14; one qualifying run), variant
+   unlocks (6). These are also the systems built most recently.
+3. **Human calibration is old and Blade-centred.** The only number blocks set from human logs and played after are the Blade (decisions 007 / 010 / 011,
+   0.97.48-0.97.54, then 8 of 8 wins by Maciej on 0.97.52-55) and the F3 foes (0.81). Rules (not numbers) of the boon offers were also set from his logs
+   (0.97.10 Skip, 0.97.16 thin pool, 0.97.22 rarity), with numbers from `offersim.js` fitted in-sample to his 76 offers of 0.97.20 (#66).
+4. **Human exposure collapsed after 0.97.63.** Boss fights logged per band: 0.97.52-63: 17-20 per boss (35 of 38 runs Maciej's); 0.97.64-73: 1-3 (8 runs, all
+   Maciej's, 7 of them ended before the Kiln); 0.97.74+: 5-6 (all Michał's). No human run after 0.97.74; Maciej's newest is 0.97.73.
+5. **Two human counter-signals sit unanswered in KNOWN_ISSUES:** Michał won Pact 8 with Glyphs on the first try, faster than at Pact 0 (#104), and bought
+   out the hub plus Augury in five runs (#107). Both point at "too easy / too cheap" in guessed systems (Pact ranks, hub prices). Each is n = 1 player.
+6. **The Staff has never been tuned on a human and has never lost one.** 8 results, 8 wins across three players (newest 0.97.53); its numbers come from
+   calculation and a 3-seed bot table (#22, CHANGELOG 0.96). 8 of 8 is weak on its own (a 95% interval for the win rate is 68-100%, Wilson,
+   computed), but it is the only base weapon whose human record has no death.
+7. **Stale systems:** Shade, Binder and the talent trees that ride them changed after the newest human run on them; everything else in the table was last
+   changed before 0.97.74 (`p1-config-evidence.md`, "Stale").
+
+### 3.12 Risk map for the balance phase (HD-016) (interpretation of 3.11; importance rule stated, not measured)
+
+Importance (stated rule, not a measurement): **A** = acts in every run and sets its difficulty or power (base weapons, foes, bosses, biome scaling, boons
+and augments, offers, run economy); **B** = acts when chosen, or over many runs (variants, talents, Pact ranks, doors, hub); **C** = no power or rarely met
+(Weekly, Feats, Goals, unlocks, Lords III for most players). Evidence weakness from 3.11: guessed and unplayed > guessed and played > calc > H-exp > H-cal.
+
+| Risk | System(s) | Numbers | Importance | Evidence | Why it ranks here |
+|---|---|---|---|---|---|
+| 1 high | Augments, boon effects, burn | 92 | A | guessed / calc; bot only for combinations | Balance input "boon power curve" (STATUS); two known outliers (x1.74 fire, x1.81 frost crit; `combosim`, 023) postponed (#15, #19); every augment priced on paper |
+| 2 high | Talents | 136 | B (permanent power, stacks on everything) | guessed + one 8-seed bot screen; 2 human runs | Largest unplayed block; 024's defence labels are candidates (P1a 3.9) |
+| 3 high | King, court foes, Champion | 283 | A | guessed ("by eye") + H-exp (47 King fights) | Balance inputs "court foe count / HP, Champion HP" (STATUS); 5 human King fights at 0.97.74 (Michał), none after and none by Maciej after 0.97.63 |
+| 4 high | Pact ranks, affixes, Lords | 74 | B (the long-term difficulty ladder; Feats and unlocks gate on it) | guessed; human counter-signal #104 | Maciej has no logged run above Pact 3; the only Pact 8 human run says the ladder is soft for ranged builds |
+| 5 mid-high | Shade, Binder (reworked) | 59 | B | guessed, stale, no human run | Cannot be balanced on human data at all today; bot rules for them are missing (P1a 3.10) |
+| 6 mid-high | Staff base | 23 | A (one class in three) | calc + 3-seed bot; human 8 / 8 wins | The one human signal points one way and was never followed up |
+| 7 mid | Kiln, Thornmother (boss time curve) | 255 | A | 9 god-mode bot runs + H-exp (48-52 fights) | The time curve Warden < Kiln < Thornmother < King does not hold for Maciej (#44); a balance input ("boss times") |
+| 8 mid | Hub, Forge, run economy | 82 | B | guessed; counter-signal #107 | "Economy" is a balance input; no sink after the hub (#107) |
+| 9 mid | Other variants (Maul, Downpour, Volley, Glyphs) | 57 | B | guessed; 1-3 human runs each | Small human record, all wins except one Maul death |
+| 10 low-mid | Boon offers, rarity, doors, combos | 80 | A | calc (in-sample fit) + rules from logs; combos: `combosim` | Rules came from his logs; the fit is in-sample (#66); real door picks not logged (#156) |
+| 11 low | F1-F3 foes, waves, biome scaling, player core, Blade, Bow, Warden | 494 | A | H-exp / H-cal | 282-431 logged combat rooms per biome at Pact 0-2 (mostly); above Pact 2 the same caveat as row 4 |
+| 12 low | Weekly, Feats, Goals, unlocks | 51 | C | guessed | No power; only reach and pacing |
+
+Caveat for the whole map: H-exp in row 11 is exposure at Pact 0-2 by four players, three of them with fewer than 25 runs; it supports "not broken for
+them", not "tuned". The hidden Bastion (11 numbers) is left out. A risk row is where a balance session should spend its first human runs or its bot batches, not a verdict that the numbers are wrong.
+
 ## 4. Interpretation
 
 1. **The instruments are too coarse at the sample sizes that were used.** (high) A bot run costs about one second per core (1080 runs in 274 s on 4 jobs),
@@ -228,6 +295,17 @@ Crit chance 5% -> 15% (crits deal x2, so expected damage x1.095), paired on seed
    with 60 or more seeds, ranking multiplicative boon sets on bosses (`combosim.js`), the direction of offer-rule changes (`offersim.js`).
 8. **STATUS understates the `--balance` problem and names no cause.** (high)
 
+9. **(P1b) Most of the game's numbers are guesses that humans have played through, and the play stopped six weeks of builds ago.** (high for the counts;
+   mid for "played through" meaning "not broken", n = 4 players) 63% of the gameplay numbers are guessed, 7% were set from human logs, and the human logs end
+   at 0.97.74 while the game is at 0.97.89. The balance phase cannot calibrate on data it does not have: it must either collect a short set of human runs
+   (P1a proposal F) or accept bot-relative tuning for the systems in risk rows 1-6.
+10. **(P1b) The calibration that exists is concentrated on the Blade and on Pact 0-2.** (high) The Blade got the only number set from logs since 0.81; the
+   ranged weapons and the Staff in particular rest on calculation and the bot, and the two human signals about difficulty above Pact 2 (#104) and the economy
+   (#107) say "easier than intended" and are unanswered.
+11. **(P1b) The cheapest human data per question is where the human record already disagrees with a target.** (mid) #44 (Thornmother shorter than its
+   target), #104 (Pact 8 easy with Glyphs) and the Staff's 8 / 8 are three places where a handful of runs could change a number; the risk-1 and risk-2
+   systems need many runs and are better ranked first with the bot (P1a 3.10: `combosim.js` for offence; clear time at 60 seeds).
+
 Not examined, in order of importance: whether a bot difference predicts the sign of a human difference (needs human runs); the noise of biome mode, fixed
 builds and Pact 4, which 012 and 024 used; late-acting changes (3.4); the second leak; whether the m05 persona still fits Maciej on 0.97.89.
 What would prove the main claim wrong: rerunning the old 3-8-seed verdicts at 200 seeds and finding that most of them reproduce in sign and size.
@@ -245,6 +323,11 @@ What would prove the main claim wrong: rerunning the old 3-8-seed verdicts at 20
 | G | Rerun decision 024's defence verdicts and clear-count differences on 40+ new seeds with fresh "none" rows before HD-066-069 act on them. Lance needs no rerun: its open question is whether +47% paper DPS transfers to a person, which a bot cannot answer | S | low |
 | H | Correct the STATUS "Known limitations" line; reword the win columns of #150 / #153 / #154 as unreadable at n = 3 (keep #150's time and #147 as bot-only differences) | S | none |
 
+| I | (P1b) Mark provenance on new CONFIG numbers in one word at the end of the comment (`human 0.97.xx`, `bot n=60 clear`, `calc`, `guessed`), and keep
+`data/p1-config-evidence.md` as the starting grade sheet for the balance phase (update a row when a number is set from data) | S, then a few minutes per build | low; one more upkeep item (P7) |
+| J | (P1b) Before the balance phase: three cheap human checks where the record already disagrees with a target (#44 Thornmother time, #104 Pact 8 with Glyphs, the Staff's 8 / 8): about 6-9 runs | Maciej's time | low |
+| K | (P1b) Rank risk rows 1-2 (augments / boon effects, talents) on the bot first (`combosim.js` per augment on two bosses, talents per tier with 60 seeds of clear time), then spend human runs only on the outliers | M | mid: bot rankings may not transfer (P1a 4.6) |
+
 ## 6. FOR MACIEJ TO DECIDE
 
 1. **`--balance` (A):** repair it in a small tools build, or remove the table and keep `botbatch.js` as the only bot tool?
@@ -254,10 +337,20 @@ What would prove the main claim wrong: rerunning the old 3-8-seed verdicts at 20
 4. **Human runs (F):** would you play a short fixed list when a decision needs it, or should the audit and the balance phase plan around no new human data?
 5. **Old bot rows (H):** may the win columns of #150, #153, #154 be reworded as unreadable?
 6. **Talent verdicts (G):** rerun 024's defence verdicts before the talent cards (HD-066-069) are taken up?
+7. **(P1b) Provenance word in CONFIG comments (I):** add it for new and changed numbers from now on?
+8. **(P1b) Three short human checks (J):** would you play about 6-9 runs on the Thornmother time, Pact 8 with Glyphs and the base Staff before the balance phase?
+9. **(P1b) Balance order:** start the balance phase with risk rows 1-4 (augments and boon effects, talents, King and court, the Pact ladder), or with the
+   boss time curve that has the most human data (row 7)?
 
 ## 7. Handoff
 
-- **P1b (next session, topic 8):** grade CONFIG by system from the sources (CHANGELOG, decisions, PLAYTESTS, KNOWN_ISSUES "guessed" rows). Start from
+- **P1b done (night 2026-11-11).** Grades: `data/p1-config-evidence.md`; risk map: 3.12. For every later part: 63% of the gameplay numbers are guessed, human
+  data ends at 0.97.74 (Maciej 0.97.73); "H-exp" means played at Pact 0-2 by four players, not tuned.
+- **P1b -> P2:** the bosses and court foes are graded guessed but heavily played (3.11 item 1); a fairness finding there can be checked against 47-52 human
+  fights per boss in `playtests/` (hits by source in the calibration log from 0.97.56).
+- **P1b -> P3:** Shade, Binder and the talent trees are stale (changed after the last human run); the Staff has 8 / 8 human wins and no tuning on humans.
+- **P1b -> P4:** hub, Forge and run economy are guessed with one counter-signal (#107); Pact ranks guessed with one counter-signal (#104).
+- **Old P1b instruction (kept for the record):** grade CONFIG by system from the sources (CHANGELOG, decisions, PLAYTESTS, KNOWN_ISSUES "guessed" rows). Start from
   `data/p1-config-inventory.csv` (`tools/audit/p1_config_inventory.py`: 134 groups, 1805 numbers; 90% of the lines carry no provenance word in their comment,
   so comments will not carry the grading) and `data/p1-human-runs.md` (which builds any human played). Rules from P1a: "tuned with the bot" on fewer than
   20 seeds, or on a win count, grades as `guessed`; a bot clear-time or boss-time result with enough seeds grades as `bot`; a number checked on Maciej's runs
