@@ -47,6 +47,7 @@ def metrics(r):
         score = killed + (1 - last['bp'] / 100 if last and last['k'] == 'boss' and last.get('bp', 0) > 0 else 0)
     avg = lambda a: sum(a) / len(a) if a else float('nan')
     return {'win': 1 if r['res'] == 'win' else 0, 'score': score, 'dmg': avg([x['d'] for x in cb]), 'clear': avg([x['c'] for x in cb]),
+            'boss': avg([x['bt'] for x in rooms if x['k'] == 'boss' and x.get('bp') == 0 and 'bt' in x]),   # s per boss killed
             'time': r['time']}
 
 def reduce(src, dst):
@@ -76,10 +77,10 @@ def main():
     print(f"# P1 noise of bot batches (computed by `tools/audit/p1_noise.py` from `{sys.argv[1].replace(chr(92), '/').split('docs/audit/')[-1]}`)\n")
     print(f"Runs: {len(runs)} (page errors: {bad}), args: `{' '.join(data.get('args', []))}`\n")
 
-    KEYS = [('score', 2), ('dmg', 1), ('clear', 1)]
+    KEYS = [('score', 2), ('dmg', 1), ('clear', 1), ('boss', 1)]
     print("## 1. Spread over seeds (base game, Pact 0, full runs)\n")
-    print("| persona | weapon | n | wins | win % [Wilson 95%] | score mean (SD) | dmg / room mean (SD) | clear s mean (SD) | CV score / dmg / clear |")
-    print("|---|---|---|---|---|---|---|---|---|")
+    print("| persona | weapon | n | wins | win % [Wilson 95%] | score mean (SD) | dmg / room mean (SD) | clear s mean (SD) | s per boss killed mean (SD) | CV score / dmg / clear / boss |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
     base = {}
     for p in personas:
         for w in weapons:
@@ -97,15 +98,20 @@ def main():
 
     NS = [3, 5, 10, 20, 60, 200]
     print("\n## 2. Smallest difference two batches can show (two-sided 5%, power 80%; unpaired, n runs per side)\n")
-    print("Share of the mean, from the SDs of table 1: 2.8 x SD x sqrt(2 / n). A real difference below the number is more likely missed than found.\n")
+    # (t 0.975 + t 0.80) at 2n - 2 degrees of freedom: the usual approximation of the two-sample t-test's detectable difference; the plain
+    # z value 2.8 flatters small n (challenge of 2026-11-11: at n = 3 it gives 57% power, not 80%)
+    TF = {3: 2.776 + 0.941, 5: 2.306 + 0.889, 10: 2.101 + 0.862, 20: 2.024 + 0.851, 60: 1.980 + 0.845, 200: 1.966 + 0.843}
+    print("Share of the mean, from the SDs of table 1: (t 0.975 + t 0.80, at 2n - 2 df) x SD x sqrt(2 / n). A true difference of that size is found in "
+          "80% of attempts, one of 0.7 of it in about half. The SDs come from this batch alone (60 runs a cell) and move by a fifth between batches. "
+          "Win rate: normal approximation, not valid at n = 3 (3 of 3 against 0 of 3 has p = 0.10: nothing can be shown) and rough at n = 5.\n")
     print("| persona | weapon | metric | " + " | ".join(f"n = {n}" for n in NS) + " |")
     print("|---|---|---|" + "---|" * len(NS))
     for (p, w), b in base.items():
         for key, _ in KEYS:
             m, sd = b['S'][key]
-            print(f"| {p} | {w} | {key} | " + " | ".join(f"{100 * 2.8 * sd * math.sqrt(2 / n) / m:.0f}%" for n in NS) + " |")
+            print(f"| {p} | {w} | {key} | " + " | ".join(f"{100 * TF[n] * sd * math.sqrt(2 / n) / m:.0f}%" for n in NS) + " |")
         q = min(max(b['p'], 0.02), 0.98)
-        print(f"| {p} | {w} | win rate (pp) | " + " | ".join(f"{100 * 2.8 * math.sqrt(2 * q * (1 - q) / n):.0f} pp" for n in NS) + " |")
+        print(f"| {p} | {w} | win rate (pp) | " + " | ".join('none' if n == 3 else f"{100 * 2.8 * math.sqrt(2 * q * (1 - q) / n):.0f} pp" for n in NS) + " |")
 
     print("\n## 3. Three seeds of the same game\n")
     print("Binomial with the win rate of table 1. \"Differ by >= 2\" = two batches of 3 runs of the SAME game differ by two or three wins.\n")
@@ -120,8 +126,8 @@ def main():
     print("\n## 4. What-if rows against base, paired by seed\n")
     print("r = correlation of the two runs of one seed (1 = the seed fixes the run, 0 = the seed tells nothing once anything changes). "
           "\"flipped\" = seeds whose result changed (win <-> not a win).\n")
-    print("| cfg | persona | weapon | n | flipped | win pp [95%] | score diff [95%] | r score | dmg diff [95%] | r dmg | clear diff [95%] | r clear |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| cfg | persona | weapon | n | flipped | win pp [95%] | score diff [95%] | r score | dmg diff [95%] | r dmg | clear diff [95%] | r clear | boss s diff [95%] | r boss |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     pairs = {}
     for cfg in cfgs:
         for p in personas:
@@ -131,7 +137,7 @@ def main():
                 seeds = sorted(set(a) & set(b)); n = len(seeds)
                 flips = sum(1 for s in seeds if a[s]['win'] != b[s]['win'])
                 row = [cfg, p, w, str(n), f"{flips} ({100 * flips / n:.0f}%)"]
-                for key, d, k in [('win', 0, 100), ('score', 2, 1), ('dmg', 1, 1), ('clear', 1, 1)]:
+                for key, d, k in [('win', 0, 100), ('score', 2, 1), ('dmg', 1, 1), ('clear', 1, 1), ('boss', 1, 1)]:
                     ss = [s for s in seeds if not math.isnan(a[s][key]) and not math.isnan(b[s][key])]
                     df = [a[s][key] - b[s][key] for s in ss]
                     m = st.mean(df); h = t95(len(df)) * st.stdev(df) / math.sqrt(len(df))

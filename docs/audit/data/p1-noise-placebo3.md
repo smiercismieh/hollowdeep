@@ -4,25 +4,27 @@ Runs: 960 (page errors: 0), args: `--personas [{"name":"expert"}] --weapons bow,
 
 ## 1. Spread over seeds (base game, Pact 0, full runs)
 
-| persona | weapon | n | wins | win % [Wilson 95%] | score mean (SD) | dmg / room mean (SD) | clear s mean (SD) | CV score / dmg / clear |
-|---|---|---|---|---|---|---|---|---|
-| expert | bow | 120 | 39 | 32 [25-41] | 3.66 (1.50) | 3.9 (2.4) | 28.1 (3.6) | 41% / 62% / 13% |
-| expert | staff | 120 | 62 | 52 [43-60] | 4.33 (1.49) | 1.7 (1.4) | 21.3 (1.8) | 34% / 86% / 8% |
+| persona | weapon | n | wins | win % [Wilson 95%] | score mean (SD) | dmg / room mean (SD) | clear s mean (SD) | s per boss killed mean (SD) | CV score / dmg / clear / boss |
+|---|---|---|---|---|---|---|---|---|---|
+| expert | bow | 120 | 39 | 32 [25-41] | 3.66 (1.50) | 3.9 (2.4) | 28.1 (3.6) | 103.2 (22.2) | 41% / 62% / 13% / 21% |
+| expert | staff | 120 | 62 | 52 [43-60] | 4.33 (1.49) | 1.7 (1.4) | 21.3 (1.8) | 78.8 (15.2) | 34% / 86% / 8% / 19% |
 
 ## 2. Smallest difference two batches can show (two-sided 5%, power 80%; unpaired, n runs per side)
 
-Share of the mean, from the SDs of table 1: 2.8 x SD x sqrt(2 / n). A real difference below the number is more likely missed than found.
+Share of the mean, from the SDs of table 1: (t 0.975 + t 0.80, at 2n - 2 df) x SD x sqrt(2 / n). A true difference of that size is found in 80% of attempts, one of 0.7 of it in about half. The SDs come from this batch alone (60 runs a cell) and move by a fifth between batches. Win rate: normal approximation, not valid at n = 3 (3 of 3 against 0 of 3 has p = 0.10: nothing can be shown) and rough at n = 5.
 
 | persona | weapon | metric | n = 3 | n = 5 | n = 10 | n = 20 | n = 60 | n = 200 |
 |---|---|---|---|---|---|---|---|---|
-| expert | bow | score | 94% | 73% | 51% | 36% | 21% | 11% |
-| expert | bow | dmg | 142% | 110% | 78% | 55% | 32% | 17% |
-| expert | bow | clear | 29% | 22% | 16% | 11% | 6% | 4% |
-| expert | bow | win rate (pp) | 107 pp | 83 pp | 59 pp | 41 pp | 24 pp | 13 pp |
-| expert | staff | score | 79% | 61% | 43% | 30% | 18% | 10% |
-| expert | staff | dmg | 197% | 153% | 108% | 76% | 44% | 24% |
-| expert | staff | clear | 19% | 15% | 11% | 7% | 4% | 2% |
-| expert | staff | win rate (pp) | 114 pp | 88 pp | 63 pp | 44 pp | 26 pp | 14 pp |
+| expert | bow | score | 125% | 83% | 54% | 37% | 21% | 12% |
+| expert | bow | dmg | 188% | 125% | 82% | 56% | 32% | 17% |
+| expert | bow | clear | 38% | 26% | 17% | 12% | 7% | 4% |
+| expert | bow | boss | 65% | 43% | 28% | 20% | 11% | 6% |
+| expert | bow | win rate (pp) | none | 83 pp | 59 pp | 41 pp | 24 pp | 13 pp |
+| expert | staff | score | 105% | 70% | 46% | 31% | 18% | 10% |
+| expert | staff | dmg | 262% | 174% | 114% | 78% | 45% | 24% |
+| expert | staff | clear | 26% | 17% | 11% | 8% | 4% | 2% |
+| expert | staff | boss | 58% | 39% | 25% | 17% | 10% | 5% |
+| expert | staff | win rate (pp) | none | 88 pp | 63 pp | 44 pp | 26 pp | 14 pp |
 
 ## 3. Three seeds of the same game
 
@@ -37,14 +39,14 @@ Binomial with the win rate of table 1. "Differ by >= 2" = two batches of 3 runs 
 
 r = correlation of the two runs of one seed (1 = the seed fixes the run, 0 = the seed tells nothing once anything changes). "flipped" = seeds whose result changed (win <-> not a win).
 
-| cfg | persona | weapon | n | flipped | win pp [95%] | score diff [95%] | r score | dmg diff [95%] | r dmg | clear diff [95%] | r clear |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| acc241 | expert | bow | 120 | 56 (47%) | +0 [-12, +12] | -0.06 [-0.44, +0.33] | 0.00 | +0.2 [-0.5, +0.8] | -0.07 | +0.1 [-0.8, +1.0] | 0.00 |
-| acc241 | expert | staff | 120 | 61 (51%) | -6 [-19, +7] | -0.19 [-0.58, +0.20] | 0.00 | -0.2 [-0.5, +0.2] | -0.12 | +0.2 [-0.3, +0.6] | 0.12 |
-| spd259 | expert | bow | 120 | 53 (44%) | +1 [-11, +13] | -0.09 [-0.46, +0.29] | 0.05 | +0.3 [-0.4, +0.9] | -0.06 | +0.3 [-0.5, +1.1] | 0.12 |
-| spd259 | expert | staff | 120 | 61 (51%) | -6 [-19, +7] | -0.19 [-0.58, +0.20] | -0.03 | -0.1 [-0.5, +0.2] | -0.01 | -0.3 [-0.7, +0.2] | 0.06 |
-| spd261 | expert | bow | 120 | 51 (42%) | -2 [-14, +9] | -0.09 [-0.47, +0.29] | -0.04 | +0.1 [-0.5, +0.7] | 0.03 | +0.4 [-0.5, +1.3] | 0.02 |
-| spd261 | expert | staff | 120 | 63 (52%) | -4 [-17, +9] | -0.13 [-0.52, +0.26] | -0.05 | -0.0 [-0.4, +0.3] | 0.12 | +0.3 [-0.2, +0.8] | 0.01 |
+| cfg | persona | weapon | n | flipped | win pp [95%] | score diff [95%] | r score | dmg diff [95%] | r dmg | clear diff [95%] | r clear | boss s diff [95%] | r boss |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| acc241 | expert | bow | 120 | 56 (47%) | +0 [-12, +12] | -0.06 [-0.44, +0.33] | 0.00 | +0.2 [-0.5, +0.8] | -0.07 | +0.1 [-0.8, +1.0] | 0.00 | +8.5 [+2.8, +14.3] | 0.15 |
+| acc241 | expert | staff | 120 | 61 (51%) | -6 [-19, +7] | -0.19 [-0.58, +0.20] | 0.00 | -0.2 [-0.5, +0.2] | -0.12 | +0.2 [-0.3, +0.6] | 0.12 | -2.0 [-5.8, +1.8] | 0.06 |
+| spd259 | expert | bow | 120 | 53 (44%) | +1 [-11, +13] | -0.09 [-0.46, +0.29] | 0.05 | +0.3 [-0.4, +0.9] | -0.06 | +0.3 [-0.5, +1.1] | 0.12 | +7.0 [+0.5, +13.6] | 0.06 |
+| spd259 | expert | staff | 120 | 61 (51%) | -6 [-19, +7] | -0.19 [-0.58, +0.20] | -0.03 | -0.1 [-0.5, +0.2] | -0.01 | -0.3 [-0.7, +0.2] | 0.06 | -2.3 [-6.3, +1.7] | -0.06 |
+| spd261 | expert | bow | 120 | 51 (42%) | -2 [-14, +9] | -0.09 [-0.47, +0.29] | -0.04 | +0.1 [-0.5, +0.7] | 0.03 | +0.4 [-0.5, +1.3] | 0.02 | +4.5 [-1.2, +10.2] | 0.15 |
+| spd261 | expert | staff | 120 | 63 (52%) | -4 [-17, +9] | -0.13 [-0.52, +0.26] | -0.05 | -0.0 [-0.4, +0.3] | 0.12 | +0.3 [-0.2, +0.8] | 0.01 | -0.4 [-4.3, +3.6] | -0.07 |
 
 ## 5. Would a small paired batch have shown the change? (score, paired by seed)
 
