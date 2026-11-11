@@ -23,13 +23,16 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 
 P1a finished on 2026-11-11 (session 2). **P1b is next and not started.**
 
-**Next action:** P1b = topic 8 of `PLAN.md` ("P1, measurement trust, then number evidence", second half). Read section 7 of `P1-measurement-evidence.md`
+**Next action (night 2026-11-11):** P1b 1.8 risk map + 1.10 report sections 3.11-3.12 (draft in progress), then apply the spot-check (1.9). After P1b: P2.
+
+Old next action: P1b = topic 8 of `PLAN.md` ("P1, measurement trust, then number evidence", second half). Read section 7 of `P1-measurement-evidence.md`
 (handoff to P1b) first. Then the checklist below. The report file stays one: add the topic 8 findings as new subsections (3.11 on), extend sections 4-7.
 
 Checklist of P1b:
 - [x] 1.6 CONFIG inventory by system, first pass (`tools/audit/p1_config_inventory.py` -> `data/p1-config-inventory.md` + `.csv`: 134 groups, 1805 numbers;
       comments carry a provenance word on 10% of the lines only)
-- [ ] 1.7 Evidence grade per system / key group -> `data/p1-config-evidence.md`. Sources: `docs/CHANGELOG.md`, `docs/decisions/`, `docs/PLAYTESTS.md`
+- [x] 1.7 (night 2026-11-11) `data/p1-config-evidence.md`: 39 systems graded; helpers `tools/audit/p1_evidence_trace.py`, `tools/audit/p1_exposure.py` (`data/p1-exposure.md`).
+      Old text of the item: Evidence grade per system / key group -> `data/p1-config-evidence.md`. Sources: `docs/CHANGELOG.md`, `docs/decisions/`, `docs/PLAYTESTS.md`
       (headings list every logged playtest), KNOWN_ISSUES rows with "guessed" / "by eye" / "tuned with the bot" (#22 #28 #34 #39 #44 #53 #63 #67 #84 #86 #89 #93
       #97 #107 #120 #147-#165), `data/p1-human-runs.md` (which build bands a human played). Grades: human (which band, n) / bot (n, metric) / calculation /
       guessed / unknown; a bot result under 20 seeds or on a win count = guessed (P1a). Group to about 30-40 systems, not 1805 numbers.
@@ -63,7 +66,7 @@ Finished checklist of P0 (for the record):
   Commit "docs: audit P<n> ..." and push to the branch after every checkpoint. Never commit to `main`, never push tags.
 - Subagents: `council-persona` (Opus), `spot-check` (Sonnet), `lookup` (Haiku); if not listed, general-purpose with explicit model. Never without a model.
 - End: `docs/night/2026-11-11.md` (English), Next action here, push, `git ls-remote` check, delete unused heartbeats, Polish message.
-- Heartbeat ids: (filled after scheduling)
+- Heartbeat ids (send_later, k=1..9, due 23:41Z then hourly to 07:41Z; 8 = budget end, 9 = safety net): 1=trig_016HkjzaiLSqhPbfH6ZwQjPP, 2=trig_014yPMJWJXzsJ66oadaUjoz2, 3=trig_01Sf2YxpRhzjgCVMdgniryYG, 4=trig_01USWPtbDbsTgZoc2xcDXEEk, 5=trig_0142WfjWsUSc5Ar4Ai369ncC, 6=trig_015PUSBWD6BrUrMYDegye1aU, 7=trig_01KakyggD5ZddiJWacCSQAt2, 8=trig_01LmPmYUyZE6dsVu5ppzch3h, 9=trig_011MbUwfKn7gU9zSwiRkzwob
 - heartbeat_handled: 0
 
 ### Heartbeats
@@ -77,7 +80,7 @@ Finished checklist of P0 (for the record):
 
 ## In flight (long steps running right now; empty = nothing)
 
-None.
+- P1b 1.9: `spot-check` subagent (Sonnet) on `data/p1-config-evidence.md`; its answer goes to `data/council-P1b-spotcheck.md`. If cut off: rerun it.
 
 ## Open questions for Maciej (non-blocking)
 
