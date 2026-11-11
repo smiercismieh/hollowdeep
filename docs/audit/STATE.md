@@ -70,5 +70,5 @@ From P0 (`P0-council.md`, section 7; they go into decision 027 in P8):
 - 2026-11-11 (session 1, later): on Maciej's request, outside the audit: `CLAUDE.md` shortened and split into `docs/rules/`, `lookup` agent added,
   subagent model rule. Not a part of the audit; noted for P7.
 - 2026-11-11 (session 1): P0 done. Council reviewed (12 runs, 122 subagent runs, 36 advice rows with outcomes), procedure revised, three personas
-  added, report challenged by one subagent and corrected. Commits local, unpushed (waiting for Maciej's approval). Board: HD-088 note.
+  added, report challenged by one subagent and corrected. Pushed to `main` on 2026-11-11 (e861763, with Maciej's approval). Board: HD-088 note.
 - 2026-11-11: plan and state written (scope set by Maciej in the planning session); board card HD-088. No part started.
