@@ -61,6 +61,8 @@ A part that does not fit one session stops at a checkpoint (see "Progress") and 
 - **Council:** use it only where it adds something the analysis cannot (`docs/council/README.md`, revised by P0: a panel of 2-3, a challenge instead of
   round 2, facts and what to measure rather than predictions of feel); pick the relevant personas, not all seven;
   write in the part report which ones ran and why, or why none did.
+- **Subagent models (Maciej, 2026-11-11):** a spot-check of a table against its sources runs with `model: "sonnet"`; a plain search uses the `lookup`
+  agent (Haiku); a persona that judges stays on the session's model.
 
 ## Each part produces
 

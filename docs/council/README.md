@@ -36,6 +36,9 @@ Five from 2026-10-15, combat and progression from 2026-10-16; the procedure was 
 7. **Track:** when a human verdict on the topic arrives (Maciej's answer, a logged run), add or update its line in `TRACK.md`. Its coding rule
    is in that file: a rule the brief fixed is not the council's advice, and a bot result is not a verdict.
 
+**Models (Maciej, 2026-11-11):** a persona that judges runs on the session's model. A run that only checks claims against the sources (the challenge's
+spot-check) passes `model: "sonnet"` to the Agent tool; a plain search uses the `lookup` agent (`.claude/agents/lookup.md`, Haiku).
+
 Whether a night session may build something on a council majority is set by Maciej's night scope, not by this file (open question in audit P0).
 
 ## Personas
