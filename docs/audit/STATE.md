@@ -7,7 +7,7 @@ Plan: `PLAN.md`. Update this file after every finished sub-step.
 | Part | Topics | Status | Report | Sessions |
 |---|---|---|---|---|
 | P0 | setup + council | done | `P0-council.md` | 1 |
-| P1 | 9, 8 | doing | - | 1 |
+| P1 | 9, 8 | split: P1a (topic 9) in review, P1b (topic 8) todo | `P1-measurement-evidence.md` | 1 |
 | P2 | 5 | todo | - | 0 |
 | P3 | 3, 4 | todo | - | 0 |
 | P4 | 6, 7 | todo | - | 0 |
@@ -23,7 +23,8 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 **P1 in progress** (session 2, started 2026-11-11). Topic 9 (tools) first, then topic 8 (CONFIG evidence). If the context gets heavy after 1.5,
 P1 splits into P1a (1.1-1.5, tools) and P1b (1.6-1.10, numbers); the report file stays one (`P1-measurement-evidence.md`).
 
-**Next action:** write `data/p1-tools.md` (1.1, 1.2, 1.5: the notes are in this file below), then the topic 9 half of the report.
+**Next action:** P1a's report draft is written (`P1-measurement-evidence.md`, sections 1-7 for topic 9; the tools table is its 3.9, no separate data file).
+Running now: 1.9 for P1a (see In flight). After it: apply corrections, commit, then P1b = 1.6 (done as a first pass), 1.7, 1.8, and its own 1.9 / 1.10.
 
 Results on disk so far (all `computed`, dist 0.97.89, bot runs):
 - `tools/audit/p1_leak.js` -> `data/p1-leak.json`: a fresh page repeats a run exactly (18 / 18); inside one shared page only the first run matches (1 / 18);
@@ -40,16 +41,16 @@ Results on disk so far (all `computed`, dist 0.97.89, bot runs):
   KNOWN_ISSUES #18 #22 #43 #48 #66 #67 #81 #82 #88 #100 #117 #129 #132 #157; no bot export of 012 / 023 / 024 is in the repo (scratchpad).
 
 Checklist of P1:
-- [ ] 1.1 Tool inventory: what each tool runs and measures (regression `--balance`, botbatch, offersim, logsum, meleesum, talentsum, combosim, run log, Lab bench, the bot itself) -> `data/tools-inventory.md`
-- [ ] 1.2 Known biases collected (STATUS "Known limitations", KNOWN_ISSUES #18 #66 #81 #82 and other tool rows, decisions 012 / 023 / 024, night reports)
+- [x] 1.1 Tool inventory: what each tool runs and measures (regression `--balance`, botbatch, offersim, logsum, meleesum, talentsum, combosim, run log, Lab bench, the bot itself) -> `data/tools-inventory.md`
+- [x] 1.2 Known biases collected (STATUS "Known limitations", KNOWN_ISSUES #18 #66 #81 #82 and other tool rows, decisions 012 / 023 / 024, night reports)
 - [x] 1.3 Noise measured where cheap: same seed repeated on a fresh page, same seed inside one page (the leak), seed-to-seed spread -> `tools/audit/p1_noise.js`, `data/p1-noise-*.json`
 - [x] 1.4 Bot against the human logs on the same quantities (damage taken, room time, deaths) -> `tools/audit/`, `data/p1-bot-vs-human.md`
-- [ ] 1.5 "Can prove / cannot prove" table per tool; checkpoint commit
+- [x] 1.5 "Can prove / cannot prove" table per tool; checkpoint commit
 - [ ] 1.6 CONFIG inventory by system (script) -> `tools/audit/p1_config_inventory.py`, `data/p1-config-inventory.csv`
 - [ ] 1.7 Evidence grade per system and per key group (sources: CHANGELOG, decisions, PLAYTESTS, KNOWN_ISSUES) -> `data/p1-config-evidence.md`; checkpoint commit
 - [ ] 1.8 Risk map for the balance phase (weak evidence x how much it matters)
 - [ ] 1.9 Challenge: methodologist persona (session model) + a source spot-check of the central tables (`model: "sonnet"`)
-- [ ] 1.10 `P1-measurement-evidence.md`, handoff, STATE, commit
+- [x] 1.10 `P1-measurement-evidence.md`, handoff, STATE, commit
 
 Finished checklist of P0 (for the record):
 - [x] 0.1 STATE.md matches the plan; git clean
@@ -62,7 +63,8 @@ Finished checklist of P0 (for the record):
 
 ## In flight (long steps running right now; empty = nothing)
 
-None.
+- 1.9 for P1a: two read-only subagents on `P1-measurement-evidence.md`: a source spot-check (`model: "sonnet"`) -> `data/council-P1-spotcheck.md`,
+  and the methodologist persona (session model) -> `data/council-P1-r1-methodologist.md`. Cut off = rerun (minutes).
 
 ## Open questions for Maciej (non-blocking)
 
