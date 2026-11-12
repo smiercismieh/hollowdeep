@@ -16,7 +16,7 @@ Plan: `PLAN.md`. Update this file after every finished sub-step.
 | P5b | 2 (texts by hand) | todo | same file | 0 |
 | P6 | 11, 14 | done | `P6-look-and-sound.md` | 1 (night) |
 | P7 | 12, 13 | done (P7a + P7b by script) | `P7-code-and-process.md` | 1 (night) |
-| P8 | synthesis | todo | - | 0 |
+| P8 | synthesis | doing (drafts written while the P5b review runs) | `P8-synthesis.md`, `docs/decisions/027-audit-2026-11.md` | night |
 
 Status: todo / doing / done (/ split: P1a, P1b...).
 
@@ -24,8 +24,10 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 
 P1a finished on 2026-11-11 (session 2). **P1b is next and not started.**
 
-**Next action (night, after the stall):** apply the P7 spot-check (`data/council-P7-spotcheck.md`), board note; then the night report
-`docs/night/2026-11-11.md`. P8 is NOT started tonight (P5b and P7b are open, and less than 1.5 h is left).
+**Next action (night, after the stall):** (1) when the P5b review arrives: save it, check its claims, add P5b to `P5-names-and-texts.md`, tick P5b;
+(2) P8: spot-check `P8-synthesis.md` + 027, board (one note per touched card: HD-016, HD-023, HD-050, HD-070, HD-018, HD-006; new cards for direction rows 1,
+2, 4, 5, 8 if not covered; HD-088 -> decide); (3) the night report `docs/night/2026-11-11.md`, push, ls-remote, delete heartbeats 6-9, Polish message.
+Choice: P8 drafting started before P5b closed (P1-P7 otherwise done; about 2.5 h of budget left at 04:00Z).
 
 Old next action: P1b = topic 8 of `PLAN.md` ("P1, measurement trust, then number evidence", second half). Read section 7 of `P1-measurement-evidence.md`
 (handoff to P1b) first. Then the checklist below. The report file stays one: add the topic 8 findings as new subsections (3.11 on), extend sections 4-7.
