@@ -1,8 +1,8 @@
 # Audit P5: names and texts (topics 1 and 2)
 
 Part of the audit HD-088 (`PLAN.md`). Unattended session of 2026-11-12 (branch `night/2026-11-11`), game 0.97.89 (no game change).
-Evidence tags: `code`, `computed` (script in `tools/audit/`), `research` (cited), `guessed`. **Status: P5a** (topic 1 and an automated pass of topic 2);
-the full read of the Codex, tips, hub, summary, Forge, Weekly and talent texts against decisions 013 / 016 is **P5b**, not done (STATE.md).
+Evidence tags: `code`, `computed` (script in `tools/audit/`), `research` (cited), `guessed`. **Status: done** (P5a: topic 1 and an automated pass of topic 2;
+P5b: the texts read against decisions 013 / 016 by one reviewer, section 3.5).
 
 ## 1. Question
 
@@ -77,9 +77,24 @@ The riposte rule (P2's question) **is explained in the Codex**: "Guard and ripos
 from the front ... A parried blow from close range ...: windup ..., thrust ..." for the Oathknight (`src/wiki/wiki_text.js:117`) and the King (`:155`); the
 Champion "has the same guard and riposte" (`:140`). Whether the game itself (tips, first meeting) says it was not checked (P5b).
 
+### 3.5 P5b: texts read against decisions 013 / 016 (`data/council-P5b-r1-wordsmith.md`; one reviewer, the `wordsmith` persona on Opus; rows 1-4 checked against the code by the moderator)
+
+- **Four text bugs, confirmed in code, logged as KNOWN_ISSUES #182-#185 (L):** the resume panel promises half the Embers on abandoning a Weekly run (it banks
+  nothing); the Weekly rules line omits that talents are off; Binder's "Nearby foes go for the demon" (only nine melee types); the Codex's "Embers per kill
+  (<1 = chance)" (fractions carry over since 0.97.40).
+- **Consistency (reviewer's reading; not each rechecked):** the Warden's two names (also in 3.1); Quick Hands "20% faster" for a x1.25 speed while Tailspin
+  writes +25% for its +25%; four words for Shade's state (shadow / hidden / smoke / vanish); five names for the Bow's charged shot; "armored" in the Codex;
+  "room" vs "chamber"; "Abandon" vs "Give up" in one panel; the Forge tip's "tempering, healing, max HP" vs the wares Temper / Mend / Whetstone.
+- **Style (decision 013):** Long Rain "Lasts" instead of "Duration"; Footwork Guard without its armour value; typed numbers in the Codex text where the file's own
+  rule says placeholders.
+- **Naming questions:** "Whetstone" gives max HP; "Wraith" is both the player in the Codex and a boon family; the title says "claw up out of the Crypt" while the
+  button says Descend; near-twin foe names (Ashcaller, Bonecaller, Dawncaller, Thorncaller, Flarecaster; P0's handoff).
+- Checked fine by the reviewer: 16 of 54 talent numbers, hub and tip texts built from CONFIG, decision 016's C1 and B2, "untouchable" never "invulnerable".
+- Loose end: `BASE_LONG`, `BASE_DEF`, `VAR_DEF` and the variants' `long` texts have no reader found by grep (P7: dead text).
+
 ## 4. Interpretation
 
-1. **The worst collisions are on the most-used words:** Embers (currency) vs Ember (fire family), and Charge (four mechanics). (high for the facts; mid for
+1. **The worst collisions are on the most-used words:** Embers (currency) vs Ember (fire family), and Charge (five uses). (high for the facts; mid for
    "worst", no player test)
 2. **The proximity problem is a set, centred on the Pact screen:** Boon, Pact, Codex, and a "Deadline" modifier. Renaming one of Pact / Boon breaks the set. (mid)
 3. **Two names for one boss** (The Hollow Warden / The Warden) is a plain inconsistency to fix whichever name stays. (high)
@@ -111,11 +126,14 @@ Champion "has the same guard and riposte" (`:140`). Whether the game itself (tip
 3. **Charge:** give the Staff's meter its own word?
 4. **Variant naming scheme:** by style (a) or by the object in hand (b)?
 5. **The Warden's two names:** which one stays?
+6. **(P5b) Whetstone:** keep the name for a max-HP ware, or rename it (e.g. a run-only twin of the hub's Vigor)?
+7. **(P5b) "Wraith"** for both the player (Codex, title) and a boon family: which one keeps it?
+8. **(P5b) Direction words:** the title climbs out ("claw up out of the Crypt"), the button descends ("Descend", "Weekly Descent"): which direction?
+9. **(P5b) One word per state:** apply the reviewer's consistency rows (vanished, charged shot / full draw, chamber, Abandon, "armour") in one text pass?
 
 ## 7. Handoff
 
-- **P5b (next session):** read the Codex entries, tips, hub, summary, Forge, Weekly and talent texts against decisions 013 / 016 by hand (the automated pass
-  covers terms only); check whether the riposte rule is explained anywhere (P2); check the Ember door and the talent gates' texts (P4).
+- **Still open:** every boon and augment card text one by one, and the rendered fit on screen (P5b's reviewer did not cover them).
 - **P8:** names are taste: proposals go to decision 027 as picks for Maciej (one table), not as a council vote.
 
 # complete

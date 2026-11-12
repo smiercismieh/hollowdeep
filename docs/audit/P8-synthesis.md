@@ -25,7 +25,8 @@ report (P0-P7) and its handoff. Every question for Maciej is in `docs/decisions/
    run pairs, biome 4 chamber 1 in four of five; biomes 2-3 rarely repeat.
 7. **The process records each build about three times and keeps old items open.** (mid-high) P7: eight places per build, 134 open KNOWN_ISSUES (70 opened
    before 0.97.30), `value` empty on 85 of 85 cards; three prose rules could be cheap lints (one of them has bitten twice). P0: the council is advice, not
-   evidence; it was used lightly in this audit (P2 panel of two, P5b one reviewer, spot-checks on every part).
+   evidence; it was used lightly in this audit (P2 panel of two, P5b one reviewer, spot-checks on every part). P5b also found four small text bugs
+   (KNOWN_ISSUES #182-#185).
 
 ## 2. Direction: next topics in order (cost in sessions S / M / L; no value score: that is Maciej's)
 
@@ -38,7 +39,7 @@ report (P0-P7) and its handoff. Every question for Maciej is in `docs/decisions/
 | 5 | **Economy:** the Ember door (value or removal) and a sink that does not need Pact wins, or lower talent gates | S-M | mid | HD-006 / HD-010 | P4 5.A-B |
 | 6 | **Names:** Maciej's picks from P5's candidates (Ember / Embers, Charge, the Hades set, the Warden's two names, the variant scheme), then one text pass | S-M per pick | low (text) | HD-018, N1-N3 | P5 5 |
 | 7 | **Style tokens (HD-070):** threat red, class palettes, UI gold, cyan, 3-4 line widths | M | low (drawing) | consistency of new art | P6 5.A |
-| 8 | **Process trims:** one record per build, KNOWN_ISSUES triage, the board's `value` field, delete eight unreferenced functions | S each | low | session time | P7 5.C-F |
+| 8 | **Process trims:** one record per build, KNOWN_ISSUES triage, the board's `value` field, delete seven unreferenced functions (an eighth, `lookSide`, is used only in its own module) | S each | low | session time | P7 5.C-F |
 
 Not proposed now: thicker variants (P3 5.B, M per variant) and new verbs (P3 5.C) until the balance phase has data; biome-1 variety (P4 5.C) until
 Maciej says whether the calm start is intended.
@@ -47,7 +48,7 @@ Maciej says whether the calm start is intended.
 
 - Any human measurement (no human run after 0.97.74; the audit itself is headless).
 - Frames, audio by ear, a real GPU (P2, P6).
-- P5b's full text pass was done by one persona reviewer, not by hand (`data/council-P5b-r1-wordsmith.md`).
+- P5b's text pass was done by one persona reviewer (`data/council-P5b-r1-wordsmith.md`), its four bugs checked in code; boon and augment cards one by one were not read.
 - A part-by-part challenge of the synthesis by the methodologist (plan: optional; not run for time).
 
 # complete

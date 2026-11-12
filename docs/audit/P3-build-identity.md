@@ -96,7 +96,7 @@ mix, not a player's. DPS is per combat-room clear time and includes random boons
 ## 4. Interpretation
 
 1. **Classes are distinct; variants inside two classes are thin.** (mid) The Duelist trio differs in LMB, RMB and risk (armour / none / wind armour). The Ranger
-   and Occultist trios share one range band and one risk profile, and two of three in each differ only by the RMB. Thin is not bad: it may be enough for the
+   and Occultist trios share one range band and one risk profile, and three variants (Downpour; Glyphs and Binder) differ from their base only by the RMB. Thin is not bad: it may be enough for the
    player; whether it is, only play shows.
 2. **Ground area at a spot is over-used** (four of nine RMBs), which also makes those variants read alike in a busy room. (mid)
 3. **The boon pool is variant-neutral by design and in code; its value is not.** (high for the hooks; mid for the sizes, bot mix) A Special-damage boon is

@@ -61,7 +61,7 @@ the Forge, the Weekly, the Lab and talents (counts by name: `data/p7-process.md`
 - 1178 top-level definitions in one global scope (73 modules concatenated by `src/ORDER.txt`). Most used: `01_config` (by 63 modules), `02_utils` (60),
   `05_view` (49), `16a_render_env` and `08_fx` (43 each). Most dependent: `19_main` (uses 35), `16h_world_objects` (25), `10b_variants` (uses 24, used by 27:
   the variants reach into the player, combat, foes, art and UI).
-- **Eight functions are defined and never mentioned again** in `src/` (grep confirms one hit each, the definition): `changedPart` (17c), `drawStaffChargeArc`,
+- **Seven functions are defined and never mentioned again** in `src/` (an eighth, `lookSide`, only in its own module) (grep confirms one hit each, the definition): `changedPart` (17c), `drawStaffChargeArc`,
   `drawStaffHudGlyph` (16o), `specialCooldownBase` (17a), `staffFull` (10_player), `talAny`, `talName` (10c); `lookSide` (16v) is defined and named once more in its own module; its comment says `tools/posesheet.js` uses it, which grep does not confirm.
   Six more are used only by the regression suite (`cardFits`, `cardPlain`, `deadlineLeft`, `occPose0`, `variantOf`, `variantUnlocked`).
 - The hidden Bastion keeps 19 references in code and its regression check; top-view leftovers: 8 mentions of "top view" in `src/` (comments mostly; not read).
@@ -87,7 +87,7 @@ the Forge, the Weekly, the Lab and talents (counts by name: `data/p7-process.md`
 | B | A regression assertion: no unattributed hurt source in the bot-playing checks' logs | S | low |
 | C | One JSON per build generates the CHANGELOG entry, the patchnotes file and row, the STATUS version line and the TEST_BACKLOG items (the night skill already suggests a script); or drop `patchnotes/` as a separate record | S-M | low; a format change Maciej must want |
 | D | KNOWN_ISSUES triage: L rows older than about 30 builds are closed unless reconfirmed; stale rows (e.g. #94) checked and closed | S per batch | low; an L issue may come back |
-| F | Delete the eight unreferenced functions after a look at each (3.4), and decide whether the hidden Bastion stays in code | S | low; the suite and `build.py --check` catch a wrong delete |
+| F | Delete the seven unreferenced functions after a look at each (3.4), and decide whether the hidden Bastion stays in code | S | low; the suite and `build.py --check` catch a wrong delete |
 | E | Board: either fill `value` on the active cards, or drop the field and state the order another way; move playtest cards that wait more than a week to a "waiting for play" line in STATUS | S | none |
 
 ## 6. FOR MACIEJ TO DECIDE

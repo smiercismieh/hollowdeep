@@ -12,11 +12,10 @@ Plan: `PLAN.md`. Update this file after every finished sub-step.
 | P2 | 5 | done | `P2-threat-fairness.md` | 1 (night) |
 | P3 | 3, 4 | done | `P3-build-identity.md` | 1 (night) |
 | P4 | 6, 7 | done | `P4-meta-and-runs.md` | 1 (night) |
-| P5a | 1 + automated 2 | done | `P5-names-and-texts.md` | 1 (night) |
-| P5b | 2 (texts by hand) | todo | same file | 0 |
+| P5 | 1, 2 | done (P5a + P5b review) | `P5-names-and-texts.md` | 1 (night) |
 | P6 | 11, 14 | done | `P6-look-and-sound.md` | 1 (night) |
 | P7 | 12, 13 | done (P7a + P7b by script) | `P7-code-and-process.md` | 1 (night) |
-| P8 | synthesis | doing (drafts written while the P5b review runs) | `P8-synthesis.md`, `docs/decisions/027-audit-2026-11.md` | night |
+| P8 | synthesis | done | `P8-synthesis.md`, `docs/decisions/027-audit-2026-11.md` | 1 (night) |
 
 Status: todo / doing / done (/ split: P1a, P1b...).
 
@@ -95,8 +94,7 @@ when heartbeats 1-5 were delivered together. About 4 h 40 min lost; the budget i
 
 ## In flight (long steps running right now; empty = nothing)
 
-- P5b review (council-persona: wordsmith) on `data/p5b-brief.md` ->
-  `data/council-P5b-r1-wordsmith.md`. If cut off: rerun the missing one.
+None.
 
 
 

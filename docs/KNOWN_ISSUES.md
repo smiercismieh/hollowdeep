@@ -143,6 +143,10 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 178 | Art | Glyphs: firing up-forward while the scroll floats out, the wand crosses the scroll (firing wins over the cast pose). | 0.97.83 | L |
 | 179 | Talents | Blood Bond's brand is red, the family of the foes' telegraphs, under your own feet; the flash crosses the arena on every hit when the demon is far. Kept as picked on the prototype; violet is one line in `16w_art_tells.js` (`TELL_BOND_RGB`). Watch it in a real crowd. | 0.97.87 | L |
 | 181 | Art | Backpedalling (aim one way, walk the other), today's hems and tatters of every class stream back into the motion: the look gets only the speed (`E.trail`), not its direction. The Occultist's new dangling parts read the signed `E.drag` since 0.97.89; the rest is card HD-087 (a mockup first). | 0.97.81 | L |
+| 182 | Text | The run-resume panel says "abandoning keeps half of the carried Embers" and "Giving it up keeps half ... like Abandon" (`src/17d_ui_screens.js:74, 82`), but a Weekly run banks nothing (`keep` is 0 for `g.week`, `:65`; `07b_meta.js:170`). Found by audit P5b (night 2026-11-12). | 0.97.89 | L |
+| 183 | Text | The Weekly rules line "No hub upgrades, no variants, no Embers." (`src/07e_week.js:78`, the Codex at `src/wiki/wiki.js:515`) leaves out that talents are off too (`talSetRun` returns on `G.week`, `src/10c_talents.js:88`). Found by audit P5b. | 0.97.89 | L |
+| 184 | Text | Binder's Defence row "Nearby foes go for the demon" (`src/17m_ui_talents.js:17`): only nine melee foe types switch to it (`CONFIG.variants.summoner.demon.aggro.types`, 0.97.78). Found by audit P5b. | 0.97.89 | L |
+| 185 | Codex | "Embers per kill (<1 = chance)" (`src/wiki/wiki_text.js:243`): since 0.97.40 the fraction carries over between kills and is never rolled (`src/09_combat.js:170-172`). Found by audit P5b. | 0.97.89 | L |
 
 ## Fixed
 
