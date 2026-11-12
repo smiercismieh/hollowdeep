@@ -12,7 +12,8 @@ Plan: `PLAN.md`. Update this file after every finished sub-step.
 | P2 | 5 | done | `P2-threat-fairness.md` | 1 (night) |
 | P3 | 3, 4 | done | `P3-build-identity.md` | 1 (night) |
 | P4 | 6, 7 | done | `P4-meta-and-runs.md` | 1 (night) |
-| P5 | 1, 2 | doing | `P5-names-and-texts.md` | night |
+| P5a | 1 + automated 2 | done | `P5-names-and-texts.md` | 1 (night) |
+| P5b | 2 (texts by hand) | todo | same file | 0 |
 | P6 | 11, 14 | todo | - | 0 |
 | P7 | 12, 13 | todo | - | 0 |
 | P8 | synthesis | todo | - | 0 |
@@ -23,10 +24,9 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 
 P1a finished on 2026-11-11 (session 2). **P1b is next and not started.**
 
-**Next action (night, after the stall):** P5. Done: `data/p5-names.md` (`tools/audit/p5_names.py`: 253 names, collisions, long names); web refs for the
-Hades / Dark Souls vocabulary found (primagames Pact of Punishment guide; fextralife Ember, Hollowing). Next: write `P5-names-and-texts.md` (flagged names with
-2-3 candidates each; texts: only an automated term scan this night, the full read of the Codex / tips against decisions 013 / 016 is left for a later session),
-spot-check, board note. Ending rules from 05:53Z.
+**Next action (night, after the stall):** P6. Done: `data/p6-sound.md` (`tools/audit/p6_sound.py`), `data/p6-style.md` (`tools/audit/p6_style.py`).
+Next: write `P6-look-and-sound.md`, spot-check, board note; then P7 if time is left before 05:53Z; then the night report. P5b (texts by hand) waits for a
+later session (the split is in the parts table).
 
 Old next action: P1b = topic 8 of `PLAN.md` ("P1, measurement trust, then number evidence", second half). Read section 7 of `P1-measurement-evidence.md`
 (handoff to P1b) first. Then the checklist below. The report file stays one: add the topic 8 findings as new subsections (3.11 on), extend sections 4-7.

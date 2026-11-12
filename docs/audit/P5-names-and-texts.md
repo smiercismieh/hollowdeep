@@ -17,7 +17,7 @@ flagged ones. (2) Do texts outside the HUD and the Pact screen follow decisions 
 - Other games' vocabularies: web search without the project's name. Hades: rpgsite.net's Pact of Punishment guide (Pact of Punishment, Heat, Boons, the
   modifier list incl. "Tight Deadline"). Dark Souls III: fextralife wiki pages "Ember" and "Hollowing" (found by search; not fetched). Hades' Codex and
   chambers: general knowledge, not fetched (low risk, but say so).
-- Topic 2, automated only: a term scan over 1923 string literals of the UI modules (`src/17*.js`), the Codex text (`src/wiki/wiki_text.js`) and the
+- Topic 2, automated only: `tools/audit/p5_terms.py` -> `data/p5-terms.md`, a term scan over 1923 string literals (12+ characters, outside `//` comments) of the UI modules (`src/17*.js`), the Codex text (`src/wiki/wiki_text.js`) and the
   variant / talent / boon / augment / combo / Pact / hub / Forge modules: Attack vs LMB, Special vs RMB, foe vs enemy, armour vs armor, Untouchable vs
   invulnerable, capitalisation of Embers / Shards. Flavour lines: where `flavor` is used.
 - Panel (plan: wordsmith, casual, roguelite_fan): **not run** (time; the proposals below are candidates for such a panel or for Maciej's pick).
@@ -30,7 +30,7 @@ flagged ones. (2) Do texts outside the HUD and the Pact screen follow decisions 
 | Word | Meanings in the game | Severity (reading) |
 |---|---|---|
 | **Ember / Embers** | the meta currency (Embers); the fire boon family (Ember); the augment Long Embers | high: the most-seen currency and a boon family share a word |
-| **Charge** | the Staff's resource (Charge, Charge Ward); the Bow's charged shot; dash charges; the Warden's charge attack; the boon Overcharge | high: four mechanics |
+| **Charge** | the Staff's resource (Charge, Charge Ward); the Bow's charged shot; dash charges (HUD); the Warden's charge attack (whether that word reaches the screen: not checked); the boon Overcharge | high: five uses |
 | **Shard(s)** | the run currency (Shards, Shard Purse); the augment Rime Shards; the Staff's look parts (code name `LOOK_SHARDS`, not shown) | mid |
 | **Mend** | a Forge ware; an augment of Vitality (KNOWN_ISSUES #108) | mid (already logged) |
 | **Swift** | the hub upgrade Swiftness (yours); the Anointed affix Swift (a foe's) | mid: one word for a player buff and a foe threat |
@@ -58,7 +58,11 @@ The plan's rule: original IP, no names from Hades, Dark Souls, Hollow Knight. No
 - Names over 16 characters: bosses and biomes only (The Rootbound Vault 19, The Gloaming Court 18, The Throne of Dusk 18, Elite Gilded Brute 18 ...);
   `fitText()` shrinks text that does not fit (CLAUDE.md rule), so length is a readability flag, not an overflow.
 
-### 3.4 Texts outside the HUD (`computed`, automated pass only)
+### 3.4 Texts outside the HUD (`computed`, automated pass only; `data/p5-terms.md`)
+
+The counts depend on the scan's scope: the spot-check's wider scan (4301 literals, any length) found Special 55 / RMB 17, Attack 52 / LMB 2, foe 119 / enemy 2,
+armour 23 / armor 4. The proportions, not the counts, carry the findings.
+
 
 | Check | Count | Reading |
 |---|---|---|
@@ -66,7 +70,7 @@ The plan's rule: original IP, no names from Hades, Dark Souls, Hollow Knight. No
 | "Attack" vs "LMB" | 23 / 2 | consistent |
 | "foe" vs "enemy" | 111 / 2 | one string twice: "Dashing through enemy shots destroys them" (an augment text) |
 | "armour" vs "armor" | 19 / 4 | the Codex's Kiln text says "armored" |
-| "Untouchable" vs "invulnerable" in strings | 19 / 0 | decision 016's keyword holds |
+| "untouchable" (5 capitalised + 19 lower case) vs "invulnerable" | 24 / 0 | decision 016's keyword holds |
 | Flavour lines | used only by the Codex (`src/wiki/wiki.js:162, 390`) | decision 013 point 2 holds (off the cards, kept as lore) |
 
 The riposte rule (P2's question) **is explained in the Codex**: "Guard and riposte: Raise {guardRaise} s (blows still land), then {guardTime} s of parrying
@@ -85,19 +89,19 @@ Champion "has the same guard and riposte" (`:140`). Whether the game itself (tip
 
 | Flagged | Candidates | Criteria met |
 |---|---|---|
-| Ember (fire boon family) | **Blaze**, **Kindle**, **Flame** | frees "Ember" for the currency; one word like Rime / Volt / Zephyr / Wraith; says fire |
+| Ember (fire boon family) | **Blaze** (first), **Kindle**, **Flame** | frees "Ember" for the currency; one word like Rime / Volt / Zephyr / Wraith; says fire. Kindle and Flame sit next to the family's own Kindled Spirit and Fan the Flames (a family echo, not a clash) |
 | Embers (currency), if the family keeps "Ember" | **Tallow**, **Coal**, **Wicks** | a fuel you carry and bank; fits the torch / shrine motif; no collision in the inventory |
 | Charge (Staff resource) | **Focus**, **Ward-sigils**, **Resonance** | separates the Staff's meter from the Bow's draw and the dash charges |
 | Pact (difficulty ladder) | **Vow**, **Toll**, **Burden** | breaks the Hades set; one syllable; "Vow ranks" / "Toll 8" read well; avoid "Oath" (Oathknight) and "Covenant" (a Dark Souls term) |
 | Boon (run power) | **Gift** (already used: "Scarce Gifts"), **Rite**, **Favour** | Gift is already the Pact's word for boons, so it unifies one existing term |
 | Codex | **Ledger**, **Annals**, **Lorebook** | an in-world book; not Hades' term |
-| Deadline (Pact modifier) | **Last Light**, **Burnout**, **Guttering** | ties to the torch-out rule ("Deadline passed" banner) and leaves Hades' "Tight Deadline" |
+| Deadline (Pact modifier) | **Burnout**, **Guttering**, **Snuffed** (not "Last Light": the King's phase 1 and death banner use it, `src/16r_boss_king.js:6, 41, 43`) | ties to the torch-out rule ("Deadline passed" banner) and leaves Hades' "Tight Deadline" |
 | Swift (affix) | **Hasted**, **Frenzied**, **Quickened** | a foe word distinct from Swiftness |
 | Rime Shards (augment) | **Rime Splinters**, **Ice Splinters**, **Frost Spurs** | frees Shards for the currency |
 | Mend (Forge ware, #108) | **Salve**, **Poultice**, **Bandage** | frees Mend for the augment |
 | Glacial Edge / Static Trail (augments) | **Cold Edge** / **Spark Trail** | no longer looks like a child of Glacial Step / Static Strike |
 | The Hollow Warden vs The Warden | pick one; **The Gaoler** or **The Crypt Warden** if "Hollow" goes | one name on every screen; less Hollow / Souls proximity |
-| Class and variant scheme (HD-018, N1-N3) | (a) all nine named by **style** (e.g. Duelist: Blade / Shade / Maul is already style-like; Ranger: Bow -> Archer, Volley, Downpour; Occultist: Staff -> Channeller, Glyphs, Binder), or (b) all nine named by the **object** in hand (Sword, Daggers, Maul / Longbow, Quiver, Stormbow / Staff, Scroll, Chain) | (a) fixes the Staff-as-weapon-and-variant collision; (b) fits the looks of decisions 019 / 021 / 025, where each variant holds its own object |
+| Class and variant scheme (HD-018, N1-N3) | (a) all nine named by **style** (e.g. Duelist: Blade / Shade / Maul is already style-like; Ranger: Bow -> Archer, Volley, Downpour; Occultist: Staff -> Channeller, Glyphs, Binder), or (b) all nine named by the **object** in hand (Sword, Daggers, Maul / Longbow, Quiver, Stormbow / Staff, Scroll, Shackle; not "Chain": Chain Glyphs is a talent and "chain lightning" a boon effect) | (a) fixes the Staff-as-weapon-and-variant collision; (b) fits the looks of decisions 019 / 021 / 025, where each variant holds its own object |
 
 ## 6. FOR MACIEJ TO DECIDE
 
