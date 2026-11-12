@@ -11,6 +11,11 @@ import json, glob, os, re, sys, itertools
 from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 def vkey(v): return tuple(int(x) for x in re.findall(r'\d+', v or '0'))
+def player(f):
+    b = os.path.basename(f)
+    for k, v in (('kolega2', 'friend2'), ('kolega', 'friend'), ('michal', 'michal'), ('maciej', 'maciej')):
+        if k in b: return v
+    return '?'
 def human():
     runs = {}
     for f in sorted(glob.glob(os.path.join(ROOT, 'playtests', '*.json'))):
@@ -18,7 +23,7 @@ def human():
         try: j = json.load(open(f, encoding='utf-8'))
         except Exception: continue
         for r in j.get('runs') or []:
-            if r and not r.get('bot') and not r.get('lab') and vkey(r.get('v')) >= (0, 97, 24): runs[(os.path.basename(f).split('-')[-1], r.get('date'))] = r
+            if r and not r.get('bot') and not r.get('lab') and vkey(r.get('v')) >= (0, 97, 24): runs[(player(f), r.get('date'))] = r   # (player, date), as p1_human_runs.py
     return list(runs.values())
 def bot(path):
     j = json.load(open(path)); return [r['log'] for r in (j['runs'] if isinstance(j, dict) else j)]

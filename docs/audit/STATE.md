@@ -11,8 +11,8 @@ Plan: `PLAN.md`. Update this file after every finished sub-step.
 | P1b | 8 (CONFIG evidence, risk map) | done | same file, 3.11-3.12 | 1 (night) |
 | P2 | 5 | done | `P2-threat-fairness.md` | 1 (night) |
 | P3 | 3, 4 | done | `P3-build-identity.md` | 1 (night) |
-| P4 | 6, 7 | doing | `P4-meta-and-runs.md` | night |
-| P5 | 1, 2 | todo | - | 0 |
+| P4 | 6, 7 | done | `P4-meta-and-runs.md` | 1 (night) |
+| P5 | 1, 2 | doing | `P5-names-and-texts.md` | night |
 | P6 | 11, 14 | todo | - | 0 |
 | P7 | 12, 13 | todo | - | 0 |
 | P8 | synthesis | todo | - | 0 |
@@ -23,8 +23,10 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 
 P1a finished on 2026-11-11 (session 2). **P1b is next and not started.**
 
-**Next action (night, after the stall):** P4. Done: `data/p4-economy.md` (`tools/audit/p4_economy.py`), `data/p4-variety.md` (`tools/audit/p4_variety.py`).
-Next: write `P4-meta-and-runs.md` (sections 1-7), spot-check, board note. If the time runs out (05:53Z): checkpoint P4 as split (P4a done = data) and write the night report.
+**Next action (night, after the stall):** P5. Done: `data/p5-names.md` (`tools/audit/p5_names.py`: 253 names, collisions, long names); web refs for the
+Hades / Dark Souls vocabulary found (primagames Pact of Punishment guide; fextralife Ember, Hollowing). Next: write `P5-names-and-texts.md` (flagged names with
+2-3 candidates each; texts: only an automated term scan this night, the full read of the Codex / tips against decisions 013 / 016 is left for a later session),
+spot-check, board note. Ending rules from 05:53Z.
 
 Old next action: P1b = topic 8 of `PLAN.md` ("P1, measurement trust, then number evidence", second half). Read section 7 of `P1-measurement-evidence.md`
 (handoff to P1b) first. Then the checklist below. The report file stays one: add the topic 8 findings as new subsections (3.11 on), extend sections 4-7.

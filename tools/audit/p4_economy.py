@@ -38,14 +38,16 @@ for (pl, _), (_, r) in runs.items():
     pact = sum(n * COST.get(k, 1) for k, n in ((r.get('pact') or {}).get('ranks') or {}).items())
     agg[(pl, res)].append((r['kept'], r.get('embers') or 0, len(rooms), pact, r.get('v')))
 up = C['meta']['upgrades']; hub = sum(sum(v) for v in up.values())
-unl = sum(v['price'] for v in C['variants']['unlock'].values()) * len(C['classes']['order'])
+# variants that cost Embers: every visible variant (src/10b_variants.js VARIANTS) not in CONFIG.variants.free, priced by its slot
+VAR = [('bastion', 2), ('maul', 3), ('summoner', 3), ('rain', 3), ('volley', 2), ('rogue', 2), ('glyphs', 2)]
+unl = sum(C['variants']['unlock'][str(sl)]['price'] for v, sl in VAR if v not in C['variants']['free'] and v not in C['variants']['hidden'])
 tal = sum(t['price'] for t in C['talents']['tiers']) * 9
 print("# P4: Ember income and sinks (computed by `tools/audit/p4_economy.py` from `playtests/` and CONFIG)\n")
 print("## 1. Income per run (builds 0.97.40 and later; `kept` = banked)\n\n| player | result | runs | banked per run (mean, median) | gathered per run | rooms per run | Pact points (range) | versions |\n|---|---|---|---|---|---|---|---|")
 for (pl, res), xs in sorted(agg.items()):
     k = [x[0] for x in xs]; e = [x[1] for x in xs]
     print(f"| {pl} | {res} | {len(xs)} | {st.mean(k):.0f}, {st.median(k):.0f} | {st.mean(e):.0f} | {st.mean(x[2] for x in xs):.0f} | {min(x[3] for x in xs)}-{max(x[3] for x in xs)} | {min((x[4] for x in xs), key=vkey)}-{max((x[4] for x in xs), key=vkey)} |")
-print(f"\n## 2. Sinks (CONFIG)\n\n| sink | Embers |\n|---|---|\n| hub upgrades, every tier ({len(up)} upgrades) | {hub} |\n| variant unlocks (slots 2 + 3, 3 classes) | {unl} |\n| talent tiers (3 tiers x 9 variants) | {tal} |\n| **all** | **{hub + unl + tal}** |")
+print(f"\n## 2. Sinks (CONFIG)\n\n| sink | Embers |\n|---|---|\n| hub upgrades, every tier ({len(up)} upgrades) | {hub} |\n| variant unlocks (Shade 600, Maul / Downpour / Binder 1000; Volley and Glyphs free, Bastion hidden) | {unl} |\n| talent tiers (3 tiers x 9 variants) | {tal} |\n| **all** | **{hub + unl + tal}** |")
 print("\nHub tiers: " + ', '.join(f"{k} {v}" for k, v in up.items()) + f". Gates (`meta.pactGate`): {C['meta']['pactGate']}. Variant unlocks: {C['variants']['unlock']}. Talent tiers: {C['talents']['tiers']}.")
 allk = [x[0] for xs in agg.values() for x in xs]
 if allk:
