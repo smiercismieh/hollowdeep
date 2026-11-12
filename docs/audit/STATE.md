@@ -10,8 +10,8 @@ Plan: `PLAN.md`. Update this file after every finished sub-step.
 | P1a | 9 (tools) | done | `P1-measurement-evidence.md` | 1 |
 | P1b | 8 (CONFIG evidence, risk map) | done | same file, 3.11-3.12 | 1 (night) |
 | P2 | 5 | done | `P2-threat-fairness.md` | 1 (night) |
-| P3 | 3, 4 | doing | `P3-build-identity.md` | night |
-| P4 | 6, 7 | todo | - | 0 |
+| P3 | 3, 4 | done | `P3-build-identity.md` | 1 (night) |
+| P4 | 6, 7 | doing | `P4-meta-and-runs.md` | night |
 | P5 | 1, 2 | todo | - | 0 |
 | P6 | 11, 14 | todo | - | 0 |
 | P7 | 12, 13 | todo | - | 0 |
@@ -23,9 +23,8 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 
 P1a finished on 2026-11-11 (session 2). **P1b is next and not started.**
 
-**Next action (night 2026-11-11, after the stall):** P3 report written (`P3-build-identity.md`, data `p3-kinds.md`, `p3-boon-matrix.md`); apply its
-spot-check, tick P3 done, board note. Then P4 (meta economy + run variety) as far as the time allows (ending rules from 05:53Z): first the cheap computed parts
-(prices from CONFIG, Ember income per run from human logs with `tools/logsum.py`, repetition of rooms / rewards over seeds from `13_chambers.js`).
+**Next action (night, after the stall):** P4. Done: `data/p4-economy.md` (`tools/audit/p4_economy.py`), `data/p4-variety.md` (`tools/audit/p4_variety.py`).
+Next: write `P4-meta-and-runs.md` (sections 1-7), spot-check, board note. If the time runs out (05:53Z): checkpoint P4 as split (P4a done = data) and write the night report.
 
 Old next action: P1b = topic 8 of `PLAN.md` ("P1, measurement trust, then number evidence", second half). Read section 7 of `P1-measurement-evidence.md`
 (handoff to P1b) first. Then the checklist below. The report file stays one: add the topic 8 findings as new subsections (3.11 on), extend sections 4-7.
@@ -93,7 +92,6 @@ when heartbeats 1-5 were delivered together. About 4 h 40 min lost; the budget i
 
 ## In flight (long steps running right now; empty = nothing)
 
-- P3 spot-check (spot-check agent) of `P3-build-identity.md` 3.1-3.5 -> `data/council-P3-spotcheck.md`. If cut off: rerun it.
 
 
 ## Open questions for Maciej (non-blocking)

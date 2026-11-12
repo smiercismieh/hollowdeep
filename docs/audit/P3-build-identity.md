@@ -19,7 +19,7 @@ Where do two overlap, and which spots are empty? (4) Which boon works for which 
   The raw export (2.6 MB) is not committed; the command is in the script header.
 - `tools/audit/p3_boon_matrix.py` -> `data/p3-boon-matrix.md`: boon x variant from the hooks (`src/09_combat.js:6-69`; `boonOnSpecial` is called by every
   variant's Special, `src/10_player.js:437`, `src/10b_variants.js:130, 218, 298, 353, 509, 606, 801`; `specCdMult` on every Special cooldown; `atkSpeedNow`
-  in every basic attack, `src/10_player.js:6, 181, 201, 281`, `src/10b_variants.js:202, 474`) times the bot's damage mix. First-order arithmetic, not runs
+  in the basic attacks, `src/10_player.js:6` (the Blade combo table that Shade's daggers and the Maul's jab ride), `:181, 201, 281`, `src/10b_variants.js:202, 474`) times the bot's damage mix. First-order arithmetic, not runs
   with each boon taken.
 - **Panel: none.** The plan allowed combat, roguelite_fan and systems "if it pays off". The matrix is read from code, and the identity questions are about
   feel, where the council README says personas are weak; the session also lost about 4 h 40 min to a stall, so the cost was not spent.
@@ -34,7 +34,7 @@ Where do two overlap, and which spots are empty? (4) Which boon works for which 
 |---|---|---|---|---|---|---|---|---|---|---|
 | Duelist | Blade | 3-hit combo, hit 3 lunges to reach | lunge, then a spinning burst (r 90) | melee 88-92 px | swing armour x0.6 while swinging; anti-hug boss blasts | swing armour; Special breaks a guard | 73 (20+20+32 per 0.98 s) | 59.5 | reach vs speed / spin shape / armour vs feet | 33 with a result, 19 wins |
 | Duelist | Shade | two daggers, 5 slashes a second | vanish + decoy; the ambush swing opens a 1.5 s crit window | melee 76 px | no armour; backstab x1.5, window crits | decoy draws foes; backstab | 75 (15 per 0.2 s) | 58.5 | backstab zone / smoke length / hidden defence or speed | 1 (old Shade, death) |
-| Duelist | Maul | tap: jab (14, 82 px); hold: slam (48, r 100) that staggers | Quake: a line of bursts | melee, area | half damage while winding (0.5 s), slow | stagger on full slam | jab 54, slam 58 (area) | 57.1 | wind speed / quake shape / wind armour vs moving | 2 (1 left, 1 death) |
+| Duelist | Maul | tap: jab (14, 82 px); hold: slam (48, r 100) that staggers | Quake: a line of bursts | melee, area | half damage while winding (0.5 s), slow | stagger on full slam | jab 54, slam 58 (area) | 57.1 | wind speed / quake shape / wind armour vs moving | 2 (1 left by Maciej, 1 death by Michał; `p1-human-runs.md` section 2) |
 | Ranger | Bow | shot; full draw x2, pierces | fan of 3 arrows | screen | safe at range | charged pierce breaks a guard | 45 (18 per 0.4 s) | 46.0 | draw / fan width / defence vs feet | 10 results, 10 wins |
 | Ranger | Volley | quick shots (14 per 0.3 s) that stay planted (6) | recall: arrows fly back through foes | screen | safe; positioning of planted arrows | planted arrows + recall | 47 | 46.6 | close vs through / recall shape / traps vs step | 2 wins |
 | Ranger | Downpour | as the Bow | rain on a spot (r 85, 0.6 s delay, 1.2 s) | screen | safe area damage | delayed area at the cursor | 45 + rain | 48.9 | draw / rain shape / defence vs feet | 2 wins |
@@ -46,8 +46,8 @@ Hidden: Bastion (Blade, shield + perfect guard; withdrawn in 0.97.54, `CONFIG.va
 
 ### 3.2 Overlaps and shared parts (`code`)
 
-1. **Three variants change only the RMB:** Downpour shoots as the Bow, Glyphs and Binder bolt as the Staff (`src/10b_variants.js:12-15`, "as the Bow", "Bolts as
-   the Staff"). Shade, Maul and Volley have their own LMB. So half of the variants are "the base weapon plus one new button".
+1. **Three variants change only the RMB:** Downpour "Shoots as the Bow" (`src/10b_variants.js:12`), Binder "Bolts as the Staff" (`:11`), and Glyphs keeps the
+   Staff's bolts (its texts name only the RMB, `:15`; its Attack talents change bolts, `src/10c_talents.js:17`). Shade, Maul and Volley have their own LMB. So half of the variants are "the base weapon plus one new button".
 2. **A delayed area at a chosen spot is the RMB of three variants and the base Staff:** the Staff's rune (0.75 s delay, r 78+), Downpour's rain (0.6 s, r 85),
    Glyphs' traps (arm 0.6 s, triggered by a step), and the Maul's Quake is a line of the same idea. Four of nine RMBs are ground area denial.
 3. **"Foes go for something else" exists twice, in two classes:** Shade's decoy and Binder's demon share one code path (`decoySwap` hands over to `demonSwap`
@@ -84,10 +84,10 @@ mix, not a player's. DPS is per combat-room clear time and includes random boons
 - **No dead pair left at the boon level.** Every variant calls `boonOnSpecial` on its Special and uses `specCdMult` and `atkSpeedNow`; Attack on-hit boons
   read kind 'attack', which every variant's LMB deals. Decision 014's dead pairs (Binder x Cinder Burst / Hoarfrost / Reaping) were fixed by 0.97.77 (the
   demon's blows are Special hits, `src/10b_variants.js:629-636`); Reaping's heal from demon kills is capped at 2 per summon (`allyKillOk`).
-- **Augment level:** the only exclusion in code is Shockwave (Blade and Bow only, not Volley or Shade; `src/09d_augments.js:128`). Other augments were not
+- **Augment level:** the only exclusion in code is Shockwave (Blade and Bow families incl. the Maul, where it reads "Full slams"; not Volley or Shade; not the Occultists; `src/09d_augments.js:128-130`). Other augments were not
   checked one by one.
 - **The value of a boon differs by variant up to about 5x through the damage mix:** Cinder Burst / Reaping (+30% Special damage) = about +3% DPS for Shade,
-  +4% for Blade / Bow / Volley, +9-11% for Binder / Staff, +15% for Glyphs; Heavy Hand (+25% attack damage) = +20% for the Duelists and Rangers, +11% for
+  +4% for Blade / Bow / Volley, +9-11% for Binder / Staff, +15% for Glyphs; Heavy Hand (+25% attack damage) = +18-20% for the Duelists and Rangers, +11% for
   Glyphs (first order, bot mix). Dash boons scale with dash use (the bot: 9-11 a minute for the Occultists and Volley, 25-32 for the Duelists; a bot habit).
 - **Static Strike procs by hit rate:** 0.5 procs/s on the Bow to 1.2 on the Staff family (20% x single-target hits per second); its chain damage is a
   share of the hit (`chainLightning(e, dmg)`), so the damage it adds is proportional to DPS, not to the hit rate. Shade's crit-proc limits (`rogueProcOk`,
