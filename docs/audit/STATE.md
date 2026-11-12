@@ -15,7 +15,8 @@ Plan: `PLAN.md`. Update this file after every finished sub-step.
 | P5a | 1 + automated 2 | done | `P5-names-and-texts.md` | 1 (night) |
 | P5b | 2 (texts by hand) | todo | same file | 0 |
 | P6 | 11, 14 | done | `P6-look-and-sound.md` | 1 (night) |
-| P7 | 12, 13 | doing | `P7-code-and-process.md` | night |
+| P7a | 12, 13 (measurable part) | done (spot-check running) | `P7-code-and-process.md` | 1 (night) |
+| P7b | 12 (coupling, dead code, perf from code) | todo | same file | 0 |
 | P8 | synthesis | todo | - | 0 |
 
 Status: todo / doing / done (/ split: P1a, P1b...).
@@ -24,10 +25,8 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 
 P1a finished on 2026-11-11 (session 2). **P1b is next and not started.**
 
-**Next action (night, after the stall):** P7. Measured so far (in the session, not yet in a file): src 18 817 lines / 1.36 MB, largest modules
-16l (999), 16h (900), 10b (844); 103 regression checks; KNOWN_ISSUES 134 open (14 H, 34 M, 86 L; 70 opened before 0.97.30); TEST_BACKLOG 43 open lines;
-docs sizes (CHANGELOG 187 KB, PLAYTESTS 70, TEST_BACKLOG 51, KNOWN_ISSUES 45, ARCHITECTURE 34, STATUS 32, CLAUDE.md 11.2, rules 36); board 85 cards
-saved to /tmp/claude-0/board/cards (not committed). Next: `tools/audit/p7_process.py` -> `data/p7-process.md`, report, spot-check. Then the night report.
+**Next action (night, after the stall):** apply the P7 spot-check (`data/council-P7-spotcheck.md`), board note; then the night report
+`docs/night/2026-11-11.md`. P8 is NOT started tonight (P5b and P7b are open, and less than 1.5 h is left).
 
 Old next action: P1b = topic 8 of `PLAN.md` ("P1, measurement trust, then number evidence", second half). Read section 7 of `P1-measurement-evidence.md`
 (handoff to P1b) first. Then the checklist below. The report file stays one: add the topic 8 findings as new subsections (3.11 on), extend sections 4-7.
