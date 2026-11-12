@@ -23,11 +23,9 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 
 P1a finished on 2026-11-11 (session 2). **P1b is next and not started.**
 
-**Next action (night 2026-11-11):** P3. In flight: the hit-kind batch (see In flight). Then: reduce with `tools/audit/p3_kinds.py` -> `data/p3-kinds.md`;
-boon x variant matrix (`data/p3-boon-matrix.md`) from the hooks (`src/09_combat.js:4-69`: attack on-hit = Searing / Frostbite / Static; special on-hit =
-Hoarfrost / Cinder; stats: Heavy Hand atkDmg, Gale Force attack speed, Overcharge / Updraft / Reaping on the Special; dash boons on the dash) and the
-kind shares; identity matrix of the 9 variants (`src/10b_variants.js:9-15` lines, `src/17a_ui_core_hud.js:76-78` base notes, talents `src/10c_talents.js`);
-panel combat + roguelite_fan + systems (plan) only if it adds something; spot-check; report.
+**Next action (night 2026-11-11, after the stall):** P3 report written (`P3-build-identity.md`, data `p3-kinds.md`, `p3-boon-matrix.md`); apply its
+spot-check, tick P3 done, board note. Then P4 (meta economy + run variety) as far as the time allows (ending rules from 05:53Z): first the cheap computed parts
+(prices from CONFIG, Ember income per run from human logs with `tools/logsum.py`, repetition of rooms / rewards over seeds from `13_chambers.js`).
 
 Old next action: P1b = topic 8 of `PLAN.md` ("P1, measurement trust, then number evidence", second half). Read section 7 of `P1-measurement-evidence.md`
 (handoff to P1b) first. Then the checklist below. The report file stays one: add the topic 8 findings as new subsections (3.11 on), extend sections 4-7.
@@ -71,12 +69,20 @@ Finished checklist of P0 (for the record):
 - Subagents: `council-persona` (Opus), `spot-check` (Sonnet), `lookup` (Haiku); if not listed, general-purpose with explicit model. Never without a model.
 - End: `docs/night/2026-11-11.md` (English), Next action here, push, `git ls-remote` check, delete unused heartbeats, Polish message.
 - Heartbeat ids (send_later, k=1..9, due 23:41Z then hourly to 07:41Z; 8 = budget end, 9 = safety net): 1=trig_016HkjzaiLSqhPbfH6ZwQjPP, 2=trig_014yPMJWJXzsJ66oadaUjoz2, 3=trig_01Sf2YxpRhzjgCVMdgniryYG, 4=trig_01USWPtbDbsTgZoc2xcDXEEk, 5=trig_0142WfjWsUSc5Ar4Ai369ncC, 6=trig_015PUSBWD6BrUrMYDegye1aU, 7=trig_01KakyggD5ZddiJWacCSQAt2, 8=trig_01LmPmYUyZE6dsVu5ppzch3h, 9=trig_011MbUwfKn7gU9zSwiRkzwob
-- heartbeat_handled: 0
+- heartbeat_handled: 5
 
 ### Heartbeats
 
 | k | due (UTC) | arrived | action |
 |---|---|---|---|
+| 1 | 23:41 | 03:41 (all five together, after a stall) | continued (the first one handled; 2-5 counted as duplicates) |
+| 2 | 00:41 | 03:41 | duplicate |
+| 3 | 01:41 | 03:41 | duplicate |
+| 4 | 02:41 | 03:41 | duplicate |
+| 5 | 03:41 | 03:41 | duplicate |
+
+Stall: the session stopped after the last commit (29e6ac3, about 23:00Z; the P3 batch had finished and its reduction was half done) and woke at 03:41Z,
+when heartbeats 1-5 were delivered together. About 4 h 40 min lost; the budget is wall clock, so the end stays 06:41Z (ending rules from 05:53Z).
 
 ### Night choices (made without Maciej, with reasons)
 
@@ -87,12 +93,7 @@ Finished checklist of P0 (for the record):
 
 ## In flight (long steps running right now; empty = nothing)
 
-- P3 batch (prediction committed before the run): `node tools/botbatch.js --weapons blade,blade:rogue,blade:maul,bow,bow:volley,bow:rain,staff,staff:glyphs,staff:summoner
-  --seeds 301-320 --jobs 4 --limit 600 --compact? no: --out /tmp/claude-0/p3/kinds.json` (expert, Pact 0, hub weapons only). Reduced by `tools/audit/p3_kinds.py` ->
-  `data/p3-kinds.md` (damage by hit kind and special / dash uses per variant). **Prediction:** every variant deals some Special-kind damage except none;
-  Special share: Blade 10-25%, Shade 5-20% (ambush counts as special), Maul 10-30% (Quake), Bow 10-25% (fan), Volley 15-35% (recall), Downpour 20-40% (rain),
-  Staff 20-40% (rune), Glyphs 30-60%, Binder: demon damage logged as 'ally' (not 'special'), so Binder's Special share near 0 in the log although its
-  boons fire. If cut off: rerun (about 2-3 min).
+- P3 spot-check (spot-check agent) of `P3-build-identity.md` 3.1-3.5 -> `data/council-P3-spotcheck.md`. If cut off: rerun it.
 
 
 ## Open questions for Maciej (non-blocking)

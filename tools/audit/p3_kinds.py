@@ -13,14 +13,14 @@ import json, sys, statistics as st
 from collections import defaultdict
 runs = json.load(open(sys.argv[1]))
 runs = runs['runs'] if isinstance(runs, dict) else runs
-KINDS = ['attack', 'special', 'ally', 'dash', 'chain', 'burn']
+KINDS = ['attack', 'special', 'ally', 'dash', 'chain', 'burn', 'combo']
 agg = defaultdict(lambda: defaultdict(list))
 for r in runs:
-    w = r['weapon'] + ('·' + r['variant'] if r.get('variant') else '')
+    w = r['weapon'] if '·' in r['weapon'] else r['weapon'] + ('·' + r['variant'] if r.get('variant') else '')
     rooms = [x for x in (r['log'].get('rooms') or []) if x and x.get('kind') == 'combat']
     tot = defaultdict(float); fight = 0.0; ev = defaultdict(int)
     for x in rooms:
-        for k, v in (x.get('dealt') or {}).items(): tot[k] += v
+        for k, v in (x.get('dealt') or {}).items(): tot['burn' if k.startswith('burn') else k] += v   # burn is logged per source: burn:searing ...
         fight += x.get('clearT') or 0
         for k, v in (x.get('ev') or {}).items(): ev[k] += v
     s = sum(tot.values()) or 1
@@ -30,7 +30,7 @@ for r in runs:
     a['rooms'].append(len(rooms))
 print("# P3: damage by hit kind per variant (computed by `tools/audit/p3_kinds.py` from a botbatch export; expert bot, Pact 0, combat rooms only)\n")
 print(f"{len(runs)} runs. Shares are the mean over runs of each run's share of combat-room damage; DPS = combat-room damage / clear time.\n")
-print("| variant | runs | attack | special | ally (demon) | dash | chain | burn | DPS | Special uses / min | dashes / min | combat rooms / run |\n|---|---|---|---|---|---|---|---|---|---|---|---|")
+print("| variant | runs | attack | special | ally (demon) | dash | chain | burn | combo | DPS | Special uses / min | dashes / min | combat rooms / run |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 for w in ['blade', 'blade·rogue', 'blade·maul', 'bow', 'bow·volley', 'bow·rain', 'staff', 'staff·glyphs', 'staff·summoner']:
     a = agg.get(w)
     if not a: continue
