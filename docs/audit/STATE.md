@@ -23,10 +23,11 @@ Status: todo / doing / done (/ split: P1a, P1b...).
 
 P1a finished on 2026-11-11 (session 2). **P1b is next and not started.**
 
-**Next action (night, after the stall):** (1) when the P5b review arrives: save it, check its claims, add P5b to `P5-names-and-texts.md`, tick P5b;
-(2) P8: spot-check `P8-synthesis.md` + 027, board (one note per touched card: HD-016, HD-023, HD-050, HD-070, HD-018, HD-006; new cards for direction rows 1,
-2, 4, 5, 8 if not covered; HD-088 -> decide); (3) the night report `docs/night/2026-11-11.md`, push, ls-remote, delete heartbeats 6-9, Polish message.
-Choice: P8 drafting started before P5b closed (P1-P7 otherwise done; about 2.5 h of budget left at 04:00Z).
+**Next action (next session):** the audit's parts P0-P8 are done (HD-088 is in `decide`). Wait for Maciej's answers to
+`docs/decisions/027-audit-2026-11.md` and write them into its "Answers" section; then follow `docs/audit/P8-synthesis.md` section 2 in the order he picks.
+Optional follow-ups if he wants them: every boon and augment card text one by one (P5), a hand read of `10b_variants` (P7), a methodologist challenge of P8.
+
+**Night 2026-11-11/12: DONE** (report `docs/night/2026-11-11.md`; heartbeats 6-9 deleted at the end).
 
 Old next action: P1b = topic 8 of `PLAN.md` ("P1, measurement trust, then number evidence", second half). Read section 7 of `P1-measurement-evidence.md`
 (handoff to P1b) first. Then the checklist below. The report file stays one: add the topic 8 findings as new subsections (3.11 on), extend sections 4-7.
@@ -137,6 +138,7 @@ From P1a (`P1-measurement-evidence.md`, section 6):
 
 ## Session log
 
+- 2026-11-11/12 (night, branch `night/2026-11-11`): P1b, P2, P3, P4, P5 (a + b review), P6, P7, P8 done; stall 22:59-03:41 UTC; report `docs/night/2026-11-11.md`.
 - 2026-11-11 (session 2): P1 split. P1a (topic 9) done: `P1-measurement-evidence.md`; scripts `tools/audit/p1_*.{js,py}`; data `data/p1-*`. 3240 bot runs,
   leak test, human-run and CONFIG inventories; spot-check (Sonnet) and methodologist challenge applied. P1b (topic 8) not started. Pushed to `main` on 2026-11-11
   (f3a3cef, with Maciej's approval). Board: HD-088 note.
