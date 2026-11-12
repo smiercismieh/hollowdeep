@@ -52,4 +52,14 @@ if allk:
     m = st.mean(allk)
     print(f"\n## 3. Runs to buy everything at the mean banked income of all these runs ({m:.0f} per run)\n")
     for name, cost in (('hub', hub), ('hub + variants', hub + unl), ('everything', hub + unl + tal)): print(f"- {name}: {cost / m:.0f} runs")
+doors = defaultdict(lambda: [0, 0])
+for (pl, _), (_, r) in runs.items():
+    if vkey(r.get('v')) < (0, 97, 40): continue
+    for x in (r.get('rooms') or []):
+        if not x or not x.get('doors'): continue
+        for d in x['doors']: doors[d][0] += 1
+        t = x.get('took')
+        if isinstance(t, int) and 0 <= t < len(x['doors']): doors[x['doors'][t]][1] += 1
+print("\n## 4. Exit-door rewards offered and taken (human runs, builds 0.97.40+; `doors`, `took`)\n\n| door | offered | taken | taken / offered |\n|---|---|---|---|")
+for d, (o, t) in sorted(doors.items(), key=lambda kv: -kv[1][0]): print(f"| {d} | {o} | {t} | {t / o:.0%} |")
 print("\n# complete")

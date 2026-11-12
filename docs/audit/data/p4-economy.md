@@ -27,4 +27,17 @@ Hub tiers: vigor [40, 120, 240], might [50, 150, 300], swiftness [60, 180], quic
 - hub + variants: 13 runs
 - everything: 32 runs
 
+## 4. Exit-door rewards offered and taken (human runs, builds 0.97.40+; `doors`, `took`)
+
+| door | offered | taken | taken / offered |
+|---|---|---|---|
+| boon | 654 | 558 | 85% |
+| embers | 407 | 24 | 6% |
+| maxhp | 328 | 68 | 21% |
+| heal | 156 | 7 | 4% |
+| boss | 118 | 118 | 100% |
+| fountain | 99 | 34 | 34% |
+| interlude | 87 | 87 | 100% |
+| upgrade | 42 | 36 | 86% |
+
 # complete
