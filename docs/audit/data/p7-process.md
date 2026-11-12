@@ -47,4 +47,8 @@ By status: {'done': 32, 'inbox': 28, 'ready': 1, 'playtest': 18, 'doing': 2, 'de
 Doing: HD-061 (updated 2026-11-02), HD-088 (updated 2026-11-11).
 Playtest: HD-012 (2026-10-24), HD-015 (2026-10-31), HD-019 (2026-11-02), HD-020 (2026-11-01), HD-022 (2026-11-01), HD-044 (2026-10-31), HD-046 (2026-11-05), HD-056 (2026-11-01), HD-057 (2026-11-01), HD-058 (2026-11-01), HD-060 (2026-11-02), HD-071 (2026-11-04), HD-076 (2026-11-07), HD-078 (2026-11-07), HD-079 (2026-11-07), HD-080 (2026-11-07), HD-083 (2026-11-07), HD-086 (2026-11-10).
 
+## 5. Unattributed hurt sources (`tools/audit/p7_hurtsrc.py` on the P3 batch export, 0.97.89)
+
+180 runs, 1373 logged hits from 49 sources; unattributed: 0 {}
+
 # complete

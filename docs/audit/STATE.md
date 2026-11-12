@@ -15,8 +15,7 @@ Plan: `PLAN.md`. Update this file after every finished sub-step.
 | P5a | 1 + automated 2 | done | `P5-names-and-texts.md` | 1 (night) |
 | P5b | 2 (texts by hand) | todo | same file | 0 |
 | P6 | 11, 14 | done | `P6-look-and-sound.md` | 1 (night) |
-| P7a | 12, 13 (measurable part) | done (spot-check running) | `P7-code-and-process.md` | 1 (night) |
-| P7b | 12 (coupling, dead code, perf from code) | todo | same file | 0 |
+| P7 | 12, 13 | done (P7a + P7b by script) | `P7-code-and-process.md` | 1 (night) |
 | P8 | synthesis | todo | - | 0 |
 
 Status: todo / doing / done (/ split: P1a, P1b...).
@@ -93,6 +92,9 @@ when heartbeats 1-5 were delivered together. About 4 h 40 min lost; the budget i
 - P1b: grades per system (39 rows), not per number (PLAN 1.7 said 30-40 systems).
 
 ## In flight (long steps running right now; empty = nothing)
+
+- P5b review (council-persona: wordsmith) on `data/p5b-brief.md` ->
+  `data/council-P5b-r1-wordsmith.md`. If cut off: rerun the missing one.
 
 
 
