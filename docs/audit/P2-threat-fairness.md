@@ -186,7 +186,7 @@ commitment), or a drill where players escape 80% of 0.25 s ripostes.
 - **P3 (variants):** the riposte problem depends on the weapon: fast strings (Blade combo, Shade's daggers, held LMB) are exposed, the Blade's Special and a
   heavy Bow shot break the guard instead (`16r_boss_king.js:288`); the Maul's slow slam and ranged variants mostly avoid it. Anti-hug blasts are the cost of
   melee range.
-- **P5 (texts):** no player-facing text explains that hitting a guard triggers a riposte; check the Codex and tips.
+- **P5 (texts):** the Codex explains the guard and riposte (`src/wiki/wiki_text.js:117, 155`, found in P5); whether a tip does in the game is P5b's.
 - **P7 (process):** KNOWN_ISSUES #94 looks stale (0.97.35 blocks a new guard while echo lines are live). The calibration log already has `dc` and `tg`; two
   more log-only fields (A, B) would settle this part's open questions.
 - **P8:** questions 1-4 go into decision 027. Cross-cutting: the one fairness finding is a commitment window, which only human play (or a drill) can measure.
