@@ -146,8 +146,8 @@ const CONFIG = {
     wares: { boon: { price: 120, w: 1 }, temper: { price: 90, w: 1 }, augment: { price: 140, w: 1 }, mend: { price: 70, w: 0.8 }, whet: { price: 80, w: 0.8 }, reroll: { price: 40, w: 0.6 } },   // prices guessed (decision 001)
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
-  // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
-  week: { key: 'hollowdeep.week.v1', ruleset: 8,   // 8: 0.97.73 Bow full-draw-only charge (HD-051); 7: 0.97.72 boon door split (HD-026)
+  // pacts: hand-checked sets of 6-10 points at the old Anointed price (Marta: never random ranks; no Lords III, no Horde III with Lords); 0.97.90: same sets, the first now reads 5.
+  week: { key: 'hollowdeep.week.v1', ruleset: 9,   // 9: 0.97.90 Anointed costs 1 per rank (HD-008; sets with Anointed read lower); 8: 0.97.73 Bow full-draw-only charge (HD-051); 7: 0.97.72 boon door split (HD-026)
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -157,7 +157,7 @@ const CONFIG = {
       { hardHits: 2, relentless: 2, anointed: 2, deadline: 1 },
       { drought: 2, scarce: 2, lords: 2, horde: 1, hardHits: 1 },
     ] },
-  goals: { steps: [0, 4, 8, 12, 16, 20, 25, 30] },
+  goals: { steps: [0, 4, 8, 12, 16, 20, 25, 27] },   // 0.97.90: the last step = the new max Pact (27, HD-008); 30 could no longer be reached
   feats: { on: true, minPact: 8, clean: { blade: 45, bow: 10, staff: 15 }, swift: 900, nearFrac: 0.5 },   // 0.97.50 (decision 009): per-weapon feats, no power. Clean kill = a boss beaten at Pact >= minPact taking <= clean[weapon] damage in the fight (guessed, scaled by the logs' per-room damage); swift = a win at Pact >= minPact under 900 s (guessed); a miss within nearFrac of the cap is logged   // 0.97.34 (decision 004): Pact thresholds of the goals grid (Tomasz; matches the hub gates 2 / 4 / 8)
 
   // 0.97.64 (decision 014, Maciej): three classes with stable ids, each bound to today's weapon (G.weapon stays blade / bow / staff in the code and the logs).

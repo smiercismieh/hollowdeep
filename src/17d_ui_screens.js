@@ -71,7 +71,7 @@ function drawSuspendPanel() {
   fitText(d.where, 640, y0 + 92, w - 60, 18, '#ffffff', 'center', '700');
   fitText(d.info, 640, y0 + 122, w - 60, 13, COLORS.uiDim, 'center', '600');
   const note = ok ? ['Continue: the room you were in starts over, with the HP you entered it with.']
-    : ['This build can\u2019t continue it: the game changed since.', 'Giving it up keeps half of the carried Embers, like Abandon.'];
+    : ['This build can\u2019t continue it: the game changed since.', g.week ? 'Giving it up banks nothing (a Weekly run).' : 'Giving it up keeps half of the carried Embers, like Abandon.'];   // 0.97.90: #182
   note.forEach((l, i) => fitText(l, 640, y0 + 156 + i * 20 - (note.length - 1) * 8, w - 60, 13, ok ? COLORS.ui : '#ffd9a0', 'center', '500'));
   const by = y0 + h - 92;
   const abandonLabel = G.suspendConfirm ? (g.week ? 'Really abandon?' : `Really? Keep ${keep}`) : (ok ? 'Abandon' : g.week ? 'Give up' : `Give up (keep ${keep})`);
@@ -79,7 +79,7 @@ function drawSuspendPanel() {
   if (ok) {
     UI.button('suspendGo', x0 + 50, by, 290, 56, 'Continue', () => { G.suspendConfirm = false; Suspend.resume(); }, true);
     UI.button('suspendQuit', x0 + 360, by, 210, 56, abandonLabel, onAbandon);
-    text('Enter to continue  ·  abandoning keeps half of the carried Embers', 640, y0 + h - 18, 11, COLORS.uiDim, 'center', '600');
+    text(g.week ? 'Enter to continue  ·  abandoning banks nothing (a Weekly run)' : 'Enter to continue  ·  abandoning keeps half of the carried Embers', 640, y0 + h - 18, 11, COLORS.uiDim, 'center', '600');   // 0.97.90: #182
   } else UI.button('suspendQuit', 640 - 140, by, 280, 56, abandonLabel, onAbandon, true);
 }
 

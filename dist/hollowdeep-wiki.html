@@ -188,7 +188,7 @@ td.g { color: var(--dim); font-size: 12.5px; }
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.89';
+const VERSION = '0.97.90';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -338,8 +338,8 @@ const CONFIG = {
     wares: { boon: { price: 120, w: 1 }, temper: { price: 90, w: 1 }, augment: { price: 140, w: 1 }, mend: { price: 70, w: 0.8 }, whet: { price: 80, w: 0.8 }, reroll: { price: 40, w: 0.6 } },   // prices guessed (decision 001)
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
-  // pacts: hand-checked sets of 6-10 points (Marta: never random ranks; no Lords III, no Horde III with Lords).
-  week: { key: 'hollowdeep.week.v1', ruleset: 8,   // 8: 0.97.73 Bow full-draw-only charge (HD-051); 7: 0.97.72 boon door split (HD-026)
+  // pacts: hand-checked sets of 6-10 points at the old Anointed price (Marta: never random ranks; no Lords III, no Horde III with Lords); 0.97.90: same sets, the first now reads 5.
+  week: { key: 'hollowdeep.week.v1', ruleset: 9,   // 9: 0.97.90 Anointed costs 1 per rank (HD-008; sets with Anointed read lower); 8: 0.97.73 Bow full-draw-only charge (HD-051); 7: 0.97.72 boon door split (HD-026)
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -349,7 +349,7 @@ const CONFIG = {
       { hardHits: 2, relentless: 2, anointed: 2, deadline: 1 },
       { drought: 2, scarce: 2, lords: 2, horde: 1, hardHits: 1 },
     ] },
-  goals: { steps: [0, 4, 8, 12, 16, 20, 25, 30] },
+  goals: { steps: [0, 4, 8, 12, 16, 20, 25, 27] },   // 0.97.90: the last step = the new max Pact (27, HD-008); 30 could no longer be reached
   feats: { on: true, minPact: 8, clean: { blade: 45, bow: 10, staff: 15 }, swift: 900, nearFrac: 0.5 },   // 0.97.50 (decision 009): per-weapon feats, no power. Clean kill = a boss beaten at Pact >= minPact taking <= clean[weapon] damage in the fight (guessed, scaled by the logs' per-room damage); swift = a win at Pact >= minPact under 900 s (guessed); a miss within nearFrac of the cap is logged   // 0.97.34 (decision 004): Pact thresholds of the goals grid (Tomasz; matches the hub gates 2 / 4 / 8)
 
   // 0.97.64 (decision 014, Maciej): three classes with stable ids, each bound to today's weapon (G.weapon stays blade / bow / staff in the code and the logs).
@@ -2037,7 +2037,7 @@ const PACT = [
     desc: r => `Foes recover from their attacks ${Math.round((1 - CONFIG.pact.relentless.rec[r - 1]) * 100)}% faster. Wind-ups stay the same.` },
   { id: 'horde', name: 'Horde', max: 3, cost: 1, rgb: '230,200,110',
     desc: r => `Waves are ${Math.round(CONFIG.pact.horde.budget[r - 1] * 100)}% bigger${CONFIG.pact.horde.overlapExtra[r - 1] ? ' and the next wave comes sooner' : ''}.` },
-  { id: 'anointed', name: 'Anointed', max: 3, cost: 2, rgb: '255,179,71',
+  { id: 'anointed', name: 'Anointed', max: 3, cost: 1, rgb: '255,179,71',   // 0.97.90 (HD-008, decision 012 option A, Maciej 2026-10-31 / 11-05): 2 -> 1 per rank; max Pact 30 -> 27. Records keep the level they were won at
     desc: r => ['Elites carry an affix.', 'Elites carry an affix, and so does one foe in every chamber.',
       'Elites carry two affixes; two foes in every chamber and the Champion carry one.'][r - 1] },
   { id: 'drought', name: 'Drought', max: 3, cost: 1, rgb: '125,255,160',
@@ -2311,7 +2311,7 @@ function drawWeekScreen() {
   const line = (k, v, y, col) => { text(k, x0 + 30, y, 12, '#9fd4ff', 'left', '800'); fitText(v, x0 + 160, y, w - 190, 14, col || '#ffffff', 'left', '700'); };
   line('WEAPON', WEAPON_NAMES[W.weapon] + ' (base)', y0 + 118);
   line('PACT ' + W.lv, pactSummaryLine(W.pact), y0 + 148, '#ffb8ad');
-  line('RULES', 'No hub upgrades, no variants, no Embers. Same seed for everyone on this build.', y0 + 178, COLORS.ui);
+  line('RULES', 'No hub upgrades, no variants, no talents, no Embers. Same seed for everyone on this build.', y0 + 178, COLORS.ui);
   const fmt = r => r ? `${r.win ? 'WIN' : 'depth ' + r.depth + ' / ' + TOTAL_DEPTH} · ${fmtTime(r.time)} · try ${r.try}` : '—';
   line('FIRST TRY', fmt(rec && rec.first), y0 + 222);
   line('BEST', fmt(rec && rec.best), y0 + 252);
@@ -16675,7 +16675,7 @@ function drawSuspendPanel() {
   fitText(d.where, 640, y0 + 92, w - 60, 18, '#ffffff', 'center', '700');
   fitText(d.info, 640, y0 + 122, w - 60, 13, COLORS.uiDim, 'center', '600');
   const note = ok ? ['Continue: the room you were in starts over, with the HP you entered it with.']
-    : ['This build can\u2019t continue it: the game changed since.', 'Giving it up keeps half of the carried Embers, like Abandon.'];
+    : ['This build can\u2019t continue it: the game changed since.', g.week ? 'Giving it up banks nothing (a Weekly run).' : 'Giving it up keeps half of the carried Embers, like Abandon.'];   // 0.97.90: #182
   note.forEach((l, i) => fitText(l, 640, y0 + 156 + i * 20 - (note.length - 1) * 8, w - 60, 13, ok ? COLORS.ui : '#ffd9a0', 'center', '500'));
   const by = y0 + h - 92;
   const abandonLabel = G.suspendConfirm ? (g.week ? 'Really abandon?' : `Really? Keep ${keep}`) : (ok ? 'Abandon' : g.week ? 'Give up' : `Give up (keep ${keep})`);
@@ -16683,7 +16683,7 @@ function drawSuspendPanel() {
   if (ok) {
     UI.button('suspendGo', x0 + 50, by, 290, 56, 'Continue', () => { G.suspendConfirm = false; Suspend.resume(); }, true);
     UI.button('suspendQuit', x0 + 360, by, 210, 56, abandonLabel, onAbandon);
-    text('Enter to continue  ·  abandoning keeps half of the carried Embers', 640, y0 + h - 18, 11, COLORS.uiDim, 'center', '600');
+    text(g.week ? 'Enter to continue  ·  abandoning banks nothing (a Weekly run)' : 'Enter to continue  ·  abandoning keeps half of the carried Embers', 640, y0 + h - 18, 11, COLORS.uiDim, 'center', '600');   // 0.97.90: #182
   } else UI.button('suspendQuit', 640 - 140, by, 280, 56, abandonLabel, onAbandon, true);
 }
 
@@ -18103,7 +18103,7 @@ const VTEXT = {
   rain: { head: 'Shoot, and call rain ahead', rows: [['Attack', 'As the Bow: tap, or a full draw that pierces'], ['Special', 'Arrows rain on a spot after a moment'], ['Defence', 'Distance and area']] },
   staff: { head: 'Bolts build Charge, the rune spends it', rows: [['Attack', 'Bursts of bolts; each hit builds Charge'], ['Special', 'A rune at the cursor erupts; more Charge, bigger'], ['Defence', 'Distance and area']] },
   glyphs: { head: 'Set traps, then herd foes in', rows: [['Attack', 'Bursts of bolts that build Charge'], ['Special', 'Trap runes (up to **3**) erupt when a foe steps in'], ['Defence', 'Distance and traps']] },
-  summoner: { head: 'Charge calls a demon', rows: [['Attack', 'Bursts of bolts that build Charge'], ['Special', 'Spend all Charge: a demon whose blows are your Special'], ['Defence', 'Nearby foes go for the demon; each blow shortens its time']] },
+  summoner: { head: 'Charge calls a demon', rows: [['Attack', 'Bursts of bolts that build Charge'], ['Special', 'Spend all Charge: a demon whose blows are your Special'], ['Defence', 'Nearby melee foes go for the demon; each blow shortens its time']] },
 };
 Object.assign(CARD_KW, { armour: '214,222,240', vanish: '190,140,255', stagger: '255,176,120', pin: '255,214,110' });
 Object.assign(CARD_GLOSS, {
@@ -19227,7 +19227,7 @@ const WIKI_FOES = {
 // Short glosses for raw CONFIG keys in the "all parameters" tables.
 const WIKI_KEYS = {
   hp: 'hit points (before the biome multiplier)', radius: 'hitbox radius [px]', speed: 'speed [px/s]', accel: 'acceleration (smoothing)',
-  cost: 'cost in the wave budget', embers: 'Embers per kill (<1 = chance)', kbResist: 'knockback resistance (0–1)',
+  cost: 'cost in the wave budget', embers: 'Embers per kill (a fraction carries over to the next kill)', kbResist: 'knockback resistance (0–1)',
   windup: 'windup / telegraph [s]', recovery: 'recovery after an attack [s]', cooldown: 'pause between attacks [s]', attackCooldown: 'pause between attacks [s]',
   damage: 'damage (before the biome multiplier)', staggerTime: 'stagger after a heavy hit [s]', attackRange: 'range to start an attack [px]',
   keepMin: 'min. distance from the player [px]', keepMax: 'max. distance from the player [px]', introTime: 'boss entrance [s]', phaseThresholds: 'phase thresholds (fraction of HP)',
@@ -19748,7 +19748,7 @@ const Wiki = (() => {
           <h4>Special (rune)</h4>${kv(CONFIG.staff.rune, [['damage', 'damage (0 charge)'], ['damagePerCharge', '+ per charge'], ['radius', 'radius (0 charge)'], ['radiusPerCharge', '+ px per charge'], ['delay', 'delay [s]'], ['range', 'range [px]'], ['cooldown', 'cooldown [s]']])}</div>
         <div class="card"><h3>Hub upgrades</h3><div class="tbl-wrap"><table><thead><tr><th>Upgrade</th><th>Level</th><th class="n">Costs</th><th class="n">Total</th></tr></thead><tbody>${ups}</tbody></table></div><p class="g" style="margin-top:6px;color:var(--dim)">All together: <span class="num">${total}</span> Embers. From 0.97.29 some tiles are unlocked by a win at a given Pact level: ${Object.entries(M.pactGate || {}).map(([k, v]) => esc((UPGRADES.find(u => u.id === k) || { name: k }).name) + ' ' + v).join(', ')}.</p></div>
         <div class="card"><h3>Classes and weapon variants (0.97.31, 0.97.64)</h3><p class="g">Three classes (${CLASS_IDS().map(c => esc(className(c)) + ' = ' + esc(WEAPON_NAMES[classWeapon(c)])).join(', ')}; working names, decision 014), each with a base and up to two variants. Variant II opens after a win with the class at Pact ≥ ${CONFIG.variants.unlock[2].pact}, then costs ${CONFIG.variants.unlock[2].price} Embers once; variant III: Pact ≥ ${CONFIG.variants.unlock[3].pact}, then ${CONFIG.variants.unlock[3].price} Embers. Free (the win alone opens them): ${(CONFIG.variants.free || []).map(id => esc(CONFIG.variants.names[id] || id)).join(', ')}. A variant has its own record; the first win puts a ✦ mark on its card. Numbers: <code>CONFIG.variants</code>, <code>CONFIG.classes</code>.</p><div class="tbl-wrap"><table><thead><tr><th>Class</th><th>Variant</th><th>Slot</th><th>Rule</th></tr></thead><tbody>${VARIANTS.map(v => `<tr><td>${esc(className(weaponClass(v.weapon)))} (${esc(WEAPON_NAMES[v.weapon])})</td><td>${esc(v.name)}${(CONFIG.variants.hidden || []).includes(v.id) ? ' <span class="g">(withdrawn, 0.97.54)</span>' : ''}</td><td class="n">${v.slot}</td><td>${esc(v.long)}</td></tr>`).join('')}</tbody></table></div></div>
-        <div class="card"><h3>Goals and the Weekly Descent (0.97.34–0.97.36)</h3><p class="g"><b>Goal grid</b>: Pact screen → Goals; rows weapon / variant, columns Any win, then Pact ${CONFIG.goals.steps.slice(1).join(' / ')}; the next goal also shows under the Descend button. <b>Weekly Descent</b>: ISO week in UTC, the weapon and one of ${CONFIG.week.pacts.length} Pact sets from the seed, no hub upgrades, variants or Embers; rooms, doors, waves and offers from their own streams (ruleset ${CONFIG.week.ruleset}); records for the first and the best attempt.</p></div>
+        <div class="card"><h3>Goals and the Weekly Descent (0.97.34–0.97.36)</h3><p class="g"><b>Goal grid</b>: Pact screen → Goals; rows weapon / variant, columns Any win, then Pact ${CONFIG.goals.steps.slice(1).join(' / ')}; the next goal also shows under the Descend button. <b>Weekly Descent</b>: ISO week in UTC, the weapon and one of ${CONFIG.week.pacts.length} Pact sets from the seed, no hub upgrades, variants, talents or Embers; rooms, doors, waves and offers from their own streams (ruleset ${CONFIG.week.ruleset}); records for the first and the best attempt.</p></div>
         <div class="card"><h3>The Forge and Shards (0.97.30)</h3><p class="g">Shards are a run-only currency (no Pact multiplier, lost at the end). Per room: ${CONFIG.forge.clear} + ${CONFIG.forge.perBiome} × biome number, elite room +${CONFIG.forge.elite}, boss +${CONFIG.forge.boss}; nothing in the last biome (there is no Forge after it, 0.97.40). The Forge (the anvil in every Threshold) shows ${CONFIG.forge.stock} wares (Wider Stock: +1), each can be bought once; the stock comes from its own seed and does not touch the run's rolls. From 0.97.40 it is rolled on the first opening, and a ware that no longer fits (augment gained elsewhere, boon swapped) is rerolled on every opening.</p><p class="g"><b>Embers (0.97.40)</b>: foes (not bosses) drop ×${CONFIG.run.killEmberMult} of their Embers (the fraction carries over to the next kills, no roll); Ember doors: ${CONFIG.run.embersBonusBase} + ${CONFIG.run.embersBonusPerChamber} × room number; under Horde the extra foes give nothing (×1 / (1 + wave budget)).</p><div class="tbl-wrap"><table><thead><tr><th>Ware</th><th>Effect</th><th class="n">Price</th><th class="n">Weight</th></tr></thead><tbody>${Object.entries(CONFIG.forge.wares).map(([k, w]) => `<tr><td>${esc(FORGE_WARES[k].name)}</td><td>${esc(k === 'temper' ? 'owned boon Common → Rare' : k === 'augment' ? 'augment for an owned boon (shown on the card)' : FORGE_WARES[k].desc({}))}</td><td class="n">${w.price}</td><td class="n">${w.w}</td></tr>`).join('')}</tbody></table></div></div>
       </div></section>`;
   }

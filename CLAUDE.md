@@ -81,7 +81,7 @@ prototypes/  mockups and prototypes of open visual topics (README.md has the met
    lines you need. Do not read whole modules or the dist file "for context".
    `docs/ARCHITECTURE.md` says which module owns what. Read the area's file in `docs/rules/`.
 3. Edit the module in `src/`. Gameplay numbers go in CONFIG (`01_config.js`), never inline.
-4. `python tools/build.py --check` checks the syntax.
+4. `python tools/build.py --check` checks the syntax and runs `tools/lint.py` (mid-line `//` comments, hostile-array cuts).
 5. `node tests/regression.js` must say ALL PASSED. Add a check when you fix a bug or add a system.
 6. For visual changes, render a screenshot with Playwright (`HD.setManual(true)`,
    `HD.step(n)`, `HD.renderOnce()`) and look at it before you deliver.

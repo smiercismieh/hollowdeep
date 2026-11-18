@@ -240,7 +240,7 @@ const WIKI_FOES = {
 // Short glosses for raw CONFIG keys in the "all parameters" tables.
 const WIKI_KEYS = {
   hp: 'hit points (before the biome multiplier)', radius: 'hitbox radius [px]', speed: 'speed [px/s]', accel: 'acceleration (smoothing)',
-  cost: 'cost in the wave budget', embers: 'Embers per kill (<1 = chance)', kbResist: 'knockback resistance (0–1)',
+  cost: 'cost in the wave budget', embers: 'Embers per kill (a fraction carries over to the next kill)', kbResist: 'knockback resistance (0–1)',
   windup: 'windup / telegraph [s]', recovery: 'recovery after an attack [s]', cooldown: 'pause between attacks [s]', attackCooldown: 'pause between attacks [s]',
   damage: 'damage (before the biome multiplier)', staggerTime: 'stagger after a heavy hit [s]', attackRange: 'range to start an attack [px]',
   keepMin: 'min. distance from the player [px]', keepMax: 'max. distance from the player [px]', introTime: 'boss entrance [s]', phaseThresholds: 'phase thresholds (fraction of HP)',

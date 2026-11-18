@@ -2,6 +2,18 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.90 (night 2026-11-18: HD-008 Anointed 2 -> 1, KNOWN_ISSUES #182-#185, HD-090 lints)
+- Pact (07d): Anointed `cost` 2 -> 1 per rank (decision 012 option A; Maciej 2026-10-31, confirmed 2026-11-05). `PACT_MAX` 30 -> 27. Records keep the level
+  they were won at (no migration, no `saveVersion` bump), so variant and talent gates opened by an older Anointed win stay open. `CONFIG.goals.steps`
+  last step 30 -> 27 (30 could no longer be reached). `CONFIG.week.ruleset` 8 -> 9: the Weekly sets are unchanged, their level label drops by 1 per
+  Anointed rank (the first set now reads 5). Pact 0 is untouched: `PACT0_BASE` stays.
+- Texts: the resume panel says a Weekly run banks nothing when given up (#182); the Weekly rules line and the Codex add "no talents" (#183);
+  Binder's Defence row says "melee foes" (#184); the Codex's Embers-per-kill label says the fraction carries over (#185).
+- Tools (HD-090, decision 027 Q33): `tools/lint.py`, run by `build.py --check`: L1 code after a `//` comment on a line with code (caught #180 in the
+  0.97.87 archive; two documented data shapes allowed by name), L2 direct cuts of the hostile arrays outside `clearRoomEntities` and the
+  compaction in `12_projectiles.js`. Regression: the mortal bot run asserts every hit on the player carries a `src`; a check for the Anointed price.
+  The #119 `NO_PARRY_STATES` check was not built: Bastion is hidden since 0.97.54 (no player sees the tell).
+
 ## 0.97.89 (HD-086: the Occultist's own look per variant + class runes on the hub cards, Maciej's picks 2026-11-10)
 - `LOOKS` (16u): Staff `LOOK_SHARDS` (round hood, studded shoulder mantle, knee robe, three iron shards floating behind the head and back with a faint
   spark), Glyphs `LOOK_RUNESTONES` (no paper, the scroll is its weapon: a hood with a long drooping tip carrying a rune stone, three rune stones on cords at

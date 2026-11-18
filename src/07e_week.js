@@ -75,7 +75,7 @@ function drawWeekScreen() {
   const line = (k, v, y, col) => { text(k, x0 + 30, y, 12, '#9fd4ff', 'left', '800'); fitText(v, x0 + 160, y, w - 190, 14, col || '#ffffff', 'left', '700'); };
   line('WEAPON', WEAPON_NAMES[W.weapon] + ' (base)', y0 + 118);
   line('PACT ' + W.lv, pactSummaryLine(W.pact), y0 + 148, '#ffb8ad');
-  line('RULES', 'No hub upgrades, no variants, no Embers. Same seed for everyone on this build.', y0 + 178, COLORS.ui);
+  line('RULES', 'No hub upgrades, no variants, no talents, no Embers. Same seed for everyone on this build.', y0 + 178, COLORS.ui);
   const fmt = r => r ? `${r.win ? 'WIN' : 'depth ' + r.depth + ' / ' + TOTAL_DEPTH} · ${fmtTime(r.time)} · try ${r.try}` : '—';
   line('FIRST TRY', fmt(rec && rec.first), y0 + 222);
   line('BEST', fmt(rec && rec.best), y0 + 252);

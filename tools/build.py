@@ -2,7 +2,7 @@
 """Build dist/hollowdeep.html from src/ (files listed in src/ORDER.txt, concatenated).
 
 Usage: python tools/build.py            -> builds dist/hollowdeep.html (always the latest build)
-       python tools/build.py --check    -> also syntax-checks the script with node (if installed)
+       python tools/build.py --check    -> also syntax-checks the script with node (if installed) and runs tools/lint.py
        python tools/build.py --release  -> also writes dist/versions/hollowdeep-v<VERSION>.html (archive
                                            copy). Refuses to replace an archive of another build of the same
                                            VERSION (bump VERSION first); --force overrides.
@@ -52,4 +52,6 @@ if '--check' in sys.argv:
         r = subprocess.run(['node', '--check', tmp], capture_output=True, text=True)
         os.remove(tmp)
         print(f'{name}: syntax OK' if r.returncode == 0 else f'{name}: SYNTAX ERROR\n' + r.stderr); code = code or r.returncode
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'lint.py')], capture_output=True, text=True)   # 0.97.90 (HD-090): rules that were prose only
+    print(r.stdout.rstrip()); code = code or r.returncode
     sys.exit(code)

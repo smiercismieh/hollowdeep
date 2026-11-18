@@ -658,7 +658,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     HD.Save.data.stats.wins = 1; HD.Save.data.upgrades.might = 3; HD.Save.data.embers = 100;
     const a = HD.weekInfo(new Date(Date.UTC(2026, 9, 15, 3))), b = HD.weekInfo(new Date(Date.UTC(2026, 9, 18, 22))), c = HD.weekInfo(new Date(Date.UTC(2026, 9, 19, 1)));
     r.info = a.id === '2026-W42' && b.seed === a.seed && c.id === '2026-W43' && c.seed !== a.seed && a.code.length === 6;
-    r.pacts = HD.CONFIG.week.pacts.every(p => { const lv = HD.PACT.reduce((s, m) => s + (p[m.id] || 0) * m.cost, 0); return lv >= 6 && lv <= 10 && HD.PACT.every(m => !p[m.id] || p[m.id] <= m.max); });
+    r.pacts = HD.CONFIG.week.pacts.every(p => { const lv = HD.PACT.reduce((s, m) => s + (p[m.id] || 0) * m.cost, 0); return lv >= 5 && lv <= 10 && HD.PACT.every(m => !p[m.id] || p[m.id] <= m.max); });
     // two tries: the second burns extra combat RNG; room 2 and the offers still match
     const trace = burn => {
       HD.startWeekly(); HD.setGod(true); HD.setBot(true); const t = [];
@@ -676,7 +676,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     localStorage.removeItem(HD.CONFIG.week.key); HD.Week.load(); HD.Save.reset(); HD.Pact.reset();
     return r;
   });
-  check('weekly 0.97.36: UTC weeks, hand-checked Pacts 6-10, no upgrades / variants, room and offer streams survive extra combat RNG, its own record (no Embers, no Pact record)', Object.values(week).every(v => v === true), week);
+  check('weekly 0.97.36: UTC weeks, hand-checked Pacts 5-10 (6-10 before Anointed cost 1, 0.97.90), no upgrades / variants, room and offer streams survive extra combat RNG, its own record (no Embers, no Pact record)', Object.values(week).every(v => v === true), week);
   // --- 0.97.37: the Forge tip for players who saw the shrine tip before the Forge existed ---
   const ftip = await page.evaluate(() => {
     const G = HD.G, r = {}; HD.Save.reset(); HD.Save.data.settings.tips = true; HD.Save.data.settings.seen = { shrine: true };
@@ -2714,6 +2714,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
       HD.RunLog.closeRoom && HD.RunLog.cur && HD.RunLog.closeRoom();
       const rooms = (HD.RunLog.cur || HD.RunLog.load().slice(-1)[0]).rooms.filter(r => r.dur !== undefined);
       const bad = []; let hits = 0, arm = 0, tgHits = 0, tth = 0, up = 0, tgn = 0;
+      const unattr = [], srcs = new Set();
       for (const r of rooms) {
         const hx = Object.values(r.hx || {}), h = Object.values(r.hits || {}).reduce((s, x) => s + x[0], 0);
         hits += h; arm += r.arm || 0;
@@ -2723,8 +2724,9 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
         if (r.up) { up++; if (!(r.up[0] <= r.up[1])) bad.push('uptime'); }
         for (const a of Object.values(r.tg || {})) { tgn += a[0]; tgHits += a[3]; if (a[1] < a[2] + a[3] || a[0] < a[1]) bad.push('tg'); }
         tth += (r.tth || []).reduce((s, x) => s + x, 0);
+        for (const k in (r.hx || {})) { const s0 = k.split('|')[0]; if (s0 === '' || s0 === '?' || s0 === 'undefined') unattr.push(k); else srcs.add(s0); }   // 0.97.90 (HD-090)
       }
-      const out = { noDraw, missed, again, fold, ownStream, rooms: rooms.length, hits, arm, tgn, tgHits, tth, up, off, offLmb, bad: bad.slice(0, 4), state: G.state };
+      const out = { noDraw, missed, again, fold, ownStream, rooms: rooms.length, hits, arm, tgn, tgHits, tth, up, off, offLmb, bad: bad.slice(0, 4), state: G.state, unattr, srcs: srcs.size };
       HD.setPersona(); HD.setBot(false); HD.setGod(false); HD.goHub && HD.goHub();
       return out;
     });
@@ -2734,9 +2736,25 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     check('D3 personas: uptime 0.6 never attacks in the off part of its cycle', d3.off > 100 && d3.offLmb === 0, { off: d3.off, offLmb: d3.offLmb });
     check('calibration log (07g): per room the path / state rows add up to the damage and hits, dash charges to the hits, armour to its rows; uptime <= fight time; telegraph counts consistent, every telegraph hit has a tell-to-hit time',
       d3.rooms > 3 && !d3.bad.length && d3.hits > 0 && d3.arm > 0 && d3.up > 0 && d3.tgn > 20 && d3.tth === d3.tgHits, d3);
+    check('hurt source (0.97.90, HD-090): every hit on the player in a mortal bot run carries a src (no "?" in the run log)', d3.unattr.length === 0 && d3.srcs > 3, { unattr: d3.unattr.slice(0, 5), sources: d3.srcs });
     let det = '';
     try { det = require('child_process').execFileSync(process.execPath, [path.resolve(__dirname, '..', 'tools', 'botbatch.js'), '--check', '--seeds', '202', '--personas', '[{"name":"m20u70","miss":0.2,"uptime":0.7}]'], { encoding: 'utf8', timeout: 180000 }); } catch (e) { det = String(e.stdout || e.message); }
     check('botbatch: the same seed and persona twice in fresh pages give the same run log', /SAME/.test(det), det.trim().split('\n').pop());
+  }
+
+  // --- 0.97.90 (HD-008): Anointed costs 1 per rank; max Pact 27; the goal grid's last step is the max; Weekly ruleset 9; records keep their level ---
+  {
+    const an = await page.evaluate(() => {
+      const P = HD.PACT, m = P.find(x => x.id === 'anointed'), max = P.reduce((s, x) => s + x.max * x.cost, 0);
+      HD.Pact.reset(); HD.Save.data.stats.wins = 1; HD.clearPact(); HD.setPactRank('anointed', 3); HD.setPactRank('lords', 1);
+      const lv = HD.pactLevel();
+      HD.Pact.data.best.blade = { lv: 30, time: 900, ranks: { anointed: 3 }, v: '0.97.89', date: '' };   // a record won at the old price stays as won
+      const kept = HD.weaponBest('blade').lv === 30;
+      HD.clearPact(); HD.Pact.reset();
+      return { cost: m.cost, max, lv, steps: HD.CONFIG.goals.steps.slice(-1)[0], ruleset: HD.CONFIG.week.ruleset, kept };
+    });
+    check('Anointed 0.97.90 (HD-008): 1 point per rank, max Pact 27, the last goal step = the max, Weekly ruleset 9, an older record keeps its level',
+      an.cost === 1 && an.max === 27 && an.lv === 5 && an.steps === an.max && an.ruleset === 9 && an.kept, an);
   }
 
   // --- 0.97.57 (HD-012 bug pack): a Lab stage from a variant run starts with that variant (#111),

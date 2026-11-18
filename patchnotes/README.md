@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.90](v0.97.90.md) | Anointed costs 1 per rank, text fixes, lints (HD-008, HD-090) |
 | [0.97.89](v0.97.89.md) | The Occultist's own looks, class runes in the hub (HD-086) |
 | [0.97.88](v0.97.88.md) | Readability of combat effects (HD-077) |
 | [0.97.87](v0.97.87.md) | Talent tells (HD-076) |

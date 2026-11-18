@@ -14,7 +14,7 @@ const VTEXT = {
   rain: { head: 'Shoot, and call rain ahead', rows: [['Attack', 'As the Bow: tap, or a full draw that pierces'], ['Special', 'Arrows rain on a spot after a moment'], ['Defence', 'Distance and area']] },
   staff: { head: 'Bolts build Charge, the rune spends it', rows: [['Attack', 'Bursts of bolts; each hit builds Charge'], ['Special', 'A rune at the cursor erupts; more Charge, bigger'], ['Defence', 'Distance and area']] },
   glyphs: { head: 'Set traps, then herd foes in', rows: [['Attack', 'Bursts of bolts that build Charge'], ['Special', 'Trap runes (up to **3**) erupt when a foe steps in'], ['Defence', 'Distance and traps']] },
-  summoner: { head: 'Charge calls a demon', rows: [['Attack', 'Bursts of bolts that build Charge'], ['Special', 'Spend all Charge: a demon whose blows are your Special'], ['Defence', 'Nearby foes go for the demon; each blow shortens its time']] },
+  summoner: { head: 'Charge calls a demon', rows: [['Attack', 'Bursts of bolts that build Charge'], ['Special', 'Spend all Charge: a demon whose blows are your Special'], ['Defence', 'Nearby melee foes go for the demon; each blow shortens its time']] },
 };
 Object.assign(CARD_KW, { armour: '214,222,240', vanish: '190,140,255', stagger: '255,176,120', pin: '255,214,110' });
 Object.assign(CARD_GLOSS, {

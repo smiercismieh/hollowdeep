@@ -33,14 +33,26 @@ Limits: never commit to `main`, no tags, no `saveVersion` reset, no `PACT0_BASE`
 no Project doc updates, no balance numbers beyond HD-008, nothing visual that needs a pick (D's Lab presets reuse the existing Lab UI).
 Every build ends ALL PASSED. Report: `docs/night/2026-11-18.md` (English) + Polish chat summary.
 
+Heartbeat ids (send_later, due start + k h, k = 1..11): 1 trig_01K8ziS95YpPkoqD7RvFRhfp, 2 trig_01GYkMijtFt6pC2hypavKsF8,
+3 trig_01YEqwQdnx54n2L7mA4FEyqg, 4 trig_01Y3wpKjeqtY6gNQBvCkGQcg, 5 trig_01WcjYUcSej9f4xEsFt9kZtD, 6 trig_01NvScgsDZQj1zjPFVa1RFXs,
+7 trig_01NtmkQg24rstL3A4xeZwtcr, 8 trig_01SWtv4fbW1ePsy26xnFY77E, 9 trig_016eTj3G7em2SXYa4JA3sVmt, 10 trig_01XKN7j9TTQobrPMjaxddGSt,
+11 trig_01QQqwMn8xzjzWYwQxsSw3Gm (11 needed four tries: trigger creation rate limit).
+
+Environment notes: `npx playwright install` is blocked (cdn.playwright.dev not on the allowlist); the suite finds `/opt/pw-browsers/chromium` itself.
+
 ## Done
 
-- Setup: branch, this file.
+- Setup: branch, this file, 11 heartbeats, task list, npm install (lock file deleted), `build.py --check` OK. Baseline suite on 0.97.89: ALL PASSED (110 checks).
+- C + A: build 0.97.90 (lints + hurt-source check, Anointed 1 per rank, #182-#185). #119 check dropped (Bastion hidden). Weekly test bound 6-10 -> 5-10.
 
 ## Next
 
-- Heartbeats (send_later x11), task list, npm install, baseline regression.
-- Then topic C.
+- B (build 0.97.91): apply /home/claude/scratch/B.patch (07g riposte rows, 03_input Calib.press, logsum riposte block) and insert
+  /home/claude/scratch/B_test.js before the "0.97.57 (HD-012 bug pack)" block in tests/regression.js. If the scratch is gone (container
+  restart), rewrite from the description in this file's Scope item 3 and the 0.97.91 CHANGELOG plan.
+- D: docs/RUN_LIST.md + tools/runlist.py are written (untracked) -> commit after B (runlist imports logsum.riposte_block).
+- E: /home/claude/scratch/E_apply.py (fresh page per --balance run + a repeat check), then run `node tests/regression.js --balance`.
+- Decision 027 "Answers" section: Q6, Q9, Q13, Q15, Q33.
 
 ## Heartbeats
 

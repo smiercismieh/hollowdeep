@@ -13,7 +13,7 @@ const PACT = [
     desc: r => `Foes recover from their attacks ${Math.round((1 - CONFIG.pact.relentless.rec[r - 1]) * 100)}% faster. Wind-ups stay the same.` },
   { id: 'horde', name: 'Horde', max: 3, cost: 1, rgb: '230,200,110',
     desc: r => `Waves are ${Math.round(CONFIG.pact.horde.budget[r - 1] * 100)}% bigger${CONFIG.pact.horde.overlapExtra[r - 1] ? ' and the next wave comes sooner' : ''}.` },
-  { id: 'anointed', name: 'Anointed', max: 3, cost: 2, rgb: '255,179,71',
+  { id: 'anointed', name: 'Anointed', max: 3, cost: 1, rgb: '255,179,71',   // 0.97.90 (HD-008, decision 012 option A, Maciej 2026-10-31 / 11-05): 2 -> 1 per rank; max Pact 30 -> 27. Records keep the level they were won at
     desc: r => ['Elites carry an affix.', 'Elites carry an affix, and so does one foe in every chamber.',
       'Elites carry two affixes; two foes in every chamber and the Champion carry one.'][r - 1] },
   { id: 'drought', name: 'Drought', max: 3, cost: 1, rgb: '125,255,160',

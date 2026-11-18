@@ -7,6 +7,8 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.90: Pact screen: Anointed shows +1 level per rank; the total and the Ember multiplier follow; the Goals grid's last column is Pact 27.
+- [ ] 0.97.90: A win with Anointed ranks records the new (lower) level; your older records and the gates they opened stay as they were.
 - [ ] 0.97.89: The Occultist's new looks in real runs (HD-086): Staff (shards behind the head), Glyphs (rune-stone cap, stones at the hip), Binder (horns, chain): do the three variants read apart at a glance in a crowd and next to the Duelist and the Ranger? Binder next to his demon after a Special.
 - [ ] 0.97.89: Backpedalling (aim one way, walk the other) and dashes: the cap tip, the hip stones, the chain end and the shards swing forward, then settle; nothing pops or flickers.
 - [ ] 0.97.89: Hub: the class runes behind all three cards (too faint or too strong on your screen?) and the figures cut at the card's edge (Staff's shards on the left, Binder's shackle at the bottom).
