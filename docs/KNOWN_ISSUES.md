@@ -112,7 +112,6 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 133 | Controls | Opening an older build from `dist/versions/` rewrites the save with only the settings it knows: the 0.97.58 bindings go back to the defaults (as any newer setting would). | 0.97.58 | L |
 | 134 | Controls | Key names follow the keyboard layout only in Chromium (Keyboard Map API); other browsers name a letter by its QWERTY position. Browser shortcuts (Ctrl+W, Alt+F4) cannot be taken over; Ctrl / Alt alone can be bound. | 0.97.58 | L |
 | 135 | Codex | The Codex writes LMB / RMB in texts and does not read the player's bindings. | 0.97.58 | L |
-| 138 | Tests | The "lab (0.97.26)" regression check starts its stages without a seed, so the generated build can by chance hold fewer picks than it asserts (failed once on 0.97.60, passed on the rerun). Give the stages fixed seeds. | 0.97.60 | L |
 | 141 | Cards | On a REPLACES card with three value rows, the "Keeps N augments" line sits close under the last row (one line at the bottom); a card with three rows hides the "Pairs with" hint (the chain badge stays). | 0.97.63 | L |
 | 140 | HUD | The HUD now draws a canvas shadow under every frame (about 15 small shapes per frame); not measured on Maciej's GPU. If a Lab bench shows a cost, the shadow can be pre-rendered. | 0.97.61 | L |
 | 142 | Hub | The class panel is a functional pass (existing card parts, no prototype yet): two Ember pills (the hub's on the top wall and the panel's) are visible at once; empty slots read "In development". | 0.97.64 | L |
@@ -127,7 +126,6 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 151 | Binder | The demon's blows ignore shields and armour multipliers (like the sunshafts' `envDamage`); bosses take x0.5 instead (e.g. the Kiln's shell does not stop it). | 0.97.67 | M |
 | 152 | Binder | The demon can be hidden behind foes it fights (small body); no outline yet. | 0.97.67 | L |
 | 153 | Balance | Binder (bot, react 0.25, 3 seeds, P0): 0 wins of 3 (all three died at the Thornmother) vs the base Staff's 2 of 3; it took less damage per room. n = 3; the bot calls the demon whenever Charge is half full. | 0.97.67 | M |
-| 155 | Boon doors | The upgrade door's offer screen still says "Choose a Boon" (no title of its own). Maciej, 2026-10-26: a copy change, no prototype needed; do it together with another task, not as a build of its own. | 0.97.72 | L |
 | 156 | Balance | Boon doors (offersim, computed): fewer combos per run (2.35 → 1.91 at random door picks; 1.11 if the upgrade door is taken in 2 of 3 eligible offers), Epic +0.7, mass unchanged at random picks and lower the more upgrade doors are taken. Real door picks not logged yet. Maciej, 2026-10-26: measure from his logs, then conclude. | 0.97.72 | M |
 | 157 | Bot | The bot takes a boon door before an upgrade door, so bot batches barely test upgrade doors. Maciej, 2026-10-26: calibrate its door choice once the logs hold enough real picks. | 0.97.72 | L |
 | 154 | Balance | Downpour adds safe area damage to the ranged class; decision 011 warned this widens the gap to melee unless range gets a cost (HD-004). Bot (3 seeds, P0): 1 of 3 wins, like the base Bow's 1 of 3 (both lose at the Thornmother). | 0.97.68 | M |
@@ -145,9 +143,11 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 181 | Art | Backpedalling (aim one way, walk the other), today's hems and tatters of every class stream back into the motion: the look gets only the speed (`E.trail`), not its direction. The Occultist's new dangling parts read the signed `E.drag` since 0.97.89; the rest is card HD-087 (a mockup first). | 0.97.81 | L |
 | 186 | Pact | Records and Feats won before 0.97.90 with Anointed keep the level of the old price (2 per rank), so they can read up to 3 higher than the same ranks today (no migration, CLAUDE.md). The Weekly's first Pact set now reads 5, below the 6-10 range its comment names; the sets are unchanged. | 0.97.90 | L |
 | 187 | Logs | The riposte rows (0.97.91) know the last Attack / Special press, not which press made the parried blow: for the Bow and the Staff (projectiles in flight) and a held Blade string the press can be older than the blow. `swing s` is set for the Blade only. The bot never presses, so its rows carry no press time. | 0.97.91 | L |
+| 188 | Bot | `--balance` avoids the shared-page leak by a fresh page per run (0.97.92); the leak itself (state that outlives a run in one page; `Bot.rng` explains half, audit P1a) is not found. Anything else that plays several bot runs in one page can still drift. | 0.97.92 | L |
 
 ## Fixed
 
+- 0.97.92 (HD-026, decision 027 Q6): #155 the upgrade door's offer has its own title; #138 the Lab check's stages start with fixed seeds.
 - 0.97.90 (HD-008, HD-090): #182 the resume panel's Weekly text, #183 "no talents" in the Weekly rules and the Codex, #184 Binder's "melee foes", #185 the Codex's Embers-per-kill label.
 - 0.97.89 (HD-086): #176 the Occultist's hub card shows the class rune (ring + diamond), as do the Duelist (blade) and the Ranger (bow); #175 the medallion is clipped to its card, so the Longbow (and the Occultist's shards, the Glyphs stone and Binder's shackle) no longer reach past it.
 - 0.97.88 (HD-077 / decision 026, HD-083): #180 the Maul's slam area draws its rim again (a `//` comment in the middle of the line had swallowed the stroke, most likely since 0.97.75); the area moved to the floor layer (`drawMaulArea`, 10b).

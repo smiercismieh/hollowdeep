@@ -7,6 +7,7 @@ Review 2026-10-18 (Maciej asked: many items were checked in play but never repor
 ## Open
 
 ### Latest builds
+- [ ] 0.97.92: The upgrade door (violet, double chevron): its offer screen says "Choose an Upgrade". Is that the word you want?
 - [ ] 0.97.91: The riposte rows reach your export: play the King in the Lab (biome 4, boss) or a full run into biome 4; `python tools/logsum.py` shows a RIPOSTES block. Nothing in the game looks or plays differently.
 - [ ] 0.97.90: Pact screen: Anointed shows +1 level per rank; the total and the Ember multiplier follow; the Goals grid's last column is Pact 27.
 - [ ] 0.97.90: A win with Anointed ranks records the new (lower) level; your older records and the gates they opened stay as they were.

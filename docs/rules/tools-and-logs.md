@@ -11,11 +11,13 @@ tools/lint.py   run by build.py --check (0.97.90, HD-090): L1 code after a // co
                 outside clearRoomEntities / the 12_projectiles compaction. A documented data shape that looks like code goes in its L1_ALLOWED list
 tools/logsum.py summary of exported playtest logs (python tools/logsum.py export.json)
 tools/logsum.py also reads Lab exports (hollowdeep-lab-*.json): bench sessions as a table
+tools/logsum.py RIPOSTES block (0.97.91, HD-089): the calibration log's `rp` rows per foe; press time of the parried blow vs the guard start
+tools/runlist.py the short fixed run list (docs/RUN_LIST.md, HD-091): what an export covers, item by item (python tools/runlist.py export.json)
 tools/meleesum.py melee analysis of the exported logs per weapon (room / boss damage, damage classes a guard can or cannot meet; decision 011)
 tools/offersim.js offer simulation with the real offer code + a pick model fitted to the logs (node tools/offersim.js 900 '[{"name":"now"}]');
                 a variant's "sim" block adds a harness-only Passive / combo capacity rule; a second variant prints a paired table (R-001-D2)
 tools/botbatch.js bot batch runs (0.97.56, D3): persona x weapon x Pact ranks x seeds, or one biome from a logged run (--stage-from maciej); fresh page per run, --check, --out (meleesum.py --bot)
-tests/regression.js   headless regression suite (--balance adds bot balance table)
+tests/regression.js   headless regression suite (--balance adds bot balance table; since 0.97.92 every balance run in a fresh page, n = 3 seeds per cell = a smoke test)
 ```
 
 ## Rules

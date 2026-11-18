@@ -43,15 +43,16 @@ Environment notes: `npx playwright install` is blocked (cdn.playwright.dev not o
 ## Done
 
 - Setup: branch, this file, 11 heartbeats, task list, npm install (lock file deleted), `build.py --check` OK. Baseline suite on 0.97.89: ALL PASSED (110 checks).
+- 0.97.92: #155 title, #138 seeds, E (--balance fresh pages; the replay check passed); suite + --balance ALL PASSED (114).
+- D: docs/RUN_LIST.md, tools/runlist.py, decision 027 answers (docs commit 1f578a2).
 - B: build 0.97.91 (riposte rows in 07g, Calib.press, logsum RIPOSTES); ALL PASSED (113).
 - C + A: build 0.97.90 (lints + hurt-source check, Anointed 1 per rank, #182-#185). #119 check dropped (Bastion hidden). Weekly test bound 6-10 -> 5-10.
 
 ## Next
 
-- D: docs/RUN_LIST.md + tools/runlist.py are written (untracked) -> commit now (docs:), with decision 027's Answers.
-- Small build 0.97.92: #155 upgrade door title "Choose an Upgrade" (Maciej 2026-10-26: copy change, no prototype, with another task) + #138 Lab
-  check stages with fixed seeds + E (fresh-page --balance, /home/claude/scratch/E_apply.py) in the same suite run; then `--balance` once.
-- F: KNOWN_ISSUES triage proposal -> docs/audit/KI-triage-2026-11-18.md (notes in /home/claude/scratch/ki_rows.txt).
+- F: docs/audit/KI-triage-2026-11-18.md written -> docs commit.
+- Optional (night's own addition, log only): P2 proposal B, an overlap field in the calibration log (`ov`: hits by number of other live telegraphs
+  within 0.5 s) as 0.97.93, for #37 / #93. Then report.
 - E: /home/claude/scratch/E_apply.py (fresh page per --balance run + a repeat check), then run `node tests/regression.js --balance`.
 - Decision 027 "Answers" section: Q6, Q9, Q13, Q15, Q33.
 

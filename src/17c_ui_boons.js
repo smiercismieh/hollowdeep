@@ -392,7 +392,7 @@ function drawBoonPick() {
   helpHover = null; cardKwCollect(true);   // 0.97.63: the cards' keywords show their rule on hover (17l)
   ctx.fillStyle = 'rgba(6,4,14,0.8)'; ctx.fillRect(0, 0, 1280, 720);
   ctx.save(); ctx.shadowColor = 'rgba(255,214,110,0.5)'; ctx.shadowBlur = 18;
-  text('Choose a Boon', 640, 92, 38, '#fff3d0', 'center', '700', FONT_TITLE);   // 0.97.11: a bit higher, room for the card behind a REPLACES card
+  text(o.door === 'upgrade' ? 'Choose an Upgrade' : 'Choose a Boon', 640, 92, 38, '#fff3d0', 'center', '700', FONT_TITLE);   // 0.97.11: a bit higher, room for the card behind a REPLACES card; 0.97.92 (#155): the upgrade door's own title
   ctx.restore();
   text('It lasts until this run ends.', 640, 124, 14, COLORS.uiDim, 'center', 'italic 500', FONT_TITLE);
   const W = 300, H = 340, gap = 30, x0 = 640 - (W * 3 + gap * 2) / 2, y0 = 166;   // all on the floor (72-636)

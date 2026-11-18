@@ -2,6 +2,14 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.92 (night 2026-11-18: #155, decision 027 Q6, #138)
+- 17c: the upgrade door's offer is titled "Choose an Upgrade" (#155; Maciej 2026-10-26: a copy change, no prototype, with another task; the
+  wording is the night's pick). Regression: the boon-door check captures the drawn title.
+- `--balance` (tests): every run in its own fresh page; the first row is replayed after the table and must match (audit P1a: in one shared
+  page only the first run repeated, 1 of 18; resetting `Bot.rng` fixed half; a second leak was never found, so the leak is avoided, not fixed).
+  The header line says n = 3 per cell is a smoke test.
+- Tests: the Lab check starts its stages with fixed seeds (#138).
+
 ## 0.97.91 (night 2026-11-18: HD-089, the riposte measurement; Maciej 2026-11-18: decision 027 Q15 = measure first)
 - Calibration log (07g): `rp` rows per room, one per riposte of the King (K), an Oathknight (O) or the Champion (C): `[who, phase, guard s,
   press s, held, swing s, kind, hit, dash, wind s]` (field list in the 07g header). Read from foe states in `Calib.tick` (guard -> riposte_w), so

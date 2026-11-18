@@ -1396,6 +1396,8 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     // the reward opens the upgrade offer, a reroll keeps it, the run log names it and the door choice
     G.rerolls = 2; G.room.reward = 'upgrade'; applyReward('upgrade');
     r.open = G.state === 'boon' && G.boonOffer.door === 'upgrade' && G.boonOffer.cards.every(c => c.upgrade !== undefined || c.aug);
+    { const T = []; const keepT = window.text; window.text = function (s, ...a) { T.push(String(s)); return keepT.call(this, s, ...a); };   // 0.97.92 (#155): the offer's title
+      try { HD.renderOnce(); } finally { window.text = keepT; } r.title = T.includes('Choose an Upgrade') && !T.includes('Choose a Boon'); }
     HD.rerollBoons(); r.reroll = G.boonOffer.door === 'upgrade' && G.boonOffer.cards.length === 3 && G.boonOffer.cards.every(c => c.upgrade !== undefined || c.aug);
     HD.pickBoon(0); const pk = HD.RunLog.cur.picks[HD.RunLog.cur.picks.length - 1]; r.logPick = pk.door === 'upgrade';
     G.state = 'play'; G.room.phase = 'open';
@@ -1405,8 +1407,8 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     r.art = REWARD_RGB.upgrade === '199,125,255' && doorLabel('upgrade') === 'Upgrade · rarity or augment' && typeof DOOR_TIP.upgrade === 'function';
     return r;
   });
-  check('boon doors (0.97.72, HD-026): upgrade doors only from 3 owned boons that can rise, ~1/3 of boon doors; their offer = 3 owned boons up (Rare -> Epic too) or augmented; new-boon offers upgrade / augment ~10%, no Epic; off = old rules; reward, reroll, run log, art',
-    bd.on && bd.none && bd.shareOk && bd.upOk && bd.newOk && bd.off && bd.open && bd.reroll && bd.logPick && bd.logDoor && bd.art, bd);
+  check('boon doors (0.97.72, HD-026): upgrade doors only from 3 owned boons that can rise, ~1/3 of boon doors; their offer (titled "Choose an Upgrade", 0.97.92) = 3 owned boons up (Rare -> Epic too) or augmented; new-boon offers upgrade / augment ~10%, no Epic; off = old rules; reward, reroll, run log, art',
+    bd.on && bd.none && bd.shareOk && bd.upOk && bd.newOk && bd.off && bd.open && bd.title && bd.reroll && bd.logPick && bd.logDoor && bd.art, bd);
 
   // --- 0.97.16 build C: Passive values from CONFIG, turned-down boons sit out, a thin pool fills with upgrades / augments ---
   const bc = await page.evaluate(() => {
@@ -2636,8 +2638,8 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
       const save0 = strip(HD.Save.data), log0 = localStorage.getItem('hollowdeep.log.v1'), pact0 = localStorage.getItem('hollowdeep.pact.v1');
       const lab0 = HD.RunLog.countLab();
       // every stage lands in its room with a build of the right size, the Pact screen's ranks, and the first chamber dropped from the log
-      o.stages = HD.LAB_STAGES.map(st => {
-        HD.labStart({ mode: 'play', stage: st, weapon: 'blade', hp: 0.5 });
+      o.stages = HD.LAB_STAGES.map((st, i) => {
+        HD.labStart({ mode: 'play', stage: st, weapon: 'blade', hp: 0.5, seed: 4100 + i });   // 0.97.92 (#138): fixed seeds, the generated build no longer varies run to run
         const p = G.player, c = HD.RunLog.cur;
         const ok = G.biome === st.b && G.room.kind === (st.at === 'boss' ? 'boss' : 'interlude') && G.combatCleared === (st.at === 'boss' ? 6 * (st.b + 1) : 6 * st.b)
           && Math.abs(p.hp - Math.round(p.maxHp * 0.5)) <= 1 && G.pact.horde === 2 && c.rooms.length === 1 && c.picks.length === 0 && !!c.lab && c.lab.picks.length >= 3 * (st.at === 'boss' ? st.b + 1 : st.b)
@@ -2955,16 +2957,24 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
 
   // --- optional: balance table (mortal bot, perfect-ish dodging; optimistic vs. humans) -----
   if (BALANCE) {
-    console.log('\nBALANCE (bot with 0.25 s reaction; "no-dodge" never dodges)');
-    for (const weapon of ['blade', 'bow', 'staff']) for (const reaction of [0.25, 99]) for (const seed of [201, 202, 203]) {
-      const r = await page.evaluate(([weapon, reaction, seed]) => {
+    // 0.97.92 (decision 027 Q6, Maciej 2026-11-18: repair): every run in a fresh page. In one shared page only the first run repeated
+    // (audit P1a: 1 / 18; resetting Bot.rng from outside fixed half, a second leak was never found), so the table compared noise.
+    console.log('\nBALANCE (bot with 0.25 s reaction; "no-dodge" never dodges; each run in a fresh page; n = 3 seeds per cell: a smoke test, not evidence)');
+    const balRun = async (weapon, reaction, seed) => {
+      const bp = await ctx.newPage(); const berr = []; bp.on('pageerror', e => berr.push(e.message));
+      await bp.goto(FILE + '?seed=5'); await bp.evaluate(() => localStorage.clear()); await bp.reload(); await bp.waitForTimeout(200);
+      const r = await bp.evaluate(([weapon, reaction, seed]) => {
         HD.Save.reset(); HD.Save.data.embers = 300; HD.buyUpgrade('arsenal'); HD.buyUpgrade('sorcery'); HD.setWeapon(weapon);
         HD.newRun(seed); HD.G.state = 'play'; HD.setGod(false); HD.setBot(true, reaction);
         const G = HD.G; for (let i = 0; i < 60 * 1500 && G.state !== 'dead' && G.state !== 'complete'; i++) HD.step(1);
         return `${weapon.padEnd(5)} ${reaction > 1 ? 'no-dodge' : 'dodge   '} seed ${seed}: ${G.state.padEnd(8)} at ${G.biome}:${G.room.kind}${G.room.kind === 'combat' ? G.chamber : ''}  ${Math.round(G.time)} s  bosses ${(G.bossTimes || []).map(t => t === null ? '-' : Math.round(t) + 's').join(',')}`;
       }, [weapon, reaction, seed]);
-      console.log('  ' + r);
-    }
+      await bp.close(); errors.push(...berr); return r;
+    };
+    const rows = [];
+    for (const weapon of ['blade', 'bow', 'staff']) for (const reaction of [0.25, 99]) for (const seed of [201, 202, 203]) { const r = await balRun(weapon, reaction, seed); rows.push(r); console.log('  ' + r); }
+    const again = await balRun('blade', 0.25, 201);   // the first row once more, after 18 runs: a fresh page must repeat it exactly
+    check('--balance 0.97.92: each run in a fresh page; the first row replayed after the table is the same run', again === rows[0], { first: rows[0], again });
   }
 
   // --- the Codex (dist/hollowdeep-wiki.html): every foe described, inspector runs, nothing saved --
