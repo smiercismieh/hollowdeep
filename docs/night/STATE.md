@@ -49,16 +49,24 @@ what is uncertain, the merge commands.
 ## Readings and defaults chosen (he is asleep)
 
 - No builds, so no `npm install` and no regression baseline run (nothing in `src/` changes; the suite is irrelevant tonight).
-- Heartbeats: 9 (start + k h, k = 1..9).
+- Heartbeats: 9 (start + k h, k = 1..9), ids: 1 trig_01La8NT8rvSSdgC3nMvuBRZS, 2 trig_01933kkSvywYSpB1uxSRBxgz, 3 trig_01RW5QLNjXsaarKspBEfzRyg,
+  4 trig_01GCjLpAoTw9XS85V1wVtx83, 5 trig_01A5dyuCEd2gTcHcMSNS5Fdc, 6 trig_01Avn9APgDeJwoTqeM4QLCxm, 7 trig_01W8QaYZvrhzLKDJwZFQKYsu,
+  8 trig_01TfV3JtR175owBZR23Zm9d2, 9 trig_01KSBgwQuSKt36c6G9ub5g2u.
+- The repo's agent types (`council-persona`, `spot-check`, `lookup` in `.claude/agents/`) are not registered in this cloud session ("Agent type
+  'spot-check' not found"). Fallback: the `claude` agent with the same model (spot-check: sonnet; persona: opus) and the agent file's text in the
+  prompt (read-only rule included). Never `general-purpose`.
+- Decision numbers for tonight: 027b (pack), 028 (Embers + Pact top), 029 (variant identity), 030 (names). Board: next free card HD-094.
 
 ## Done
 
-(none yet)
+- Step 0 (22:00Z): branch, heartbeats, tasks, reading.
+- Topic 1 draft: `docs/decisions/027b-decision-pack.md` (22:20Z); spot-check agent launched (sonnet, background).
 
 ## Next
 
-1. Step 0: heartbeats, task list, read STATUS, decision 027, audit synthesis, council README + agents, previous report.
-2. Topic 1: decision pack 027b.
+1. Topic 1: apply the spot-check result to 027b; after topics 2-4, update 027b section D with their recommendations.
+2. Topic 2: brief `docs/decisions/briefs/028-embers-and-pact-top.md` (data from P4 + playtests/ computed), panel (systems, progression, roguelite_fan
+   + methodologist?), challenge, decision 028, spot-check.
 
 ## Heartbeats
 
