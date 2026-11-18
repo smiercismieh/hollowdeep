@@ -8,7 +8,7 @@ Moved out of `CLAUDE.md` on 2026-11-11 (Maciej; the text is unchanged). A new ru
 ```
 tools/build.py  builds dist/hollowdeep.html (+ --check); --release also writes dist/versions/hollowdeep-v<VERSION>.html
 tools/lint.py   run by build.py --check (0.97.90, HD-090): L1 code after a // comment on a line with code, L2 direct cuts of the hostile arrays
-                outside clearRoomEntities / the 12_projectiles compaction. A documented data shape that looks like code goes in its L1_ALLOWED list
+                outside clearRoomEntities / flushClears / the 12_projectiles compaction. A documented data shape that looks like code goes in its L1_ALLOWED list
 tools/logsum.py summary of exported playtest logs (python tools/logsum.py export.json)
 tools/logsum.py also reads Lab exports (hollowdeep-lab-*.json): bench sessions as a table
 tools/logsum.py RIPOSTES block (0.97.91, HD-089): the calibration log's `rp` rows per foe; press time of the parried blow vs the guard start

@@ -35,8 +35,8 @@ Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. Fr
 - Texts: the resume panel says a Weekly run banks nothing when given up (#182); the Weekly rules line and the Codex add "no talents" (#183);
   Binder's Defence row says "melee foes" (#184); the Codex's Embers-per-kill label says the fraction carries over (#185).
 - Tools (HD-090, decision 027 Q33): `tools/lint.py`, run by `build.py --check`: L1 code after a `//` comment on a line with code (caught #180 in the
-  0.97.87 archive; two documented data shapes allowed by name), L2 direct cuts of the hostile arrays outside `clearRoomEntities` and the
-  compaction in `12_projectiles.js`. Regression: the mortal bot run asserts every hit on the player carries a `src`; a check for the Anointed price.
+  0.97.87 archive; two documented data shapes allowed by name), L2 direct cuts of the hostile arrays outside `clearRoomEntities`, `flushClears` and
+  the compaction in `12_projectiles.js`. Regression: the mortal bot run asserts every hit on the player carries a `src`; a check for the Anointed price.
   The #119 `NO_PARRY_STATES` check was not built: Bastion is hidden since 0.97.54 (no player sees the tell).
 
 ## 0.97.89 (HD-086: the Occultist's own look per variant + class runes on the hub cards, Maciej's picks 2026-11-10)

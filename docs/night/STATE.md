@@ -6,6 +6,7 @@ Delete this file at the merge. A resumed session trusts only this file and `git 
   brings both). `origin/main` = b45f29c (unchanged since 2026-11-11).
 - Start: 2026-11-18T20:57:07Z (container clock). Budget: 10 h wall clock -> end 2026-11-19T06:57Z; "Ending" rules from ~05:57Z (90%).
 - heartbeat_handled: 0
+- **STATUS: DONE** (2026-11-18 ~21:50 UTC). A late heartbeat: delete the rest and stop.
 
 ## Scope (Maciej, 2026-11-18 evening, in the chat)
 
@@ -52,7 +53,7 @@ Environment notes: `npx playwright install` is blocked (cdn.playwright.dev not o
 
 ## Next
 
-- Board (HD-008, HD-089, HD-090, HD-091, HD-088, HD-093, meta/board), report docs/night/2026-11-18.md, push, delete heartbeats, send dist files.
+- Night done (report docs/night/2026-11-18.md). Delete this file at the merge.
 - E: /home/claude/scratch/E_apply.py (fresh page per --balance run + a repeat check), then run `node tests/regression.js --balance`.
 - Decision 027 "Answers" section: Q6, Q9, Q13, Q15, Q33.
 
