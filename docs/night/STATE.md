@@ -60,13 +60,15 @@ what is uncertain, the merge commands.
 ## Done
 
 - Step 0 (22:00Z): branch, heartbeats, tasks, reading.
-- Topic 1 draft: `docs/decisions/027b-decision-pack.md` (22:20Z); spot-check agent launched (sonnet, background).
+- Topic 1: `docs/decisions/027b-decision-pack.md` (22:20Z), spot-check applied (22:40Z). Section D waits for 028-030 (update at the end).
+- Topic 2: brief `docs/decisions/briefs/028-embers-and-pact-top.md` + scripts `tools/audit/n18b_t2_econ*.py` (22:55Z); round 1 launched
+  (systems, progression, roguelite_fan; opus; background).
 
 ## Next
 
-1. Topic 1: apply the spot-check result to 027b; after topics 2-4, update 027b section D with their recommendations.
-2. Topic 2: brief `docs/decisions/briefs/028-embers-and-pact-top.md` (data from P4 + playtests/ computed), panel (systems, progression, roguelite_fan
-   + methodologist?), challenge, decision 028, spot-check.
+1. Topic 2: save raw answers `briefs/028-r1-<persona>.md`, challenge, `docs/decisions/028-embers-and-pact-top.md`, spot-check.
+2. Topic 3: board card HD-094, brief 029, panel (combat, roguelite_fan, producer?), challenge, decision 029, spot-check.
+3. At the end: update 027b section D with 028-030.
 
 ## Heartbeats
 
