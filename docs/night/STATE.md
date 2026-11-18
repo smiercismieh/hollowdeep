@@ -43,14 +43,15 @@ Environment notes: `npx playwright install` is blocked (cdn.playwright.dev not o
 ## Done
 
 - Setup: branch, this file, 11 heartbeats, task list, npm install (lock file deleted), `build.py --check` OK. Baseline suite on 0.97.89: ALL PASSED (110 checks).
+- B: build 0.97.91 (riposte rows in 07g, Calib.press, logsum RIPOSTES); ALL PASSED (113).
 - C + A: build 0.97.90 (lints + hurt-source check, Anointed 1 per rank, #182-#185). #119 check dropped (Bastion hidden). Weekly test bound 6-10 -> 5-10.
 
 ## Next
 
-- B (build 0.97.91): apply /home/claude/scratch/B.patch (07g riposte rows, 03_input Calib.press, logsum riposte block) and insert
-  /home/claude/scratch/B_test.js before the "0.97.57 (HD-012 bug pack)" block in tests/regression.js. If the scratch is gone (container
-  restart), rewrite from the description in this file's Scope item 3 and the 0.97.91 CHANGELOG plan.
-- D: docs/RUN_LIST.md + tools/runlist.py are written (untracked) -> commit after B (runlist imports logsum.riposte_block).
+- D: docs/RUN_LIST.md + tools/runlist.py are written (untracked) -> commit now (docs:), with decision 027's Answers.
+- Small build 0.97.92: #155 upgrade door title "Choose an Upgrade" (Maciej 2026-10-26: copy change, no prototype, with another task) + #138 Lab
+  check stages with fixed seeds + E (fresh-page --balance, /home/claude/scratch/E_apply.py) in the same suite run; then `--balance` once.
+- F: KNOWN_ISSUES triage proposal -> docs/audit/KI-triage-2026-11-18.md (notes in /home/claude/scratch/ki_rows.txt).
 - E: /home/claude/scratch/E_apply.py (fresh page per --balance run + a repeat check), then run `node tests/regression.js --balance`.
 - Decision 027 "Answers" section: Q6, Q9, Q13, Q15, Q33.
 

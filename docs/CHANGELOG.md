@@ -2,6 +2,16 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.91 (night 2026-11-18: HD-089, the riposte measurement; Maciej 2026-11-18: decision 027 Q15 = measure first)
+- Calibration log (07g): `rp` rows per room, one per riposte of the King (K), an Oathknight (O) or the Champion (C): `[who, phase, guard s,
+  press s, held, swing s, kind, hit, dash, wind s]` (field list in the 07g header). Read from foe states in `Calib.tick` (guard -> riposte_w), so
+  the foes' code is untouched; the press time comes from `Calib.press` in `pressBind` (03_input, human input only: the bot's rows have
+  press / held null). State in WeakMaps and the Calib object, nothing on G, the player or a foe; no `G.rng` draw (Pact 0 replay holds).
+- `tools/logsum.py`: a RIPOSTES block (per foe: n, hit share, dashes, guard-age median; human rows bucketed by press time: before the guard,
+  0-0.2 s, 0.2-0.35 s, >= 0.35 s, and held strings). The audit P2 test: mostly >= 0.35 s = greed; many before 0.2 s = committed before readable.
+- The Lab drill is the existing Lab stage at the King (biome 4, boss): a Lab play run logs the same rows to the Lab log. No new Lab screen
+  (a UI change would need the mockup / prototype steps). Regression: a parried Oathknight blow writes one row with the right numbers.
+
 ## 0.97.90 (night 2026-11-18: HD-008 Anointed 2 -> 1, KNOWN_ISSUES #182-#185, HD-090 lints)
 - Pact (07d): Anointed `cost` 2 -> 1 per rank (decision 012 option A; Maciej 2026-10-31, confirmed 2026-11-05). `PACT_MAX` 30 -> 27. Records keep the level
   they were won at (no migration, no `saveVersion` bump), so variant and talent gates opened by an older Anointed win stay open. `CONFIG.goals.steps`

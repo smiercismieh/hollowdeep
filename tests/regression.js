@@ -2757,6 +2757,29 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
       an.cost === 1 && an.max === 27 && an.lv === 5 && an.steps === an.max && an.ruleset === 9 && an.kept, an);
   }
 
+  // --- 0.97.91 (HD-089): the riposte row of the calibration log (guard age, press time, held, outcome); log only ---
+  {
+    const rp = await page.evaluate(() => {
+      HD.Save.reset(); HD.newRun(31); G.state = 'play'; HD.setGod(false); HD.setBot(false);
+      G.biome = 2; G.biomeCleared = 6; enterRoom({ kind: 'interlude' }); G.pickups.length = 0; G.room.phase = 'open';
+      enterRoom({ kind: 'combat', reward: 'boon' });
+      HD.killAll(); G.spawns.length = 0; G.waveCount = 99; G.waveDelay = 1e9; HD.step(2);
+      const p = G.player; p.hp = p.maxHp = 9999; p.hurtT = 0; p.invulnT = 0;
+      const k = makeEnemy('oathknight', 600, 300); k.age = 1; k.guardCd = 99; G.enemies.push(k);
+      p.x = p.px = 690; p.y = p.py = 300; k.face = 0; k.state = 'guard'; k.t = 0.5;
+      HD.step(1);                       // the log sees the guard (started about 0.52 s ago)
+      Calib.press('a');                 // a fresh click now, long after the guard went up: greed, not a hidden commitment
+      const hp0 = p.hp; hitEnemy(k, 20, { kind: 'attack', kx: -1, ky: 0, kb: 0 });
+      HD.step(Math.ceil((k.def.cfg.riposteWindup + k.def.cfg.riposteTime) * 60) + 4);
+      const rows = (HD.RunLog.room && HD.RunLog.room.rp) || [];
+      return { rows, hurt: p.hp < hp0, wind: k.def.cfg.riposteWindup, onG: Object.keys(G).filter(x => /^rp|calib/i.test(x)) };
+    });
+    const r0 = rp.rows[0] || [];
+    check('riposte log 0.97.91 (HD-089): one row per riposte with the guard age, the press time against the guard start, held, kind, outcome and wind-up; nothing on G',
+      rp.rows.length === 1 && r0[0] === 'O' && Math.abs(r0[2] - 0.52) < 0.04 && Math.abs(r0[3] - 0.52) < 0.04 && r0[4] === 0 && r0[5] === null && r0[6] === 'a'
+        && r0[7] === (rp.hurt ? 1 : 0) && rp.hurt && r0[9] === rp.wind && !rp.onG.length, rp);
+  }
+
   // --- 0.97.57 (HD-012 bug pack): a Lab stage from a variant run starts with that variant (#111),
   // player shots are drawn from the bow / crystal (#2, #23), the Kiln's ember rain from its chimneys (#3) ------------------------------
   {

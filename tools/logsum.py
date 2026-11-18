@@ -180,6 +180,7 @@ def main(paths, full=False):
         print('\n== BOON DOORS (0.97.72+, every run above): when an upgrade door stood next to a boon door, which was taken')
         for k in sorted(DOORS):
             print(f"   {k}: {DOORS[k]}")
+    riposte_block([r for r in runs.values() if r not in bench])
     bench_table(bench, full)
 
 def door_block(r, tot):
@@ -215,6 +216,32 @@ def door_block(r, tot):
             kinds[k] = kinds.get(k, 0) + 1
             tot['upgrade door offer, took ' + k] = tot.get('upgrade door offer, took ' + k, 0) + 1
         print(f"     upgrade door offers {len(ups)}: took {', '.join(f'{k} {v}' for k, v in sorted(kinds.items()))}")
+
+def riposte_block(runs):
+    """0.97.91 (HD-089): the calibration log's riposte rows (07g `rp`), over every run (Lab play runs included).
+    press: the last Attack / Special press minus the guard's start. P2's test: most triggers at >= 0.35 s = greed; many before 0.2 s = a
+    blow committed before the guard was readable (the guard lets hits through for its first `raise` s)."""
+    rows = []
+    for r in runs:
+        for x in r.get('rooms') or []:
+            for row in (x or {}).get('rp') or []:
+                rows.append((r, row))
+    if not rows:
+        return
+    print('\n== RIPOSTES (0.97.91+, HD-089): per foe, then the press time of the parried blow against the guard start (human rows only)')
+    for who, name in (('K', 'King'), ('C', 'Champion'), ('O', 'Oathknight')):
+        rs = [row for _, row in rows if row[0] == who]
+        if not rs:
+            continue
+        hit = sum(1 for x in rs if x[7]); dash = sum(1 for x in rs if x[8])
+        hum = [x for x in rs if x[3] is not None]
+        b = [0, 0, 0, 0]
+        for x in hum:
+            b[0 if x[3] < 0 else 1 if x[3] < 0.2 else 2 if x[3] < 0.35 else 3] += 1
+        held = sum(1 for x in hum if x[4])
+        gt = sorted(x[2] for x in rs)
+        print(f"   {name:10} n {len(rs):3}  hit {hit} ({round(100 * hit / len(rs))}%)  dashed {dash}  guard age median {gt[len(gt) // 2]:.2f} s"
+              + (f"  | press <0: {b[0]}, 0-0.2: {b[1]}, 0.2-0.35: {b[2]}, >=0.35: {b[3]}  held string {held} of {len(hum)}" if hum else '  | no human press rows'))
 
 def bench_table(bench, full):
     sessions = {}

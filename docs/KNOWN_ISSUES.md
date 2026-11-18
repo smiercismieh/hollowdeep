@@ -144,6 +144,7 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 179 | Talents | Blood Bond's brand is red, the family of the foes' telegraphs, under your own feet; the flash crosses the arena on every hit when the demon is far. Kept as picked on the prototype; violet is one line in `16w_art_tells.js` (`TELL_BOND_RGB`). Watch it in a real crowd. | 0.97.87 | L |
 | 181 | Art | Backpedalling (aim one way, walk the other), today's hems and tatters of every class stream back into the motion: the look gets only the speed (`E.trail`), not its direction. The Occultist's new dangling parts read the signed `E.drag` since 0.97.89; the rest is card HD-087 (a mockup first). | 0.97.81 | L |
 | 186 | Pact | Records and Feats won before 0.97.90 with Anointed keep the level of the old price (2 per rank), so they can read up to 3 higher than the same ranks today (no migration, CLAUDE.md). The Weekly's first Pact set now reads 5, below the 6-10 range its comment names; the sets are unchanged. | 0.97.90 | L |
+| 187 | Logs | The riposte rows (0.97.91) know the last Attack / Special press, not which press made the parried blow: for the Bow and the Staff (projectiles in flight) and a held Blade string the press can be older than the blow. `swing s` is set for the Blade only. The bot never presses, so its rows carry no press time. | 0.97.91 | L |
 
 ## Fixed
 
