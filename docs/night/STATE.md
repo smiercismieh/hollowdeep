@@ -68,14 +68,23 @@ now on at most three agents at a time, and resume stopped agents with SendMessag
 
 - Step 0 (22:00Z): branch, heartbeats, tasks, reading.
 - Topic 1: `docs/decisions/027b-decision-pack.md` (22:20Z), spot-check applied (22:40Z). Section D waits for 028-030 (update at the end).
-- Topic 2: brief `docs/decisions/briefs/028-embers-and-pact-top.md` + scripts `tools/audit/n18b_t2_econ*.py` (22:55Z); round 1 launched
-  (systems, progression, roguelite_fan; opus; background).
+- Topic 2: `docs/decisions/028-embers-and-pact-top.md` done with spot-check (00:20Z); board HD-092 note.
+- Topic 3: `docs/decisions/029-variant-identity.md` draft (00:25Z); board HD-094 -> decide.
+- After the stall the repo agent types (`council-persona`, `spot-check`) are registered and used; prompts ask for minimal reading (~35-45k tokens
+  per persona instead of ~107k).
 
 ## Next
 
-1. Topic 2: save raw answers `briefs/028-r1-<persona>.md`, challenge, `docs/decisions/028-embers-and-pact-top.md`, spot-check.
-2. Topic 3: board card HD-094, brief 029, panel (combat, roguelite_fan, producer?), challenge, decision 029, spot-check.
-3. At the end: update 027b section D with 028-030.
+1. Topic 3: apply the 029 spot-check (agent running ~00:25Z).
+2. Topic 4: wordsmith answer (agent launched ~00:05Z), casual answer (launched ~00:15Z); then challenge (namecheck + web), `docs/decisions/030-names.md`,
+   spot-check. Close-game findings so far: Vow = Hades II's difficulty modifiers; Burden = Rogue Legacy 2's NG+ modifiers; Tallow = a currency in Tainted
+   Grail: Conquest; toll = Tollmire's difficulty steps.
+3. At the end: update 027b section D from 028 / 029 / 030 section "Recommendation for the pack".
+4. Iteration: round 2 (Chain lash, Through the storm numbers for a Lab prototype), then (a) riposte levers (groundwork read: King guard
+   `src/16r_boss_king.js:61-67, 106-147, 281-303`, `CONFIG.king.guard` line 720, blade inputBuffer 0.2, dash invuln 0.18), (b) balance plan, (c) biome 1
+   chamber 1 (finding: only husk / swarmer / bonecaller are unlocked in chamber 1, `CONFIG.biomes[0].unlockChamber`, budget 13 = 2 waves; biome 4 chamber 1:
+   oathknight / adept only).
+5. Report, board (HD-095 -> decide, HD-088 note, HD-089 note, HD-016 note, new card for (c)), delete heartbeats.
 
 ## Heartbeats
 
