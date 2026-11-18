@@ -181,6 +181,7 @@ def main(paths, full=False):
         for k in sorted(DOORS):
             print(f"   {k}: {DOORS[k]}")
     riposte_block([r for r in runs.values() if r not in bench])
+    overlap_block([r for r in runs.values() if r not in bench])
     bench_table(bench, full)
 
 def door_block(r, tot):
@@ -242,6 +243,26 @@ def riposte_block(runs):
         gt = sorted(x[2] for x in rs)
         print(f"   {name:10} n {len(rs):3}  hit {hit} ({round(100 * hit / len(rs))}%)  dashed {dash}  guard age median {gt[len(gt) // 2]:.2f} s"
               + (f"  | press <0: {b[0]}, 0-0.2: {b[1]}, 0.2-0.35: {b[2]}, >=0.35: {b[3]}  held string {held} of {len(hum)}" if hum else '  | no human press rows'))
+
+def overlap_block(runs):
+    """0.97.93 (audit P2 proposal B, #37 / #93): hits taken by how many other telegraphs were live (07g `ov`), per biome, human runs only."""
+    by = {}
+    for r in runs:
+        if r.get('bot'):
+            continue
+        for x in r.get('rooms') or []:
+            ov = (x or {}).get('ov')
+            if ov:
+                k = f"b{x.get('b')} {'boss' if x.get('kind') == 'boss' else 'rooms'}"
+                a = by.setdefault(k, [0, 0, 0, 0])
+                for i in range(4):
+                    a[i] += ov[i]
+    if not by:
+        return
+    print('\n== HITS BY OVERLAP (0.97.93+): hits taken with 0 / 1 / 2 / 3+ other telegraphs live (in wind-up or ended < 0.5 s before)')
+    for k in sorted(by):
+        a = by[k]; n = sum(a)
+        print(f"   {k:11} {n:4} hits: {a[0]} / {a[1]} / {a[2]} / {a[3]}  ({round(100 * (n - a[0]) / n) if n else 0}% with another tell live)")
 
 def bench_table(bench, full):
     sessions = {}

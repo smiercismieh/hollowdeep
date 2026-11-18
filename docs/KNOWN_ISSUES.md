@@ -144,6 +144,7 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 186 | Pact | Records and Feats won before 0.97.90 with Anointed keep the level of the old price (2 per rank), so they can read up to 3 higher than the same ranks today (no migration, CLAUDE.md). The Weekly's first Pact set now reads 5, below the 6-10 range its comment names; the sets are unchanged. | 0.97.90 | L |
 | 187 | Logs | The riposte rows (0.97.91) know the last Attack / Special press, not which press made the parried blow: for the Bow and the Staff (projectiles in flight) and a held Blade string the press can be older than the blow. `swing s` is set for the Blade only. The bot never presses, so its rows carry no press time. | 0.97.91 | L |
 | 188 | Bot | `--balance` avoids the shared-page leak by a fresh page per run (0.97.92); the leak itself (state that outlives a run in one page; `Bot.rng` explains half, audit P1a) is not found. Anything else that plays several bot runs in one page can still drift. | 0.97.92 | L |
+| 189 | Logs | `ov` (0.97.93) counts telegraphs the calibration log recognises (wind-up states, 07g); floor marks that start without a wind-up state and shots already in flight after their window are not counted, so it undercounts overlaps; the 0.5 s tail is guessed. | 0.97.93 | L |
 
 ## Fixed
 

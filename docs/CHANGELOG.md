@@ -2,6 +2,13 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.93 (night 2026-11-18: audit P2 proposal B, the night's own addition under Maciej's "add topics if you see them")
+- Calibration log (07g): `ov[n]` per room = hits taken while n other telegraphs (other foes, n capped at 3) were in their wind-up or had ended it
+  up to `CALIB.overlap` 0.5 s before (guessed). Turns #37 ("too much red in F2-F3") and #93 / #94 (Lords III echoes on top of a boss attack) into
+  a count. Log only: no G field, no `G.rng` draw.
+- `tools/logsum.py`: HITS BY OVERLAP per biome (rooms / boss), human runs only.
+- Regression: the calibration check also asserts one `ov` count per hit.
+
 ## 0.97.92 (night 2026-11-18: #155, decision 027 Q6, #138)
 - 17c: the upgrade door's offer is titled "Choose an Upgrade" (#155; Maciej 2026-10-26: a copy change, no prototype, with another task; the
   wording is the night's pick). Regression: the boon-door check captures the drawn title.

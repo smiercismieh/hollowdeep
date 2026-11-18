@@ -2716,19 +2716,21 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
       HD.RunLog.closeRoom && HD.RunLog.cur && HD.RunLog.closeRoom();
       const rooms = (HD.RunLog.cur || HD.RunLog.load().slice(-1)[0]).rooms.filter(r => r.dur !== undefined);
       const bad = []; let hits = 0, arm = 0, tgHits = 0, tth = 0, up = 0, tgn = 0;
-      const unattr = [], srcs = new Set();
+      const unattr = [], srcs = new Set(); let ovAll = 0;
       for (const r of rooms) {
         const hx = Object.values(r.hx || {}), h = Object.values(r.hits || {}).reduce((s, x) => s + x[0], 0);
         hits += h; arm += r.arm || 0;
         if (hx.reduce((s, x) => s + x[1], 0) !== r.dmg) bad.push('hx dmg ' + r.dmg);
         if (hx.reduce((s, x) => s + x[0], 0) !== h || (r.dc || [0, 0, 0, 0]).reduce((s, x) => s + x, 0) !== h) bad.push('hit counts');
         if ((r.arm || 0) !== hx.reduce((s, x) => s + x[2], 0)) bad.push('armour');
+        if (h && (r.ov || []).reduce((s, x) => s + x, 0) !== h) bad.push('overlap');   // 0.97.93: one ov count per hit
+        ovAll += (r.ov || []).slice(1).reduce((s, x) => s + x, 0);
         if (r.up) { up++; if (!(r.up[0] <= r.up[1])) bad.push('uptime'); }
         for (const a of Object.values(r.tg || {})) { tgn += a[0]; tgHits += a[3]; if (a[1] < a[2] + a[3] || a[0] < a[1]) bad.push('tg'); }
         tth += (r.tth || []).reduce((s, x) => s + x, 0);
         for (const k in (r.hx || {})) { const s0 = k.split('|')[0]; if (s0 === '' || s0 === '?' || s0 === 'undefined') unattr.push(k); else srcs.add(s0); }   // 0.97.90 (HD-090)
       }
-      const out = { noDraw, missed, again, fold, ownStream, rooms: rooms.length, hits, arm, tgn, tgHits, tth, up, off, offLmb, bad: bad.slice(0, 4), state: G.state, unattr, srcs: srcs.size };
+      const out = { noDraw, missed, again, fold, ownStream, rooms: rooms.length, hits, arm, tgn, tgHits, tth, up, off, offLmb, bad: bad.slice(0, 4), state: G.state, unattr, srcs: srcs.size, ovAll };
       HD.setPersona(); HD.setBot(false); HD.setGod(false); HD.goHub && HD.goHub();
       return out;
     });
@@ -2736,7 +2738,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     check('D3 personas: the default persona draws nothing (no G.rng / Bot.rng / own stream); a miss persona rolls once per telegraph from its own stream, a wind-up and its active part are one telegraph',
       d3.noDraw && d3.missed > 60 && d3.missed < 140 && d3.again && d3.fold && d3.ownStream, d3);
     check('D3 personas: uptime 0.6 never attacks in the off part of its cycle', d3.off > 100 && d3.offLmb === 0, { off: d3.off, offLmb: d3.offLmb });
-    check('calibration log (07g): per room the path / state rows add up to the damage and hits, dash charges to the hits, armour to its rows; uptime <= fight time; telegraph counts consistent, every telegraph hit has a tell-to-hit time',
+    check('calibration log (07g): per room the path / state rows add up to the damage and hits, dash charges to the hits, armour to its rows, the overlap counts to the hits (0.97.93); uptime <= fight time; telegraph counts consistent, every telegraph hit has a tell-to-hit time',
       d3.rooms > 3 && !d3.bad.length && d3.hits > 0 && d3.arm > 0 && d3.up > 0 && d3.tgn > 20 && d3.tth === d3.tgHits, d3);
     check('hurt source (0.97.90, HD-090): every hit on the player in a mortal bot run carries a src (no "?" in the run log)', d3.unattr.length === 0 && d3.srcs > 3, { unattr: d3.unattr.slice(0, 5), sources: d3.srcs });
     let det = '';

@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.93](v0.97.93.md) | Overlap counts in the run log |
 | [0.97.92](v0.97.92.md) | Upgrade door title, --balance in fresh pages |
 | [0.97.91](v0.97.91.md) | The riposte measurement (HD-089) |
 | [0.97.90](v0.97.90.md) | Anointed costs 1 per rank, text fixes, lints (HD-008, HD-090) |

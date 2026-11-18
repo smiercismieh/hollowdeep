@@ -43,6 +43,8 @@ Environment notes: `npx playwright install` is blocked (cdn.playwright.dev not o
 ## Done
 
 - Setup: branch, this file, 11 heartbeats, task list, npm install (lock file deleted), `build.py --check` OK. Baseline suite on 0.97.89: ALL PASSED (110 checks).
+- 0.97.93: `ov` overlap counts in the calibration log (HD-090's second log field, audit P2 proposal B); ALL PASSED.
+- F: docs/audit/KI-triage-2026-11-18.md (docs commit 736a771).
 - 0.97.92: #155 title, #138 seeds, E (--balance fresh pages; the replay check passed); suite + --balance ALL PASSED (114).
 - D: docs/RUN_LIST.md, tools/runlist.py, decision 027 answers (docs commit 1f578a2).
 - B: build 0.97.91 (riposte rows in 07g, Calib.press, logsum RIPOSTES); ALL PASSED (113).
@@ -50,9 +52,7 @@ Environment notes: `npx playwright install` is blocked (cdn.playwright.dev not o
 
 ## Next
 
-- F: docs/audit/KI-triage-2026-11-18.md written -> docs commit.
-- Optional (night's own addition, log only): P2 proposal B, an overlap field in the calibration log (`ov`: hits by number of other live telegraphs
-  within 0.5 s) as 0.97.93, for #37 / #93. Then report.
+- Board (HD-008, HD-089, HD-090, HD-091, HD-088, HD-093, meta/board), report docs/night/2026-11-18.md, push, delete heartbeats, send dist files.
 - E: /home/claude/scratch/E_apply.py (fresh page per --balance run + a repeat check), then run `node tests/regression.js --balance`.
 - Decision 027 "Answers" section: Q6, Q9, Q13, Q15, Q33.
 

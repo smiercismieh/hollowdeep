@@ -10,6 +10,8 @@
 //   up = [attacking s, fight s]: attacking = Blade swing / Bow draw / Staff burst / any Special; fight = time with a live foe
 //   tg[key] = [telegraphs, in range, dodged, hit, sum of tell-to-hit s]   key = src (+ '|' + state for foes)
 //   tth[bucket] = hits that came from a telegraph, by time since the telegraph began (s)
+//   ov[n]       = hits taken while n other telegraphs (other foes; n capped at 3) were in their wind-up or had ended it up to 0.5 s before
+//                 (0.97.93, audit P2 proposal B, #37 / #93): a crowd of tells at once vs one readable threat
 //   rp = [[who, phase, guard s, press s, held, swing s, kind, hit, dash, wind s], ...]   0.97.91 (HD-089, decision 027 Q15: measure first):
 //        one row per riposte of the King (K), an Oathknight (O) or the Champion (C). guard s = the guard's age when the blow was parried (the
 //        guard is drawn from its first frame; the first `raise` s it lets hits through); press s = the last Attack / Special press minus the
@@ -25,6 +27,7 @@
 const CALIB = {
   window: 0.8, windowAny: 1.4,   // s after the wind-up in which a hit still belongs to it (aimed attacks travel longer)
   buckets: [0.3, 0.5, 0.8, 1.2],  // tell-to-hit histogram edges (s): <0.3, <0.5, <0.8, <1.2, >=1.2
+  overlap: 0.5,                   // 0.97.93: a telegraph whose wind-up ended this recently still counts as live for `ov` (guessed, audit P2 proposal B)
   teleStates: new Set(['windup', 'crouch', 'reveal', 'swell', 'aim', 'cast']),
 };
 const calibIn = (r) => (e, p) => dist(e.x, e.y, p.x, p.y) < r(e, e.def.cfg || {}, p);
@@ -127,6 +130,11 @@ const Calib = {
     const dc = r.dc || (r.dc = [0, 0, 0, 0]); dc[Math.min(3, p ? p.dashCharges : 0)]++;
     // the telegraph this hit belongs to: the foe's own (open or in its window), else the oldest one with the same source name
     const o = e ? (this.open.get(e) || this.live.find(x => x.e === e && !x.hit)) : this.live.find(x => !x.hit && x.src === src);
+    // 0.97.93 (audit P2 proposal B; #37, #93): how many other telegraphs were live at this hit (in their wind-up, or ended up to CALIB.overlap s ago)
+    let ovn = 0; const now = G.runTime;
+    for (const x of this.opened) if (x !== o && (!e || x.e !== e)) ovn++;
+    for (const x of this.live) if (x !== o && (!e || x.e !== e) && now - (x.until - (x.aimed ? CALIB.windowAny : CALIB.window)) <= CALIB.overlap) ovn++;
+    const ov = r.ov || (r.ov = [0, 0, 0, 0]); ov[Math.min(3, ovn)]++;
     if (!o || o.hit) return;
     o.hit = true; o.ht = G.runTime - o.t0;   // still in its wind-up: stays open and resolves when the wind-up ends
     const tth = r.tth || (r.tth = [0, 0, 0, 0, 0]), b = CALIB.buckets.findIndex(x => o.ht < x);
