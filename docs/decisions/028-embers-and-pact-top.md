@@ -8,12 +8,12 @@ Panel (the light procedure): systems (Tomasz), progression (Iga), roguelite_fan 
 ## 1. What the data says (short)
 
 - **Embers run out of use for both kinds of player, from opposite ends.** Maciej buys no hub upgrades (72 logged runs, at most the two weapon unlocks)
-  and has banked 26 777 since the last save reset (0.97.29), at least ~22 900 of it idle at 0.97.73 (`computed`, upper bound on spending). Michał bought
-  the hub out by his 16th logged run and had ~8 000 left before talents (`computed`). Everything purchasable costs 27 780, about **6.5-7 hours** of play at
+  and has banked 26 777 since the last save reset (0.97.29), at least ~22 900 of it idle at 0.97.73 (`computed`, upper bound on spending). Michał owned
+  the whole hub from his 14th-16th logged run on and had ~8 000 left before talents (`computed`). Everything purchasable costs 27 780, about **6.5-7 hours** of play at
   ~4 000-4 250 Embers an hour (`computed`, all run time 0.97.40+).
 - **The Ember door is taken more when Embers buy something.** Challenge finding (`computed`, `log`): Michał took it on 13 of 71 offers (18%) before
   his hub buyout (builds before 0.97.40, when the door paid half of today's 40 + 8 per chamber) and on 7 of 111 (6%) after it; Maciej, who never buys, 4-6%
-  in both eras; a friend with an unbought hub 7 of 24 (29%). Small samples, two door values, different builds: a hint, not a measurement. It points at
+  in both eras; two friends at 0.97.20 with partly bought hubs 8 of 42 (19%). Small samples, two door values, different builds: a hint, not a measurement. It points at
   "Embers are worthless to them", not "the door is too weak".
 - **The ladder's top is unplayed.** Max Pact 27 (`code`); logged human runs reach 9 (one abandoned) and one Pact 8 win; Maciej's highest is 3.
 - **Talents came after the logs.** Tiers arrived in 0.97.74; Maciej's logs end at 0.97.73, so his talent buying is unknown (Kuba).
@@ -52,7 +52,7 @@ they stop after one, the tail is too far and 2a is the fix.
 - **Confirmed:** 3 Pact 8 wins for 2a (`computed`); 2.6 h for 9 wins; 6.5-7 h for all sinks; the door's median offer (128) is ~11% of a Pact 0-2 win
   before multipliers (`computed`); tiers arrived after Maciej's logs (`code`, `log`).
 - **Refined:** Tomasz's "a door banks 160-320" holds only for a player who carries the Embers to the end (x1.35 per boss); banked at the next shrine it is
-  54-302 (`computed`). Banking is the player's choice (`src/13_chambers.js:119-123`).
+  about 65-302 (the offers' 48-224 x 1.35, `computed`). Banking is the player's choice (`src/13_chambers.js:119-123`).
 - **Refuted:** Kuba's "a door change in Pact 0 runs moves `PACT0_BASE`": the replay resets the save (0 Embers), so a door that changes only when the bank
   covers every open price never fires there (`tests/regression.js` ~1836). It still needs its own check.
 - **Ran Iga's test:** before / after rates in section 1 (higher before). Her rule then says "Shards door", which matches the other two.
@@ -72,7 +72,7 @@ they stop after one, the tail is too far and 2a is the fix.
 ## 6. What a playtest must show (written before any build)
 
 - Concept 1: over the next 100+ Ember-door offers to players whose bank covers every open price, the Shards door is taken on **at least 15%** (`guessed`
-  threshold, between the 6% of a dead pick and the 18-29% of a useful one above). If it stays at or below 6%, remove the door from the pool (one build,
+  threshold, between the 6% of a dead pick and the 18-19% of a useful one above). If it stays at or below 6%, remove the door from the pool (one build,
   moves `PACT0_BASE`) instead of tuning it.
 - Q25: within ~10 runs after a player's first Pact 8 win, a Pact 8 attempt with a second variant. None: the tail is too far (2a).
 
@@ -80,3 +80,12 @@ they stop after one, the tail is too far and 2a is the fix.
 
 Q24: concept 1 + the Lords III mark (low cost, both players). Q25: keep it as it is until someone has a second Pact 8 win; 2a is the prepared fallback.
 Concepts 3 and D only if he wants them; C dropped.
+
+## Spot-check
+
+A `spot-check` agent (Sonnet, read-only) recounted the door rates from `playtests/` and rechecked sections 1-4 on 2026-11-19 ~00:20 UTC: 8 of 9 claims in
+section 1, 6 of 6 in section 2, 3 of 3 in section 4 and the persona table held. Fixed after it: the friends' door rate (my script had merged the two friend
+files: 8 of 42, 19%, not 7 of 24), the shrine-banked door range (65-302, not 54-302: the lowest logged offer is 48), and Michał's buyout (the whole un-gated
+hub owned from his 14th logged run, all 7 080 by the 16th). Not checked by it: the Forge prices and Shards per biome (they are in `CONFIG.forge`), the 17.5 min
+median win (from `n18b_t2_econ2.py`).
+
