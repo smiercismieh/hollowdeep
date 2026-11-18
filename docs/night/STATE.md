@@ -8,7 +8,7 @@ Delete this file at the merge. A resumed session trusts only this file and `git 
   previous night (`night/2026-11-18`, started 20:57Z the same day). Suffix `b` to avoid the collision and to keep `night/2026-11-19` free for
   a night started tomorrow evening. Report: `docs/night/2026-11-18b.md`.
 - Start: 2026-11-18T21:48:22Z (container clock). Budget: ~8 h wall clock -> end 2026-11-19T05:48Z; "Ending" rules from ~05:00Z (90%).
-- heartbeat_handled: 0
+- heartbeat_handled: 2
 - STATUS: working
 
 ## Scope (Maciej, 2026-11-18 22:48 local, in the chat)
@@ -57,6 +57,13 @@ what is uncertain, the merge commands.
   prompt (read-only rule included). Never `general-purpose`.
 - Decision numbers for tonight: 027b (pack), 028 (Embers + Pact top), 029 (variant identity), 030 (names). Board: next free card HD-094.
 
+## Stall 1 (usage limit)
+
+~23:13Z: every council agent (7 of 8, Opus, launched in parallel for topics 2-4) stopped on the 5-hour usage limit ("resets 12:40am
+Europe/Warsaw"); the main session stalled too. Only 028's systems answer had come back. Resumed 23:49Z when heartbeats 1 and 2 arrived together
+(heartbeat 1 waited an hour: delivered only after the limit reset). Lesson: eight Opus agents in parallel spent the window in ~25 minutes; from
+now on at most three agents at a time, and resume stopped agents with SendMessage instead of new ones.
+
 ## Done
 
 - Step 0 (22:00Z): branch, heartbeats, tasks, reading.
@@ -74,3 +81,5 @@ what is uncertain, the merge commands.
 
 | k | due (UTC) | arrived | action |
 |---|---|---|---|
+| 1 | 22:48 | 23:49 (queued 22:48:56, delivered after the usage-limit stall) | continued (resumed the stalled council agents) |
+| 2 | 23:48 | 23:49 (with 1) | continued |
