@@ -20,7 +20,7 @@ one "yes" or a list of exceptions. Only the single questions (section D) need a 
 | Bundle | Questions | "Yes" means | If wrong |
 |---|---|---|---|
 | **A. Process and evidence rules** | Q1, Q2, Q3, Q4, Q5, Q7, Q10, Q11, Q12, Q17, Q34, Q35, Q36 | the council advises and never decides; the lighter council stays; rules for bot claims, provenance and new attacks are written down; KNOWN_ISSUES is trimmed by the 2026-11-18 proposal; one record per build; the board's `value` field goes | R (all 13) |
-| **B. After the run list** | Q8, Q14, Q16, Q20 | nothing is built before your `docs/RUN_LIST.md` runs; then the riposte lever, the court cap and the riposte sound are decided together (one build, one `PACT0_BASE` move), and the balance phase follows the order in Q14 | R / R+ |
+| **B. After the run list** | Q8, Q14, Q16, Q20 | nothing is built before your `docs/RUN_LIST.md` runs; then the riposte lever and the court cap are decided together (one build, one `PACT0_BASE` move), the riposte sound is weighed in the same choice, and the balance phase follows the order in Q14 | R / R+ |
 | **C. Keep today's game** | Q18, Q19, Q22 | the elite ring stays as it is; the danger reds become one token when HD-070 starts; one boon pool for all variants | R / R+ |
 | **D. Single questions** | Q21 + Q23 (variants), Q24 + Q25 (Embers and the Pact top), Q26 (biome 1 opening), Q27-Q32 (names) | pick from tonight's brainstorms: `029-variant-identity.md`, `028-embers-and-pact-top.md`, `030-names.md`; Q26 below | R to E |
 
@@ -75,7 +75,7 @@ about 10 minutes with a 240 fps phone video). No retro-fit of old attacks beyond
 **Q34. Records per build** (eight places today: P7 3.3).
 **Recommended:** one JSON record per build generates the CHANGELOG entry, the patchnotes file and its README row, the STATUS version line and the
 TEST_BACKLOG items (a script in `tools/`); patchnotes stay as your reading copy. Also cap the STATUS version line at the last three builds (today
-line 5 of `docs/STATUS.md` repeats every build back to 0.97.58).
+lines 5-6 of `docs/STATUS.md` repeat every build back to 0.97.58, about 4 KB).
 
 **Q35. Close old L rows of KNOWN_ISSUES in batches unless reconfirmed.**
 **Recommended: yes:** apply the 2026-11-18 proposal (`docs/audit/KI-triage-2026-11-18.md`: 136 open rows -> about 44 open defect rows and one
@@ -112,8 +112,9 @@ of them winding up or striking at once" (`:12`).
 **Q20. A riposte wind-up sound of its own** (today the parry's 'block' is the cue; P6 3.3). Fact: the game's sounds draw from `Math.random`, not
 `G.rng` (`src/04_audio.js:17, 47, 79`), and play no part in the simulation, so a sound-only change leaves the plain game identical
 (no `PACT0_BASE` move).
-**Recommended: first on Q15's lever menu** after the run list: if the riposte rows show many hits with a late dash or none, a distinct wind-up
-sound is the only lever that changes no timing. **If wrong:** R. **Depends on:** Q15.
+**Recommended: add it to the menu for Q15's lever** after the run list (it is audit P6's proposal B, not one of P2's three levers, and P6 itself says
+"measure, then decide"): if the riposte rows show many hits with a late dash or none, a distinct wind-up sound is the only option that changes no
+timing. It moves no `PACT0_BASE`, so it can ship with the lever or on its own. **If wrong:** R. **Depends on:** Q15.
 
 ## C. Keep today's game (3 questions)
 
@@ -141,8 +142,8 @@ is thin. Run the 60-seed bot check of the four extreme pairs (P3 5.A) in step (2
 **Q21. Downpour, Glyphs, Binder: the base weapon plus a new RMB, or an LMB of their own?** Three of nine variants differ from their base only by the
 RMB (P3 3.2); Glyphs is the bot's strongest Occultist (+16% room DPS over the Staff) and Binder its weakest (-28%); nobody has played the reworked
 Binder.
-**Recommended: not now as a build.** Decide from the concept sheet (`029-variant-identity.md`) after RUN_LIST item 2 (two Pact 8 runs with Glyphs)
-and at least one run each with Binder and Downpour. **If wrong** (built, then undone): E (M per variant; Glyphs' Attack talents change its bolts,
+**Recommended: not now as a build.** Decide from the concept sheet (`029-variant-identity.md`, tonight) after RUN_LIST item 2 (two Pact 8 runs
+with Glyphs) and, my addition (not on the run list), at least one run each with Binder and Downpour. **If wrong** (built, then undone): E (M per variant; Glyphs' Attack talents change its bolts,
 `src/10c_talents.js:17`, so its tree moves with it). **Depends on:** Q23, Q30. **Moves:** Q22.
 
 **Q23. Should a future variant fill the missing guard / mobility / risky-ranged verb, and is the Bastion's return on the table?** No variant has a
@@ -152,11 +153,11 @@ decision 011: a shield meets at best the 55% of damage that can be guarded, and 
 in a new form if at all (options in `029-variant-identity.md`). **If wrong:** R (a direction; nothing is built). **Depends on:** HD-028 (fourth
 weapon with a new verb). **Moves:** Q30.
 
-**Q24. The Ember door** (taken on 24 of 407 offers, 6%; P4 3.4) **and Q25. talent tier III at Pact 8 with each variant** (17 100 Embers of talents
+**Q24. The Ember door: keep, make it worth taking, or remove it once Embers have nothing to buy** (taken on 24 of 407 offers, 6%; P4 3.4) **and Q25. talent tier III at Pact 8 with each variant** (17 100 Embers of talents
 behind Pact 4 / 8 per variant; nobody has logged tier III; your highest logged Pact is 3; you set the gates yourself on 2026-10-25 as any win /
 Pact 4 / Pact 8, "evenly spaced").
-**Recommended:** answer them together from `028-embers-and-pact-top.md` (tonight's brainstorm; the recommendation is written there once the
-concepts are scored). **If wrong:** R for a door rule or a gate number (R+ if the door pool changes for the plain game); E for a new sink system.
+**Recommended:** answer them together from `028-embers-and-pact-top.md` (tonight's brainstorm, written after this pack; its recommendation is
+copied here at the end of the night). **If wrong:** R for a door rule or a gate number (R+ if the door pool changes for the plain game); E for a new sink system.
 **Depends on:** each other, HD-006 / HD-010, Q27 (the currency's name), Q28 (the Pact's name).
 
 **Q26. Biome 1 chamber 1 repeats its foe types in three runs of four** (76% of human run pairs share the set, 3 distinct sets in 72 runs; P4 3.5).
@@ -164,9 +165,10 @@ concepts are scored). **If wrong:** R for a door rule or a gate number (R+ if th
 exploratory item (c)), and ship it in the same build as another plain-game change (Q15 / Q16) so `PACT0_BASE` moves once. It is your call whether
 the calm, repeated opening is intended. **If wrong:** R+.
 
-**Q27-Q32. Names** (Ember vs Embers; the Hades set Boon / Pact / Codex / Deadline; the Staff's meter; the variant scheme; the Warden's two names;
-Whetstone, Wraith, the direction words and the one-word-per-state pass).
-**Recommended:** pick one whole set from `030-names.md` rather than word by word: renaming one word of the Hades set breaks the set (P5 4.2), and
+**Q27-Q32. Names:** Q27 Ember (fire family) vs Embers (currency); Q28 the Hades set Boon / Pact / Codex / Deadline; Q29 the Staff's meter (Charge has
+five meanings); Q30 the variant scheme (by style or by the object in hand); Q31 the Warden's two names; Q32 Whetstone, Wraith, the direction words
+(the title climbs out, the button says Descend) and the one-word-per-state pass.
+**Recommended:** pick one whole set from `030-names.md` (tonight, written after this pack) rather than word by word: renaming one word of the Hades set breaks the set (P5 4.2), and
 the currency name touches Q24. Two picks need no set: **Q31** "The Hollow Warden" everywhere (it is already the name in the boss's own module and
 title card, `src/11b_boss_warden.js:18-19`, the Feats columns `src/17h_ui_goals.js:58` and the echo names `src/11g_echo.js:10`; "The Warden" is in the
 biome's `bossName`, `src/01_config.js:291`, and the Lab bench label `:509`), unless the chosen set drops "Hollow"; and **Q32's one-word-per-state
@@ -176,7 +178,7 @@ if any id changes; ids should stay).
 ## How the questions depend on each other
 
 - **Q7** comes before every bot-based step: Q8, Q11, Q14, Q22's check.
-- **Q15's lever** (after the run list) is one build with **Q16** and **Q20**.
+- **Q15's lever** (after the run list) is one build with **Q16**; **Q20** (sound only, no `PACT0_BASE` move) is weighed in the same choice.
 - **Q21** and **Q23** set **Q30** (naming by verb exposes the variants that do little of their own) and change **Q22**'s spread.
 - **Q24** and **Q25** go together, and touch **Q27** (if the currency gets a new job, its name matters more) and **Q28** (the ladder's name).
 - **Q35** includes **Q10**; **Q34** gets simpler after **Q35**.
@@ -185,4 +187,11 @@ if any id changes; ids should stay).
 
 ## Spot-check
 
-(filled in after the check)
+A `spot-check` agent (Sonnet; read-only) checked the pack against the sources on 2026-11-18 ~22:35 UTC. Held: coverage (each of the 31 questions once,
+no meaning changed), 17 facts in A, 8 in B, 10 in C, 17 in D, 9 dependencies, both computed claims (Q2: 14 vs 3-5 runs; Q18 recomputed from the ring's
+hit test `|dist - r| < thick / 2 + hurtRadius`, `src/12_projectiles.js:113`: ~110 px, ~130 px with the band, 208 px of walking; the player's finite
+acceleration makes the real distance slightly larger) and the sound / replay claim (the Pact 0 replay compares a string built from G state, the player
+and the foes, `tests/regression.js` ~1830-1850). Fixed after it: Q20 called the sound "first on Q15's lever menu" (it is P6's proposal, not one of
+P2's levers); Q34's STATUS line reference (lines 5-6); Q21's extra Binder / Downpour runs are marked as this pack's addition; Q24 and Q29 now carry
+027's full wording. Noted: the audit parts count 134 open KNOWN_ISSUES rows, the 2026-11-18 triage 136 (two rows added in between). Not checkable by
+the agent: the board query of Q36 (no board access; this session ran it) and the files 028-030, written later tonight.
