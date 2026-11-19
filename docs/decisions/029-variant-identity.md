@@ -12,7 +12,7 @@ Paper numbers from CONFIG (`computed`); new numbers `guessed`; bot shares from a
 
 | Variant | Concept | The verb it adds | Build cost | What it breaks | Panel |
 |---|---|---|---|---|---|
-| **Binder** | **a. Chain lash**: LMB a chain whip at mid range (~130 px, an arc of ~90°, `guessed`) that hits and drags the first light foe in; Charge from lash hits | a caster who has to stand close to earn Charge and feed the demon: **the missing risky-range verb** | M: reuses the Blade's arc hit and the Drawing Bolts pull (`src/10c_talents.js:66`); a rig pose for the lash | tier I (Marking / Spike Bolts modify bolts) is redone; on-hit boon value moves (Q22); the bot has no rule for it; the look already carries the chain (HD-086) | **3 of 3**, two of them only after one human run of today's Binder |
+| **Binder** | **a. Chain lash**: LMB a chain whip at mid range (~130 px, an arc of ~90°, `guessed`) that hits and drags the first light foe in; Charge from lash hits | a caster who has to stand close to earn Charge and feed the demon: **the missing risky-range verb** | M (Rafał, Agnieszka: reuses the Blade's arc hit and Glyphs' Drawing Bolts pull, `src/10c_talents.js:66`) or L (Kuba: the arc, the drag, a new Charge source and tier I together); a rig pose for the lash | tier I (Marking / Spike Bolts modify bolts) is redone; on-hit boon value moves (Q22; Kuba: fewer hits likely push Static Strike below its 1.2 procs/s); the bot has no rule for it; the look already carries the chain (HD-086) | **3 of 3**, two of them only after one human run of today's Binder |
 | | b. Command: clicking a foe sends the demon at it | aiming the ally | S | it is today's Marking Bolts talent made the base; helps only while the demon is out | 0 |
 | | c. Blood price: bursts cost HP, hit harder | self-harm resource | S-M | overlaps Blood Bond (tier III) | 0 |
 | **Downpour** | **c. Through the storm**: LMB as the Bow; arrows shot through your own rain become storm arrows (+1 pierce or one chain hop, `guessed`). Kuba: with a cloud that lingers ~3 s (`guessed`) | place the rain, then shoot through it: the RMB becomes a lens for the LMB | S (one live rain at most: 6 s cooldown > 0.6 s delay + 1.2 s rain, `computed`); with a lingering cloud S-M and a DPS change | today's rain is up 1.2 s of every 6 (20%, `computed`), so without a longer cloud it may go unnoticed; the bot must aim through the rain | **2 of 3** (Kuba, Agnieszka) |
@@ -72,3 +72,11 @@ Undo for any later build: each concept is variant-scoped (hooks return early for
 
 Q21: Glyphs none; Binder a (Chain lash) after one run of today's Binder; Downpour c, Squall as the fallback, decided by a Lab count. Q23: risky range first
 (Binder), guard to HD-028, Bastion no.
+
+## Spot-check
+
+A `spot-check` agent (Sonnet, read-only) checked sections 1, 2 and 4 against the raw answers, P3, decision 011 and the code on 2026-11-19 ~00:35 UTC: 11 of
+11 positions and votes, section 2, and 9 of 9 computed numbers held (`summoner` in 12 modules confirmed). Fixed after it: the Chain lash's cost now shows
+Kuba's L next to the M of the other two, with his Static Strike point; the pull at `src/10c_talents.js:66` is named as Glyphs' Drawing Bolts. Rafał's raw
+answer cites `10c_talents.js:17` for Binder's talents (that line is Glyphs'; Binder's is 18): a slip in his answer, not in this file.
+
