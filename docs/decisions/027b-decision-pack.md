@@ -100,14 +100,15 @@ later bot number, so keep the old rule selectable. **Depends on:** Q14, Q7.
 **Recommended: neither alone; in this order:** (1) your run list, which also brings the boss-time curve's missing data (RUN_LIST item 1, #44);
 (2) bot ranking of risk rows 1-2 (augments / boon effects with `combosim.js` on two bosses, talents per tier at 60 seeds of clear time): machine
 time, after Q7 and Q11; (3) the King and the court, once Q15's lever is picked from the riposte rows; (4) the Pact ladder, once Q24 / Q25 say
-what its top gives. Tonight's exploratory item (b) writes this out (see the night report). **If wrong:** R, but it steers several sessions.
+what its top gives. Written out step by step in `briefs/032-balance-phase-plan.md` (prepared tonight). **If wrong:** R, but it steers several sessions.
 **Depends on:** Q7, Q11, Q12, Q15, Q25.
 
 **Q16. Court ripostes outside the two-attacker cap: intended or a bug?** Code: a parry starts `riposte_w` with no `courtTurnFree` check
 (`src/11e_enemies_court.js:56`), while the riposte states count against the other knights' cap (`:11`); the cap's own comment says "at most `max`
 of them winding up or striking at once" (`:12`).
 **Recommended: a bug** by the cap's own definition, **fixed together with Q15's lever** in one build (one `PACT0_BASE` move), after the riposte rows
-(0.97.91 logs court ripostes, 0.97.93's `ov` counts overlapping telegraphs) show how often it happens. **If wrong:** R+ (the court gets a little easier).
+(0.97.91 logs court ripostes, 0.97.93's `ov` counts overlapping telegraphs) show how often it happens. The whole lever menu for Q15 / Q16 / Q20, with
+what each changes and which pattern in the rows points at it, is prepared in `briefs/031-riposte-levers.md`. **If wrong:** R+ (the court gets a little easier).
 **Depends on:** Q15.
 
 **Q20. A riposte wind-up sound of its own** (today the parry's 'block' is the cue; P6 3.3). Fact: the game's sounds draw from `Math.random`, not
@@ -168,7 +169,9 @@ HD-006 / HD-010.
 **Q26. Biome 1 chamber 1 repeats its foe types in three runs of four** (76% of human run pairs share the set, 3 distinct sets in 72 runs; P4 3.5).
 The cause is in CONFIG: only three foe types are unlocked in chamber 1 (husk, swarmer, bonecaller; `CONFIG.biomes[0].unlockChamber`), and biome 4
 chamber 1 has two (oathknight, adept).
-**Recommended: widen it, keeping its threat budget** (options in the night report's exploratory item (c)), shipped in the same build as another
+**Recommended: widen it, keeping its threat budget** (options in `briefs/033-biome1-opening.md`: letting the Hexer take the shooter's place drops
+"two runs share the set" from ~74% to ~45%, one Brute allowed to ~27%, both ~17%, in a model of the wave code; keep the first run's first room as
+today), shipped in the same build as another
 plain-game change (Q15 / Q16) so `PACT0_BASE` moves once. It is your call whether the calm, repeated opening is intended. **If wrong:** R+.
 
 **Q27-Q32. Names:** Q27 Ember (fire family) vs Embers (currency); Q28 the Hades set Boon / Pact / Codex / Deadline; Q29 the Staff's meter (Charge has
