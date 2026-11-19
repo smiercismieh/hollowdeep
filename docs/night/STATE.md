@@ -9,7 +9,7 @@ Delete this file at the merge. A resumed session trusts only this file and `git 
   a night started tomorrow evening. Report: `docs/night/2026-11-18b.md`.
 - Start: 2026-11-18T21:48:22Z (container clock). Budget: ~8 h wall clock -> end 2026-11-19T05:48Z; "Ending" rules from ~05:00Z (90%).
 - heartbeat_handled: 2
-- STATUS: working
+- **STATUS: DONE** (2026-11-19 ~00:20 UTC). A late heartbeat: delete the rest and stop.
 
 ## Scope (Maciej, 2026-11-18 22:48 local, in the chat)
 
@@ -66,6 +66,9 @@ now on at most three agents at a time, and resume stopped agents with SendMessag
 
 ## Done
 
+- Everything in scope: topics 1-4 (027b, 028, 029, 030, each with a spot-check), round 2 (028 Shards door, 029 Chain lash), exploratory (a) brief 031,
+  (b) brief 032, (c) brief 033 (spot-checked with 031), board cards HD-094-096 + notes, the report.
+
 - Step 0 (22:00Z): branch, heartbeats, tasks, reading.
 - Topic 1: `docs/decisions/027b-decision-pack.md` (22:20Z), spot-check applied (22:40Z). Section D waits for 028-030 (update at the end).
 - Topic 2: `docs/decisions/028-embers-and-pact-top.md` done with spot-check (~23:57Z); board HD-092 note.
@@ -75,16 +78,7 @@ now on at most three agents at a time, and resume stopped agents with SendMessag
 
 ## Next
 
-1. Topic 3: apply the 029 spot-check (agent done).
-2. Topic 4: wordsmith answer (agent done), casual answer (done); then challenge (namecheck + web), `docs/decisions/030-names.md`,
-   spot-check. Close-game findings so far: Vow = Hades II's difficulty modifiers; Burden = Rogue Legacy 2's NG+ modifiers; Tallow = a currency in Tainted
-   Grail: Conquest; toll = Tollmire's difficulty steps.
-3. At the end: update 027b section D from 028 / 029 / 030 section "Recommendation for the pack".
-4. Iteration: round 2 (Chain lash, Through the storm numbers for a Lab prototype), then (a) riposte levers (groundwork read: King guard
-   `src/16r_boss_king.js:61-67, 106-147, 281-303`, `CONFIG.king.guard` line 720, blade inputBuffer 0.2, dash invuln 0.18), (b) balance plan, (c) biome 1
-   chamber 1 (finding: only husk / swarmer / bonecaller are unlocked in chamber 1, `CONFIG.biomes[0].unlockChamber`, budget 13 = 2 waves; biome 4 chamber 1:
-   oathknight / adept only).
-5. Report, board (HD-095 -> decide, HD-088 note, HD-089 note, HD-016 note, new card for (c)), delete heartbeats.
+Nothing. Report: `docs/night/2026-11-18b.md`. Heartbeats 3-9 deleted at the end.
 
 ## Heartbeats
 
@@ -92,3 +86,4 @@ now on at most three agents at a time, and resume stopped agents with SendMessag
 |---|---|---|---|
 | 1 | 22:48 | 23:49 (queued 22:48:56, delivered after the usage-limit stall) | continued (resumed the stalled council agents) |
 | 2 | 23:48 | 23:49 (with 1) | continued |
+| 3-9 | 00:48-06:48 | - | deleted (night done) |
