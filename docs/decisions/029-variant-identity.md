@@ -80,3 +80,34 @@ A `spot-check` agent (Sonnet, read-only) checked sections 1, 2 and 4 against the
 Kuba's L next to the M of the other two, with his Static Strike point; the pull at `src/10c_talents.js:66` is named as Glyphs' Drawing Bolts. Rafał's raw
 answer cites `10c_talents.js:17` for Binder's talents (that line is Glyphs'; Binder's is 18): a slip in his answer, not in this file.
 
+
+## Round 2: Chain lash, sharper (iteration, night 2026-11-18b)
+
+All new numbers `guessed`, anchored on CONFIG (`code`) so the paper DPS matches today's Binder (decision 020: similar total power).
+
+| Number | Proposal | Anchor |
+|---|---|---|
+| Reach | 130 px (centre to centre) | Blade 88-92, Shade 76, the Maul's jab 82; Binder's bolts reach ~450 (720 px/s x 0.62 s) |
+| Arc | 90° | Blade 130° |
+| Timing | wind-up 0.12 s, active 0.06, recovery 0.24: a lash every 0.42 s (2.4 a second) | Blade hits 0.33-0.38 s each |
+| Damage | 15 a hit, at most 2 foes a lash | single target 15 / 0.42 = **35.7 DPS** = today's bolts 3 x 6 / 0.5 = 36 (`computed`); up to 71 into two |
+| Drag | the first foe hit with knockback resistance under 0.5 moves 50 px toward you; never elites, the Champion or bosses | the Drawing Bolts pull (Glyphs talent) |
+| Charge | +2 a hit (max 12) | bolts give +1 a hit at up to 6 hits a second; the lash 2.4 x 2 = 4.8 a second single target, so the demon comes a little later |
+| Move while lashing | x0.6 | Blade x0.35, the Staff firing x0.7 |
+| Damage kind | attack (Attack boons apply) | the bolts are attack today |
+
+**Why 130 px is risky (`code`):** the Husk starts its attack at 115 px edge to edge and lunges 130 px; the Brute slams from 100 px (r 90) and the elite
+adds the ring; so a lash at 130 px sits inside their triggers, while the Oathknight (62) and the Bulwark (64) do not reach it directly. Today's Binder
+stands at up to ~450 px.
+
+**Tier I redone with it:** Marking Bolts -> Marking Lash (the demon goes for the foe you last lashed); Spike Bolts -> Long Lash (reach 130 -> 160, damage
+15 -> 12). Both `guessed`.
+
+**Minimal Lab prototype (a description, not code):** behind a Lab-only switch (`CONFIG.variants.summoner.lash.on`, false = today; the plain game and the
+replay untouched). Two Lab stages with melee packs and shooters (biome 1 chamber 4, biome 3 chamber 2), the same seed, Pact 0, 3 minutes each with the
+lash and with the bolts. Logged: damage taken a minute, combat DPS, Charge a minute, demons a minute, and lash hits by distance (0-60, 60-100, 100-130 px).
+**Gates, written before any run:** keep it if the lash takes at most 1.6x the bolts' damage a minute (`guessed`) with at least the bolts' DPS, and at most
+70% of its hits land in the 100-130 px band (Rafał: otherwise it is a short bolt, not a risk); drop it if it doubles damage taken with no DPS gain
+(Agnieszka). Before the prototype: one human run of today's Binder (section 3).
+
+**Challenge (combat persona, Rafał, round 2):** see `briefs/029-r2-combat.md`.

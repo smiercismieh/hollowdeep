@@ -89,3 +89,25 @@ files: 8 of 42, 19%, not 7 of 24), the shrine-banked door range (65-302, not 54-
 hub owned from his 14th logged run, all 7 080 by the 16th). Not checked by it: the Forge prices and Shards per biome (they are in `CONFIG.forge`), the 17.5 min
 median win (from `n18b_t2_econ2.py`).
 
+
+## Round 2: concept 1, sharper (iteration, night 2026-11-18b)
+
+Numbers `computed` from CONFIG and the logs unless marked; one persona challenged them (below).
+
+- **How often it fires.** A winning run is offered the Ember door 13 times on average (Maciej 13.2 over 18 wins, Michał 12.9 over 7; `computed`). Today
+  it is taken 6% of the time, about 0.8 a run.
+- **What it would pay.** At the gate rate of 15% (`guessed`) about 2 Shards doors a run; at the median offer (11 combat chambers cleared) 20 + 4 x 11 = 64
+  Shards each, so ~128 Shards a run (`computed` from the guessed rate and formula). The Shards a run can spend: 120 + 132 + 144 = 396 from biomes 1-3
+  (`CONFIG.forge`: 8 + 2 per biome a chamber, 10 per elite chamber, 40 per boss), + 25 per Shard Purse tier. So **+32% Forge spending**, about one more
+  Forge boon (120) a run. That is real run power for a bought-out player; halving the formula (10 + 2c, median 32) makes it +16%.
+- **A hole found:** there is no Forge after biome 4 (the last Threshold follows biome 3), so a Shards door in the Gloaming Court pays nothing. In biome 4
+  the door must stay an Ember door (or not be offered). Biome 4 had 97 of the 391 offers (`computed`).
+- **The Lords III mark rewards nothing anyone has done:** no logged human run has a Wrathful Lords rank at all (`computed`, all exports). It is a goal, not a
+  reward for past play; cheap because the record already stores the ranks (#95).
+- **Risk:** the condition "the bank could buy everything open right now" is read when the door is rolled; the roll itself is unchanged (the door type is
+  relabelled, no extra `G.rng` draw), so the Weekly and the replay keep their streams.
+- **Minimal prototype (no Lab needed):** behind `CONFIG.run.shardsDoor.on` (false = today): a regression check with a save whose bank covers every open
+  price (a forced Ember door in biome 1 pays Shards; in biome 4 it pays Embers) and one with `Save.reset()` (Embers, replay unchanged). The measurement is
+  the take rate in real runs (gate in section 6), so it is a build plus his normal play, not a drill.
+
+**Challenge (systems persona, Tomasz, round 2):** see `briefs/028-r2-systems.md`.
