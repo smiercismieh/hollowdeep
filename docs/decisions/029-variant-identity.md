@@ -96,9 +96,9 @@ All new numbers `guessed`, anchored on CONFIG (`code`) so the paper DPS matches 
 | Move while lashing | x0.6 | Blade x0.35, the Staff firing x0.7 |
 | Damage kind | attack (Attack boons apply) | the bolts are attack today |
 
-**Why 130 px is risky (`code`):** the Husk starts its attack at 115 px edge to edge and lunges 130 px; the Brute slams from 100 px (r 90) and the elite
-adds the ring; so a lash at 130 px sits inside their triggers, while the Oathknight (62) and the Bulwark (64) do not reach it directly. Today's Binder
-stands at up to ~450 px.
+**Is 130 px risky? (corrected by the challenge below):** the Husk attacks within 115 px **centre to centre** (`src/11_enemies.js:94-100`), so a lash at
+full reach stands just outside it; the Brute's trigger reaches 138 px but its slam hits only within 102 px. At full reach the lash is safe, and the risk comes
+only from closing in. Today's Binder stands at up to ~450 px.
 
 **Tier I redone with it:** Marking Bolts -> Marking Lash (the demon goes for the foe you last lashed); Spike Bolts -> Long Lash (reach 130 -> 160, damage
 15 -> 12). Both `guessed`.
@@ -110,4 +110,15 @@ lash and with the bolts. Logged: damage taken a minute, combat DPS, Charge a min
 70% of its hits land in the 100-130 px band (Rafał: otherwise it is a short bolt, not a risk); drop it if it doubles damage taken with no DPS gain
 (Agnieszka). Before the prototype: one human run of today's Binder (section 3).
 
-**Challenge (combat persona, Rafał, round 2):** see `briefs/029-r2-combat.md`.
+**Challenge (combat persona, Rafał, round 2; raw `briefs/029-r2-combat.md`), accepted:**
+- **The Husk trigger was wrong** (centre to centre, not edge to edge; see above). With equal DPS (35.7 vs 36) the lash gives nothing back for standing ~320 px
+  closer than the bolts. **His frame data:** wind-up 0.12 s, active 0.07, recovery 0.16: a lash every 0.35 s, 15 a hit = **42.9 DPS, x1.19 the bolts**
+  (`guessed`); a dash already cancels any attack (`src/10_player.js:117`), so a short recovery adds no safety. (The Blade's hits take 0.30 / 0.30 / 0.38 s.)
+- **Charge does not matter:** it fills to 12 in 2.5 s and the demon's cooldown is 9 s (`computed`).
+- **Move while lashing x0.35, not x0.6:** x0.6 is 156 px/s, faster than the Husk (150) and every foe in the list, so a player could walk backwards while
+  lashing and never be caught.
+- **Gates by the foes' triggers:** distance bands 0-102, 102-115, 115-130 px; keep it only if at most 50% of hits land at 115-130 (`guessed`); the damage gate
+  needs a verdict between 1.6x and 2x (proposed: 1.6-2x = tune the reach down once and rerun); the distance gate needs Maciej playing, not the bot (the bot
+  picks its own distance).
+- **Moderator's note (not challenged, unplayed):** the drag (50 px toward you) brings a light foe from 130 to ~80 px, inside its own trigger: the lash pulls
+  the danger in by itself. That may be where the risk lives, which only play can show.

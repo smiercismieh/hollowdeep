@@ -110,4 +110,14 @@ Numbers `computed` from CONFIG and the logs unless marked; one persona challenge
   price (a forced Ember door in biome 1 pays Shards; in biome 4 it pays Embers) and one with `Save.reset()` (Embers, replay unchanged). The measurement is
   the take rate in real runs (gate in section 6), so it is a build plus his normal play, not a drill.
 
-**Challenge (systems persona, Tomasz, round 2):** see `briefs/028-r2-systems.md`.
+**Challenge (systems persona, Tomasz, round 2; raw `briefs/028-r2-systems.md`), accepted:**
+- **The +32% was wrong:** it counted biome 4's offers (25% of them), which must stay Ember doors. Biomes 1-3 alone: ~9.8 offers a run, ~1.5 Shards doors at
+  15%, at a median of ~8 chambers cleared 52 Shards each, ~76 a run; a bought-out player also owns Shard Purse III (+75), so 471 to spend: **about +16%**
+  (`computed`), before subtracting the door it replaced.
+- **So the risk is too little power, not too much:** a boon door is worth ~120 Shards at Forge prices and a +25 max HP door ~133 (the Whetstone sells 15 HP
+  for 80, `code`); a 52-Shard door loses to both, so the 15% gate is optimistic. "20 + 4c" was the pre-0.97.40 Ember formula copied over.
+- **Better formula (his):** 4 x `shardsForClear()` without the elite bonus = 40 / 48 / 56 Shards in biomes 1 / 2 / 3 (`computed`; four chambers' Shards);
+  `shardsForClear()` already returns 0 in biome 4 (`src/13b_forge.js:19`), so "0 -> keep the Ember door" closes the biome-4 hole by itself.
+- **A missed risk:** the Weekly promises the same run for everyone and offers Ember doors; a condition read from the save would differ between players.
+  Guard: not in the Weekly and not in the Lab (`!G.week && !G.lab`).
+- He is wrong if the logs show Shards left unspent at the last Forge, or the take rate goes above 30%.
