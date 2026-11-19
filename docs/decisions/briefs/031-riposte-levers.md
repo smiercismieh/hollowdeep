@@ -15,12 +15,15 @@ Every number is read from the code (`code`) or computed from it (`computed`); re
 | Riposte, if you are close | within 280 px: wind-up **0.3 s (0.25 in phase 3**: x1/1.2, `bossT`), turning toward you until 0.1 s before the strike; a thrust of 170 px in 0.14 s, **26 damage**; recovery 0.75 s | within 230 px: 0.34 s, 120 px, 20 damage, 0.6 s | within 260 px: 0.3 s, 150 px, 24 damage, 0.7 s |
 | Counts against the court's two-attacker cap | - | **no**: a parry starts the riposte without `courtTurnFree` (`src/11e_enemies_court.js:56`), while its states count against the others (`:11`) | the same |
 
-The player (`code`): an attack click up to **0.2 s** early is queued (`CONFIG.blade.inputBuffer`); a held LMB chains swings; a Blade hit lands 0.10-0.12 s
-after its swing starts; the dash is untouchable for 0.18 s (2 charges, 1.2 s each to refill, a 0.12 s buffer).
+The player (`code`): an attack click up to **0.2 s** early is queued (`CONFIG.blade.inputBuffer`); a held LMB chains swings; a Blade hit lands **0.06 s**
+after its swing starts for hits 1-2 and **0.10 s** for hit 3 (`CONFIG.blade.combo` wind-ups, scaled by attack speed, e.g. Gale Force); the dash is
+untouchable for 0.18 s (2 charges, 1.2 s each to refill, a 0.12 s buffer).
 
 **The problem audit P2 named (a hypothesis until the rows come in):** a swing that starts before the player can have seen the guard (reaction ~0.2-0.25 s,
-`guessed`) still lands inside the parry window if it started after `raise - windup` = 0.2 - 0.1 = 0.08-0.10 s. So swings started in about the first 0.10-0.17 s
-of the guard (`computed`) are parried although they were decided before it was visible: a held string or a buffered click does that by itself.
+`guessed`) still lands inside the parry window if it started at or after `raise - windup`: 0.2 - 0.06 = 0.14 s for hits 1-2, 0.2 - 0.10 = 0.10 s for hit 3. So swings
+started between then and the reaction time are parried although they were decided before the guard was visible: a window of **about 0.06-0.11 s for hits
+1-2 and 0.10-0.15 s for hit 3** (`computed`); a held string or a buffered click does that by itself. (The Oathknight and the Champion raise for 0.18 s:
+0.02 s less.)
 
 ## 2. What the rows will show (0.97.91 `rp` rows; `python tools/logsum.py` RIPOSTES; `python tools/runlist.py` item 4)
 
@@ -31,8 +34,8 @@ whether the riposte hit, whether you dashed, the wind-up. Limit (#187): "the las
 
 | # | Lever | What changes (`computed` where a number is given) | Plain game | Cost | Undo |
 |---|---|---|---|---|---|
-| L1 | **Only blows started after the guard was readable are parried** (e.g. a swing that started at least 0.2 s after the guard began, `guessed`); earlier blows are blocked without a riposte (L1a) or land as hits (L1b) | removes exactly the committed-and-parried window (0.10-0.17 s above); the King still parries every deliberate blow | moves `PACT0_BASE` (the King and the court appear at Pact 0) | S-M (the blocks() of the King and the court read the swing's start time) | a CONFIG switch |
-| L2 | **A longer raise:** King 0.2 -> 0.3 s, knights 0.18 -> 0.28 s | the committed-and-parried window shrinks from ~0.10-0.17 s to ~0-0.07 s (`computed`, same reaction guess); blows in the extra 0.1 s land: about 7 Blade damage more per guard (73 DPS x 0.1 s) | moves `PACT0_BASE` | S (two numbers) | the numbers |
+| L1 | **Only blows started after the guard was readable are parried** (e.g. a swing that started at least 0.2 s after the guard began, `guessed`); earlier blows are blocked without a riposte (L1a) or land as hits (L1b) | removes exactly the committed-and-parried window (0.06-0.15 s above); the King still parries every deliberate blow | moves `PACT0_BASE` (the King and the court appear at Pact 0) | S-M (the blocks() of the King and the court read the swing's start time) | a CONFIG switch |
+| L2 | **A longer raise:** King 0.2 -> 0.3 s, knights 0.18 -> 0.28 s | the committed-and-parried window shrinks to ~0-0.01 s for hits 1-2 and ~0-0.05 s for hit 3 (`computed`, same reaction guess); blows in the extra 0.1 s land: about 7 Blade damage more per guard (the Blade's paper 73 DPS x 0.1 s, a continuous string assumed) | moves `PACT0_BASE` | S (two numbers) | the numbers |
 | L3 | **No phase-3 speed-up of the King's riposte wind-up** (0.25 -> 0.30 s in phase 3) | +0.05 s to answer in phase 3 only | moves `PACT0_BASE` | S (`bossT` exception for one state) | one line |
 | L4 | **A wind-up sound of its own** (audit P6 B); today 'block' on the parry, 'pounce' on the strike | no timing changes; an audible cue 0.3 s (0.25) before the strike | **unchanged** (sounds use `Math.random`, not `G.rng`) | S (one sound) | remove the sound |
 | L5 | **Court ripostes count against the two-attacker cap** (Q16) | with two knights already attacking, a third knight's parry blocks without a riposte (or waits) | moves `PACT0_BASE` | S | one call |
@@ -56,3 +59,11 @@ batch them, and Q26's biome-1 change if he takes it, into one build.
 
 About 30 rows (RUN_LIST item 4: five King fights in the Lab drill; court ripostes in full runs add to it). Fewer than 15 rows: report the pattern as
 a hint only and pick L4 (the one lever that cannot move the plain game) or nothing.
+
+## Spot-check
+
+A `spot-check` agent (Sonnet, read-only) checked sections 1 and 3 against the code (night 2026-11-18b, after midnight UTC): 14 numbers of the King, the
+Oathknight, the Champion, `bossT`, the player and the sound held. Fixed after it: the Blade's hit timing (0.06 s for hits 1-2, 0.10 s for hit 3, not
+0.10-0.12 s) and with it the windows (0.06-0.15 s today, 0-0.05 s with lever L2). Not checked: the riposte's tracking until 0.1 s before the strike, the
+held-string chaining; the reaction time is a guess.
+

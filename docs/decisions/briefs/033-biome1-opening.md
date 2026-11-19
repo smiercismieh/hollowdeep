@@ -11,7 +11,11 @@ Evidence tags: `code`, `log`, `computed`, `guessed`.
 - With 13 points the draw nearly always takes all three types. A model of `composeWave` (`tools/audit/n18b_c1_sets.py`; `computed`) gives 4 possible
   sets and **74%** for "two runs share the set"; the logs say 76% for humans (72 runs) and 52% for the bot (audit P4 3.5). The arena layout already varies
   (four obstacle templates picked per room, `src/06_arena.js:99-102`), so the repetition is the foes, not the room.
-- Biome 4 chamber 1 is the same story with two types (Oathknight, Adept; the Lancer and the Gilded Brute open in chamber 2): 82% human.
+- Biome 4 chamber 1 is the same story with two types (Oathknight, Adept; the Lancer and the Gilded Brute open in chamber 2): 82% human. Its budget is
+  18 + 3.2 = 21.2, so it runs three waves; the model below does not cover it.
+- The model's simplifications (spot-check): the overlap of waves is not simulated (wave 1's shooter is assumed alive when wave 2 arrives, so two shooters
+  are slightly rarer than in the game), Python's random instead of `G.rng.weighted`, Pact 0 only (no `pactBudget`, no elite), and the Brute cap of 1 in
+  O2 / O3 is the option's own rule, not today's code. It reproduces today's 74% against the logs' 76% (human).
 
 ## 2. Options (each keeps the chamber's budget of 13)
 
