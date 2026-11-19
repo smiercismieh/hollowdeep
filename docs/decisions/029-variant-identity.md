@@ -75,7 +75,7 @@ Q21: Glyphs none; Binder a (Chain lash) after one run of today's Binder; Downpou
 
 ## Spot-check
 
-A `spot-check` agent (Sonnet, read-only) checked sections 1, 2 and 4 against the raw answers, P3, decision 011 and the code on 2026-11-19 ~00:35 UTC: 11 of
+A `spot-check` agent (Sonnet, read-only) checked sections 1, 2 and 4 against the raw answers, P3, decision 011 and the code on around midnight UTC (2026-11-18/19): 11 of
 11 positions and votes, section 2, and 9 of 9 computed numbers held (`summoner` in 12 modules confirmed). Fixed after it: the Chain lash's cost now shows
 Kuba's L next to the M of the other two, with his Static Strike point; the pull at `src/10c_talents.js:66` is named as Glyphs' Drawing Bolts. Rafał's raw
 answer cites `10c_talents.js:17` for Binder's talents (that line is Glyphs'; Binder's is 18): a slip in his answer, not in this file.

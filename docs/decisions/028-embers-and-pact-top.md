@@ -83,7 +83,7 @@ Concepts 3 and D only if he wants them; C dropped.
 
 ## Spot-check
 
-A `spot-check` agent (Sonnet, read-only) recounted the door rates from `playtests/` and rechecked sections 1-4 on 2026-11-19 ~00:20 UTC: 8 of 9 claims in
+A `spot-check` agent (Sonnet, read-only) recounted the door rates from `playtests/` and rechecked sections 1-4 on around midnight UTC (2026-11-18/19): 8 of 9 claims in
 section 1, 6 of 6 in section 2, 3 of 3 in section 4 and the persona table held. Fixed after it: the friends' door rate (my script had merged the two friend
 files: 8 of 42, 19%, not 7 of 24), the shrine-banked door range (65-302, not 54-302: the lowest logged offer is 48), and Michał's buyout (the whole un-gated
 hub owned from his 14th logged run, all 7 080 by the 16th). Not checked by it: the Forge prices and Shards per biome (they are in `CONFIG.forge`), the 17.5 min

@@ -1,6 +1,6 @@
 # 029 round 1: producer (Agnieszka), raw answer
 
-Agent: `council-persona` (Opus), 2026-11-19 ~00:15 UTC. Kept as returned.
+Agent: `council-persona` (Opus), around midnight UTC (2026-11-18/19). Kept as returned.
 
 **1. Seeds**
 - Downpour c: the verb is "place the rain, shoot through it". Cost S: each arrow checks against at most one live rain, since the 6 s cooldown is longer than the 1.8 s of delay plus rain (computed). Guessed: the bonus (pierce +1 or one chain hop). Keeps tier I, the Sky bow and the bot. Undo: CONFIG switch. Risk: the rain is up 1.2 s of every 6 (20%, computed), so players may not notice it.

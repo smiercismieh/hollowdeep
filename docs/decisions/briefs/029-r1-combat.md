@@ -1,6 +1,6 @@
 # 029 round 1: combat (Rafał), raw answer
 
-Agent: `council-persona` (Opus), 2026-11-19 ~00:00 UTC, after the usage-limit stall (relaunched; the first run was lost). Kept as returned.
+Agent: `council-persona` (Opus), around midnight UTC (2026-11-18/19), after the usage-limit stall (relaunched; the first run was lost). Kept as returned.
 
 **1. Seeds.**
 - *Binder a, Chain lash.* Verb: a caster who must stand at ~130 px (guessed) to earn Charge. Cost M. Guessed: reach, arc, frames (start 12 f startup / 5 active / 18 recovery), damage, drag on heavy foes, Charge per hit (bolts give up to 6/s, computed). Breaks tier I (Marking / Spike Bolts modify bolts, `10c_talents.js:17`); the bot under-prices melee risk. Fits the picked hip chain. Undo: variant-scoped.

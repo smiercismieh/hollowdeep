@@ -1,6 +1,6 @@
 # 029 round 1: roguelite_fan (Kuba), raw answer
 
-Agent: `council-persona` (Opus), 2026-11-19 ~00:10 UTC. Kept as returned.
+Agent: `council-persona` (Opus), around midnight UTC (2026-11-18/19). Kept as returned.
 
 **1. Seeds**
 - **Downpour c, Through the storm.** What it adds in play: you put the rain between you and the pack, then shoot through it. The RMB becomes a lens for the LMB, not a second damage button. Cost S-M: a test of each arrow against the live rain, and a flag on the arrow. Guessed: the storm bonus (pierce +1 or chain 1). Problem: the rain lasts 1.2 s per 6 s cooldown (code), so the window is open at most 20% of the time (computed). It needs a cloud that lingers (3 s, guessed), and that moves Downpour's DPS. Tier I (Pinning Draw / Quick Nock) survives. Heavy Hand / Gale stay near their Bow values (+19% / +15%, computed, P3 matrix). The bot must aim through the rain, or it under-reports. Undo: one CONFIG flag.

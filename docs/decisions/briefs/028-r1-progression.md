@@ -1,6 +1,6 @@
 # 028 round 1: progression (Iga), raw answer
 
-Agent: `council-persona` (Opus), 2026-11-19 ~00:00 UTC, after the usage-limit stall (relaunched; the first run was lost). Kept as returned.
+Agent: `council-persona` (Opus), around midnight UTC (2026-11-18/19), after the usage-limit stall (relaunched; the first run was lost). Kept as returned.
 
 **Assessment.** Embers die for everyone. All sinks (27 780) take 6.5-7 h (computed). By run 50 (~16 h at a guessed 20 min/run), a Michał-like player has banked ~65 000, so ~37 000 sit idle (computed). Maciej's sat idle from run 1 (log). Only an endless sink fixes that, and that is grind. Let the currency end (the Dead Cells split, R-008c).
 

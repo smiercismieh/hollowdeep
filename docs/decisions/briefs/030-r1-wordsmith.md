@@ -1,6 +1,6 @@
 # 030 round 1: wordsmith (Hanna), raw answer
 
-Agent: `council-persona` (Opus), 2026-11-19 ~00:30 UTC. Kept as returned.
+Agent: `council-persona` (Opus), around midnight UTC (2026-11-18/19). Kept as returned.
 
 Scheme first (S6, all sets): class = who, variant = the object in hand (fits 019/021/025). Duelist: Blade / Daggers / Maul; Ranger: Bow / Barbs (arrows stick, then return) / Sheaf (many at once); Occultist: Staff / Chalk (floor traps) / Leash (the demon). The base is the plain weapon, so it keeps the family word.
 

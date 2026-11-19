@@ -22,10 +22,11 @@ one "yes" or a list of exceptions. Only the single questions (section D) need a 
 | **A. Process and evidence rules** | Q1, Q2, Q3, Q4, Q5, Q7, Q10, Q11, Q12, Q17, Q34, Q35, Q36 | the council advises and never decides; the lighter council stays; rules for bot claims, provenance and new attacks are written down; KNOWN_ISSUES is trimmed by the 2026-11-18 proposal; one record per build; the board's `value` field goes | R (all 13) |
 | **B. After the run list** | Q8, Q14, Q16, Q20 | nothing is built before your `docs/RUN_LIST.md` runs; then the riposte lever and the court cap are decided together (one build, one `PACT0_BASE` move), the riposte sound is weighed in the same choice, and the balance phase follows the order in Q14 | R / R+ |
 | **C. Keep today's game** | Q18, Q19, Q22 | the elite ring stays as it is; the danger reds become one token when HD-070 starts; one boon pool for all variants | R / R+ |
-| **D. Single questions** | Q21 + Q23 (variants), Q24 + Q25 (Embers and the Pact top), Q26 (biome 1 opening), Q27-Q32 (names) | pick from tonight's brainstorms: `029-variant-identity.md`, `028-embers-and-pact-top.md`, `030-names.md`; Q26 below | R to E |
+| **D. Single questions** | Q21 + Q23 (variants), Q24 + Q25 (Embers and the Pact top), Q26 (biome 1 opening), Q27-Q32 (names) | each has a recommendation below, taken from tonight's brainstorms (`029-variant-identity.md`, `028-embers-and-pact-top.md`, `030-names.md`); "D as recommended" accepts all of them | R to E |
 
-A full answer can be one line, for example: *"027b: A yes, B yes, C yes; Q21/Q23 as recommended; Q24/Q25 concept X of 028; Q26 widen; names set Y of 030"*,
-or *"A yes except Q36; ..."*.
+A full answer can be one line, for example: *"027b: A, B, C, D as recommended"*, or *"A yes except Q36; B yes; C yes; D: Q21 as recommended, Q24 keep the
+door, names set A, direction up"*. One question needs an answer of its own: **do you skip hub upgrades on purpose?** (028, it changes how the economy
+data reads).
 
 ## A. Process and evidence rules (13 questions, all R)
 
@@ -139,41 +140,47 @@ is thin. Run the 60-seed bot check of the four extreme pairs (P3 5.A) in step (2
 
 ## D. Single questions (pick)
 
+Tonight's three brainstorm files carry the options; their recommendations are copied here (each file's section "Recommendation for the pack").
+
 **Q21. Downpour, Glyphs, Binder: the base weapon plus a new RMB, or an LMB of their own?** Three of nine variants differ from their base only by the
-RMB (P3 3.2); Glyphs is the bot's strongest Occultist (+16% room DPS over the Staff) and Binder its weakest (-28%); nobody has played the reworked
-Binder.
-**Recommended: not now as a build.** Decide from the concept sheet (`029-variant-identity.md`, tonight) after RUN_LIST item 2 (two Pact 8 runs
-with Glyphs) and, my addition (not on the run list), at least one run each with Binder and Downpour. **If wrong** (built, then undone): E (M per variant; Glyphs' Attack talents change its bolts,
-`src/10c_talents.js:17`, so its tree moves with it). **Depends on:** Q23, Q30. **Moves:** Q22.
+RMB (P3 3.2); Glyphs is the bot's strongest Occultist (+16% room DPS over the Staff) and Binder its weakest (-28%); nobody has played the reworked Binder.
+**Recommended (`029-variant-identity.md`, panel of 3):** Glyphs keeps the Staff's bolts (3 of 3: its RMB is already its main damage); Binder gets
+**Chain lash** (a mid-range chain whip that drags foes in and earns Charge: the missing risky-range verb), 3 of 3, but only after one human run of today's
+Binder and a 3-minute Lab scene; Downpour gets interplay, **arrows shot through your own rain become storm arrows** (2 of 3), with Squall (a short-range
+fan) as the fallback if a Lab count shows players rarely shoot through the rain. **If wrong** (built, then undone): E (M or L per variant; the variant's
+tier I talents are redone with it). **Depends on:** Q23, Q30. **Moves:** Q22.
 
 **Q23. Should a future variant fill the missing guard / mobility / risky-ranged verb, and is the Bastion's return on the table?** No variant has a
-guard, a mobility verb or a ranged risk (P3 3.3); four of nine RMBs are a ground area at a spot (P3 3.2). The Bastion was withdrawn 7 of 7 in
-decision 011: a shield meets at best the 55% of damage that can be guarded, and in its two runs 68% of its room damage came from body blasts.
-**Recommended: yes as a rule for the next variant slot** (a missing verb, not a fifth ground area); **the Bastion not as it was**, the guard verb
-in a new form if at all (options in `029-variant-identity.md`). **If wrong:** R (a direction; nothing is built). **Depends on:** HD-028 (fourth
-weapon with a new verb). **Moves:** Q30.
+guard, a mobility verb or a ranged risk (P3 3.3). The Bastion was withdrawn 7 of 7 in decision 011 (a shield meets at best the 55% of damage that can be
+guarded; 68% of its room damage came from body blasts).
+**Recommended (029, 3 of 3):** risky range first, through Binder's Chain lash; the guard verb goes to HD-028's fourth weapon (a dodge-counter or a
+buckler parry, reusing the Bastion's perfect-guard code); mobility later; **the Bastion stays withdrawn.** **If wrong:** R (a direction).
 
-**Q24. The Ember door: keep, make it worth taking, or remove it once Embers have nothing to buy** (taken on 24 of 407 offers, 6%; P4 3.4) **and Q25. talent tier III at Pact 8 with each variant** (17 100 Embers of talents
-behind Pact 4 / 8 per variant; nobody has logged tier III; your highest logged Pact is 3; you set the gates yourself on 2026-10-25 as any win /
-Pact 4 / Pact 8, "evenly spaced").
-**Recommended:** answer them together from `028-embers-and-pact-top.md` (tonight's brainstorm, written after this pack; its recommendation is
-copied here at the end of the night). **If wrong:** R for a door rule or a gate number (R+ if the door pool changes for the plain game); E for a new sink system.
-**Depends on:** each other, HD-006 / HD-010, Q27 (the currency's name), Q28 (the Pact's name).
+**Q24. The Ember door: keep, make it worth taking, or remove it once Embers have nothing to buy** (taken on 24 of 407 offers, 6%; P4 3.4) **and Q25.
+talent tier III at Pact 8 with each variant** (you set the gates on 2026-10-25).
+**Recommended (`028-embers-and-pact-top.md`, panel of 3):** Q24: the Ember door turns into a **Shards door** once your bank could buy everything open
+right now (3 of 3; numbers guessed), plus **a mark for a Lords III win** on its record (#95). Data behind it: Michał took the Ember door on 18% of offers
+before his hub buyout and 6% after; you take it on 4-6% and buy no hub upgrades at all. Q25: **keep it** (2 of 3) until someone has a second Pact 8 win;
+a class-wide route (a Pact 8 win with any variant of the class) is the prepared fallback. **First a question back to you:** do you skip hub upgrades on
+purpose, to test the plain game? **If wrong:** R (a CONFIG switch; the Pact 0 replay runs on a fresh save and does not move). **Depends on:** each other,
+HD-006 / HD-010.
 
 **Q26. Biome 1 chamber 1 repeats its foe types in three runs of four** (76% of human run pairs share the set, 3 distinct sets in 72 runs; P4 3.5).
-**Recommended: widen it, keeping its threat budget** (more foe sets of the same difficulty for that position; options in the night report's
-exploratory item (c)), and ship it in the same build as another plain-game change (Q15 / Q16) so `PACT0_BASE` moves once. It is your call whether
-the calm, repeated opening is intended. **If wrong:** R+.
+The cause is in CONFIG: only three foe types are unlocked in chamber 1 (husk, swarmer, bonecaller; `CONFIG.biomes[0].unlockChamber`), and biome 4
+chamber 1 has two (oathknight, adept).
+**Recommended: widen it, keeping its threat budget** (options in the night report's exploratory item (c)), shipped in the same build as another
+plain-game change (Q15 / Q16) so `PACT0_BASE` moves once. It is your call whether the calm, repeated opening is intended. **If wrong:** R+.
 
 **Q27-Q32. Names:** Q27 Ember (fire family) vs Embers (currency); Q28 the Hades set Boon / Pact / Codex / Deadline; Q29 the Staff's meter (Charge has
 five meanings); Q30 the variant scheme (by style or by the object in hand); Q31 the Warden's two names; Q32 Whetstone, Wraith, the direction words
 (the title climbs out, the button says Descend) and the one-word-per-state pass.
-**Recommended:** pick one whole set from `030-names.md` (tonight, written after this pack) rather than word by word: renaming one word of the Hades set breaks the set (P5 4.2), and
-the currency name touches Q24. Two picks need no set: **Q31** "The Hollow Warden" everywhere (it is already the name in the boss's own module and
-title card, `src/11b_boss_warden.js:18-19`, the Feats columns `src/17h_ui_goals.js:58` and the echo names `src/11g_echo.js:10`; "The Warden" is in the
-biome's `bossName`, `src/01_config.js:291`, and the Lab bench label `:509`), unless the chosen set drops "Hollow"; and **Q32's one-word-per-state
-pass: yes**, done once after the name picks so every text is touched once. **If wrong:** R per word, E for a whole set (texts, Codex, docs, save keys
-if any id changes; ids should stay).
+**Recommended (`030-names.md`, wordsmith + casual):** take the four picks both personas agree on, whatever the set: **rename the fire family (Blaze), keep
+Embers; the Staff's meter becomes Focus; "The Warden" everywhere** (it is already the biome's `bossName`, and it drops one "Hollow"; this replaces this
+pack's first draft, which said "The Hollow Warden"); **variants named by the object in hand.** Then a set: **C, minimal** (keep Pact, Boon, Codex; Deadline
+becomes Guttering or Burnout), unless Hades distance matters to you, then **A, Torch** (Murk for the ladder, Gift, Annals). Rejected by tonight's web check:
+Vow (Hades II's difficulty modifiers), Burden (Rogue Legacy 2's), Tallow (a currency in Tainted Grail: Conquest), Peril (Wildermyth's difficulty). The
+direction (Q32) is a real question: up (Rise) or down (Descend), or both if the hub sits above the Crypt (one hub line). **If wrong:** R per word, E for a
+whole set (texts, the Codex, Feats and records labels, docs; ids stay).
 
 ## How the questions depend on each other
 

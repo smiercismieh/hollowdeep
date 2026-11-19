@@ -1,6 +1,6 @@
 # 028 round 1: roguelite_fan (Kuba), raw answer
 
-Agent: `council-persona` (Opus), 2026-11-19 ~00:00 UTC, after the usage-limit stall (relaunched; the first run was lost). Kept as returned.
+Agent: `council-persona` (Opus), around midnight UTC (2026-11-18/19), after the usage-limit stall (relaunched; the first run was lost). Kept as returned.
 
 Talent tiers (code, 01_config.js:219) arrived in 0.97.74, after Maciej's logs end: his talent buying is unknown.
 

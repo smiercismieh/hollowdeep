@@ -1,6 +1,6 @@
 # 030 round 1: casual (Ola), raw answer
 
-Agent: `council-persona` (Opus), 2026-11-19 ~00:30 UTC. Kept as returned.
+Agent: `council-persona` (Opus), around midnight UTC (2026-11-18/19). Kept as returned.
 
 | Slot | A Torch: light you carry down | B Plain: no lore needed | C Minimal: misreads only |
 |---|---|---|---|

@@ -68,15 +68,15 @@ now on at most three agents at a time, and resume stopped agents with SendMessag
 
 - Step 0 (22:00Z): branch, heartbeats, tasks, reading.
 - Topic 1: `docs/decisions/027b-decision-pack.md` (22:20Z), spot-check applied (22:40Z). Section D waits for 028-030 (update at the end).
-- Topic 2: `docs/decisions/028-embers-and-pact-top.md` done with spot-check (00:20Z); board HD-092 note.
-- Topic 3: `docs/decisions/029-variant-identity.md` draft (00:25Z); board HD-094 -> decide.
+- Topic 2: `docs/decisions/028-embers-and-pact-top.md` done with spot-check (~23:57Z); board HD-092 note.
+- Topic 3: `docs/decisions/029-variant-identity.md` draft (~00:00Z); board HD-094 -> decide.
 - After the stall the repo agent types (`council-persona`, `spot-check`) are registered and used; prompts ask for minimal reading (~35-45k tokens
   per persona instead of ~107k).
 
 ## Next
 
-1. Topic 3: apply the 029 spot-check (agent running ~00:25Z).
-2. Topic 4: wordsmith answer (agent launched ~00:05Z), casual answer (launched ~00:15Z); then challenge (namecheck + web), `docs/decisions/030-names.md`,
+1. Topic 3: apply the 029 spot-check (agent done).
+2. Topic 4: wordsmith answer (agent done), casual answer (done); then challenge (namecheck + web), `docs/decisions/030-names.md`,
    spot-check. Close-game findings so far: Vow = Hades II's difficulty modifiers; Burden = Rogue Legacy 2's NG+ modifiers; Tallow = a currency in Tainted
    Grail: Conquest; toll = Tollmire's difficulty steps.
 3. At the end: update 027b section D from 028 / 029 / 030 section "Recommendation for the pack".
