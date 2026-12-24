@@ -46,6 +46,7 @@ function makeEnemy(type, x, y) {
     wantsMove: false, wanderT: 0, wanderA: 0, stuckClock: 0, lastX: x, lastY: y,
     bob: G.rng.range(0, TAU), skin: foeVariant(type),   // biome look and name for crypt foes met later (11d)
   };
+  if (G.coop && def.boss) e.hp = e.maxHp = Math.round(e.maxHp * CONFIG.coop.bossHp);   // HD-099
   def.init(e);
   return e;
 }

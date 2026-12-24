@@ -32,6 +32,9 @@ _head.html
 13_chambers.js
 13b_forge.js
 13c_vents.js
+13d_coop.js
+13e_net.js
+13f_coop_sync.js
 14_bot.js
 15_update.js
 16a_render_env.js
@@ -72,5 +75,6 @@ _head.html
 17n_talent_icons.js
 18_debug.js
 18b_lab.js
+17o_ui_coop.js
 19_main.js
 _tail.html

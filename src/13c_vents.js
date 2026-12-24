@@ -20,7 +20,7 @@ function initVents() {
     list: G.arena.vents.map(([x, y, d]) => ({ x, y, d, state: 'idle', t: V.fade, hit: new Set() })) };
 }
 function updateVents(dt) {
-  const V = CONFIG.cinder.vents, N = G.vents, p = G.player;
+  const V = CONFIG.cinder.vents, N = G.vents;
   const active = G.room.phase === 'fighting' || G.room.phase === 'intro';
   if (active && N.list.every(v => v.state === 'idle') && (N.cd -= dt) <= 0) {
     const v = N.list[N.next++ % N.list.length];
@@ -35,16 +35,17 @@ function updateVents(dt) {
       else if (v.t >= V.warn) { v.state = 'blow_a'; v.t = 0; v.hit.clear(); Sfx.play('hazard'); shake(0.12); }
     }
     if (v.state !== 'blow_a') continue;
-    if (active) ventHits(v, V, p);
+    if (active) ventHits(v, V);
     if (v.t >= V.blow) { v.state = 'idle'; v.t = 0; }
   }
 }
-function ventHits(v, V, p) {
+function ventHits(v, V) {
   const [dx, dy] = VENT_DIR[v.d];
-  if (!p.dead && !v.hit.has(p) && inVentLane(v, p.x, p.y, CONFIG.player.hurtRadius)) {
+  eachHero(p => {
+    if (p.dead || v.hit.has(p) || !inVentLane(v, p.x, p.y, CONFIG.player.hurtRadius)) return;
     G.hurtSrc = V.src;
     if (hurtGround(V.damage, p.x - dx * 40, p.y - dy * 40)) v.hit.add(p);
-  }
+  });
   for (const e of G.enemies) {
     if (e.dead || e.untargetable || e.airborne || v.hit.has(e) || !inVentLane(v, e.x, e.y, e.r * 0.5)) continue;
     v.hit.add(e); envDamage(e, V.foeDamage, '#e8ecf4');

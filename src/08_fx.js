@@ -47,11 +47,13 @@ function flushClears() {
   if (G.echoLines) G.echoLines.length = 0;   // 0.97.32
   G.clearReq = 0;
 }
-function shake(a) { G.trauma = Math.min(1, G.trauma + a); }
+const mateTurn = () => !!G.coop && G.coop.cur !== (G.coop.local || 0);   // HD-099: the partner's hits do not stop or shake your screen
+function shake(a) { G.trauma = Math.min(1, G.trauma + (mateTurn() ? a * 0.3 : a)); }
 // Small hit-stops share a budget per short window, so a dash through a crowd (many hits and
 // kills on consecutive steps) does not chain dozens of pauses into a felt freeze.
 // Big moments (>= 0.1 s: boss death, player death) always play in full.
 function hitstop(s) {
+  if (mateTurn()) return;
   if (s < 0.1) {
     const F = CONFIG.feel;
     if (G.clock - (G.hsWindow || -1e9) > F.hitstopWindow) { G.hsWindow = G.clock; G.hsSpent = 0; }

@@ -86,6 +86,7 @@ function render(alpha) {
     drawDashMark(alpha);   // 0.97.60 (17j): dash charges under the feet while one is missing
     ctx.restore();
     if (G.state === 'play' || G.state === 'pause' || G.state === 'boon' || G.state === 'forge') drawHUD();
+    if (G.coop && G.state === 'play') drawCoopWait();   // HD-099 (17o)
     if (G.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${G.fade})`; ctx.fillRect(0, 0, 1280, 720); }
     if (G.state === 'boon') drawBoonPick();
     if (G.state === 'forge') drawForgeScreen();   // 0.97.30 (17f)
@@ -163,5 +164,6 @@ window.HD = {
   Save, buyUpgrade, setWeapon, goHub, abandonRun, applyMeta, UPGRADES, Bot, UI, banishCard, upgradeOpen, pactBestWon,   // 0.97.29
   Pact, PACT, setPactRank, clearPact, pactLevel, pactUnlocked, RunLog,
   Lab, LAB_ON, LAB_STAGES, labStart, labBench, labTick, labRunsFor, labStageRoom, labReplayBuild, startGame,   // 0.97.26
+  coopStart, withHero, heroBody, eachHero, foeHero, Net, NS, netHost, netGuest, netHostStart, netInput, CoopUI,   // HD-099 (13d)
   renderOnce() { render(1); },
 };

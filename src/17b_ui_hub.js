@@ -209,13 +209,15 @@ function drawHub() {
   UI.button('settings1', 344, 671, 130, 34, 'Settings', openSettings);
   const nLog = RunLog.count();
   UI.button('exportlog', 486, 671, 170, 34, `Export log (${nLog})`, () => RunLog.export());
-  if (LAB_ON) UI.button('lab', 668, 671, 100, 34, 'Lab', () => { G.labOpen = true; G.pactOpen = false; });   // 0.97.26: only with ?lab=1 (18b)
+  UI.button('coop', 668, 671, 110, 34, 'Co-op', coopOpenScreen);   // HD-099
+  if (LAB_ON) UI.button('lab', 790, 671, 100, 34, 'Lab', () => { G.labOpen = true; G.pactOpen = false; });   // 0.97.26: only with ?lab=1 (18b)
   text('v' + VERSION, 1236, 688, 12, COLORS.uiDim, 'right', '700');
-  if (!Save.persistent) fitText('Your browser blocks storage here, so progress lasts only until this tab closes.', 672, 688, 500, 12, '#ffb3be', 'left', '600');
+  if (!Save.persistent) fitText('Your browser blocks storage here, so progress lasts only until this tab closes.', 900, 688, 270, 12, '#ffb3be', 'left', '600');
   if (G.classOpen && !G.hubConfirm) drawClassPanel(G.classOpen);   // 0.97.64 (decision 014)
   else if (G.weekOpen && !G.hubConfirm) drawWeekScreen();   // 0.97.36 (07e)
   else if (G.pactOpen && G.goalsOpen && !G.hubConfirm) drawGoalsScreen();   // 0.97.34 (17h)
   else if (G.pactOpen && !G.hubConfirm) drawPactScreen();   // 0.97.23 (17e)
+  else if (G.coopOpen && !G.hubConfirm) drawCoopScreen();   // HD-099 (17o)
   else if (G.labOpen && LAB_ON && !G.hubConfirm) drawLabScreen();   // 0.97.26 (18b)
   // --- reset confirmation ---
   if (G.hubConfirm) {

@@ -39,15 +39,18 @@ function update(dt) {
     const p = G.player;
     p.px = p.x; p.py = p.y;
     for (const e of G.enemies) { e.px = e.x; e.py = e.y; }
-    updatePlayer(dt, inp); flushClears();
+    if (!p.dead) updatePlayer(dt, inp);   // HD-099: a fallen hero 0 waits while the partner fights (the plain game leaves 'play' then)
+    if (G.coop) coopMate(dt);
+    flushClears();
     if (G.state === 'play') {
       FX_FOE = true;   // 0.97.88: particles made here are the foes' own (08_fx, 16h bigBurst)
-      for (const e of G.enemies) if (!e.dead) { G.hurtSrc = hurtSrcOf(e); Calib.foe = e; updateEnemy(e, dt); }
+      for (const e of G.enemies) if (!e.dead) { G.hurtSrc = hurtSrcOf(e); Calib.foe = e; if (G.coop) coopFoe(e, dt); else updateEnemy(e, dt); }
       FX_FOE = false;
       Calib.foe = null;   // 0.97.56: shots, marks and pools hurt without a foe (07g matches them by source name)
       flushClears();
       separateBodies();
       collideWorld(p, p.r);
+      if (G.coop) coopBodies();
       for (const e of G.enemies) if (!e.airborne) collideWorld(e, e.r);
       FX_FOE = true; updateProjectiles(dt); FX_FOE = false; flushClears();
       updateArrows(dt); flushClears();
@@ -55,6 +58,7 @@ function update(dt) {
       if (G.allies && G.allies.length) { updateAllies(dt); flushClears(); }   // 0.97.67: the summoner's demon (10b)
       if (G.rains && G.rains.length) updateRains(dt);   // 0.97.68: the rain of arrows (10b)
       updateRunes(dt); flushClears();
+      if (G.coop) { coopShots(dt); flushClears(); }   // HD-099
       FX_FOE = true;
       updateHazards(dt); flushClears();
       updateRings(dt); flushClears();
@@ -71,6 +75,7 @@ function update(dt) {
     G.enemies.length = w;
     if (G.state === 'play') { updateSpawns(dt); updatePickups(dt); flushClears(); }
     if (G.state === 'play') updateRoom(dt);
+    if (G.coop && G.state === 'play') coopTick();
     if (G.state === 'play') Calib.tick(dt);   // 0.97.56: log only (07g)
     flushClears();
   } else if (G.state === 'dead' || G.state === 'complete') {

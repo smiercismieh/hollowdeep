@@ -639,16 +639,17 @@ function drawEntities(alpha) {
   const list = [];
   const p = G.player;
   if (p && !p.dead) list.push({ o: p, x: ix(p, alpha), y: iy(p, alpha), pl: true });
+  if (G.coop) { const q = heroBody(coopOther()); if (!q.dead) list.push({ o: q, x: ix(q, alpha), y: iy(q, alpha), mate: true }); for (const a of G.coop.heroes[coopOther()].allies) list.push({ o: a, x: ix(a, alpha), y: iy(a, alpha), ally: true }); }
   for (const e of G.enemies) list.push({ o: e, x: ix(e, alpha), y: iy(e, alpha), pl: false });
   if (G.allies) for (const a of G.allies) list.push({ o: a, x: ix(a, alpha), y: iy(a, alpha), ally: true });   // 0.97.67: the summoner's demon (10b)
   ART_DETAIL = G.enemies.length <= 16;
-  for (const it of list) if (it.ally || !sideArtOn(it.o) || it.o.airH > 0) drawShadow(it.x, it.y, it.o.r);   // side art draws its own shadow at the feet
+  for (const it of list) if (it.ally || (!it.mate && !sideArtOn(it.o)) || it.o.airH > 0) drawShadow(it.x, it.y, it.o.r);   // side art draws its own shadow at the feet
   // 0.97: the court's columns stand upright in side view, sorted with the bodies by their front edge
   if (G.arena && look().columns) for (const o of G.arena.obstacles) if (o.column) list.push({ col: o, y: o.y + o.h });
   list.sort((a, b) => a.y - b.y);
   drawCorpses();
   drawGhosts();
-  for (const it of list) { if (it.col) drawCourtColumn(it.col); else if (it.pl) drawPlayer(it.o, it.x, it.y); else if (it.ally) drawDemon(it.o, it.x, it.y); else drawEnemy(it.o, it.x, it.y); }
+  for (const it of list) { if (it.col) drawCourtColumn(it.col); else if (it.pl) drawPlayer(it.o, it.x, it.y); else if (it.mate) withHero(coopOther(), () => drawPlayer(it.o, it.x, it.y)); else if (it.ally) drawDemon(it.o, it.x, it.y); else drawEnemy(it.o, it.x, it.y); }
 }
 
 // Enemy shots (0.89 art). Bonecaller: a bone bolt with a pink head and fletching. Warden: a
@@ -875,6 +876,7 @@ function drawWorld(alpha) {
   drawRunes(); drawRunePreview();   // the Staff's runes (0.96, 16o)
   if (G.variant) drawVariantFx(alpha);   // 0.97.31 (10b)
   if (G.variant === 'maul') drawMaulArea(alpha);   // the slam's area (10b; was over the bodies)
+  if (G.coop) drawCoopFloor();   // HD-099 (13d)
   // ... then everything that can hurt you on the floor, so a threat's edge and its timing fill always stay on top
   drawZones();
   drawFirePools();
@@ -895,6 +897,7 @@ function drawWorld(alpha) {
   drawLineTelegraphs(alpha);
   drawProjectiles(alpha);
   drawArrows(alpha);
+  if (G.coop) { withHero(coopOther(), () => drawArrows(alpha)); drawCoopTags(alpha); }   // HD-099
   drawParticles();
   if (DEBUG && G.hitboxes) drawHitboxes(alpha);
   drawTexts();

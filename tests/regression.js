@@ -3028,6 +3028,49 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     check('--balance 0.97.92: each run in a fresh page; the first row replayed after the table is the same run', again === rows[0], { first: rows[0], again });
   }
 
+  // --- HD-099 (decision 034): co-op, two heroes in one run, then two pages over a real link on this machine --------------------------
+  {
+    const cp = await ctx.newPage(), cerr = []; cp.on('pageerror', e => cerr.push(e.message)); await cp.goto(FILE); await cp.waitForTimeout(200);
+    const co = await cp.evaluate(() => {
+      const G = HD.G, out = {}, save = () => Object.keys(localStorage).filter(k => !/\.(log|lab)\./.test(k)).sort().map(k => k + localStorage.getItem(k)).join('|'), hurt = i => HD.withHero(i, () => { const p = G.player; p.hurtT = p.invulnT = 0; const a = p.hp; hurtPlayer(10, p.x + 20, p.y); return p.hp < a; });
+      HD.setManual(true); HD.Save.reset(); HD.Save.data.upgrades.arsenal = 1; HD.setWeapon('blade'); HD.newRun(4); const alone = G.budget; out.off = G.coop === null; HD.goHub();
+      const before = save();
+      HD.coopStart({ weapon: 'blade', seed: 4, mate: { weapon: 'bow', persona: { reaction: 0.25, uptime: 1, upPeriod: 2, seed: 9 } } });
+      out.budget = Math.abs(G.budget - alone * HD.CONFIG.coop.budget) < 1e-9; out.apart = HD.heroBody(0) !== HD.heroBody(1) && G.weapon === 'blade' && HD.withHero(1, () => G.weapon) === 'bow' && G.weapon === 'blade';
+      out.hurt = [0, 1].map(hurt).every(Boolean);
+      HD.withHero(1, () => { G.player.hurtT = 0; hurtPlayer(9999, 0, 0); }); out.down = HD.heroBody(1).dead && G.state === 'play';
+      HD.setBot(true, 0.25); HD.setGod(true);
+      for (let i = 0; i < 60 * 200 && G.chamber < 3; i++) HD.step(1);
+      out.back = !HD.heroBody(1).dead; out.boons = G.boons.length > 0 && HD.withHero(1, () => G.boons.length) > 0; out.cur = G.coop.cur === 0;
+      HD.setGod(false); for (const i of [0, 1]) HD.withHero(i, () => { if (!G.player.dead) { G.player.hurtT = G.player.invulnT = 0; G.revivesLeft = 0; hurtPlayer(99999, 0, 0); } }); out.over = G.state === 'dead';
+      HD.goHub(); out.left = G.coop === null && G.lab === null; out.save = save() === before && HD.RunLog.load(HD.RunLog.key).every(r => !r.lab); return out;   // the run's log goes to the Lab's own list
+    });
+    check('co-op (HD-099): two heroes with their own weapon and boons, foes for two, both can be hurt, a fallen one is back after the room, the run ends when both fall, nothing is saved', Object.values(co).every(Boolean) && !cerr.length, { ...co, cerr: cerr.slice(0, 2) });
+    await cp.close();
+    const mk = async w => { const c = await browser.newContext(), p = await c.newPage(); p.on('pageerror', e => cerr.push(e.message)); await p.goto(FILE); await p.evaluate(w => { HD.Save.reset(); HD.Save.data.upgrades.arsenal = 1; HD.setWeapon(w); HD.goHub(); HD.Net.noIce = true; HD.Net.sim = { ms: 30, jitter: 10, loss: 0.03 }; render = () => {}; }, w); return [c, p]; };
+    const [c1, H] = await mk('blade'), [c2, C] = await mk('bow'), until = (p, fn, a) => p.waitForFunction(fn, a, { timeout: 15000 }).then(() => true, () => false);
+    await H.evaluate(() => { HD.Net.onOpen = HD.netHost; }); await C.evaluate(() => { HD.Net.onOpen = HD.netGuest; });
+    const offer = await C.evaluate(() => HD.Net.offer()), answer = await H.evaluate(o => HD.Net.answer(o), offer); await C.evaluate(a => HD.Net.accept(a), answer);
+    const li = {}; li.hello = await until(H, () => HD.NS.mate && HD.NS.mate.weapon === 'bow');
+    await H.evaluate(() => { HD.netHostStart(); HD.setGod(true); }); li.start = await until(C, () => HD.G.coop && HD.G.enemies.length > 0);
+    // the guest walks: its own figure moves at once, the host's copy follows to the same place
+    await C.evaluate(() => { HD.NS.testBot = () => Object.assign(HD.netInput(), { mx: -1, aimX: 100, aimY: 300, lmb: true }); }); await C.waitForTimeout(900);
+    await C.evaluate(() => { HD.NS.testBot = () => HD.netInput(); }); await C.waitForTimeout(900);
+    const at = p => p.evaluate(() => { const q = HD.heroBody(1); return [q.x, q.y]; }), [a0, a1] = [await at(H), await at(C)]; li.same = Math.hypot(a0[0] - a1[0], a0[1] - a1[1]) < 25 && a0[0] < 600;
+    li.noRules = await C.evaluate(() => { const e = HD.G.enemies[0]; return !e || hitEnemy(e, 50, {}) === 0; });
+    // the room's boon: each picks on their own screen, the host is not held up, the doors wait
+    await H.evaluate(() => netOffer()); li.offer = await until(C, () => HD.G.state === 'boon' && HD.G.boonOffer.cards.length > 0); li.wait = await H.evaluate(() => !!HD.G.coop.heroes[1].offer && HD.G.state === 'play');
+    await C.evaluate(() => pickBoon(0)); li.picked = await until(H, () => !HD.G.coop.heroes[1].offer && HD.withHero(1, () => HD.G.boons.length) === 1) && await until(C, () => HD.G.boons.length === 1);
+    await H.evaluate(() => { HD.pause(); }); li.pause = await until(C, () => HD.NS.hostState === 'pause'); await H.evaluate(() => { HD.resume(); }); li.resume = await until(C, () => HD.NS.hostState === 'play');
+    await H.evaluate(() => { HD.G.lab.opts.coop.seed = 9; startGame(); }); li.again = await until(C, () => HD.G.seed === 9 && HD.G.coop && HD.G.enemies.length > 0);
+    await H.evaluate(() => { HD.goHub(); }); li.hostHub = await until(C, () => HD.G.state === 'hub' && HD.G.coopOpen && HD.Net.on());
+    await H.evaluate(() => { HD.netHostStart(); }); li.third = await until(C, () => HD.G.coop && HD.G.enemies.length > 0);
+    await C.evaluate(() => { HD.goHub(); }); li.guestLeft = await until(H, () => !HD.Net.role && HD.G.coop && !HD.G.coop.input);
+    li.restored = await H.evaluate(() => /function hurtPlayer/.test(String(hurtPlayer)) && /function update\b/.test(String(update))) && await C.evaluate(() => /function update\b/.test(String(update)) && /function hitEnemy/.test(String(hitEnemy)));
+    check('co-op over a link (HD-099): hello, start, the guest\'s own step matches the host, no rules on the guest, boon picked on its own screen, pause, run again, hub, start again, the guest leaves and the bot takes over, functions restored', Object.values(li).every(Boolean) && !cerr.length, { ...li, a0, a1, cerr: cerr.slice(0, 2) });
+    await c1.close(); await c2.close();
+  }
+
   // --- the Codex (dist/hollowdeep-wiki.html): every foe described, inspector runs, nothing saved --
   {
     const wp = await ctx.newPage(); const werr = [];

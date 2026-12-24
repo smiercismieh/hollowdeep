@@ -55,6 +55,7 @@ function labStart(opts) {
 }
 function labRestart() {
   const L = G.lab;
+  if (L.mode === 'coop') { coopStart(L.opts.coop); return; }   // HD-099
   if (L.mode === 'bench' && Lab.bench) labBenchScene();
   else labStart(Object.assign({}, L.opts, { seed: L.opts.mode === 'bench' ? L.opts.seed : undefined }));
 }
@@ -63,7 +64,7 @@ function labLeave() {
   if (!G.lab) return;
   if (G.lab.botSet) { G.bot = false; G.god = false; }
   if (Lab.bench) { Lab.bench.stopped = true; Lab.lastBench = Lab.bench; Lab.bench = null; }
-  G.lab = null; G.labOpen = LAB_ON;
+  G.coop = null; G.lab = null; G.labOpen = LAB_ON;
 }
 
 // Moves the fresh run to the stage. Bosses passed on the way count as slain (time null).
@@ -315,6 +316,7 @@ function drawLabTable(x, y, w) {
 // in a Lab run: a pill on the top wall (left of the Embers) so nobody mistakes it for a real run
 function drawLabHud() {
   const L = G.lab; if (!L) return;
+  if (L.mode === 'coop') return;   // HD-099: the partner on screen says it
   let label = 'LAB', x = 930, y = 14, w = 110;   // a Lab stage: a short pill between the boss bar (360-920) and the Embers
   if (L.mode === 'bench' && Lab.bench) {   // the bench: nobody plays, so its line may sit on the floor
     const sc = Lab.bench.list[Lab.bench.i];

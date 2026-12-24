@@ -32,6 +32,7 @@ function hitEnemy(e, base, o) {
   e.hp -= dmg; e.hurtT = 1.2; e.lastKind = kind;   // lastKind: what landed the killing blow (Reaping, 0.97.08)
   if (o.ally) e.byAlly = true; else if (e.byAlly) e.byAlly = false;   // 0.97.77: a blow by Binder's demon (killEnemy caps its on-kill effects)
   if (e.def.onDamage) e.def.onDamage(e, dmg, o, kind, hm);
+  if (G.coop) G.coop.tally[G.coop.cur].dealt += dmg;
   RunLog.dealt(e, dmg, o.ally ? 'ally' : kind, o, hm);   // 0.97.06; 0.97.77: the demon's Special hits stay 'ally' in the log
   if (isBurn) {
     if (opt('damageNumbers')) {   // 0.95: every Burn stack ticks on its own; its number sits in its own lane, in its source's colour
@@ -257,6 +258,7 @@ function armorNow(p, hit = false) {   // hit = a real hit (talents that spend so
 }
 function hurtPlayer(dmg, sx, sy) {
   if (G.decoyPass) return decoyHurt(dmg, sx, sy);   // 0.97.65: a foe acting on the rogue's decoy (10b) hit something
+  if (G.coop) coopSplash(dmg, sx, sy);   // HD-099
   const p = G.player, P = CONFIG.player;
   if (!p || p.dead || G.god || p.invulnT > 0 || p.hurtT > 0) return false;
   let guard = 1;
@@ -269,13 +271,14 @@ function hurtPlayer(dmg, sx, sy) {
   const hpBefore = p.hp;
   p.hp -= dmg; p.hurtT = P.hurtInvuln; p.hpLagDelay = 0.35;
   if (G.tal) talAfterHurt(p, dmg);   // 0.97.74: Blood Bond (10c)
-  RunLog.hit(dmg);
+  if (G.coop) coopHurt(dmg);
+  if (!mateTurn()) RunLog.hit(dmg);
   if (p.hidden > 0) { RunLog.ev('hurtHidden'); endVanish(p, false); }   // 0.97.65: taking damage ends the vanish (10b)
-  Calib.hurt(dmg, armor < 1 ? Math.max(1, Math.round(raw * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * guard)) : dmg, hurtByShot ? 'shot' : G.noParry ? 'ground' : 'blow');   // 0.97.56: log only (07g)
+  if (!mateTurn()) Calib.hurt(dmg, armor < 1 ? Math.max(1, Math.round(raw * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * guard)) : dmg, hurtByShot ? 'shot' : G.noParry ? 'ground' : 'blow');   // 0.97.56: log only (07g)
   let kx = p.x - sx, ky = p.y - sy; const l = Math.hypot(kx, ky) || 1; kx /= l; ky /= l;
   const kbk = guard < 1 ? CONFIG.variants.bastion.kbMult : 1;
   p.kvx += kx * P.hurtKnockback * kbk; p.kvy += ky * P.hurtKnockback * kbk;
-  G.hurtFlash = 1;
+  if (!mateTurn()) G.hurtFlash = 1;
   dmgText(p.x, p.y - p.r - 10, dmg, false, '#ff5a6e');
   sparks(p.x, p.y, Math.atan2(ky, kx), 0.9, 12, 380, '#ff7088', 0.35, 2.5);
   Sfx.play('hurt');
@@ -302,6 +305,7 @@ function playerDie() {
     return;
   }
   p.hp = 0; p.dead = true; p.atk = null; p.spec = null; p.dash = null;
+  if (G.coop && coopDown(p)) return;   // HD-099: the partner still stands
   G.state = 'dead'; G.deathT = 0;
   bankRun(false);
   G.summary = makeSummary(false);

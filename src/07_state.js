@@ -19,6 +19,7 @@ const G = {
   god: false, hitboxes: false, bot: false, embers: 0,
   lab: null,                 // 0.97.26: set only by the Lab (?lab=1, 18b_lab.js); null in every normal run
   ambient: [],
+  coop: null,                // HD-099: two heroes (13d_coop.js); null in every normal run
 };
 let fixedSeed = null;
 { const s = URLP.get('seed'); if (s !== null && s !== '' && Number.isFinite(+s)) fixedSeed = (+s) >>> 0; }
@@ -28,6 +29,7 @@ function clearRoomEntities() {
   G.enemies.length = 0; G.projectiles.length = 0; G.spawns.length = 0;
   G.hazards.length = 0; G.rings.length = 0; G.fires.length = 0; G.pickups.length = 0; G.ghosts.length = 0;
   G.corpses.length = 0; G.arrows.length = 0; G.runes.length = 0; G.firePools.length = 0; G.zones.length = 0; G.shafts = []; G.vents = null; G.planted = []; G.recalls = []; G.echoLines = []; G.fountain = null; G.shrine = null; G.forge = null;
+  if (G.coop) coopClearRoom();   // HD-099
 }
 
 function newRun(seed) {

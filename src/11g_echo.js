@@ -70,11 +70,11 @@ function inEchoLine(l, x, y, pad) {
 }
 function updateEchoLines(dt) {
   if (!G.echoLines || !G.echoLines.length) return;
-  const p = G.player, hr = CONFIG.player.hurtRadius;
+  const hr = CONFIG.player.hurtRadius;
   let w = 0;
   for (const l of G.echoLines) {
     l.t += dt;
-    if (l.t >= l.tell && !l.hit && p && !p.dead && !p.dash && inEchoLine(l, p.x, p.y, hr * 0.6)) { G.hurtSrc = l.src; if (hurtGround(l.dmg, l.x, l.y)) l.hit = true; }
+    eachHero((p, i) => { const k = i ? 'hitB' : 'hit'; if (l.t >= l.tell && !l[k] && p && !p.dead && !p.dash && inEchoLine(l, p.x, p.y, hr * 0.6)) { G.hurtSrc = l.src; if (hurtGround(l.dmg, l.x, l.y)) l[k] = true; } });
     if (l.t < l.tell + l.active) G.echoLines[w++] = l;
   }
   G.echoLines.length = w;

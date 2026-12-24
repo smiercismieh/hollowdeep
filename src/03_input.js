@@ -127,6 +127,7 @@ window.addEventListener('keydown', e => {
   const c = e.code, nc = normCode(c);
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(c) || (G.state === 'play' && isGameBind(nc))) e.preventDefault();
   if (G.rebind) { e.preventDefault(); if (!e.repeat) captureBind(nc); return; }   // 0.97.58: the Controls screen
+  if (G.coopOpen && G.state === 'hub' && !G.hubConfirm) { if (coopKey(e)) e.preventDefault(); return; }   // HD-099: the room code is typed here (13g)
   if (e.repeat) { Input.keys.add(c); Input.down.add(nc); return; }
   Input.keys.add(c);
   pressBind(nc);   // 0.97.58: dash / attack / special from their bindings
@@ -192,8 +193,8 @@ window.addEventListener('mouseup', e => {
   if (e.button === 0 && G.sliderDrag) { G.sliderDrag = false; Sfx.play('ui'); }
 });
 window.addEventListener('contextmenu', e => { if (!WIKI_MODE) e.preventDefault(); });
-window.addEventListener('blur', () => { if (WIKI_MODE) return; Input.clear(); if (G.state === 'play') pauseGame(); });
-document.addEventListener('visibilitychange', () => { if (!WIKI_MODE && document.hidden) { Input.clear(); if (G.state === 'play') pauseGame(); } });
+window.addEventListener('blur', () => { if (WIKI_MODE) return; Input.clear(); if (G.state === 'play' && !netLive()) pauseGame(); });
+document.addEventListener('visibilitychange', () => { if (!WIKI_MODE && document.hidden) { Input.clear(); if (G.state === 'play' && !netLive()) pauseGame(); } });
 
 function readHumanInput() {
   let mx = (bindHeld('right') ? 1 : 0) - (bindHeld('left') ? 1 : 0);   // 0.97.58: bindings (default W A S D + arrows)

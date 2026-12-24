@@ -62,6 +62,7 @@ function enterRoom(door, resumed) {
   initShafts();   // 0.97: the court's sunshafts (none elsewhere)
   initVents();   // 0.97.94: the Cinderworks' steam nozzles (none elsewhere, 13c)
   G.doors = door.kind === 'boss' ? [{ x: CONFIG.arena.bossDoorX, kind: G.biome >= CONFIG.biomes.length - 1 ? 'exit' : 'interlude', reward: null, sealed: true }] : withWs('map', makeDoors);   // 0.97.36: the week's room stream (07e)
+  if (G.coop) coopEnter();
   RunLog.enterRoom();
   if (G.room.kind === 'interlude' && G.shrine) {   // 0.97.19: the first Threshold explains carried Embers; 0.97.37: the Forge once for those who saw that before
     if (tipOn('shrine')) { showTip('shrine'); markTip('forge'); }
@@ -114,7 +115,7 @@ function updateRoom(dt) {
   const f = G.fountain;   // fountains work in the Threshold before its boon is taken, too
   if (f && !f.used && (room.phase === 'open' || room.phase === 'reward') && dist(p.x, p.y, f.x, f.y) < f.r + p.r * 0.5) {
     f.used = true;
-    healPlayer(Math.round(p.maxHp * CONFIG.run.fountainHealPct));
+    eachHero(p => healPlayer(Math.round(p.maxHp * CONFIG.run.fountainHealPct)));
     ringFx(f.x, f.y, 20, 120, 0.6, '#7ff0ff', 6);
   }
   const sh = G.shrine;   // the Threshold shrine: stand on it to bank
@@ -127,7 +128,7 @@ function updateRoom(dt) {
   updateForge(dt);   // 0.97.30 (13b)
   if (room.phase === 'open') {
     // doors: touching an open door's threshold leaves the room
-    if (!G.exit && !p.dead) {
+    if (!G.exit && !p.dead && !(G.coop && G.coop.heroes[1].offer)) {   // HD-099: the doors wait for the partner's pick
       for (const d of G.doors) {
         if (Math.abs(p.x - d.x) < 34 && p.y - p.r <= FLOOR.y0 + 6) {
           G.exit = { door: d, t: 0 }; Sfx.play('door');
@@ -176,21 +177,22 @@ function openDoors() {
 function applyReward(kind) {
   const R = CONFIG.run, p = G.player;
   switch (kind) {
-    case 'boon': openBoonPick(openDoors); return;
-    case 'upgrade': openBoonPick(openDoors, 'upgrade'); return;   // 0.97.72 (HD-026)
-    case 'maxhp': G.bonusMaxHp = (G.bonusMaxHp || 0) + R.maxHpGain; recalcStats(); healPlayer(R.maxHpGain, false, true); toast(`+${R.maxHpGain} max HP`); break;
-    case 'heal': healPlayer(Math.round(p.maxHp * R.healPct)); break;
+    case 'boon': if (G.coop) coopMateBoon(); openBoonPick(openDoors); return;
+    case 'upgrade': if (G.coop) coopMateBoon('upgrade'); openBoonPick(openDoors, 'upgrade'); return;   // 0.97.72 (HD-026)
+    case 'maxhp': eachHero(() => { G.bonusMaxHp = (G.bonusMaxHp || 0) + R.maxHpGain; recalcStats(); healPlayer(R.maxHpGain, false, true); }); toast(`+${R.maxHpGain} max HP`); break;
+    case 'heal': eachHero(p => healPlayer(Math.round(p.maxHp * R.healPct))); break;
     case 'embers': { const n = R.embersBonusBase + R.embersBonusPerChamber * G.combatCleared; G.runEmbers += n; toast(`+${n} Embers`); Sfx.play('pickup'); break; }
   }
   openDoors();
 }
 
 function updatePickups(dt) {
-  const p = G.player, R = CONFIG.run;
+  const R = CONFIG.run; let p = G.player;
   let w = 0;
   for (const k of G.pickups) {
     k.t += dt; k.px = k.x; k.py = k.y;
     const isEmber = k.kind === 'ember';
+    if (G.coop) p = isEmber ? heroBody(heroNear(k.x, k.y)) : heroBody(0);   // HD-099: Embers are shared, the reward waits for you
     const d = dist(k.x, k.y, p.x, p.y) || 1;
     // embers rest on the floor and are pulled in when you get close or the room is cleared;
     // rewards fly to you after a short delay
@@ -235,7 +237,7 @@ function makeSummary(victory) {
 // --- waves -------------------------------------------------------------------------
 function startChamber() {
   const W = CONFIG.waves, B = biomeDef();
-  G.budget = pactBudget(B.budgetBase + B.budgetPerChamber * G.chamber);   // 0.97.23: Horde
+  G.budget = pactBudget(B.budgetBase + B.budgetPerChamber * G.chamber) * (G.coop ? CONFIG.coop.budget : 1);   // 0.97.23: Horde
   const n = G.budget >= W.threeWaveBudget ? 3 : 2;
   const shares = n === 2 ? [0.55, 0.45] : [0.4, 0.33, 0.27];
   G.waveBudgets = shares.map(s => G.budget * s);
@@ -275,7 +277,7 @@ function composeWave(budget, withElite) {
   return { list, left: b };
 }
 function findSpawnPos(rad) {
-  const p = G.player, W = CONFIG.waves;
+  const W = CONFIG.waves;
   let best = null, bestD = -1;
   for (let i = 0; i < 150; i++) {
     const x = G.rng.range(FLOOR.x0 + rad + 12, FLOOR.x1 - rad - 12);
@@ -285,7 +287,7 @@ function findSpawnPos(rad) {
     for (const s of G.spawns) if (dist2(x, y, s.x, s.y) < (rad * 2 + 26) ** 2) { crowd = true; break; }
     if (!crowd) for (const e of G.enemies) if (dist2(x, y, e.x, e.y) < (rad + e.r + 16) ** 2) { crowd = true; break; }
     if (crowd) continue;
-    const d = dist(x, y, p.x, p.y);
+    const d = heroDist(x, y);
     if (d >= W.minSpawnDistFromPlayer) return { x, y };
     if (d > bestD) { bestD = d; best = { x, y }; }
   }
@@ -296,7 +298,7 @@ function findSpawnNear(x, y, rad, minR, maxR) {
   for (let i = 0; i < 40; i++) {
     const a = G.rng.range(0, TAU), d = G.rng.range(minR, maxR);
     const tx = x + Math.cos(a) * d, ty = y + Math.sin(a) * d;
-    if (circleFree(tx, ty, rad, 6) && dist(tx, ty, G.player.x, G.player.y) > 120) return { x: tx, y: ty };
+    if (circleFree(tx, ty, rad, 6) && heroDist(tx, ty) > 120) return { x: tx, y: ty };
   }
   return findSpawnPos(rad);
 }
