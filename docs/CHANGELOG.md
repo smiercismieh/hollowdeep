@@ -2,6 +2,28 @@
 
 Newest first. Versions: 0.1–0.5 = milestones M1–M5, 0.6x = biome 2 steps. From 0.97 three-part versions (Maciej): 0.97.x = biome 4 and the final boss, 0.98.x = balance, 0.99.x = polish, 1.0 = the final build.
 
+## 0.97.94 (2026-12-24: HD-098, the Cinderworks' own rooms; Maciej's picks in three mockups and one prototype)
+- 06: `CINDER_TEMPLATES`: four layouts of 1-4 of today's 84 x 56 blocks (Diagonal, Flanks, Center Post, Four Corners) instead of the four shared
+  with the crypt and the Vault; each names its `vents`. `BIOME_TEMPLATES` picks the list per biome.
+- 13c (new): steam nozzles in the walls, `CONFIG.cinder.vents`. While foes are in the room one nozzle at a time warns along its lane (1.1 s), then blows
+  (0.6 s): 14 damage to the player before the biome's multiplier (`hurtGround`, src `Steam nozzle`), 45 to foes (`envDamage`), once per blow. Side lanes
+  460 px, back wall 300 px. A warning is dropped when the room is won. Log events `steamFoe` / `steamKill`.
+- 16x (new): the lane telegraph, the nozzles, thin steam over the bodies. Those rooms have cooled seams instead of glowing magma and no decorative grates.
+- 14: the bot leaves a lane sideways (personas can miss it like any telegraph). Codex: the Biomes cards of the Cinderworks and the court say what the room does.
+- `CONFIG.week.ruleset` 10. `PACT0_BASE` stays 0.97.72: the replay never leaves the crypt (checked), so it proves that the crypt is unchanged (#192).
+- Regression: one check for the layouts, the nozzles and the bot.
+- Bot, biome 2 replayed from Maciej's logged runs, 0.97.93 -> 0.97.94, same seeds, mean paired difference with a 95% interval, damage per combat room and
+  clear time (s). expert = perfect reads, m30 = misses 30% of telegraphs, attacks 80% of the time:
+
+  | | runs (logged runs) | damage | clear |
+  |---|---|---|---|
+  | Blade expert | 48 (6) | 3.3 -> 5.1 (+1.8 ±1.2) | 19.7 -> 19.2 (-0.4 ±0.4) |
+  | Blade m30 | 48 (6) | 21.0 -> 22.7 (+1.8 ±2.2) | 19.4 -> 18.7 (-0.6 ±0.5) |
+  | Bow expert | 48 (3) | 3.8 -> 4.4 (+0.6 ±1.6) | 27.6 -> 24.6 (-3.0 ±1.2) |
+  | Bow m30 | 48 (3) | 15.6 -> 16.4 (+0.7 ±2.7) | 31.4 -> 28.0 (-3.3 ±1.3) |
+  | Staff expert | 16 (1) | 3.0 -> 3.6 (+0.6 ±2.4) | 25.2 -> 23.0 (-2.1 ±1.5) |
+  | Staff m30 | 16 (1) | 10.6 -> 15.8 (+5.2 ±4.5) | 25.6 -> 23.7 (-1.9 ±1.4) |
+
 ## 0.97.93 (night 2026-11-18: audit P2 proposal B, the night's own addition under Maciej's "add topics if you see them")
 - Calibration log (07g): `ov[n]` per room = hits taken while n other telegraphs (other foes, n capped at 3) were in their wind-up or had ended it
   up to `CALIB.overlap` 0.5 s before (guessed). Turns #37 ("too much red in F2-F3") and #93 / #94 (Lords III echoes on top of a boss attack) into

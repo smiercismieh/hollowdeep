@@ -879,6 +879,7 @@ function drawWorld(alpha) {
   drawZones();
   drawFirePools();
   drawShaftPools();   // the court's light pools (16p)
+  if (G.vents) drawVentLanes();   // 0.97.94: the steam nozzles' lanes (16x)
   drawSpawns();
   drawHazardsAndRings(alpha);
   drawBossTelegraphs(alpha);
@@ -886,9 +887,11 @@ function drawWorld(alpha) {
   drawEchoes();   // 0.97.32: Wrathful Lords III (11g)
   drawPickups(alpha);
   drawAimMarker(alpha);
+  if (G.vents) drawVentNozzles();   // 0.97.94 (16x)
   drawEntities(alpha);
   if (G.variant) drawNoParryMarks(alpha);   // 0.97.49 (10b)
   drawShaftBeams();   // side view: the light falling on the bodies (16p)
+  if (G.vents) drawVentSteam();   // 0.97.94 (16x)
   drawLineTelegraphs(alpha);
   drawProjectiles(alpha);
   drawArrows(alpha);

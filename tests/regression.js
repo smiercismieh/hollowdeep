@@ -892,6 +892,55 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     !court.ex && court.biome === 'court' && court.columns && court.shafts >= 1 && court.parried && court.riposteHurts && court.sideLands && court.broken && court.raiseLands && court.cutHurts
     && court.thrustHurts && court.thrown && court.crescentReturns && court.crescentHurts && court.sunHurts && court.sunBurnsFoes && court.colAlpha < 1 && court.duel && court.duelFoes === 'champion', court);
 
+  // --- 0.97.94 (HD-098): the Cinderworks' own rooms and steam nozzles ---
+  const vents = await page.evaluate(() => {
+    const G = HD.G, V = CONFIG.cinder.vents, r = {}; let ex = null;
+    try {
+      HD.Save.reset(); HD.newRun(31); G.state = 'play'; HD.setGod(false); HD.setBot(false);
+      r.cryptPlain = G.vents === null && !G.arena.vents && OBSTACLE_TEMPLATES.some(t => t.name === G.arena.template);
+      // layouts: every lane is clear of the blocks and of the entry; blocks leave a body-wide gap to each other and the walls
+      r.layouts = CINDER_TEMPLATES.every(t => t.vents.every(([x, y, d]) => {
+        const v = { x, y, d }; for (const o of t.rects) for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) if (inVentLane(v, o.x + o.w * i / 10, o.y + o.h * j / 10, 0)) return false;
+        return !inVentLane(v, 640, FLOOR.y1 - 46, 20);
+      }));
+      G.biome = 1; const seen = new Set();
+      for (let i = 0; i < 40; i++) { G.biomeCleared = i % 6; enterRoom({ kind: 'combat', reward: 'boon' }); seen.add(G.arena.template); }
+      r.allFour = seen.size === 4 && CINDER_TEMPLATES.every(t => seen.has(t.name));
+      G.arena = null; enterRoom({ kind: 'fountain' }); r.noneAtFountain = G.vents === null;
+      enterRoom({ kind: 'boss' }); r.noneAtBoss = G.vents === null; G.enemies.length = 0;
+      const p = G.player, room = (dir) => { do enterRoom({ kind: 'combat', reward: 'boon' }); while (G.vents.list[0].d !== dir); HD.killAll(); G.enemies.length = 0; G.spawns.length = 0; G.waveCount = 99; G.waveDelay = 1e9; G.room.phase = 'fighting'; p.hp = p.maxHp = 9999; p.hurtT = p.invulnT = 0; };
+      r.hurts = true; r.warns = true; r.lane = true;
+      for (const dir of ['w', 'e', 's']) {   // a player and a Brute in the lane, a second Brute beside it
+        room(dir); const v = G.vents.list[0], [dx, dy] = VENT_DIR[dir], at = (a, s) => [v.x + dx * a - dy * s, v.y + dy * a + dx * s];
+        const put = (e, a, s) => { [e.x, e.y] = at(a, s); e.px = e.x; e.py = e.y; };
+        const e1 = makeEnemy('brute', 0, 0), e2 = makeEnemy('brute', 0, 0); for (const e of [e1, e2]) { e.age = 1; e.hp = e.maxHp = 9999; G.enemies.push(e); }
+        const hold = () => { put(p, 120, 0); put(e1, 230, 0); put(e2, 230, 90); p.vx = p.vy = p.kvx = p.kvy = 0; for (const e of [e1, e2]) { e.state = 'recover'; e.t = 0; e.kvx = e.kvy = 0; } };
+        G.vents.next = 0; G.vents.cd = 0; hold(); HD.step(1); if (v.state !== 'blow_w') r.warns = false;
+        while (v.state === 'blow_w') { if (p.hp !== 9999 || e1.hp !== 9999) r.warns = false; hold(); HD.step(1); }
+        while (v.state === 'blow_a') { p.hurtT = p.invulnT = 0; hold(); HD.step(1); }
+        if (!(p.hp < 9999) || e1.hp !== 9999 - V.foeDamage) r.hurts = false;   // each once per blow
+        if (e2.hp !== 9999) r.lane = false;
+        G.enemies.length = 0;
+      }
+      r.src = !!RunLog.cur && JSON.stringify(RunLog.cur).includes(V.src);
+      // in turn: over 60 s never two at once, and every nozzle of the room takes part
+      room('w'); let two = false; const used = new Set(); p.x = p.px = 640; p.y = p.py = 610;
+      for (let i = 0; i < 3600; i++) { p.hp = 9999; HD.step(1); const on = G.vents.list.filter(v => v.state !== 'idle'); if (on.length > 1) two = true; on.forEach(v => used.add(v)); }
+      r.inTurn = !two && used.size === G.vents.list.length && used.size === 2;
+      // the last foe falls during a warning: the jet never comes
+      G.vents.list.forEach(v => { v.state = 'idle'; }); G.vents.cd = 0; HD.step(5); const was = G.vents.list.some(v => v.state === 'blow_w'); G.room.phase = 'open'; HD.step(1);
+      r.stops = was && G.vents.list.every(v => v.state === 'idle');
+      // the bot leaves a lane it sees
+      room('e'); const v = G.vents.list[0]; p.x = p.px = v.x + 200; p.y = p.py = v.y; p.hp = 9999; HD.setBot(true); HD.setPersona({ name: 'expert' }); G.vents.next = 0; G.vents.cd = 0;
+      for (let i = 0; i < Math.ceil((V.warn + V.blow) * 60) + 2; i++) HD.step(1); r.botLeaves = p.hp === 9999; HD.setBot(false);
+      // every state renders, both kinds of nozzle
+      for (const d of ['w', 's']) { room(d); View.staticDirty = true; for (const st of ['idle', 'blow_w', 'blow_a']) for (const t of [0, 0.2, 0.5]) { G.vents.list.forEach(q => { q.state = st; q.t = t; }); HD.renderOnce(); } }
+    } catch (e) { ex = String(e && e.stack || e); }
+    return { ex, ...r };
+  });
+  check('Cinderworks 0.97.94 (HD-098): four own layouts, lanes clear of blocks and entry, nozzles only in its combat rooms, a warning without damage, the jet hurts player and foes once and nobody beside the lane, one nozzle at a time, stops when the room is won, the bot leaves, all states render',
+    !vents.ex && Object.entries(vents).every(([k, v]) => k === 'ex' || v === true), vents);
+
   // --- 0.97.01: The Eclipsed King: phases, guard (parry -> riposte, break -> ×1.5), Rend X, pillars, waves, crescents, all states ---
   const king = await page.evaluate(() => {
     const G = HD.G, res = {}; let ex = null;
@@ -1828,7 +1877,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
 
   // Pact 0 replays a seed exactly like the last build before the Pact (needs the archived build; skipped without it).
   // A later build that changes the plain game ON PURPOSE (balance, offers) moves PACT0_BASE to its own archive.
-  const PACT0_BASE = '0.97.72';   // 0.97.73 (HD-051: only a full Bow draw is a charged shot) changes no bot run (the bot always draws fully), so the base stays at 0.97.72; 0.97.72 (HD-026: two kinds of boon doors; with CONFIG.boons.doors.on false the build still replays 0.97.63, checked below); 0.97.63 (decision 013: round values per rarity, Ice Ward / Live Wire at Common); 0.97.24 changed the offer rules (Maciej); 0.97.48 (decision 007), 0.97.52 (decision 010) and 0.97.54 (decision 011) the Blade / boss triggers, so the plain game moved on
+  const PACT0_BASE = '0.97.72';   // 0.97.94 (HD-098: the Cinderworks' own rooms) changes the plain game on purpose, but only from biome 2, which this replay never reaches: the base stays and proves the crypt is untouched; 0.97.73 (HD-051: only a full Bow draw is a charged shot) changes no bot run (the bot always draws fully), so the base stays at 0.97.72; 0.97.72 (HD-026: two kinds of boon doors; with CONFIG.boons.doors.on false the build still replays 0.97.63, checked below); 0.97.63 (decision 013: round values per rarity, Ice Ward / Live Wire at Common); 0.97.24 changed the offer rules (Maciej); 0.97.48 (decision 007), 0.97.52 (decision 010) and 0.97.54 (decision 011) the Blade / boss triggers, so the plain game moved on
   const arch = path.resolve(__dirname, '..', 'dist', 'versions', `hollowdeep-v${PACT0_BASE}.html`);
   if (fs.existsSync(arch)) {
     const traceOf = async (file, unlock, doorsOff) => {
@@ -2746,7 +2795,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     check('botbatch: the same seed and persona twice in fresh pages give the same run log', /SAME/.test(det), det.trim().split('\n').pop());
   }
 
-  // --- 0.97.90 (HD-008): Anointed costs 1 per rank; max Pact 27; the goal grid's last step is the max; Weekly ruleset 9; records keep their level ---
+  // --- 0.97.90 (HD-008): Anointed costs 1 per rank; max Pact 27; the goal grid's last step is the max; Weekly ruleset 10; records keep their level ---
   {
     const an = await page.evaluate(() => {
       const P = HD.PACT, m = P.find(x => x.id === 'anointed'), max = P.reduce((s, x) => s + x.max * x.cost, 0);
@@ -2757,8 +2806,8 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
       HD.clearPact(); HD.Pact.reset();
       return { cost: m.cost, max, lv, steps: HD.CONFIG.goals.steps.slice(-1)[0], ruleset: HD.CONFIG.week.ruleset, kept };
     });
-    check('Anointed 0.97.90 (HD-008): 1 point per rank, max Pact 27, the last goal step = the max, Weekly ruleset 9, an older record keeps its level',
-      an.cost === 1 && an.max === 27 && an.lv === 5 && an.steps === an.max && an.ruleset === 9 && an.kept, an);
+    check('Anointed 0.97.90 (HD-008): 1 point per rank, max Pact 27, the last goal step = the max, Weekly ruleset 10, an older record keeps its level',
+      an.cost === 1 && an.max === 27 && an.lv === 5 && an.steps === an.max && an.ruleset === 10 && an.kept, an);
   }
 
   // --- 0.97.91 (HD-089): the riposte row of the calibration log (guard age, press time, held, outcome); log only ---

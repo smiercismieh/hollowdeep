@@ -27,7 +27,7 @@ function clearRoomEntities() {
   G.clearReq = 0;
   G.enemies.length = 0; G.projectiles.length = 0; G.spawns.length = 0;
   G.hazards.length = 0; G.rings.length = 0; G.fires.length = 0; G.pickups.length = 0; G.ghosts.length = 0;
-  G.corpses.length = 0; G.arrows.length = 0; G.runes.length = 0; G.firePools.length = 0; G.zones.length = 0; G.shafts = []; G.planted = []; G.recalls = []; G.echoLines = []; G.fountain = null; G.shrine = null; G.forge = null;
+  G.corpses.length = 0; G.arrows.length = 0; G.runes.length = 0; G.firePools.length = 0; G.zones.length = 0; G.shafts = []; G.vents = null; G.planted = []; G.recalls = []; G.echoLines = []; G.fountain = null; G.shrine = null; G.forge = null;
 }
 
 function newRun(seed) {

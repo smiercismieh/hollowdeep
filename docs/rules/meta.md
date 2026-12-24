@@ -10,7 +10,7 @@ Moved out of `CLAUDE.md` on 2026-11-11 (Maciej; the text is unchanged). A new ru
   the notice text is `CONFIG.meta.resetNote`, and a reset never touches the run log.
 - The Pact (0.97.23, `07d_pact.js`): read ranks in a run with `pr(id)` (from `G.pact`, all 0 while locked), never from `Pact.data`.
   Rank 0 must be the plain game to the bit: no changed number, no extra `G.rng` draw (the regression suite replays seeds
-  against the archive named by `PACT0_BASE`, now 0.97.72 (decisions 007, 010, 011, 013, 015; with `CONFIG.boons.doors.on` false it still replays 0.97.63); a build that changes the plain game on purpose moves it to its own version). Ranks and records live in their own key `hollowdeep.pact.v1`
+  against the archive named by `PACT0_BASE`, now 0.97.72 (decisions 007, 010, 011, 013, 015; with `CONFIG.boons.doors.on` false it still replays 0.97.63; the replay is 150 s per weapon and never reaches biome 2, so it said nothing about 0.97.94's Cinderworks rooms and the base stayed); a build that changes the plain game on purpose moves it to its own version). Ranks and records live in their own key `hollowdeep.pact.v1`
   (an older build rewrites the save with only the fields it knows); 'Erase all progress' clears it, a `saveVersion` reset must not.
   A new Pact modifier needs a `PACT` entry (max, cost, desc fitting one row of the Pact screen), its numbers in `CONFIG.pact`,
   a Codex row (automatic) and a line in the "pact" regression check. A new affix: `AFFIXES` + `CONFIG.pact.affix` + a glyph in `drawAffixGlyph`.

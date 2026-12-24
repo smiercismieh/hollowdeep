@@ -229,7 +229,8 @@ function drawBasaltFloor(g, R, L) {
     }
   }
   // flush iron floor grates, dim glow below: clearly part of the floor, never mistaken for a wall
-  for (let i = 0; i < 2; i++) {
+  const grates = G.arena && G.arena.vents ? 0 : 2;   // 0.97.94: none in rooms where real nozzles blow
+  for (let i = 0; i < grates; i++) {
     const w = 54 + R() * 20, h = 30 + R() * 8, x = F.x0 + 70 + R() * (F.x1 - F.x0 - 140 - w), y = F.y0 + 60 + R() * (F.y1 - F.y0 - 120 - h);
     const gr = g.createRadialGradient(x + w / 2, y + h / 2, 2, x + w / 2, y + h / 2, w * 0.6);
     gr.addColorStop(0, 'rgba(255,130,50,0.5)'); gr.addColorStop(0.6, 'rgba(160,45,12,0.4)'); gr.addColorStop(1, 'rgba(30,8,4,0.6)');
@@ -302,6 +303,8 @@ function drawStaticLayer(g) {
     g.restore();
   } else if (L.pools === 'ash') {
     drawAshDrifts(g, R);   // 16p
+  } else if (G.arena && G.arena.vents) {
+    drawSootSeams(g, R);   // 0.97.94: no glowing magma where the floor is safe and the walls are not (16x)
   } else {
     // molten seams: wandering cracks with a hot core, plus a few crusted magma pools
     g.save(); g.lineCap = 'round'; g.lineJoin = 'round';

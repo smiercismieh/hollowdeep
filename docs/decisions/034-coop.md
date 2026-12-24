@@ -9,6 +9,7 @@ Board: HD-099. Local session, analysis and Maciej's answers; no change in `src/`
    so an outside service that only introduces the two players is allowed.
 3. Order: Cinderworks first (HD-098), then a co-op prototype on its own branch.
 4. Balance is secondary: it does not decide when co-op is built.
+5. **Co-op with a bot as the second player, for testing.** The whole thing he tests with another person.
 
 ## Working assumptions (the session's, not confirmed by him)
 
@@ -24,7 +25,9 @@ Board: HD-099. Local session, analysis and Maciej's answers; no change in `src/`
 | 2. Host simulates | the guest gets the room's state, draws it, moves its own figure at once | the guest's own movement answers at once | the most work |
 | 3. Lockstep | both simulate, only input is sent | little data | a small difference in maths between browsers splits the two games |
 
-Proposed: 1 as the prototype (is it fun for two?), 2 as the real thing, if the prototype convinces him. In 2 the guest's own game decides whether the guest
+Proposed steps: (a) two players in one game on one computer, the second one played by the bot (`Bot` reads only `G.player` today: it has to learn to drive either player): no network yet, and
+the automatic tests and bot batches can play pairs; (b) option 1 over the network with a room code, the same game with a person in the bot's place (is it fun for
+two?); (c) option 2 as the real thing, if the prototype convinces him. In 2 the guest's own game decides whether the guest
 was hit, or the delay would kill them with blows they dodged on their screen.
 
 ## Measured (headless Chromium, 0.97.93)

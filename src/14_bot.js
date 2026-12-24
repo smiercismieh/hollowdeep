@@ -296,6 +296,12 @@ const Bot = {
         const d = dist(p.x, p.y, h.x, h.y) || 1; th = { x: (p.x - h.x) / d, y: (p.y - h.y) / d }; wantDash = h.t > h.delay - 0.3;
       }
     }
+    if (G.vents) for (const v of G.vents.list) {   // 0.97.94: leave a nozzle's lane sideways
+      if ((v.state === 'blow_a' || (v.state === 'blow_w' && v.t >= this.reaction)) && inVentLane(v, p.x, p.y, 16) && see(v)) {
+        const [dx, dy] = VENT_DIR[v.d], side = (p.x - v.x) * dy - (p.y - v.y) * dx >= 0 ? 1 : -1;
+        th = { x: dy * side, y: -dx * side }; wantDash = v.state === 'blow_w' && v.t > CONFIG.cinder.vents.warn - 0.3;
+      }
+    }
     for (const f of G.firePools) {   // step out of burning ground
       const d = dist(p.x, p.y, f.x, f.y);
       if (d < f.r + 18) th = { x: (p.x - f.x) / (d || 1), y: (p.y - f.y) / (d || 1) };

@@ -39,6 +39,16 @@ const COURT_TEMPLATES = [
     { x: 180, y: 190, w: 40, h: 40, column: true }, { x: 1060, y: 450, w: 40, h: 40, column: true },
     { x: 520, y: 290, w: 240, h: 34, fallen: true } ] },
 ];
+// The Cinderworks (0.97.94, HD-098, Maciej's picks): the same 84 x 56 blocks, only 1-4 of them, so the floor stays open; the room's own
+// danger is in the walls: vents = steam nozzles [x, y, direction the jet blows] (13c). Keep lanes off the entry (640, 610) and the blocks.
+const cinderBlock = (cx, cy) => ({ x: cx - 42, y: cy - 28, w: 84, h: 56 });
+const CINDER_TEMPLATES = [
+  { name: 'Diagonal', rects: [cinderBlock(340, 250), cinderBlock(940, 460)], vents: [[1240, 250, 'w'], [40, 460, 'e']] },
+  { name: 'Flanks', rects: [cinderBlock(210, 360), cinderBlock(1070, 360)], vents: [[545, 64, 's'], [735, 64, 's']] },
+  { name: 'Center Post', rects: [cinderBlock(640, 340)], vents: [[40, 230, 'e'], [1240, 490, 'w']] },
+  { name: 'Four Corners', rects: [cinderBlock(230, 210), cinderBlock(1050, 210), cinderBlock(230, 500), cinderBlock(1050, 500)], vents: [[545, 64, 's']] },
+];
+const BIOME_TEMPLATES = { court: COURT_TEMPLATES, cinder: CINDER_TEMPLATES };   // the rest share OBSTACLE_TEMPLATES
 const TORCHES = [
   { x: 232, y: 42 }, { x: 470, y: 42 }, { x: 810, y: 42 }, { x: 1058, y: 42 },   // between the HUD corners and the doors (300 / 400, 880 / 980)
   { x: 22, y: 300 }, { x: 22, y: 520 }, { x: 1258, y: 300 }, { x: 1258, y: 520 },
@@ -97,9 +107,11 @@ function progressLabel(d) {
 }
 
 function buildArena(rng) {
-  const t = rng.pick(biomeDef().id === 'court' ? COURT_TEMPLATES : OBSTACLE_TEMPLATES);
+  const t = rng.pick(BIOME_TEMPLATES[biomeDef().id] || OBSTACLE_TEMPLATES);
   const obstacles = t.rects.map(r => ({ x: r.x, y: r.y, w: r.w, h: r.h, glyph: rng.int(0, 3), column: !!r.column, fallen: !!r.fallen }));
-  return { template: t.name, obstacles, rects: WALL_RECTS.concat(obstacles) };
+  const A = { template: t.name, obstacles, rects: WALL_RECTS.concat(obstacles) };
+  if (t.vents) A.vents = t.vents;   // 0.97.94 (13c)
+  return A;
 }
 
 // Push a circle entity out of an AABB. Returns true if it collided.

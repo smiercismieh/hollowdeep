@@ -64,6 +64,7 @@ function update(dt) {
       updateEchoLines(dt);
       FX_FOE = false;   // 0.97.32 (11g)
       updateShafts(dt); flushClears();   // the court's sunshafts (16p)
+      if (G.vents) { updateVents(dt); flushClears(); }   // 0.97.94: the Cinderworks' steam nozzles (13c)
     }
     let w = 0;
     for (const e of G.enemies) if (!e.dead) G.enemies[w++] = e;

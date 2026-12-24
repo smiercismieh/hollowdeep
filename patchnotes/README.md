@@ -7,6 +7,7 @@ Technical description of the changes (in English): `docs/CHANGELOG.md`. List to 
 
 | Version | Topic |
 |---|---|
+| [0.97.94](v0.97.94.md) | The Cinderworks gets its own rooms and steam nozzles (HD-098) |
 | [0.97.93](v0.97.93.md) | Overlap counts in the run log |
 | [0.97.92](v0.97.92.md) | Upgrade door title, --balance in fresh pages |
 | [0.97.91](v0.97.91.md) | The riposte measurement (HD-089) |

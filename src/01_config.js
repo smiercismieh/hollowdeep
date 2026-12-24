@@ -147,7 +147,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points at the old Anointed price (Marta: never random ranks; no Lords III, no Horde III with Lords); 0.97.90: same sets, the first now reads 5.
-  week: { key: 'hollowdeep.week.v1', ruleset: 9,   // 9: 0.97.90 Anointed costs 1 per rank (HD-008; sets with Anointed read lower); 8: 0.97.73 Bow full-draw-only charge (HD-051); 7: 0.97.72 boon door split (HD-026)
+  week: { key: 'hollowdeep.week.v1', ruleset: 10,   // 10: 0.97.94 the Cinderworks' own rooms and steam nozzles (HD-098); 9: 0.97.90 Anointed costs 1 per rank (HD-008; sets with Anointed read lower); 8: 0.97.73 Bow full-draw-only charge (HD-051); 7: 0.97.72 boon door split (HD-026)
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -704,6 +704,13 @@ CONFIG.court = {
   shafts: { perChamber: [1, 1, 1, 2, 2, 2], radius: 82, speed: 34, firstDelay: [2.5, 4.0], idle: [3.5, 5.5],
     kindle: 1.15, damage: 16, foeDamage: 60, margin: 110 },
   duel: { shafts: 1, banner: 'A champion bars the way' },
+};
+// The Cinderworks' own rooms (0.97.94, HD-098): steam nozzles in the walls (13c). They blow one at a time: a warning along the lane,
+// then a jet that hurts whoever stands in it, foes too. lane = length (px) by direction: the side walls' jets are longer, at 300 they
+// met a foe 2-4 times less often than the back wall's (prototype, bot runs).
+CONFIG.cinder = {
+  vents: { lane: { e: 460, w: 460, s: 300 }, width: 54, off: 22, firstDelay: [2.5, 4.0], idle: [2.6, 3.8],
+    warn: 1.1, blow: 0.6, fade: 0.4, damage: 14, foeDamage: 45, src: 'Steam nozzle' },
 };
 
 // The Eclipsed King (biome 4 boss, the final duel, 0.97.01). A swordsman, not a fortress: he walks you down,

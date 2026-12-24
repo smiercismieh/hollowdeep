@@ -31,6 +31,7 @@ _head.html
 12_projectiles.js
 13_chambers.js
 13b_forge.js
+13c_vents.js
 14_bot.js
 15_update.js
 16a_render_env.js
@@ -55,6 +56,7 @@ _head.html
 16u_art_look.js
 16v_art_rig.js
 16w_art_tells.js
+16x_art_vents.js
 17a_ui_core_hud.js
 17b_ui_hub.js
 17c_ui_boons.js

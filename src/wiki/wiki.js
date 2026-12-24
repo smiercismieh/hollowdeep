@@ -518,6 +518,12 @@ const Wiki = (() => {
   }
 
   // ---- biomes ---------------------------------------------------------------------------------
+  function roomDanger(id) {   // 0.97.94: what the room itself does (biomes 2 and 4)
+    const V = CONFIG.cinder.vents, S = CONFIG.court.shafts;
+    if (id === 'cinder') return `<p><b>Steam nozzles</b> in the walls blow one at a time while foes are in the room: ${fmtN(V.warn)} s of warning along the lane, then a ${fmtN(V.blow)} s jet, ${fmtN(V.damage)} damage to you, ${fmtN(V.foeDamage)} to foes. Lead them into it.</p>`;
+    if (id === 'court') return `<p><b>Sunshafts</b> drift over the floor, stop, kindle for ${fmtN(S.kindle)} s and flare: ${fmtN(S.damage)} damage to you, ${fmtN(S.foeDamage)} to foes standing in the light.</p>`;
+    return '';
+  }
   function sectionBiomes() {
     return `<section id="biomes"><h2>Biomes</h2><p class="lede">Room makeup. The weight is the chance of rolling a type when a wave is built (its cost in the budget matters too, so this is not an exact share of encounters).</p>
       <div class="cols">${CONFIG.biomes.map((b, i) => {
@@ -529,7 +535,7 @@ const Wiki = (() => {
         const budget = Array.from({ length: b.chambers }, (_, k) => fmtN(+(b.budgetBase + b.budgetPerChamber * k).toFixed(1))).join(' / ');
         return `<div class="card"><h3>${esc(b.name)}</h3>
           <p style="margin-top:6px">${b.chambers} rooms, boss: <a href="#c-${b.boss}">${esc(b.bossName)}</a>. Foe HP ×${fmtN(b.enemyHpMult)}, damage ×${fmtN(b.enemyDmgMult)}.</p>
-          <p>Wave budget per room: <span class="num">${budget}</span>. Elites in rooms ${b.eliteChambers.join(', ')}.</p>
+          <p>Wave budget per room: <span class="num">${budget}</span>. Elites in rooms ${b.eliteChambers.join(', ')}.</p>${roomDanger(b.id)}
           <div class="tbl-wrap"><table><thead><tr><th>Type</th><th class="n">Weight</th><th>Share of weights</th><th class="n">From room</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
       }).join('')}</div></section>`;
   }

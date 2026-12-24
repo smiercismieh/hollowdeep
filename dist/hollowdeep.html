@@ -31,7 +31,7 @@
 // The wiki build (dist/hollowdeep-wiki.html) sets window.HD_WIKI before this script: no game loop,
 // no input handlers, no save or log writes. See src/wiki/.
 const WIKI_MODE = typeof window !== 'undefined' && window.HD_WIKI === true;
-const VERSION = '0.97.93';
+const VERSION = '0.97.94';
 
 // =====================================================================================
 // §1 CONFIG — starting guesses, tune after playtests
@@ -182,7 +182,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points at the old Anointed price (Marta: never random ranks; no Lords III, no Horde III with Lords); 0.97.90: same sets, the first now reads 5.
-  week: { key: 'hollowdeep.week.v1', ruleset: 9,   // 9: 0.97.90 Anointed costs 1 per rank (HD-008; sets with Anointed read lower); 8: 0.97.73 Bow full-draw-only charge (HD-051); 7: 0.97.72 boon door split (HD-026)
+  week: { key: 'hollowdeep.week.v1', ruleset: 10,   // 10: 0.97.94 the Cinderworks' own rooms and steam nozzles (HD-098); 9: 0.97.90 Anointed costs 1 per rank (HD-008; sets with Anointed read lower); 8: 0.97.73 Bow full-draw-only charge (HD-051); 7: 0.97.72 boon door split (HD-026)
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -740,6 +740,13 @@ CONFIG.court = {
     kindle: 1.15, damage: 16, foeDamage: 60, margin: 110 },
   duel: { shafts: 1, banner: 'A champion bars the way' },
 };
+// The Cinderworks' own rooms (0.97.94, HD-098): steam nozzles in the walls (13c). They blow one at a time: a warning along the lane,
+// then a jet that hurts whoever stands in it, foes too. lane = length (px) by direction: the side walls' jets are longer, at 300 they
+// met a foe 2-4 times less often than the back wall's (prototype, bot runs).
+CONFIG.cinder = {
+  vents: { lane: { e: 460, w: 460, s: 300 }, width: 54, off: 22, firstDelay: [2.5, 4.0], idle: [2.6, 3.8],
+    warn: 1.1, blow: 0.6, fade: 0.4, damage: 14, foeDamage: 45, src: 'Steam nozzle' },
+};
 
 // The Eclipsed King (biome 4 boss, the final duel, 0.97.01). A swordsman, not a fortress: he walks you down,
 // chains cuts with changing rhythm, reads your attacks with a parry stance (same tells as the Oathknight),
@@ -1225,6 +1232,16 @@ const COURT_TEMPLATES = [
     { x: 180, y: 190, w: 40, h: 40, column: true }, { x: 1060, y: 450, w: 40, h: 40, column: true },
     { x: 520, y: 290, w: 240, h: 34, fallen: true } ] },
 ];
+// The Cinderworks (0.97.94, HD-098, Maciej's picks): the same 84 x 56 blocks, only 1-4 of them, so the floor stays open; the room's own
+// danger is in the walls: vents = steam nozzles [x, y, direction the jet blows] (13c). Keep lanes off the entry (640, 610) and the blocks.
+const cinderBlock = (cx, cy) => ({ x: cx - 42, y: cy - 28, w: 84, h: 56 });
+const CINDER_TEMPLATES = [
+  { name: 'Diagonal', rects: [cinderBlock(340, 250), cinderBlock(940, 460)], vents: [[1240, 250, 'w'], [40, 460, 'e']] },
+  { name: 'Flanks', rects: [cinderBlock(210, 360), cinderBlock(1070, 360)], vents: [[545, 64, 's'], [735, 64, 's']] },
+  { name: 'Center Post', rects: [cinderBlock(640, 340)], vents: [[40, 230, 'e'], [1240, 490, 'w']] },
+  { name: 'Four Corners', rects: [cinderBlock(230, 210), cinderBlock(1050, 210), cinderBlock(230, 500), cinderBlock(1050, 500)], vents: [[545, 64, 's']] },
+];
+const BIOME_TEMPLATES = { court: COURT_TEMPLATES, cinder: CINDER_TEMPLATES };   // the rest share OBSTACLE_TEMPLATES
 const TORCHES = [
   { x: 232, y: 42 }, { x: 470, y: 42 }, { x: 810, y: 42 }, { x: 1058, y: 42 },   // between the HUD corners and the doors (300 / 400, 880 / 980)
   { x: 22, y: 300 }, { x: 22, y: 520 }, { x: 1258, y: 300 }, { x: 1258, y: 520 },
@@ -1283,9 +1300,11 @@ function progressLabel(d) {
 }
 
 function buildArena(rng) {
-  const t = rng.pick(biomeDef().id === 'court' ? COURT_TEMPLATES : OBSTACLE_TEMPLATES);
+  const t = rng.pick(BIOME_TEMPLATES[biomeDef().id] || OBSTACLE_TEMPLATES);
   const obstacles = t.rects.map(r => ({ x: r.x, y: r.y, w: r.w, h: r.h, glyph: rng.int(0, 3), column: !!r.column, fallen: !!r.fallen }));
-  return { template: t.name, obstacles, rects: WALL_RECTS.concat(obstacles) };
+  const A = { template: t.name, obstacles, rects: WALL_RECTS.concat(obstacles) };
+  if (t.vents) A.vents = t.vents;   // 0.97.94 (13c)
+  return A;
 }
 
 // Push a circle entity out of an AABB. Returns true if it collided.
@@ -1356,7 +1375,7 @@ function clearRoomEntities() {
   G.clearReq = 0;
   G.enemies.length = 0; G.projectiles.length = 0; G.spawns.length = 0;
   G.hazards.length = 0; G.rings.length = 0; G.fires.length = 0; G.pickups.length = 0; G.ghosts.length = 0;
-  G.corpses.length = 0; G.arrows.length = 0; G.runes.length = 0; G.firePools.length = 0; G.zones.length = 0; G.shafts = []; G.planted = []; G.recalls = []; G.echoLines = []; G.fountain = null; G.shrine = null; G.forge = null;
+  G.corpses.length = 0; G.arrows.length = 0; G.runes.length = 0; G.firePools.length = 0; G.zones.length = 0; G.shafts = []; G.vents = null; G.planted = []; G.recalls = []; G.echoLines = []; G.fountain = null; G.shrine = null; G.forge = null;
 }
 
 function newRun(seed) {
@@ -7203,6 +7222,7 @@ function enterRoom(door, resumed) {
   }
   // boss room: the way on is there from the start, sealed by its portcullis until the boss falls (0.90)
   initShafts();   // 0.97: the court's sunshafts (none elsewhere)
+  initVents();   // 0.97.94: the Cinderworks' steam nozzles (none elsewhere, 13c)
   G.doors = door.kind === 'boss' ? [{ x: CONFIG.arena.bossDoorX, kind: G.biome >= CONFIG.biomes.length - 1 ? 'exit' : 'interlude', reward: null, sealed: true }] : withWs('map', makeDoors);   // 0.97.36: the week's room stream (07e)
   RunLog.enterRoom();
   if (G.room.kind === 'interlude' && G.shrine) {   // 0.97.19: the first Threshold explains carried Embers; 0.97.37: the Forge once for those who saw that before
@@ -7641,6 +7661,59 @@ function buyWare(i) {
   return true;
 }
 // =====================================================================================
+// §13c STEAM NOZZLES (0.97.94, HD-098): the Cinderworks' working environment. Rules only, drawing in 16x.
+// Each room of CINDER_TEMPLATES (06) names 1-2 nozzles in its walls. While foes are in the room they blow in turn, never two at
+// once: a warning along the whole lane (CONFIG.cinder.vents.warn), then a jet that hurts the player and the foes once per blow.
+// Same idea as the court's sunshafts (16p), but the place never moves: a foe can be led into it on purpose.
+// G.vents = { cd, next, list: [{ x, y, d, state, t, hit }] } | null (null outside those rooms). State names follow the foes'
+// `_w` / `_a` pairs, so the bot's personas count a warning and its jet as one telegraph.
+// =====================================================================================
+const VENT_DIR = { e: [1, 0], w: [-1, 0], s: [0, 1] };
+function inVentLane(v, x, y, pad) {
+  const V = CONFIG.cinder.vents, [dx, dy] = VENT_DIR[v.d], rx = x - v.x, ry = y - v.y;
+  const along = rx * dx + ry * dy, side = Math.abs(rx * dy - ry * dx);
+  return along > V.off - pad && along < V.off + V.lane[v.d] + pad && side < V.width / 2 + pad;
+}
+function initVents() {
+  G.vents = null;
+  if (G.room.kind !== 'combat' || !G.arena.vents) return;
+  const V = CONFIG.cinder.vents;
+  G.vents = { cd: G.rng.range(V.firstDelay[0], V.firstDelay[1]), next: 0,
+    list: G.arena.vents.map(([x, y, d]) => ({ x, y, d, state: 'idle', t: V.fade, hit: new Set() })) };
+}
+function updateVents(dt) {
+  const V = CONFIG.cinder.vents, N = G.vents, p = G.player;
+  const active = G.room.phase === 'fighting' || G.room.phase === 'intro';
+  if (active && N.list.every(v => v.state === 'idle') && (N.cd -= dt) <= 0) {
+    const v = N.list[N.next++ % N.list.length];
+    v.state = 'blow_w'; v.t = 0;
+    N.cd = G.rng.range(V.idle[0], V.idle[1]);
+    Sfx.play('windup');
+  }
+  for (const v of N.list) {
+    v.t += dt;
+    if (v.state === 'blow_w') {
+      if (!active) { v.state = 'idle'; v.t = V.fade; }   // the room is won: no jet after the last foe
+      else if (v.t >= V.warn) { v.state = 'blow_a'; v.t = 0; v.hit.clear(); Sfx.play('hazard'); shake(0.12); }
+    }
+    if (v.state !== 'blow_a') continue;
+    if (active) ventHits(v, V, p);
+    if (v.t >= V.blow) { v.state = 'idle'; v.t = 0; }
+  }
+}
+function ventHits(v, V, p) {
+  const [dx, dy] = VENT_DIR[v.d];
+  if (!p.dead && !v.hit.has(p) && inVentLane(v, p.x, p.y, CONFIG.player.hurtRadius)) {
+    G.hurtSrc = V.src;
+    if (hurtGround(V.damage, p.x - dx * 40, p.y - dy * 40)) v.hit.add(p);
+  }
+  for (const e of G.enemies) {
+    if (e.dead || e.untargetable || e.airborne || v.hit.has(e) || !inVentLane(v, e.x, e.y, e.r * 0.5)) continue;
+    v.hit.add(e); envDamage(e, V.foeDamage, '#e8ecf4');
+    RunLog.ev(e.dead ? 'steamKill' : 'steamFoe');
+  }
+}
+// =====================================================================================
 // §14 BOT — simple autopilot for smoke tests (not a good player, just a busy one)
 // =====================================================================================
 const Bot = {
@@ -7938,6 +8011,12 @@ const Bot = {
         const d = dist(p.x, p.y, h.x, h.y) || 1; th = { x: (p.x - h.x) / d, y: (p.y - h.y) / d }; wantDash = h.t > h.delay - 0.3;
       }
     }
+    if (G.vents) for (const v of G.vents.list) {   // 0.97.94: leave a nozzle's lane sideways
+      if ((v.state === 'blow_a' || (v.state === 'blow_w' && v.t >= this.reaction)) && inVentLane(v, p.x, p.y, 16) && see(v)) {
+        const [dx, dy] = VENT_DIR[v.d], side = (p.x - v.x) * dy - (p.y - v.y) * dx >= 0 ? 1 : -1;
+        th = { x: dy * side, y: -dx * side }; wantDash = v.state === 'blow_w' && v.t > CONFIG.cinder.vents.warn - 0.3;
+      }
+    }
     for (const f of G.firePools) {   // step out of burning ground
       const d = dist(p.x, p.y, f.x, f.y);
       if (d < f.r + 18) th = { x: (p.x - f.x) / (d || 1), y: (p.y - f.y) / (d || 1) };
@@ -8045,6 +8124,7 @@ function update(dt) {
       updateEchoLines(dt);
       FX_FOE = false;   // 0.97.32 (11g)
       updateShafts(dt); flushClears();   // the court's sunshafts (16p)
+      if (G.vents) { updateVents(dt); flushClears(); }   // 0.97.94: the Cinderworks' steam nozzles (13c)
     }
     let w = 0;
     for (const e of G.enemies) if (!e.dead) G.enemies[w++] = e;
@@ -8297,7 +8377,8 @@ function drawBasaltFloor(g, R, L) {
     }
   }
   // flush iron floor grates, dim glow below: clearly part of the floor, never mistaken for a wall
-  for (let i = 0; i < 2; i++) {
+  const grates = G.arena && G.arena.vents ? 0 : 2;   // 0.97.94: none in rooms where real nozzles blow
+  for (let i = 0; i < grates; i++) {
     const w = 54 + R() * 20, h = 30 + R() * 8, x = F.x0 + 70 + R() * (F.x1 - F.x0 - 140 - w), y = F.y0 + 60 + R() * (F.y1 - F.y0 - 120 - h);
     const gr = g.createRadialGradient(x + w / 2, y + h / 2, 2, x + w / 2, y + h / 2, w * 0.6);
     gr.addColorStop(0, 'rgba(255,130,50,0.5)'); gr.addColorStop(0.6, 'rgba(160,45,12,0.4)'); gr.addColorStop(1, 'rgba(30,8,4,0.6)');
@@ -8370,6 +8451,8 @@ function drawStaticLayer(g) {
     g.restore();
   } else if (L.pools === 'ash') {
     drawAshDrifts(g, R);   // 16p
+  } else if (G.arena && G.arena.vents) {
+    drawSootSeams(g, R);   // 0.97.94: no glowing magma where the floor is safe and the walls are not (16x)
   } else {
     // molten seams: wandering cracks with a hot core, plus a few crusted magma pools
     g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
@@ -10717,6 +10800,7 @@ function drawWorld(alpha) {
   drawZones();
   drawFirePools();
   drawShaftPools();   // the court's light pools (16p)
+  if (G.vents) drawVentLanes();   // 0.97.94: the steam nozzles' lanes (16x)
   drawSpawns();
   drawHazardsAndRings(alpha);
   drawBossTelegraphs(alpha);
@@ -10724,9 +10808,11 @@ function drawWorld(alpha) {
   drawEchoes();   // 0.97.32: Wrathful Lords III (11g)
   drawPickups(alpha);
   drawAimMarker(alpha);
+  if (G.vents) drawVentNozzles();   // 0.97.94 (16x)
   drawEntities(alpha);
   if (G.variant) drawNoParryMarks(alpha);   // 0.97.49 (10b)
   drawShaftBeams();   // side view: the light falling on the bodies (16p)
+  if (G.vents) drawVentSteam();   // 0.97.94 (16x)
   drawLineTelegraphs(alpha);
   drawProjectiles(alpha);
   drawArrows(alpha);
@@ -15634,6 +15720,116 @@ function drawTalentOver(p, x, y) {   // over the figure (drawPlayer, 16b); the h
   if (tal('chargeWard')) tellWard(p, x, y);
   if (tal('bloodBond') && G.allies && G.allies.length) tellBondFlash(p, x, y);
   ctx.restore();
+}
+// =====================================================================================
+// §16x STEAM NOZZLES, drawing (0.97.94, HD-098; rules in 13c): the lane on the floor, the nozzle on the wall, the steam over the
+// bodies (thin on purpose: a foe's wind-up must stay visible through it), and the cooled seams of the floor in those rooms.
+// Reads G.vents, changes nothing. The steam is one cached puff sprite, no gradient per puff and frame.
+// =====================================================================================
+const VENT_COPPER = [[0, '#6b3d26'], [0.3, '#d09468'], [0.6, '#8a5434'], [1, '#3a2118']];
+const VENT_IRON = [[0, '#5d4f4d'], [0.3, '#b3a09a'], [1, '#332a2b']];
+const ventGradX = (x0, x1, st) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); st.forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+function ventBox(x, y, w, h, fill, lw) { roundRectPath(ctx, x, y, w, h, 2); ctx.fillStyle = fill; ctx.fill(); outline(lw); }
+function ventGlow(x, y, r, a) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(x, y, r, '255,120,50', a); ctx.restore(); }
+
+// Cooled seams instead of the molten ones: dark cracks with a dull rust core, no light.
+function drawSootSeams(g, R) {
+  const F = FLOOR;
+  g.save(); g.lineCap = g.lineJoin = 'round';
+  for (let i = 0; i < 6; i++) {
+    let x = F.x0 + 60 + R() * (F.x1 - F.x0 - 120), y = F.y0 + 50 + R() * (F.y1 - F.y0 - 100), a = R() * TAU;
+    const pts = [[x, y]];
+    for (let k = 0; k < 9; k++) { a += (R() - 0.5) * 1.1; x += Math.cos(a) * (14 + R() * 16); y += Math.sin(a) * (10 + R() * 12); pts.push([x, y]); }
+    for (const [w, c] of [[6, 'rgba(0,0,0,0.4)'], [2, 'rgba(120,52,28,0.5)']]) {
+      g.lineWidth = w; g.strokeStyle = c;
+      g.beginPath(); pts.forEach(([px, py], j) => j ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke();
+    }
+  }
+  g.restore();
+}
+
+// --- the lane (floor) -----------------------------------------------------------------------
+function drawVentLanes() {
+  const V = CONFIG.cinder.vents, O = V.off, W = V.width;
+  for (const v of G.vents.list) {
+    const [dx, dy] = VENT_DIR[v.d], L = V.lane[v.d];
+    ctx.save(); ctx.transform(dx, dy, -dy, dx, v.x, v.y);   // x runs along the jet
+    const g = ctx.createLinearGradient(O, 0, O + L, 0);   // a scoured streak: the lane can be learned before it ever blows
+    g.addColorStop(0, 'rgba(210,190,178,0.06)'); g.addColorStop(1, 'rgba(210,190,178,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(O, -9); ctx.lineTo(O + L, -24); ctx.lineTo(O + L, 24); ctx.lineTo(O, 9); ctx.closePath(); ctx.fill();
+    if (v.state === 'blow_w') {
+      ctx.fillStyle = 'rgba(255,45,85,0.17)'; ctx.fillRect(O, -W / 2, L, W);
+      ctx.fillStyle = 'rgba(255,90,120,0.22)'; ctx.fillRect(O, -W / 2, L * clamp(v.t / V.warn, 0, 1), W);
+      ctx.strokeStyle = 'rgba(255,60,95,0.8)'; ctx.lineWidth = 2; ctx.strokeRect(O, -W / 2, L, W);
+      ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(255,170,90,0.7)';
+      for (let cx = O + 34; cx < O + L - 12; cx += 56) { ctx.beginPath(); ctx.moveTo(cx - 6, -11); ctx.lineTo(cx + 5, 0); ctx.lineTo(cx - 6, 11); ctx.stroke(); }
+    } else if (v.state === 'blow_a') { ctx.strokeStyle = 'rgba(240,240,248,0.45)'; ctx.lineWidth = 2; ctx.strokeRect(O, -W / 2, L, W); }
+    ctx.restore();
+  }
+}
+
+// --- the nozzle (wall) ----------------------------------------------------------------------
+function drawVentNozzles() {
+  for (const v of G.vents.list) {
+    const hot = v.state === 'idle' ? 0.45 : v.state === 'blow_w' ? 0.6 + 0.4 * Math.sin(v.t * 26) ** 2 : 1;
+    ctx.save();
+    if (v.d === 's') drawBackNozzle(v, hot); else drawSideNozzle(v, hot);
+    ctx.restore();
+  }
+}
+function ventRivet(x, y) { circlePath(ctx, x, y, 1.7); ctx.fillStyle = '#2b2020'; ctx.fill(); }
+function drawBackNozzle(v, hot) {   // on the back wall, seen from the front
+  ctx.translate(v.x, v.y - 24);
+  ventBox(-7, -34, 14, 24, ventGradX(-7, 7, VENT_COPPER), 2); ventBox(-11, -22, 22, 6, ventGradX(-11, 11, VENT_IRON), 1.8);
+  circlePath(ctx, 0, 0, 18); ctx.fillStyle = ventGradX(-18, 18, VENT_IRON); ctx.fill(); outline(2.2);
+  for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.52; ventRivet(Math.cos(a) * 14.4, Math.sin(a) * 14.4); }
+  circlePath(ctx, 0, 1, 10.5); ctx.fillStyle = '#1a0d0a'; ctx.fill(); outline(2);
+  circlePath(ctx, 0, 2, 7.5); ctx.fillStyle = `rgba(255,110,40,${hot * 0.75})`; ctx.fill();
+  ventGlow(0, 2, 22, 0.35 * hot);
+}
+function drawSideNozzle(v, hot) {   // on a side wall, seen from the side: a pipe down the wall and a flanged mouth
+  ctx.translate(v.x, v.y - 6); ctx.scale(v.d === 'w' ? -1 : 1, 1);
+  ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+  for (const [w, c] of [[15, COLORS.outline], [11, '#8a5434'], [3, 'rgba(255,205,160,0.45)']]) {
+    ctx.lineWidth = w; ctx.strokeStyle = c;
+    ctx.beginPath(); ctx.moveTo(-20, -84); ctx.lineTo(-20, -14); ctx.quadraticCurveTo(-20, 0, -6, 0); ctx.lineTo(0, 0); ctx.stroke();
+  }
+  for (const y of [-78, -40]) ventBox(-29, y - 3, 18, 6, ventGradX(-29, -11, VENT_IRON), 1.6);
+  ventBox(-6, -18, 8, 36, vGrad(-18, 18, VENT_IRON), 1.8); ventRivet(-2, -13); ventRivet(-2, 13);
+  ventBox(2, -9, 13, 18, vGrad(-9, 9, VENT_COPPER), 1.8); ventBox(14, -13, 8, 26, vGrad(-13, 13, VENT_IRON), 1.8);
+  ctx.fillStyle = `rgba(255,120,50,${hot * 0.9})`; ctx.fillRect(20, -8, 2.4, 16);
+  ventGlow(23, 0, 18, 0.4 * hot);
+}
+
+// --- the steam (over the bodies) ------------------------------------------------------------
+let ventPuff = null;
+function ventPuffSprite() {
+  if (ventPuff) return ventPuff;
+  ventPuff = document.createElement('canvas'); ventPuff.width = ventPuff.height = 64;
+  const g = ventPuff.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(228,230,238,1)'); r.addColorStop(0.55, 'rgba(228,230,238,0.55)'); r.addColorStop(1, 'rgba(228,230,238,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return ventPuff;
+}
+const ventNoise = i => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+function ventStream(x, y, dx, dy, len, w0, w1, n, a, speed) {   // n puffs running along the jet, wider and thinner towards its end
+  const a0 = ctx.globalAlpha, spr = ventPuffSprite();
+  for (let i = 0; i < n; i++) {
+    const run = AT * speed + i / n, u = run % 1, h = ventNoise(i + Math.floor(run) * 31), w = lerp(w0, w1, u), s = (h - 0.5) * w * 1.1, r = w * (0.5 + h * 0.25);
+    ctx.globalAlpha = a0 * a * Math.min(1, u * 8) * (1 - u * 0.75);
+    ctx.drawImage(spr, x + dx * len * u - dy * s - r, y + dy * len * u + dx * s - r, r * 2, r * 2);
+  }
+  ctx.globalAlpha = a0;
+}
+function drawVentSteam() {
+  const V = CONFIG.cinder.vents;
+  for (const v of G.vents.list) {
+    const [dx, dy] = VENT_DIR[v.d], back = v.d === 's', L = V.lane[v.d], x = v.x + dx * 23, y = v.y + dy * 4 + (back ? -14 : -6);
+    if (v.state === 'blow_w') ventStream(x, y, dx, dy, 60, 10, 22, 8, 0.28, 1.6);
+    else if (v.state === 'blow_a') ventStream(x, y, dx, dy, L * Math.min(1, 0.35 + v.t * 6) + (back ? 30 : 0), 24, 56, Math.round(L / 9), 0.4, 2.4);
+    else if (v.t < V.fade) ventStream(x, y, dx, dy, L, 30, 66, Math.round(L / 11), 0.4 * (1 - v.t / V.fade), 1.2);
+    else ventStream(x, y, dx * 0.6, dy * 0.6 - 0.4, 18, 5, 9, 3, 0.14, 0.7);   // at rest: a thin leak
+  }
 }
 // =====================================================================================
 // §17 RENDER: HUD / UI
