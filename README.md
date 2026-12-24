@@ -96,6 +96,7 @@ docs/         STATUS.md (state and backlog), ARCHITECTURE.md (code map), CHANGEL
 patchnotes/   one file per version for players (Polish up to v0.97.47, English from v0.97.48), index in README.md
 playtests/    raw run-log exports from playtests (private)
 aktualizuj.bat  Windows helper: fast-forwards a local copy of main and tags the versions
+aktualizuj.command  the same helper for macOS (double-click in Finder)
 ```
 
 ## How it is made
