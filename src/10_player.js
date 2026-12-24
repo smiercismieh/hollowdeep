@@ -77,7 +77,7 @@ function updatePlayer(dt, inp) {
     if (p.atk) { const mm = G.variant === 'rogue' ? CONFIG.variants.rogue.moveMult : B.moveMultWhileAttacking; tvx *= mm; tvy *= mm; }
     else if (p.maul) { tvx *= MC().windMove; tvy *= MC().windMove; } else if (p.maulRec > 0) { tvx *= CONFIG.variants.maul.slam.recoveryMove; tvy *= CONFIG.variants.maul.slam.recoveryMove; }   // 0.97.66 else if (p.parry) { tvx *= CONFIG.variants.bastion.moveMult; tvy *= CONFIG.variants.bastion.moveMult; }   // 0.97.53: the raised shield
     if (p.bow && p.bow.charging) { tvx *= bowCfg().moveMultCharging; tvy *= bowCfg().moveMultCharging; }
-    if (p.staff && p.staff.n > 0) { tvx *= staffCfg().moveMultFiring; tvy *= staffCfg().moveMultFiring; }
+    if (p.staff && p.staff.n > 0) { const mm = p.staff.lash ? LC().move : staffCfg().moveMultFiring; tvx *= mm; tvy *= mm; }
     const k = 1 - Math.exp(-P.accel * dt);
     p.vx += (tvx - p.vx) * k; p.vy += (tvy - p.vy) * k;
     vx = p.vx; vy = p.vy;
@@ -278,6 +278,7 @@ function drawBow(p, x, y) {   // 0.97.82 (HD-060): the bow itself is drawn in th
 // rune at the cursor that erupts after a delay and spends all Charge (more Charge = bigger, harder).
 function staffState(p) { return p.staff || (p.staff = { n: 0, t: 0, cd: 0, mult: 1, flash: 0, charge: 0, fullT: 0, castT: 0 }); }
 function updateStaffInput(p, inp, dt) {
+  if (lashOn()) return updateLash(p, inp, dt);   // HD-094 (10d)
   const W = staffCfg(), f = staffState(p), as = atkSpeedNow();   // 0.97.74: Lance / Scatter / bolt talents (10c)
   f.cd = Math.max(0, f.cd - dt * as); f.flash = Math.max(0, f.flash - dt); f.castT = Math.max(0, f.castT - dt);
   if (p.dash || p.spec) { if (f.n > 0) { f.n = 0; f.cd = W.recovery; } return; }   // a dash cuts the burst short

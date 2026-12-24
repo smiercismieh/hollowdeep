@@ -165,6 +165,8 @@ const TAL_MODS = {
   },
   summoner(c) {
     const n = CONFIG.talents.n, d = c.demon;
+    if (tal('markingBolts')) c.lash.dmg = n.markingBolts.lash;   // 10d
+    if (tal('spikeBolts')) { c.lash.dmg = n.spikeBolts.lash; c.lash.reach = n.spikeBolts.reach; }
     if (tal('greaterDemon')) { const g = n.greaterDemon; Object.assign(d, { dmg: g.dmg, dmgPerCharge: g.dmgPerCharge, windup: g.windup, rest: g.rest, heavy: true }); d.life *= g.life; d.lifePerCharge *= g.life; }
     if (tal('boundStrikes')) { d.life *= n.boundStrikes.life; d.lifePerCharge *= n.boundStrikes.life; d.bound = true; }
   },

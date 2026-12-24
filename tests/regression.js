@@ -330,7 +330,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     r.volleyT1 = T(['closeQuarters', null, null], () => VO().flight === 0.35 && VO().damage === 15 && VO().life === HD.CONFIG.variants.volley.life) && T(['throughShot', null, null], () => VO().pierce === 1);
     r.staffT1 = T(['lance', null, null], () => staffCfg().burst === 1 && staffCfg().bolt.pierce === 99) && T(['scatter', null, null], () => staffCfg().burst === 4 && staffCfg().bolt.damage === 5);
     r.glyphsT1 = T(['repellingBolts', null, null], () => staffCfg().bolt.knockback === 160) && T(['drawingBolts', null, null], () => staffCfg().bolt.knockback === -60);
-    r.binderT1 = T(['spikeBolts', null, null], () => staffCfg().bolt.pierce === 1 && staffCfg().bolt.damage === 5);
+    r.binderT1 = T(['spikeBolts', null, null], () => staffCfg().bolt.pierce === 1 && staffCfg().bolt.damage === 5 && SC().lash.reach === 160 && SC().lash.dmg === 17);
     // in play: Quick Draw's full arrow is not heavy; Pinning Draw pins a walking foe; Quick Nock keeps tapping with LMB held
     const inp = { mx: 0, my: 0, aimX: 1100, aimY: 400, lmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 };
     const real = HD.Bot.think; HD.Bot.think = () => inp; HD.setBot(true);
@@ -1033,6 +1033,31 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
   });
   check('risk doors: at most one per set, never early, on an upgrade door or in front of a goal room, fixed by the seed without a G.rng draw; swarm / anointed / restless do their rule; more max HP, boons from Rare; the plate renders',
     !riskT.ex && Object.entries(riskT).every(([k, v]) => k === 'ex' || k === 'share' || v === true), riskT);
+
+  // --- rooms-goals branch: Binder's Chain lash (HD-094, 10d) ---
+  const lash = await page.evaluate(() => {
+    const G = HD.G, r = {}; let ex = null; const real = HD.Bot.think, S = CONFIG.variants.summoner; CONFIG.crypt.own = false;
+    try {
+      S.lash.on = true; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false); HD.Save.data.upgrades.sorcery = 1; HD.Pact.data.best.staff = { lv: 3, time: 900, ranks: {}, v: 't', date: '' }; HD.Save.data.vbought = { summoner: true };
+      HD.setWeapon('staff'); setVariant('staff', 'summoner'); HD.newRun(69); G.state = 'play'; HD.killAll(); G.spawns.length = 0; G.waveCount = 99; HD.step(5); const p = G.player, L = LC();
+      const inp = { mx: 0, my: 0, aimX: 1000, aimY: 400, lmb: false, rmb: false, attackAt: -1e9, specialAt: -1e9, dashAt: -1e9 }; HD.Bot.think = () => inp; HD.setBot(true); G.stats.critChance = 0;
+      const put = (t, x, y) => { const e = makeEnemy(t, x, y); e.age = 1; e.hp = e.maxHp = 9999; e.parryStun = 99; G.enemies.push(e); return e; }, at = (o, x, y) => { o.x = o.px = x; o.y = o.py = y; o.vx = o.vy = o.kvx = o.kvy = 0; };
+      const once = () => { G.arrows.length = 0; inp.lmb = true; HD.step(1); inp.lmb = false; for (let i = 0; i < 60 && p.staff.lash; i++) HD.step(1); };
+      at(p, 400, 400); const near = put('husk', 510, 400), heavy = put('elite', 510, 440), third = put('husk', 530, 370), back = put('husk', 320, 400); p.staff = null; once();
+      r.two = [near, heavy, third].filter(e => e.hp < 9999).length === L.targets && near.hp === 9999 - L.dmg; r.back = back.hp === 9999; r.noBolts = G.arrows.length === 0; r.charge = p.staff.charge === L.targets * L.charge;
+      HD.step(30); r.drag = near.x < 480 && near.x > 400 + p.r + near.r; r.heavyStays = Math.abs(heavy.x - 510) < 6;
+      // reach, the wall in between, the slow walk, a dash cuts it short
+      G.enemies.length = 0; at(p, 400, 400); const far = put('husk', 400 + L.reach + 40, 400); once(); r.reach = far.hp === 9999;
+      inp.mx = 1; HD.step(20); const x0 = p.x; HD.step(10); const walk = p.x - x0; inp.lmb = true; HD.step(20); const x1 = p.x; HD.step(10); r.slow = (p.x - x1) < walk * 0.6; inp.lmb = false; inp.mx = 0;
+      HD.step(40); G.enemies.length = 0; const hit = put('husk', p.x + 90, p.y); inp.lmb = true; HD.step(2); inp.lmb = false; inp.dashAt = G.clock; inp.my = 1; HD.step(4); r.dashCuts = !p.staff.lash && hit.hp === 9999; inp.my = 0; HD.step(40);
+      G.tal = ['markingBolts', null, null]; at(p, 400, 400); at(hit, 500, 400); once(); r.mark = TAL_FX.mark === hit; G.tal = null; TAL_FX.mark = null;
+      inp.lmb = true; for (let i = 0; i < 25; i++) { HD.step(1); HD.renderOnce(); } inp.lmb = false;
+      S.lash.on = false; G.enemies.length = 0; HD.step(40); inp.lmb = true; HD.step(3); inp.lmb = false; r.boltsBack = G.arrows.some(a => a.bolt); S.lash.on = true;
+    } catch (e) { ex = String(e && e.stack || e); }
+    HD.Bot.think = real; HD.setBot(false); S.lash.on = true; CONFIG.crypt.own = true; return { ex, ...r };
+  });
+  check('Binder, Chain lash (HD-094): at most two foes in the arc, never behind or past the reach; each hit builds Charge, the light foe is dragged and stops in front of you, an elite stays; you walk at half speed, a dash cuts it, Marking Lash marks; switched off the bolts are back',
+    !lash.ex && Object.entries(lash).every(([k, v]) => k === 'ex' || v === true), lash);
 
   // --- 0.97.01: The Eclipsed King: phases, guard (parry -> riposte, break -> ×1.5), Rend X, pillars, waves, crescents, all states ---
   const king = await page.evaluate(() => {
@@ -2371,7 +2396,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     const Y = [360, 300, 420, 240, 480, 560, 180].find(y => hasLoS(250, y, 900, y)); inp.aimY = Y;
     p.x = p.px = 300; p.y = p.py = Y; p.hurtT = 0; p.invulnT = 0;
     // bolts 7 -> 6
-    const B = staffCfg().bolt; inp.lmb = true; HD.step(3); inp.lmb = false; const bolt = G.arrows.find(x => x.bolt); r.bolt6 = !!bolt && Math.round(bolt.dmg) === 6 && B.damage === 7; HD.step(40); G.arrows.length = 0;
+    CONFIG.variants.summoner.lash.on = false; const B = staffCfg().bolt; inp.lmb = true; HD.step(3); inp.lmb = false; const bolt = G.arrows.find(x => x.bolt); r.bolt6 = !!bolt && Math.round(bolt.dmg) === 6 && B.damage === 7; HD.step(40); G.arrows.length = 0;
     // a Special hit: Cinder Burst burns, Hoarfrost slows; the crit meter crits without touching G.rng
     G.stats.cinderBurn = 5; G.stats.cinderDur = 3; G.stats.hoarSlow = 0.4; G.stats.hoarDur = 2; G.stats.critChance = 0.5;
     staffState(p).charge = 12; inp.aimX = 460; inp.specialAt = G.clock; HD.step(2);

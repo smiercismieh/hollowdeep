@@ -150,6 +150,8 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 192 | Tests | The Pact 0 replay (150 s per weapon) never leaves the crypt, so a by-accident change to biomes 2-4 passes it. | 0.97.94 (older) | M |
 | 193 | Rooms (branch) | Experiment 035: a totem room is easier than a plain room for the Blade (bot: 4.3 against 7.0% HP) and about twice as costly for the Bow. | 0.97.94-x1 | M |
 | 194 | Rooms (branch) | Experiment 035: numbers of goals, sluices, brambles and risks come from bot runs only; affixes barely hurt the bot, so Anointed may be harder for a person than the table says. | 0.97.94-x1 | M |
+| 195 | Binder (branch) | Experiment 035: with the Chain lash a player who misses many warnings loses clearly more often than with the bolts (bot, 25% missed: -0.7 boss per run), mostly to the Warden. | 0.97.94-x1 | M |
+| 196 | Binder (branch) | The icons of Marking Lash and Long Lash still show bolts. | 0.97.94-x1 | L |
 
 ## Fixed
 

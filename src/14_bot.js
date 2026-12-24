@@ -111,14 +111,14 @@ const Bot = {
     }
     const flank = tgt && tgt.type === 'kiln' && tgt.phase < 3 && !tgt.untargetable && tgt.state !== 'overheat' && tgt.state !== 'overheat_w';
     if (flank) {
-      const ranged = G.weapon !== 'blade', R = ranged ? 230 : tgt.r + p.r + 22, fa = tgt.face + Math.PI + this.strafe * 0.25;
+      const ranged = G.weapon !== 'blade', R = lashOn() ? tgt.r + p.r + 60 : ranged ? 230 : tgt.r + p.r + 22, fa = tgt.face + Math.PI + this.strafe * 0.25;
       const gx = clamp(tgt.x + Math.cos(fa) * R, FLOOR.x0 + 30, FLOOR.x1 - 30), gy = clamp(tgt.y + Math.sin(fa) * R, FLOOR.y0 + 30, FLOOR.y1 - 30);
       const v = this.navDir(gx, gy), l = Math.hypot(v.x, v.y), d = dist(p.x, p.y, tgt.x, tgt.y);
       if (l > 8) { mx = v.x / l; my = v.y / l; }
       s.aimX = tgt.x; s.aimY = tgt.y;
       const behind = kilnBehind(tgt, p.x, p.y, CONFIG.kiln.valves.arcDeg);
       if (G.weapon === 'bow') { s.lmb = !(p.bow && p.bow.charging && p.bow.t >= bowCfg().chargeTime * 1.04) || !behind; if (behind && p.specialCd <= 0) s.specialAt = G.clock; }
-      else if (G.weapon === 'staff') { s.lmb = d < 430; if (behind && p.specialCd <= 0 && p.staff && p.staff.charge >= CONFIG.staff.chargeMax * 0.5) s.specialAt = G.clock; }
+      else if (G.weapon === 'staff') { s.lmb = d < (lashOn() ? LC().reach + tgt.r : 430); if (behind && p.specialCd <= 0 && p.staff && p.staff.charge >= CONFIG.staff.chargeMax * 0.5) s.specialAt = G.clock; }
       else { s.lmb = d < tgt.r + p.r + 70; if (behind && p.specialCd <= 0 && d < 200) s.specialAt = G.clock; }
     } else if (tgt) {
       const d = dist(p.x, p.y, tgt.x, tgt.y) || 1;
@@ -137,6 +137,13 @@ const Bot = {
         else { mx = -uy * this.strafe; my = ux * this.strafe; }
         s.lmb = !(p.bow && p.bow.charging && p.bow.t >= bowCfg().chargeTime * 1.04);
         if (p.specialCd <= 0 && d < 300 && !(p.bow && p.bow.charging && p.bow.t > 0.3)) s.specialAt = G.clock;
+      } else if (lashOn()) {   // HD-094: at the end of the chain, stepping back when something gets close; the demon as soon as it is worth it
+        const L = LC(), los = hasLoS(p.x, p.y, tgt.x, tgt.y), far = L.reach + tgt.r - 14, near = Math.max(tgt.r + p.r + 26, far - 40);
+        if (!los || d > far) { const v = this.navDir(tgt.x, tgt.y), l = Math.hypot(v.x, v.y) || 1; mx = v.x / l; my = v.y / l; }
+        else if (d < near) { mx = -ux * 0.8 - uy * this.strafe * 0.6; my = -uy * 0.8 + ux * this.strafe * 0.6; }
+        else { mx = -uy * this.strafe; my = ux * this.strafe; }
+        s.lmb = los && d < L.reach + tgt.r;
+        if (p.specialCd <= 0 && d < 260 && p.staff && p.staff.charge >= CONFIG.staff.chargeMax * 0.66) s.specialAt = G.clock;
       } else if (G.weapon === 'staff') {
         // kite at ~240 px, keep the bolts flowing; plant the rune on the target once Charge is high
         // (or when a pack is around it); runes erupt late, so a moving target often escapes (like for a player)

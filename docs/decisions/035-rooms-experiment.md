@@ -43,3 +43,23 @@ front of a goal room cost up to 57% of the Bow's HP (now never).
 
 The bot dodges almost perfectly, cannot lure guards out of the circle, does not use brambles on purpose and does not weigh doors. Totem rooms are easier than plain
 ones for its Blade. No human has played any of it, and nothing was measured on a real GPU.
+
+## Added the same night: the Binder's Chain lash (HD-094, decision 029)
+
+Built without a mockup and before the human run of today's Binder that decision 029 asked for first (Maciej put it fourth in his order and gave the branch a free
+hand). `CONFIG.variants.summoner.lash.on: false` gives the bolts back. Numbers from 029: reach 130, arc 90°, a lash every 0.35 s, two foes, drag 50 px. Changed after
+the bot runs: damage 15 -> **20**, Charge 2 -> **3** a hit, move x0.35 -> **x0.5** (130 px/s, still slower than a Husk's 150, so Rafał's objection to walking backwards
+holds). Tier I: Marking Lash (20 -> 18), Long Lash (reach 160, 17).
+
+Fresh seeds 601-720, 120 runs a cell, `bot`; bosses killed per run paired by seed:
+
+| | bolts | lash 18, x0.35 | lash 18, x0.5 | **lash 20, x0.5** | lash 22, x0.5 |
+|---|---|---|---|---|---|
+| 10% missed warnings: bosses against bolts | 1.87 | -0.14 ±0.34 | -0.15 ±0.32 | **+0.28 ±0.33** | +0.59 ±0.35 |
+| damage per combat room / clear time | 7.4 / 21.5 s | 9.1 / 17.7 s | 8.5 / 18.0 s | **8.2 / 17.5 s** | 7.7 / 17.0 s |
+| 25% missed warnings: bosses against bolts | 1.29 | -0.92 ±0.22 | -0.78 ±0.23 | **-0.73 ±0.23** | -0.52 ±0.25 |
+
+- So it pays a player who dodges well and punishes one who does not (the Warden ends 67 of 120 sloppy runs, 28 with bolts).
+- Against the gates of 029: damage taken in rooms is 1.1x the bolts' (limit 1.6x). The distance gate fails for the bot (about 63% of hits at 115+ px, limit 50%, measured
+  before the last tuning), but the bot picks its own distance: only a person can answer whether it feels risky.
+- FOR MACIEJ TO DECIDE after playing: keep, tune or drop.

@@ -111,10 +111,10 @@ function botGoalTarget(tgt) {   // the totem, unless a foe is on top of you
   const p = G.player, t = goalFoe(); if (!t || G.goal.kind !== 'totem') return tgt;
   let best = null, bd = 1e9;
   for (const e of G.enemies) if (e !== t && !e.dead) { const d = dist(p.x, p.y, e.x, e.y); if (d < bd) { bd = d; best = e; } }
-  return best && bd < (G.weapon === 'blade' ? 95 : 75) ? best : t;
+  return best && bd < (G.weapon === 'blade' || lashOn() ? 95 : 75) ? best : t;
 }
 function botGoalMove(tgt, bot) {   // a ranged bot walks into the circle and stays there until the totem falls
-  const p = G.player, t = goalFoe(); if (!t || G.goal.kind !== 'totem' || !tgt || G.weapon === 'blade') return null;
+  const p = G.player, t = goalFoe(); if (!t || G.goal.kind !== 'totem' || !tgt || G.weapon === 'blade' || lashOn()) return null;
   const d = dist(p.x, p.y, t.x, t.y) || 1;
   if (d > CONFIG.roomGoals.totem.ring - 30) { const v = bot.navDir(t.x, t.y), l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y: v.y / l }; }
   const ux = (t.x - p.x) / d, uy = (t.y - p.y) / d, k = d < 80 ? -0.6 : 0; let x = -uy * bot.strafe + ux * k, y = ux * bot.strafe + uy * k;

@@ -899,7 +899,7 @@ function drawWorld(alpha) {
   if (G.vents) drawVentSteam();   // 0.97.94 (16x)
   drawLineTelegraphs(alpha);
   drawProjectiles(alpha);
-  drawArrows(alpha);
+  drawArrows(alpha); drawLash(alpha);
   drawParticles();
   if (DEBUG && G.hitboxes) drawHitboxes(alpha);
   drawTexts();

@@ -21,6 +21,7 @@ _head.html
 10_player.js
 10b_variants.js
 10c_talents.js
+10d_lash.js
 11_enemies.js
 11b_boss_warden.js
 11c_enemies_roots.js
