@@ -134,6 +134,7 @@ function pactRecMult(e) {
   if (e.def.boss) return pr('lords') ? pactAt(CONFIG.pact.lords.rec, 'lords') : 1;
   let m = pr('relentless') ? pactAt(CONFIG.pact.relentless.rec, 'relentless') : 1;
   if (e.affixes && e.affixes.includes('swift')) m *= CONFIG.pact.affix.swift.rec;
+  if (risk('restless')) m *= CONFIG.risk.restless;   // 13i
   return m;
 }
 function pactQuicken(e, dt) {

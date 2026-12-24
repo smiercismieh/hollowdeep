@@ -114,6 +114,7 @@ function rarityWeights() {
   const B = CONFIG.boons, depth = pr('scarce') ? 0 : Math.max(0, G.combatCleared);   // 0.97.23: Scarce Gifts keeps rarity flat
   const rare = B.rarities[1].weight + B.rareGainPerChamber * depth;
   const epic = B.rarities[2].weight + B.epicGainPerChamber * depth;
+  if (G.room && G.room.risk) return [[1, rare], [2, epic]];   // 13i: a risk door's boons start at Rare
   const common = Math.max(10, 100 - rare - epic);
   return [[0, common], [1, rare], [2, epic]];
 }

@@ -8,9 +8,9 @@ const Wiki = (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const DPR = () => Math.min(window.devicePixelRatio || 1, 3);
-  const FOE_ORDER = ['husk', 'bonecaller', 'brute', 'elite', 'swarmer', 'hexer', 'thrall', 'flarecaster', 'bulwark', 'stoker', 'sporecap', 'lasher', 'stalker', 'thornroot', 'broodpod', 'thornpetal', 'oathknight', 'lancer', 'adept', 'champion'];
+  const FOE_ORDER = ['husk', 'bonecaller', 'brute', 'elite', 'swarmer', 'hexer', 'thrall', 'flarecaster', 'bulwark', 'stoker', 'sporecap', 'lasher', 'stalker', 'thornroot', 'broodpod', 'thornpetal', 'totem', 'oathknight', 'lancer', 'adept', 'champion'];
   const BOSS_ORDER = ['warden', 'kiln', 'thorn', 'king'];
-  const HOME = { husk: 0, bonecaller: 0, brute: 0, elite: 0, swarmer: 0, hexer: 0, thrall: 1, flarecaster: 1, bulwark: 1, stoker: 1, sporecap: 2, lasher: 2, stalker: 2, thornroot: 2, broodpod: 2, thornpetal: 2, oathknight: 3, lancer: 3, adept: 3, champion: 3, king: 3, warden: 0, kiln: 1, thorn: 2 };
+  const HOME = { totem: 0, husk: 0, bonecaller: 0, brute: 0, elite: 0, swarmer: 0, hexer: 0, thrall: 1, flarecaster: 1, bulwark: 1, stoker: 1, sporecap: 2, lasher: 2, stalker: 2, thornroot: 2, broodpod: 2, thornpetal: 2, oathknight: 3, lancer: 3, adept: 3, champion: 3, king: 3, warden: 0, kiln: 1, thorn: 2 };
   const ELITE_OF = { elite: 'brute', champion: 'oathknight' };   // the champion: the court's duel (chamber 3)   // the elite rolls in elite chambers, not from typeWeights
   const SUMMONED = { stoker: ['kiln', 'phase 2'], thornroot: ['thorn', 'phase 1'], broodpod: ['thorn', 'phase 2'], thornpetal: ['thorn', 'phase 3'] };   // foes / parts only a boss brings in (0.97.02, 0.97.04)
   const CRYPT_FOES = ['husk', 'bonecaller', 'brute', 'elite', 'swarmer', 'hexer'];
@@ -57,6 +57,7 @@ const Wiki = (() => {
   function appearances(type) {
     const out = [];
     CONFIG.biomes.forEach((b, i) => {
+      if (type === 'totem') { out.push({ i, b, goal: true }); return; }   // 13g: a room goal, in every biome
       if (b.boss === type) { out.push({ i, b, boss: true }); return; }
       if (SUMMONED[type] && b.boss === SUMMONED[type][0]) { out.push({ i, b, summon: true }); return; }
       const w = b.typeWeights[ELITE_OF[type] || type];
@@ -82,7 +83,7 @@ const Wiki = (() => {
   }
   const artScale = type => ART_SCALE[type] || 1;
   // world-space half-extent the art can reach (generous; hitbox radius × art scale × margin)
-  const reach = (type, r) => r * artScale(type) * (ENEMY_DEFS[type] && ENEMY_DEFS[type].boss ? 2.7 : 2.25) + 10;
+  const reach = (type, r) => type === 'totem' ? 150 : r * artScale(type) * (ENEMY_DEFS[type] && ENEMY_DEFS[type].boss ? 2.7 : 2.25) + 10;
   function drawPosed(g, e, x, y, s) {
     withCtx(g, () => {
       ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
@@ -137,7 +138,7 @@ const Wiki = (() => {
   function statTable(type, cfg, apps) {
     const rows = apps.map(a => {
       const b = a.b, hp = Math.round(cfg.hp * b.enemyHpMult);
-      const where = a.boss ? 'biome boss' : a.summon ? `summoned by ${ENEMY_DEFS[SUMMONED[type][0]].name} (${SUMMONED[type][1]})` : `${a.elite ? 'elite rooms ' + b.eliteChambers.join(', ') : 'from room ' + a.unlock + ', weight ' + fmtN(a.w) + ' (' + pctS(a.share) + ' of weights)'}`;
+      const where = a.goal ? 'one of the rooms ' + CONFIG.roomGoals.totem.chambers.join(', ') : a.boss ? 'biome boss' : a.summon ? `summoned by ${ENEMY_DEFS[SUMMONED[type][0]].name} (${SUMMONED[type][1]})` : `${a.elite ? 'elite rooms ' + b.eliteChambers.join(', ') : 'from room ' + a.unlock + ', weight ' + fmtN(a.w) + ' (' + pctS(a.share) + ' of weights)'}`;
       const name = CRYPT_FOES.includes(type) && FOE_VARIANTS[b.id] && FOE_VARIANTS[b.id][type] ? FOE_VARIANTS[b.id][type].name : ENEMY_DEFS[type].name;
       return `<tr><td>${esc(b.short)}</td><td>${esc(name)}</td><td class="n">${hp}</td><td class="n">×${fmtN(b.enemyDmgMult)}</td><td class="g">${where}</td></tr>`;
     }).join('');
@@ -152,7 +153,7 @@ const Wiki = (() => {
   }
   function creatureEntry(type) {
     const def = ENEMY_DEFS[type], cfg = def.cfg, T = WIKI_FOES[type], apps = appearances(type);
-    const tags = [def.boss ? 'boss' : (cfg.ranged ? 'ranged' : 'melee'), `r=${cfg.radius} px`, `speed ${fmtN(cfg.speed || 0)}`,
+    const tags = [def.boss ? 'boss' : def.world ? 'does not attack' : (cfg.ranged ? 'ranged' : 'melee'), `r=${cfg.radius} px`, `speed ${fmtN(cfg.speed || 0)}`,
       cfg.cost !== undefined ? `cost ${fmtN(cfg.cost)}` : null, `Embers ${fmtN(cfg.embers)}`, artScale(type) !== 1 ? `art scale ×${artScale(type)}` : null].filter(Boolean);
     const atk = T.attacks.map(a => `<li><div><b>${esc(a.name)}</b>${a.phases ? `<div class="ph">${[1, 2, 3].map(n => `<span class="${a.phases.includes(n) ? 'on' : ''}">F${n}</span>`).join('')}</div>` : ''}</div><div>${fill(a.text, cfg)}</div></li>`).join('');
     return `<article class="entry" id="c-${type}">
@@ -257,6 +258,7 @@ const Wiki = (() => {
     ],
     thornroot: [['sprout', () => WT().anchors.sprout, 'sprouting'], ['live', 'walk', 'holding'], ['live', () => CONFIG.enemies.thornroot.reply.delay + CONFIG.enemies.thornroot.reply.windup + CONFIG.enemies.thornroot.reply.active, 'reply to a cut', (e, u) => { const R = CONFIG.enemies.thornroot.reply; e.reply = { t: u * (R.delay + R.windup + R.active) }; }], ['live', 'walk', 'cut halfway', e => { e.hp = e.maxHp * 0.45; }]],
     broodpod: [['grow', 'grow', 'growing until it hatches']],
+    totem: [['stand', 'walk', 'standing'], ['stand', 'walk', 'cracked', e => { e.hp = e.maxHp * 0.3; }]],
     thornpetal: [['live', 'walk', 'lying'], ['live', 'walk', 'nicked', e => { e.hp = e.maxHp * 0.4; }]],
   };
   const PS = { zoom: 1.5 };
@@ -518,11 +520,22 @@ const Wiki = (() => {
   }
 
   // ---- biomes ---------------------------------------------------------------------------------
-  function roomDanger(id) {   // 0.97.94: what the room itself does (biomes 2 and 4)
-    const V = CONFIG.cinder.vents, S = CONFIG.court.shafts;
+  function roomDanger(id) {   // 0.97.94: what the room itself does
+    const V = CONFIG.cinder.vents, S = CONFIG.court.shafts, F = CONFIG.crypt.flow, T = CONFIG.roots.thorns;
+    if (id === 'crypt') return `<p><b>Sluices</b> in the back wall open one at a time while foes are in the room: ${fmtN(F.warn)} s of trickling water, then ${fmtN(F.flow)} s of current that shoves you and the foes down the room. It deals no damage; a dash crosses it.</p>`;
+    if (id === 'roots') return `<p><b>Brambles</b> cover parts of the side walls. They cut you on touch (${fmtN(T.damage)} damage) and any foe that is thrown into them (${fmtN(T.foeDamage)}); foes that walk by themselves are not hurt.</p>`;
     if (id === 'cinder') return `<p><b>Steam nozzles</b> in the walls blow one at a time while foes are in the room: ${fmtN(V.warn)} s of warning along the lane, then a ${fmtN(V.blow)} s jet, ${fmtN(V.damage)} damage to you, ${fmtN(V.foeDamage)} to foes. Lead them into it.</p>`;
     if (id === 'court') return `<p><b>Sunshafts</b> drift over the floor, stop, kindle for ${fmtN(S.kindle)} s and flare: ${fmtN(S.damage)} damage to you, ${fmtN(S.foeDamage)} to foes standing in the light.</p>`;
     return '';
+  }
+  function goalCards() {   // 13g, 13i
+    const Q = CONFIG.roomGoals, T = Q.totem, H = Q.hunt, K = CONFIG.risk;
+    return `<h3 style="margin-top:22px">Room goals</h3><p class="lede">In every biome one of the elite rooms and one of the rooms ${T.chambers.join(', ')} ask for something else than clearing the waves.</p>
+      <div class="cols"><div class="card"><h3>Summoning Totem</h3><p>It calls a small group every ${fmtN(T.every)} s until it is broken. Only blows struck from inside its circle (${fmtN(T.ring)} px) reach it. Foes called after the room's budget is spent give no Embers and no on-kill effects.</p></div>
+      <div class="card"><h3>Marked commander</h3><p>An Elite Brute with ×${fmtN(H.hp)} HP that attacks less often. Foes inside its circle (${fmtN(H.ring)} px) deal ×${fmtN(H.dmg)} damage, move ×${fmtN(H.speed)}, recover twice as fast and take ×${fmtN(H.guard)} damage; their wind-ups stay the same. Reinforcements stop when it falls.</p></div></div>
+      <h3 style="margin-top:22px">Risk doors</h3><p class="lede">Now and then one of the doors carries a red plate: the room behind it is harder in one way and pays more. Never on the first ${K.fromChamber - 1} rooms of a run, on an upgrade door or in front of a room with a goal.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Risk</th><th>Effect</th></tr></thead><tbody>${K.kinds.map(id => `<tr><td><b>${esc(RISKS[id].name)}</b></td><td>${esc(RISKS[id].desc())}</td></tr>`).join('')}</tbody></table></div>
+      <p>Rewards: ${K.rewards.map(r => esc(riskLabel(r))).join(' · ')}</p>`;
   }
   function sectionBiomes() {
     return `<section id="biomes"><h2>Biomes</h2><p class="lede">Room makeup. The weight is the chance of rolling a type when a wave is built (its cost in the budget matters too, so this is not an exact share of encounters).</p>
@@ -537,7 +550,7 @@ const Wiki = (() => {
           <p style="margin-top:6px">${b.chambers} rooms, boss: <a href="#c-${b.boss}">${esc(b.bossName)}</a>. Foe HP ×${fmtN(b.enemyHpMult)}, damage ×${fmtN(b.enemyDmgMult)}.</p>
           <p>Wave budget per room: <span class="num">${budget}</span>. Elites in rooms ${b.eliteChambers.join(', ')}.</p>${roomDanger(b.id)}
           <div class="tbl-wrap"><table><thead><tr><th>Type</th><th class="n">Weight</th><th>Share of weights</th><th class="n">From room</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
-      }).join('')}</div></section>`;
+      }).join('')}</div>${goalCards()}</section>`;
   }
 
   // =====================================================================================

@@ -21,6 +21,7 @@ function enterRoom(door, resumed) {
   if (door.kind === 'interlude') { G.biome++; G.biomeCleared = 0; G.fountainsUsed = 0; initAmbient(); }
   G.exit = null; G.fade = 1;
   G.room = { kind: door.kind, reward: door.reward || null, phase: 'intro', t: 0 };
+  if (door.risk) G.room.risk = door.risk;   // 13i
   G.tip = null;   // 0.97.19: a panel tip lasts until the room is left
   weekRoom();   // 0.97.36: the Weekly Descent reseeds its room streams (07e; nothing outside a weekly run)
   if (door.kind === 'fountain') G.arena = { template: 'Rest Fountain', obstacles: [], rects: WALL_RECTS.slice() };
@@ -60,8 +61,9 @@ function enterRoom(door, resumed) {
   }
   // boss room: the way on is there from the start, sealed by its portcullis until the boss falls (0.90)
   initShafts();   // 0.97: the court's sunshafts (none elsewhere)
+  initRoomEnv();   // HD-100: the Crypt's sluices (13h)
   initVents();   // 0.97.94: the Cinderworks' steam nozzles (none elsewhere, 13c)
-  G.doors = door.kind === 'boss' ? [{ x: CONFIG.arena.bossDoorX, kind: G.biome >= CONFIG.biomes.length - 1 ? 'exit' : 'interlude', reward: null, sealed: true }] : withWs('map', makeDoors);   // 0.97.36: the week's room stream (07e)
+  G.doors = door.kind === 'boss' ? [{ x: CONFIG.arena.bossDoorX, kind: G.biome >= CONFIG.biomes.length - 1 ? 'exit' : 'interlude', reward: null, sealed: true }] : rollRisk(withWs('map', makeDoors));   // 0.97.36: the week's room stream (07e)
   RunLog.enterRoom();
   if (G.room.kind === 'interlude' && G.shrine) {   // 0.97.19: the first Threshold explains carried Embers; 0.97.37: the Forge once for those who saw that before
     if (tipOn('shrine')) { showTip('shrine'); markTip('forge'); }
@@ -109,7 +111,7 @@ function updateRoom(dt) {
   if (room.phase === 'intro') {
     if (room.t >= CONFIG.waves.introDelay && !tutorialHolds()) room.phase = 'fighting';   // 0.97.61: the first wave of the first run waits for the hints (17i)
   } else if (room.phase === 'fighting') {
-    updateWaves(dt);
+    if (G.goal) updateGoal(dt); else updateWaves(dt);   // HD-101 (13g)
   }
   const f = G.fountain;   // fountains work in the Threshold before its boon is taken, too
   if (f && !f.used && (room.phase === 'open' || room.phase === 'reward') && dist(p.x, p.y, f.x, f.y) < f.r + p.r * 0.5) {
@@ -174,13 +176,13 @@ function openDoors() {
 }
 
 function applyReward(kind) {
-  const R = CONFIG.run, p = G.player;
+  const R = CONFIG.run, p = G.player, Q = G.room.risk ? CONFIG.risk : { maxhp: 1, heal: 1, embers: 1 };   // 13i: a risk door pays more
   switch (kind) {
     case 'boon': openBoonPick(openDoors); return;
     case 'upgrade': openBoonPick(openDoors, 'upgrade'); return;   // 0.97.72 (HD-026)
-    case 'maxhp': G.bonusMaxHp = (G.bonusMaxHp || 0) + R.maxHpGain; recalcStats(); healPlayer(R.maxHpGain, false, true); toast(`+${R.maxHpGain} max HP`); break;
-    case 'heal': healPlayer(Math.round(p.maxHp * R.healPct)); break;
-    case 'embers': { const n = R.embersBonusBase + R.embersBonusPerChamber * G.combatCleared; G.runEmbers += n; toast(`+${n} Embers`); Sfx.play('pickup'); break; }
+    case 'maxhp': { const n = R.maxHpGain * Q.maxhp; G.bonusMaxHp = (G.bonusMaxHp || 0) + n; recalcStats(); healPlayer(n, false, true); toast(`+${n} max HP`); break; }
+    case 'heal': healPlayer(Math.round(p.maxHp * R.healPct * Q.heal)); break;
+    case 'embers': { const n = Math.round((R.embersBonusBase + R.embersBonusPerChamber * G.combatCleared) * Q.embers); G.runEmbers += n; toast(`+${n} Embers`); Sfx.play('pickup'); break; }
   }
   openDoors();
 }
@@ -236,6 +238,7 @@ function makeSummary(victory) {
 function startChamber() {
   const W = CONFIG.waves, B = biomeDef();
   G.budget = pactBudget(B.budgetBase + B.budgetPerChamber * G.chamber);   // 0.97.23: Horde
+  if (risk('swarm')) G.budget *= CONFIG.risk.swarm;   // 13i
   const n = G.budget >= W.threeWaveBudget ? 3 : 2;
   const shares = n === 2 ? [0.55, 0.45] : [0.4, 0.33, 0.27];
   G.waveBudgets = shares.map(s => G.budget * s);
@@ -244,7 +247,8 @@ function startChamber() {
   G.waveDelay = 0; G.waveTimer = 0;
   G.duel = (B.duelChambers || []).includes(G.chamber);   // 0.97: the court's duel: one wave, the Champion alone
   if (G.duel) { G.waveCount = 1; G.waveBudgets = [0]; G.eliteWave = -1; }
-  banner('Chamber ' + G.chamber + ' / ' + B.chambers, G.duel ? CONFIG.court.duel.banner : G.eliteWave >= 0 ? 'Something heavy stirs below' : B.name, 1.5);
+  initGoal();   // HD-101 (13g)
+  banner('Chamber ' + G.chamber + ' / ' + B.chambers, G.goal ? GOAL_BANNER[G.goal.kind] : G.duel ? CONFIG.court.duel.banner : G.eliteWave >= 0 ? 'Something heavy stirs below' : B.name, 1.5);
 }
 function composeWave(budget, withElite) {
   const W = CONFIG.waves, E = CONFIG.enemies, B = biomeDef(), cap = rangedCap(G.chamber);
@@ -330,7 +334,7 @@ function spawnWave(budget, withElite) {
   }
   const { list, left } = composeWave(budget + G.carry, withElite);
   G.carry = Math.max(0, left);
-  const plan = affixPlan(list, G.wave === G.waveCount - 1);   // 0.97.23: Anointed (null at rank 0)
+  const plan = riskAffixes(list, affixPlan(list, G.wave === G.waveCount - 1));   // 0.97.23: Anointed (null at rank 0)
   list.forEach((t, i) => {
     const delay = i * CONFIG.waves.spawnStagger;
     if (t === 'swarmer') queuePack(delay); else queueSpawn(t, delay, plan && plan[i]);
@@ -344,6 +348,7 @@ function updateSpawns(dt) {
     if (s.t >= s.dur) {
       const e = makeEnemy(s.type, s.x, s.y);
       if (s.affixes) applyAffixes(e, s.affixes);   // 0.97.23: Anointed
+      if (G.goal) goalSpawned(e, s);   // HD-101 (13g)
       collideWorld(e, e.r);
       e.px = e.x; e.py = e.y;
       G.enemies.push(e);

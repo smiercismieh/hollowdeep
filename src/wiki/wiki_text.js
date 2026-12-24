@@ -223,6 +223,12 @@ const WIKI_FOES = {
     ],
     counter: 'Hit, leave the line, come back. Distance does not protect you: the lines reach the wall.',
   },
+  totem: {
+    role: 'Room goal, not a foe',
+    behavior: 'A stake with skulls that calls a small group again and again until you break it. It does not move or attack. Only blows struck from inside its circle reach it; everything else dies on the veil. Every weapon has to come close.',
+    attacks: [],
+    counter: 'Go for it early: every call adds foes. Clear the ones right on top of you, then hit the totem again. When it falls, the calls stop and the rest is an ordinary fight.',
+  },
   broodpod: {
     role: 'Thornmother part (F2)',
     behavior: 'A pod stuck in the floor. A growth dial on the floor closes over {grow} s (turns red near the end), then a Sporecap hatches. Does not block movement. The Thornmother’s roots crush it just as the player does. No Embers or healing.',

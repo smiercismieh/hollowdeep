@@ -274,7 +274,7 @@ function drawDoors() {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = lift;
       glow(x, base + 22, 70, rgb, 0.22 + 0.08 * Math.sin(AT * 4));
       ctx.restore();
-      const label = doorLabel(kind);
+      const label = d.risk ? riskLabel(kind) : doorLabel(kind);   // 13i
       if (label) {
         ctx.save(); ctx.globalAlpha = lift;
         ctx.font = `700 12px ${FONT_UI}`;
@@ -285,6 +285,7 @@ function drawDoors() {
         ctx.restore();
       }
     }
+    if (d.risk) drawRiskMark(d, x, base, lift);   // 13i (16z)
     ctx.restore();
   }
 }
@@ -879,6 +880,8 @@ function drawWorld(alpha) {
   drawZones();
   drawFirePools();
   drawShaftPools();   // the court's light pools (16p)
+  if (G.flows) drawFlows();   // HD-100 (16z)
+  if (G.goal) drawGoalGround(alpha);   // HD-101 (16y)
   if (G.vents) drawVentLanes();   // 0.97.94: the steam nozzles' lanes (16x)
   drawSpawns();
   drawHazardsAndRings(alpha);
@@ -887,10 +890,12 @@ function drawWorld(alpha) {
   drawEchoes();   // 0.97.32: Wrathful Lords III (11g)
   drawPickups(alpha);
   drawAimMarker(alpha);
+  if (G.flows) drawSluices();   // HD-100 (16z)
   if (G.vents) drawVentNozzles();   // 0.97.94 (16x)
   drawEntities(alpha);
   if (G.variant) drawNoParryMarks(alpha);   // 0.97.49 (10b)
   drawShaftBeams();   // side view: the light falling on the bodies (16p)
+  if (G.goal) drawGoalOver(alpha);   // HD-101 (16y)
   if (G.vents) drawVentSteam();   // 0.97.94 (16x)
   drawLineTelegraphs(alpha);
   drawProjectiles(alpha);

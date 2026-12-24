@@ -33,7 +33,7 @@ if os.path.isdir(wdir):
     print(f"built {wdst}  ({len(wiki.splitlines())} lines)")
 ver = re.search(r"const VERSION = '([^']+)'", out)
 print(f"built {dst}  ({len(out.splitlines())} lines, v{ver.group(1) if ver else '?'})")
-if not ver or not re.fullmatch(r"\d+\.\d{2}\.\d{2}", ver.group(1)):   # 2026-10-15 (Maciej): always 0.XX.YY, patch with two digits (0.98.00, not 0.98.0), so files and tags sort in order
+if not ver or not re.fullmatch(r"\d+\.\d{2}\.\d{2}(-x\d+)?" if '--release' not in sys.argv else r"\d+\.\d{2}\.\d{2}", ver.group(1)):   # 2026-10-15 (Maciej): always 0.XX.YY, patch with two digits (0.98.00, not 0.98.0), so files and tags sort in order; -xN marks an experiment branch's build (its logs and run snapshots stay apart), never released
     print(f"REFUSED: VERSION '{ver.group(1) if ver else '?'}' must look like 0.97.45 / 0.98.00 (two-digit patch)."); sys.exit(2)
 if ver and '--release' in sys.argv:   # keep every delivered version playable
     arch = os.path.join(ROOT, 'dist', 'versions', f"hollowdeep-v{ver.group(1)}.html")

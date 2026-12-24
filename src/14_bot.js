@@ -93,6 +93,7 @@ const Bot = {
       const d = dist(p.x, p.y, e.x, e.y), w = (e.type === 'bonecaller' || e.type === 'hexer') ? d * 0.7 : d;
       if (w < best) { best = w; tgt = e; }
     }
+    if (G.goal) tgt = botGoalTarget(tgt);   // HD-101 (13g)
     const reward = G.pickups.find(k => k.reward);
     // 0.97.02 Kiln: Stokers first (they bleed its Pressure); otherwise work its valves from behind
     const kilnB = G.enemies.find(e => e.type === 'kiln' && !e.dead);
@@ -164,10 +165,13 @@ const Bot = {
     else if (G.room.phase === 'open') {
       if (G.fountain && !G.fountain.used) goTo(G.fountain.x, G.fountain.y);
       else if (G.doors.length) {
-        const d = G.doors.find(x => x.reward === 'boon') || G.doors.find(x => x.reward === 'upgrade') || G.doors.find(x => x.kind === 'boss') || G.doors[0];
+        const rd = G.doors.find(x => x.risk), pr = this.persona && this.persona.risk;   // 13i: persona.risk = 'take' | 'avoid'; undefined = doors by reward only
+        const pool = pr === 'avoid' && rd ? G.doors.filter(x => x !== rd) : G.doors;
+        const d = pr === 'take' && rd ? rd : pool.find(x => x.reward === 'boon') || pool.find(x => x.reward === 'upgrade') || pool.find(x => x.kind === 'boss') || pool[0];
         goTo(d.x, FLOOR.y0);
       }
     } else goTo(640, 420);
+    if (G.goal) { const v = botGoalMove(tgt, this); if (v) { mx = v.x; my = v.y; } }
     // --- threats -> dodge ---
     let th = null, wantDash = false;
     const perpAway = (dirA, ox, oy) => {
@@ -302,6 +306,7 @@ const Bot = {
         th = { x: dy * side, y: -dx * side }; wantDash = v.state === 'blow_w' && v.t > CONFIG.cinder.vents.warn - 0.3;
       }
     }
+    if (G.arena.thorns && G.room.phase === 'fighting') { const t = inThorns(p.x, p.y, 26); if (t && !th) th = { x: t[0] === 'w' ? 1 : -1, y: 0 }; }   // HD-100: off the brambles
     for (const f of G.firePools) {   // step out of burning ground
       const d = dist(p.x, p.y, f.x, f.y);
       if (d < f.r + 18) th = { x: (p.x - f.x) / (d || 1), y: (p.y - f.y) / (d || 1) };

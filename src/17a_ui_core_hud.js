@@ -140,7 +140,7 @@ function drawHUD() {
   const head = room.kind === 'fountain' ? 'REST FOUNTAIN' : room.kind === 'boss' ? biomeDef().gate : room.kind === 'interlude' ? 'THE THRESHOLD' : `CHAMBER ${G.chamber} / ${biomeDef().chambers}`;
   const foes = G.enemies.length + G.spawns.length;
   let sub = '';
-  if (room.phase === 'intro' || room.phase === 'fighting') sub = `Wave ${Math.max(1, G.wave)} / ${G.waveCount}  ·  ${foes} ${foes === 1 ? 'foe' : 'foes'}`;
+  if (room.phase === 'intro' || room.phase === 'fighting') sub = (G.goal ? goalText(foes) : `Wave ${Math.max(1, G.wave)} / ${G.waveCount}  ·  ${foes} ${foes === 1 ? 'foe' : 'foes'}`) + (room.risk ? `  ·  ${RISKS[room.risk].name}` : '');   // HD-101, 13i
   else if (room.phase === 'reward') sub = 'Claim your reward';
   else if (room.phase === 'open') sub = 'Choose a door';
   // 0.97.61 (prototype 4): a shade from each side edge backs the corners (drawn first), the text gets a shadow; rows moved up 2-5 px

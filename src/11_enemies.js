@@ -77,7 +77,7 @@ function updateEnemy(e, dt) {
 }
 
 function enemyThink(e, dt) {   // 0.97.65: split out of updateEnemy so the decoy pass can wrap it (same lines, same order)
-  if (G.pactLevel) pactQuicken(e, dt);   // 0.97.23: Relentless / Swift / Wrathful Lords (recovery only, never wind-ups)
+  if (G.pactLevel || G.room.risk) pactQuicken(e, dt);   // 0.97.23: Relentless / Swift / Wrathful Lords (recovery only, never wind-ups)
   if (G.pactLevel && e.def.boss && echoOn(e)) updateEcho(e, dt);   // 0.97.32: Wrathful Lords III (11g)
   if (e.affixes) affixUpdate(e, dt);   // 0.97.23: Anointed (11f)
   if (e.parryStun > 0) { e.parryStun -= dt; e.vx *= 0.8; e.vy *= 0.8; }   // 0.97.49: reeling from a parry (Riposte): no AI this frame

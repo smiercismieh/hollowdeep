@@ -48,7 +48,23 @@ const CINDER_TEMPLATES = [
   { name: 'Center Post', rects: [cinderBlock(640, 340)], vents: [[40, 230, 'e'], [1240, 490, 'w']] },
   { name: 'Four Corners', rects: [cinderBlock(230, 210), cinderBlock(1050, 210), cinderBlock(230, 500), cinderBlock(1050, 500)], vents: [[545, 64, 's']] },
 ];
-const BIOME_TEMPLATES = { court: COURT_TEMPLATES, cinder: CINDER_TEMPLATES };   // the rest share OBSTACLE_TEMPLATES
+// The Crypt and the Vault (experiment, HD-100): 1-4 blocks a room, the working part in the walls (13h).
+// flows = sluices in the back wall [x]; thorns = brambles on a side wall [side, y0, y1]. Keep both off the entry, the doors and the blocks.
+const blockAt = (cx, cy, w, h) => ({ x: cx - w / 2, y: cy - h / 2, w, h });
+const CRYPT_TEMPLATES = [
+  { name: 'Three Graves', rects: [blockAt(640, 250, 52, 52), blockAt(330, 380, 52, 52), blockAt(950, 380, 52, 52)], flows: [545] },
+  { name: 'Fallen Nave', rects: [blockAt(390, 240, 140, 44), blockAt(890, 450, 140, 44)], flows: [735] },
+  { name: 'Inner Pillars', rects: [blockAt(430, 260, 52, 52), blockAt(850, 260, 52, 52), blockAt(430, 450, 52, 52), blockAt(850, 450, 52, 52)], flows: [545, 735] },
+  { name: 'Lone Altar', rects: [blockAt(860, 300, 140, 66)], flows: [545] },
+];
+const ROOTS_TEMPLATES = [
+  { name: 'Landslip', rects: [blockAt(350, 280, 150, 44), blockAt(930, 440, 60, 60)], thorns: [['w', 330, 590], ['e', 130, 360]] },
+  { name: 'Clearing', rects: [blockAt(270, 250, 52, 52), blockAt(1010, 250, 52, 52), blockAt(640, 440, 60, 52)], thorns: [['w', 160, 400], ['e', 160, 400]] },
+  { name: 'Root Gate', rects: [blockAt(440, 350, 44, 104), blockAt(840, 350, 44, 104)], thorns: [['w', 90, 290], ['w', 410, 630]] },
+  { name: 'Lone Boulder', rects: [blockAt(800, 290, 110, 66)], thorns: [['w', 120, 330], ['e', 400, 620]] },
+];
+const BIOME_TEMPLATES = { court: COURT_TEMPLATES, cinder: CINDER_TEMPLATES, crypt: CRYPT_TEMPLATES, roots: ROOTS_TEMPLATES };
+const templatesOf = id => CONFIG[id] && CONFIG[id].own === false ? OBSTACLE_TEMPLATES : BIOME_TEMPLATES[id] || OBSTACLE_TEMPLATES;
 const TORCHES = [
   { x: 232, y: 42 }, { x: 470, y: 42 }, { x: 810, y: 42 }, { x: 1058, y: 42 },   // between the HUD corners and the doors (300 / 400, 880 / 980)
   { x: 22, y: 300 }, { x: 22, y: 520 }, { x: 1258, y: 300 }, { x: 1258, y: 520 },
@@ -107,10 +123,11 @@ function progressLabel(d) {
 }
 
 function buildArena(rng) {
-  const t = rng.pick(BIOME_TEMPLATES[biomeDef().id] || OBSTACLE_TEMPLATES);
+  const t = rng.pick(templatesOf(biomeDef().id));
   const obstacles = t.rects.map(r => ({ x: r.x, y: r.y, w: r.w, h: r.h, glyph: rng.int(0, 3), column: !!r.column, fallen: !!r.fallen }));
   const A = { template: t.name, obstacles, rects: WALL_RECTS.concat(obstacles) };
   if (t.vents) A.vents = t.vents;   // 0.97.94 (13c)
+  if (t.flows) A.flows = t.flows; if (t.thorns) A.thorns = t.thorns;   // HD-100 (13h)
   return A;
 }
 

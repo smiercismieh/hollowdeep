@@ -148,6 +148,8 @@ Priority: **H** (high) – affects readability or gameplay, **M** (medium) – v
 | 190 | Rooms | The steam nozzles' numbers (damage 14 / 45, 1.1 s of warning, lanes 460 / 300) come from bot runs in biome 2; no human has played them. The Staff sample is small. | 0.97.94 | M |
 | 191 | Logs | The calibration log does not count a nozzle's warning as a telegraph (nor a sunshaft's): its hits show under `Steam nozzle`, its dodges nowhere. | 0.97.94 | L |
 | 192 | Tests | The Pact 0 replay (150 s per weapon) never leaves the crypt, so a by-accident change to biomes 2-4 passes it. | 0.97.94 (older) | M |
+| 193 | Rooms (branch) | Experiment 035: a totem room is easier than a plain room for the Blade (bot: 4.3 against 7.0% HP) and about twice as costly for the Bow. | 0.97.94-x1 | M |
+| 194 | Rooms (branch) | Experiment 035: numbers of goals, sluices, brambles and risks come from bot runs only; affixes barely hurt the bot, so Anointed may be harder for a person than the table says. | 0.97.94-x1 | M |
 
 ## Fixed
 

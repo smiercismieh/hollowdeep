@@ -42,7 +42,7 @@ function update(dt) {
     updatePlayer(dt, inp); flushClears();
     if (G.state === 'play') {
       FX_FOE = true;   // 0.97.88: particles made here are the foes' own (08_fx, 16h bigBurst)
-      for (const e of G.enemies) if (!e.dead) { G.hurtSrc = hurtSrcOf(e); Calib.foe = e; updateEnemy(e, dt); }
+      for (const e of G.enemies) if (!e.dead) { G.hurtSrc = hurtSrcOf(e); Calib.foe = e; if (G.goal) goalFoeUpdate(e, dt); else updateEnemy(e, dt); }   // HD-101: the commander's circle (13g)
       FX_FOE = false;
       Calib.foe = null;   // 0.97.56: shots, marks and pools hurt without a foe (07g matches them by source name)
       flushClears();
@@ -65,6 +65,8 @@ function update(dt) {
       FX_FOE = false;   // 0.97.32 (11g)
       updateShafts(dt); flushClears();   // the court's sunshafts (16p)
       if (G.vents) { updateVents(dt); flushClears(); }   // 0.97.94: the Cinderworks' steam nozzles (13c)
+      if (G.flows) updateFlows(dt);   // HD-100: the Crypt's sluices (13h)
+      if (G.arena.thorns) { updateThorns(dt); flushClears(); }   // HD-100: the Vault's brambles (13h)
     }
     let w = 0;
     for (const e of G.enemies) if (!e.dead) G.enemies[w++] = e;

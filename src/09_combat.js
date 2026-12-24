@@ -10,6 +10,7 @@ function damageMult(e, kind) {
   if (kind === 'special') m *= s.specDmg;
   if (e.burn) m *= 1 + s.vsBurning + s.stoke * Math.max(0, (e.burn.n || 1) - 1);   // Stoke: per extra Burn
   if (e.slow) m *= 1 + s.vsSlowed;
+  if (e.led) m *= CONFIG.roomGoals.hunt.guard;   // HD-101: inside the commander's circle (13g)
   if (p && p.hp < p.maxHp * CONFIG.boons.lastStandHp) m *= 1 + s.lastStand;
   if (kind === 'special') {   // 0.97.08: Glacial Edge (Hoarfrost), Execution (Reaping)
     if (s.glacialEdge && e.slow) m *= 1 + s.glacialEdge;
@@ -21,6 +22,7 @@ function damageMult(e, kind) {
 function hitEnemy(e, base, o) {
   if (e.dead || e.untargetable) return 0;
   const kind = o.kind || 'attack', s = G.stats;
+  if (e.def.immune && e.def.immune(e, o, kind)) return 0;   // HD-101: the totem's veil (13g); Sunder does not pass it
   if (e.def.blocks && !(s.sunder && kind === 'attack') && e.def.blocks(e, o, kind)) return 0;   // e.g. Bulwark shield (Sunder: attacks pass)
   const isBurn = kind === 'burn';
   const crit = !isBurn && (o.crit || (!o.noRoll && G.rng.chance(s.critChance + (e.slow ? s.slowCrit : 0))));   // 0.97.77: noRoll = the demon's crit meter decided (10b)   // 0.97.31: o.crit = a forced crit (the Riposte strike), no roll
@@ -172,6 +174,7 @@ function updateStatuses(e, dt) {
 // carried between kills (G.emberFrac), never rolled: the run's G.rng draws do not change.
 function emberDropValue(e, n) {
   if (e.def.boss) return n;
+  if (e.extra) return 0;   // HD-101: called past the chamber's budget (13g)
   let m = CONFIG.run.killEmberMult;
   if (pr('horde')) m /= 1 + pactAt(CONFIG.pact.horde.budget, 'horde');
   G.emberFrac = (G.emberFrac || 0) + n * m;
@@ -212,7 +215,7 @@ function killEnemyFx(e, ang) {
     if (v > 0) G.pickups.push({ kind: 'ember', x: e.x, y: e.y, px: e.x, py: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, value: v });
   }
   const p = G.player;
-  if (e.lastKind !== 'ally' && (!e.byAlly || allyKillOk())) {   // 0.97.77: kills by the demon's Special hits: on-kill effects for at most healCap per summon   // 0.97.67 (decision 014): a kill by the summoner's demon drops Embers but heals nothing and triggers no on-kill boon (10b)
+  if (!e.extra && e.lastKind !== 'ally' && (!e.byAlly || allyKillOk())) {   // 0.97.77: kills by the demon's Special hits: on-kill effects for at most healCap per summon   // 0.97.67 (decision 014): a kill by the summoner's demon drops Embers but heals nothing and triggers no on-kill boon (10b)
   if (G.stats.healOnKill > 0 && p && !p.dead) healPlayer(G.stats.healOnKill * (G.stats.feast && p.hp < p.maxHp * AG().feast.below ? AG().feast.mult : 1), true);
   comboOnKill(e);
   boonOnKill(e);   // 0.97.08: Reaping
@@ -265,7 +268,7 @@ function hurtPlayer(dmg, sx, sy) {
   const armor = armorNow(p, true);   // 0.97.74: one place for every armour rule (swing, wind, talents)   // 0.97.66: the Maul's armour while winding   // 0.97.52 (decision 010): the Blade's swing armour; 0.97.65: not the rogue's daggers
   if (armor < 1) RunLog.ev('armored');
   const raw = dmg;
-  dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * armor * guard));   // 0.97.23: Hard Hits
+  dmg = Math.max(1, Math.round(dmg * G.stats.dmgTakenMult * biomeDef().enemyDmgMult * pactDmgMult() * ledMult * armor * guard));   // 0.97.23: Hard Hits
   const hpBefore = p.hp;
   p.hp -= dmg; p.hurtT = P.hurtInvuln; p.hpLagDelay = 0.35;
   if (G.tal) talAfterHurt(p, dmg);   // 0.97.74: Blood Bond (10c)

@@ -378,6 +378,7 @@ function drawStaticLayer(g) {
   }
   g.restore();
   for (const o of G.arena.obstacles) drawObstacle(g, o, R);
+  if (G.arena.thorns) drawBrambles(g);   // HD-100 (16z)
   // torch sconces
   for (const t of TORCHES) {
     if (L.sconce === 'sunlamp') { drawSunlampStatic(g, t); continue; }   // 16p

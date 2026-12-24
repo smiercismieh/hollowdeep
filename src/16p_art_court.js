@@ -286,7 +286,7 @@ function sunFlare(h) {
 }
 // Damage from the world (not the player): no boons, no crits, no knockback.
 function envDamage(e, dmg, color) {
-  if (e.dead || e.untargetable || !(dmg > 0)) return;
+  if (e.dead || e.untargetable || e.def.world || !(dmg > 0)) return;   // def.world: the totem (13g)
   dmg = Math.round(dmg);
   e.hp -= dmg; e.flash = CONFIG.feel.enemyFlash; e.hurtT = 1.2;
   dmgText(e.x, sideArtOn(e) ? lerp(profileTopY(e, e.y), e.y, 0.25) : e.y - e.r - 8, dmg, false, color || '#ffd27a');

@@ -34,6 +34,7 @@ const RunLog = {
     if (G.doors && G.doors.length) {
       r.doors = G.doors.map(d => d.kind === 'combat' ? (d.reward || 'none') : d.kind);
       r.took = G.doors.indexOf(door);
+      { const rd = G.doors.find(d => d.risk); if (rd && r.took >= 0) this.ev(`risk:${rd === door ? 'taken' : 'left'}|${rd.risk}|${rd.reward}`); }   // 13i
       // 0.97.72 (HD-026): a door choice with a boon or upgrade door in it, as 'door:<taken>|<offered, sorted>' (logsum.py counts them)
       if (r.doors.some(k => k === 'boon' || k === 'upgrade') && r.took >= 0) this.ev('door:' + r.doors[r.took] + '|' + r.doors.slice().sort().join('+'));
     }
@@ -72,6 +73,7 @@ const RunLog = {
     if (!this.cur) return;
     const p = G.player, k = G.room.kind;
     this.room = { b: G.biome, ch: k === 'combat' ? G.chamber : 0, kind: k, reward: G.room.reward,
+      goal: G.goal ? G.goal.kind : undefined, risk: G.room.risk,   // HD-101, 13i
       t0: G.runTime, k0: G.kills, hpIn: p ? Math.round(p.hp) : 0, maxHp: p ? p.maxHp : 0, dmg: 0, hits: {} };
     this.cur.rooms.push(this.room);
     Calib.reset();

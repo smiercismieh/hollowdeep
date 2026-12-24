@@ -147,7 +147,7 @@ const CONFIG = {
   },
   // 0.97.36 (decision 004): the Weekly Descent (07e). ruleset: bump on any balance change (a new ruleset = another week seed).
   // pacts: hand-checked sets of 6-10 points at the old Anointed price (Marta: never random ranks; no Lords III, no Horde III with Lords); 0.97.90: same sets, the first now reads 5.
-  week: { key: 'hollowdeep.week.v1', ruleset: 10,   // 10: 0.97.94 the Cinderworks' own rooms and steam nozzles (HD-098); 9: 0.97.90 Anointed costs 1 per rank (HD-008; sets with Anointed read lower); 8: 0.97.73 Bow full-draw-only charge (HD-051); 7: 0.97.72 boon door split (HD-026)
+  week: { key: 'hollowdeep.week.v1', ruleset: 11,   // 11: the rooms experiment (HD-100, HD-101, risk doors); 10: 0.97.94 the Cinderworks' own rooms and steam nozzles (HD-098); 9: 0.97.90 Anointed costs 1 per rank (HD-008; sets with Anointed read lower); 8: 0.97.73 Bow full-draw-only charge (HD-051); 7: 0.97.72 boon door split (HD-026)
     pacts: [
       { hardHits: 1, relentless: 1, horde: 1, drought: 1, anointed: 1 },
       { horde: 2, scarce: 1, deadline: 1, lords: 1 },
@@ -708,6 +708,19 @@ CONFIG.court = {
 // The Cinderworks' own rooms (0.97.94, HD-098): steam nozzles in the walls (13c). They blow one at a time: a warning along the lane,
 // then a jet that hurts whoever stands in it, foes too. lane = length (px) by direction: the side walls' jets are longer, at 300 they
 // met a foe 2-4 times less often than the back wall's (prototype, bot runs).
+// EXPERIMENT (branch proto/rooms-goals): every part has its own switch, so a bot batch can compare the same seeds with and without it
+// (tools/botbatch.js --cfgs), and with all of them off the game replays the archive to the bit.
+// HD-101 room goals (13g). totem: start / share = parts of the chamber's budget; once it is spent only the smallest groups come.
+// hunt: hp = x the Elite Brute's, calm = x its pauses between blows (it stands there from the first wave on); in the circle: dmg, speed, rec = length of recoveries and cooldowns, guard = share of the damage taken.
+CONFIG.roomGoals = { on: true,
+  totem: { chambers: [2, 4, 5], hp: 320, ring: 230, every: 7, first: 3.5, start: 0.5, share: 0.13, minGroup: 3, maxAlive: 7, startNear: [90, 260], near: [200, 300] },
+  hunt: { hp: 1.1, calm: 2.2, ring: 185, dmg: 1.35, speed: 1.25, rec: 0.5, guard: 0.5, shares: { 2: [0.55, 0.45], 3: [0.4, 0.3, 0.3] }, near: [70, 180] },
+};
+// HD-100 own rooms of the Crypt and the Vault (06, 13h)
+CONFIG.crypt = { own: true, flow: { width: 116, length: 450, firstDelay: [2.5, 4.0], idle: [3.0, 4.5], warn: 1.1, flow: 1.8, fade: 0.4, push: 210, playerMult: 0.8 } };
+CONFIG.roots = { own: true, thorns: { depth: 30, damage: 10, foeDamage: 26, again: 0.8, thrown: 130, src: 'Brambles' } };
+// Risk doors (13i): anointed = affixed foes per wave, restless = length of recoveries; maxhp / heal / embers = x the plain door's reward
+CONFIG.risk = { on: true, kinds: ['swarm', 'anointed', 'restless'], chance: 0.6, fromChamber: 3, rewards: ['boon', 'maxhp', 'heal', 'embers'], swarm: 1.5, anointed: 3, restless: 0.4, maxhp: 1.6, heal: 2, embers: 2.5 };
 CONFIG.cinder = {
   vents: { lane: { e: 460, w: 460, s: 300 }, width: 54, off: 22, firstDelay: [2.5, 4.0], idle: [2.6, 3.8],
     warn: 1.1, blow: 0.6, fade: 0.4, damage: 14, foeDamage: 45, src: 'Steam nozzle' },

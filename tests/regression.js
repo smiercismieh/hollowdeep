@@ -373,6 +373,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
   });
   check('talents: icons and pause (0.97.86, HD-052): an icon for each of the 54, three tier colours; the pause build view lists the picked talents inside its panel, none without picks, a tooltip on hover', Object.values(talView).every(v => v === true), talView);
   // --- 0.97.74 (decision 017): tiers 2-3 of every tree, each talent once in play (headless; numbers from CONFIG.talents.n) ---
+  await page.evaluate(() => { CONFIG.crypt.own = false; });   // fixed coordinates: the scene plays in the old rooms
   const tal23 = await page.evaluate(() => {
     const G = HD.G, r = {}, n = HD.CONFIG.talents.n; HD.Save.reset(); HD.Pact.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1; HD.setGod(false);
     HD.Save.data.vbought = { rogue: true, maul: true, rain: true, summoner: true };
@@ -442,6 +443,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     HD.Save.reset(); HD.Pact.reset();
     return r;
   });
+  await page.evaluate(() => { CONFIG.crypt.own = true; });
   check('talents 0.97.74 (decision 017): tiers 2-3 of all nine trees in play (Rooted Spin ... Soul Swap: each talent does its rule once, headless)', Object.values(tal23).every(v => v === true), tal23);
   // --- HD-076 (#163, decision 017 rule 3): a foe moved during a wind-up: its telegraph is drawn where the body is, not where the wind-up began; a pin holds no attack ---
   const rule3 = await page.evaluate(() => {
@@ -897,7 +899,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     const G = HD.G, V = CONFIG.cinder.vents, r = {}; let ex = null;
     try {
       HD.Save.reset(); HD.newRun(31); G.state = 'play'; HD.setGod(false); HD.setBot(false);
-      r.cryptPlain = G.vents === null && !G.arena.vents && OBSTACLE_TEMPLATES.some(t => t.name === G.arena.template);
+      r.cryptPlain = G.vents === null && !G.arena.vents && CRYPT_TEMPLATES.some(t => t.name === G.arena.template);
       // layouts: every lane is clear of the blocks and of the entry; blocks leave a body-wide gap to each other and the walls
       r.layouts = CINDER_TEMPLATES.every(t => t.vents.every(([x, y, d]) => {
         const v = { x, y, d }; for (const o of t.rects) for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) if (inVentLane(v, o.x + o.w * i / 10, o.y + o.h * j / 10, 0)) return false;
@@ -940,6 +942,97 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
   });
   check('Cinderworks 0.97.94 (HD-098): four own layouts, lanes clear of blocks and entry, nozzles only in its combat rooms, a warning without damage, the jet hurts player and foes once and nobody beside the lane, one nozzle at a time, stops when the room is won, the bot leaves, all states render',
     !vents.ex && Object.entries(vents).every(([k, v]) => k === 'ex' || v === true), vents);
+
+  // --- rooms-goals experiment (HD-100, HD-101, risk doors): rules of 13g / 13h / 13i ---
+  const roomGoalsT = await page.evaluate(() => {
+    const G = HD.G, Q = CONFIG.roomGoals, r = {}; let ex = null;
+    try {
+      HD.Save.reset(); HD.Pact.reset(); HD.setGod(false); HD.setBot(false); HD.newRun(31); G.state = 'play'; const p = G.player;
+      // the plan: per biome one hunt in an elite chamber and one totem elsewhere, from the seed alone
+      const s0 = G.seed; r.plan = true;
+      for (let s = 1; s <= 60; s++) { G.seed = s; for (let b = 0; b < 4; b++) { const at = [1, 2, 3, 4, 5, 6].map(c => goalFor(b, c)), h = at.indexOf('hunt') + 1, t = at.indexOf('totem') + 1; if (at.filter(Boolean).length !== 2 || !CONFIG.biomes[b].eliteChambers.includes(h) || !Q.totem.chambers.includes(t)) r.plan = false; } }
+      G.seed = s0;
+      const room = kind => { for (let c = 1; c <= 6; c++) if (goalFor(0, c) === kind) { G.biomeCleared = c - 1; break; } G.state = 'play'; G.pickups.length = 0; enterRoom({ kind: 'combat', reward: 'boon' }); return G.goal; };
+      const run = (sec, fn) => { for (let i = 0; i < sec * 60; i++) { p.hp = p.maxHp = 9999; if (fn && fn() === false) return true; HD.step(1); } return false; };
+      const clearFoes = () => { const f = goalFoe(); G.enemies = G.enemies.filter(e => e === f); G.spawns.length = 0; };
+      // totem: the veil from outside, open from inside, burn the same
+      room('totem'); r.totemOut = G.goal && G.goal.kind === 'totem' && goalFoe().type === 'totem'; const T = goalFoe(), h0 = T.hp, inside = { x: T.x, y: T.y + 60 }, outside = { x: T.x, y: T.y + Q.totem.ring + 60 };
+      Object.assign(p, outside); hitEnemy(T, 20, { kind: 'attack', kx: 0, ky: -1, kb: 0 }); r.veil = T.hp === h0;
+      Object.assign(p, inside); hitEnemy(T, 20, { kind: 'attack', kx: 0, ky: -1, kb: 0 }); r.open = T.hp < h0;
+      // it keeps calling, past the budget without Embers, never more than maxAlive + a group; the room cannot be won while it stands
+      let worst = 0; Object.assign(p, outside); run(60, () => { worst = Math.max(worst, G.enemies.length - 1 + G.spawns.length); if (G.clock % 5 < 0.02) clearFoes(); });
+      r.calls = G.goal.spent > G.budget * 0.9 && G.room.phase === 'fighting' && worst <= Q.totem.maxAlive + 8; r.worst = worst;
+      clearFoes(); run(40, () => { if (G.spawns.some(s => s.extra)) return false; clearFoes(); }); run(3); const x = G.enemies.find(e => e.extra); r.extra = !!x;
+      if (x) { const e0 = G.embers, f0 = G.emberFrac, k0 = G.pickups.length; hitEnemy(x, 9999, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); r.extraNoEmbers = G.embers === e0 && G.emberFrac === f0 && G.pickups.length === k0; }
+      Object.assign(p, inside); hitEnemy(T, 99999, { kind: 'attack', kx: 0, ky: -1, kb: 0 }); HD.step(2); r.totemDown = G.goal.down && !goalFoe();
+      clearFoes(); run(3); r.totemWon = G.room.phase !== 'fighting';
+      // hunt: the commander is marked, foes in its circle are led (faster, harder), others not; its fall ends the reinforcements
+      room('hunt'); run(10, () => !goalFoe()); const c = goalFoe(); r.chief = !!c && c.type === 'elite' && G.goal.kind === 'hunt';
+      const a = makeEnemy('brute', c.x + 60, c.y), b = makeEnemy('brute', 60, 620); for (const e of [a, b]) { e.age = 1; e.hp = e.maxHp = 9999; G.enemies.push(e); }
+      p.x = 640; p.y = 600; HD.step(1); r.led = a.led === true && !b.led && !c.led;
+      hitEnemy(a, 100, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); hitEnemy(b, 100, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); r.guard = Math.abs((9999 - a.hp) / (9999 - b.hp) - Q.hunt.guard) < 0.06;
+      hitEnemy(c, 99999, { kind: 'attack', kx: 1, ky: 0, kb: 0 }); HD.step(2); clearFoes(); G.enemies.length = 0; const w = G.wave; run(4); r.huntWon = G.goal.down && G.wave === w && G.room.phase !== 'fighting'; r.multBack = ledMult === 1;
+      // switched off: no goal, nothing on G
+      Q.on = false; for (let c = 1; c <= 6; c++) if (goalFor(0, c)) r.off = false; if (r.off === undefined) r.off = true; Q.on = true;
+      for (const k of ['totem', 'hunt']) { room(k); run(3, () => { HD.renderOnce(); }); }
+    } catch (e) { ex = String(e && e.stack || e); }
+    return { ex, ...r };
+  });
+  check('room goals (HD-101): one hunt and one totem per biome from the seed; the totem is hurt only from inside its circle, keeps calling, foes past the budget give no Embers, its fall opens the way to the win; the commander leads only foes in its circle, half damage, its fall ends the reinforcements; both render',
+    !roomGoalsT.ex && Object.entries(roomGoalsT).every(([k, v]) => k === 'ex' || k === 'worst' || v === true), roomGoalsT);
+
+  const renv = await page.evaluate(() => {
+    const G = HD.G, F = CONFIG.crypt.flow, T = CONFIG.roots.thorns, r = {}; let ex = null; CONFIG.roomGoals.on = false;
+    try {
+      HD.Save.reset(); HD.setGod(false); HD.setBot(false); HD.newRun(33); G.state = 'play'; const p = G.player;
+      const enter = (biome, name) => { G.biome = biome; for (let i = 0; i < 200; i++) { G.biomeCleared = i % 6; enterRoom({ kind: 'combat', reward: 'boon' }); if (!name || G.arena.template === name) break; } G.enemies.length = 0; G.spawns.length = 0; G.waveCount = 99; G.waveDelay = 1e9; G.room.phase = 'fighting'; p.hp = p.maxHp = 9999; p.hurtT = p.invulnT = 0; };
+      const body = (o, x, y) => { o.x = o.px = x; o.y = o.py = y; o.vx = o.vy = o.kvx = o.kvy = 0; };
+      // layouts: blocks leave the entry, the strips of water and the brambles clear
+      r.lanes = CRYPT_TEMPLATES.every(t => t.flows.every(x => t.rects.every(o => o.x + o.w < x - F.width / 2 || o.x > x + F.width / 2 || o.y > FLOOR.y0 + F.length)));
+      r.walls = ROOTS_TEMPLATES.every(t => t.thorns.every(q => { const a = thornRect(q); return t.rects.every(o => o.x + o.w < a.x - 60 || o.x > a.x + a.w + 60 || o.y + o.h < a.y || o.y > a.y + a.h); }));
+      // the current: no push in the warning, then it shoves player and foes in the strip, nobody beside it, no damage
+      enter(0); r.flows = !!G.flows && G.flows.list.length >= 1; const f = G.flows.list[0], e1 = makeEnemy('husk', 0, 0), e2 = makeEnemy('husk', 0, 0); for (const e of [e1, e2]) { e.age = 1; e.hp = e.maxHp = 9999; e.parryStun = 99; G.enemies.push(e); }
+      G.flows.cd = 0; G.flows.next = 0; body(p, f.x, 200); body(e1, f.x + 10, 260); body(e2, f.x + F.width, 260); HD.step(1); r.warns = f.state === 'flow_w'; while (f.state === 'flow_w') HD.step(1); r.still = Math.abs(p.y - 200) < 4;   // the frame that ends the warning is the first push
+      for (let i = 0; i < 30; i++) HD.step(1); r.shoves = p.y > 240 && e1.y > 300; r.beside = Math.abs(e2.y - 260) < 12; r.noDamage = p.hp === 9999 && e1.hp === 9999;
+      G.room.phase = 'open'; HD.step(1); r.flowStops = G.flows.list.every(q => q.state === 'idle');
+      G.arena = null; enterRoom({ kind: 'fountain' }); r.noneAtFountain = G.flows === null;
+      // brambles: the player once per pause, a walking foe never, a thrown one
+      enter(2, 'Clearing'); r.thorns = G.arena.thorns.length === 2; body(p, FLOOR.x0 + 16, 280); HD.step(1); const d1 = 9999 - p.hp; HD.step(5); r.cuts = d1 > 0 && 9999 - p.hp === d1;
+      const w1 = makeEnemy('husk', 0, 0), w2 = makeEnemy('husk', 0, 0); for (const e of [w1, w2]) { e.age = 1; e.hp = e.maxHp = 9999; e.parryStun = 99; G.enemies.push(e); }
+      body(p, 640, 560); body(w1, FLOOR.x0 + 20, 200); body(w2, FLOOR.x0 + 24, 340); w2.kvx = -400; HD.step(3); r.walkSafe = w1.hp === 9999; r.thrown = w2.hp < 9999;
+      for (const [b, n] of [[0, 'Inner Pillars'], [0, 'Fallen Nave'], [2, 'Landslip'], [2, 'Root Gate']]) { enter(b, n); View.staticDirty = true; if (G.flows) for (const st of ['idle', 'flow_w', 'flow_a']) { G.flows.list.forEach(q => { q.state = st; q.t = 0.2; }); HD.renderOnce(); } HD.renderOnce(); }
+    } catch (e) { ex = String(e && e.stack || e); }
+    CONFIG.roomGoals.on = true; return { ex, ...r };
+  });
+  check('Crypt sluices and Vault brambles (HD-100): blocks clear of the water and the brambles; a warning without a push, then the current shoves player and foes in the strip without damage; brambles cut the player and thrown foes, never a walking one; all render',
+    !renv.ex && Object.entries(renv).every(([k, v]) => k === 'ex' || v === true), renv);
+
+  const riskT = await page.evaluate(() => {
+    const G = HD.G, Q = CONFIG.risk, r = {}; let ex = null;
+    try {
+      HD.Save.reset(); HD.Pact.reset(); HD.setGod(false); HD.setBot(false); HD.newRun(35); G.state = 'play'; const p = G.player;
+      // where a risk may stand; the same place gives the same risk; no G.rng draw
+      let n = 0, bad = 0, same = true, rooms = 0; const s0 = G.seed;
+      for (let s = 1; s <= 120; s++) for (let b = 0; b < 4; b++) for (let c = 1; c <= 5; c++) {
+        G.seed = s; G.biome = b; G.chamber = c; G.biomeCleared = c - 1; G.combatCleared = b * 6 + c - 1; G.room.kind = 'combat'; const mk = () => [{ kind: 'combat', reward: 'upgrade' }, { kind: 'combat', reward: 'boon' }, { kind: 'combat', reward: 'maxhp' }], g0 = JSON.stringify(G.rng), d = rollRisk(mk()), k = d.filter(x => x.risk);
+        rooms++; if (JSON.stringify(rollRisk(mk())) !== JSON.stringify(d) || JSON.stringify(G.rng) !== g0) same = false; if (!k.length) continue;
+        n++; if (k.length > 1 || k[0].reward === 'upgrade' || (b === 0 && c + 1 < Q.fromChamber) || goalFor(b, c + 1)) bad++; }
+      r.places = n > rooms * 0.2 && bad === 0; r.fixed = same; G.seed = s0; r.share = +(n / rooms).toFixed(2);
+      CONFIG.roomGoals.on = false;
+      const enter = (reward, id) => { G.biome = 0; G.biomeCleared = 3; enterRoom({ kind: 'combat', reward, risk: id }); };
+      enter('maxhp'); const b0 = G.budget; enter('maxhp', 'swarm'); r.swarm = Math.abs(G.budget / b0 - Q.swarm) < 1e-6 && G.room.risk === 'swarm';
+      enter('boon', 'anointed'); for (let i = 0; i < 400 && G.enemies.length + G.spawns.length < 1; i++) { p.hp = 9999; HD.step(1); } for (let i = 0; i < 180; i++) { p.hp = p.maxHp = 9999; HD.step(1); } r.anointed = G.enemies.some(e => e.affixes && e.affixes.length === 1);
+      r.quick = (enter('boon', 'restless'), pactRecMult(makeEnemy('husk', 300, 300))) < 0.999 * (enter('boon'), pactRecMult(makeEnemy('husk', 300, 300)));
+      // the rewards: more max HP, no Common boons
+      const gain = id => { enter('maxhp', id); const h = G.bonusMaxHp || 0; applyReward('maxhp'); return G.bonusMaxHp - h; }; const a = gain(); r.hp = a > 0 && Math.abs(gain('swarm') - a * Q.maxhp) < 1e-6;
+      enter('boon', 'swarm'); let rare = true; for (let i = 0; i < 40; i++) for (const o of HD.rollOffers ? HD.rollOffers() : []) if (o && o.boon && o.rarity === 0) rare = false; r.rare = rare && rarityWeights().every(([k]) => k >= 1);
+      // snapshot: a risk on a door and in the room come back
+      G.doors = [{ x: 400, kind: 'combat', reward: 'boon', risk: 'swarm' }, { x: 880, kind: 'combat', reward: 'heal' }]; G.room.phase = 'open'; HD.renderOnce();
+    } catch (e) { ex = String(e && e.stack || e); }
+    CONFIG.roomGoals.on = true; return { ex, ...r };
+  });
+  check('risk doors: at most one per set, never early, on an upgrade door or in front of a goal room, fixed by the seed without a G.rng draw; swarm / anointed / restless do their rule; more max HP, boons from Rare; the plate renders',
+    !riskT.ex && Object.entries(riskT).every(([k, v]) => k === 'ex' || k === 'share' || v === true), riskT);
 
   // --- 0.97.01: The Eclipsed King: phases, guard (parry -> riposte, break -> ×1.5), Rend X, pillars, waves, crescents, all states ---
   const king = await page.evaluate(() => {
@@ -1883,7 +1976,8 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     const traceOf = async (file, unlock, doorsOff) => {
       const pg = await ctx.newPage(); await pg.goto('file://' + file + '?seed=5'); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(200);
       const t = await pg.evaluate(([unlock, doorsOff]) => {
-        const G = HD.G; HD.setManual(true); let h = ''; if (doorsOff) HD.CONFIG.boons.doors.on = false;
+        const G = HD.G, C = HD.CONFIG; HD.setManual(true); let h = ''; if (doorsOff) C.boons.doors.on = false;
+        for (const [k, f] of [['roomGoals', 'on'], ['crypt', 'own'], ['roots', 'own'], ['risk', 'on']]) if (C[k]) C[k][f] = false;   // the rooms-goals experiment: switched off it is the old game to the bit
         for (const [w, seed] of [['blade', 11], ['bow', 12], ['staff', 13]]) {
           HD.Save.reset(); HD.Save.data.upgrades.arsenal = 1; HD.Save.data.upgrades.sorcery = 1; if (unlock) HD.Save.data.stats.wins = 2;
           HD.setWeapon(w); HD.newRun(seed); G.state = 'play'; HD.setGod(w !== 'bow'); HD.setBot(true);
@@ -1989,6 +2083,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
   check('classes 0.97.64 (decision 014): 3 class ids over the weapons; Volley still opens free with the Pact 2 win; a priced variant needs the class win, then Embers once (saved); per-variant progress; the class panel opens from the card, buttons on the floor, Esc closes; no test switch without ?unlock=all', Object.values(classes).every(v => v === true || (typeof v === 'number' && v > 0)), classes);
 
   // --- 0.97.65 (decision 014, HD-020): melee II, Shade (the rogue): daggers, backstab, vanish + decoy, ambush ---
+  await page.evaluate(() => { CONFIG.crypt.own = false; });   // fixed coordinates: the scene plays in the old rooms
   const rogue = await page.evaluate(() => {
     const G = HD.G, C = HD.CONFIG, R = C.variants.rogue, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false);
     HD.Pact.data.best.blade = { lv: R ? 2 : 0, time: 900, ranks: {}, v: 't', date: '' }; HD.Save.data.vbought = { rogue: true };
@@ -2029,6 +2124,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     r.plainGame = (HD.newRun(66), G.variant === null && bladeCombo() === C.blade.combo && !G.decoy);
     return r;
   });
+  await page.evaluate(() => { CONFIG.crypt.own = true; });
   check('Shade 0.97.65 (decision 014): daggers without swing armour; vanish leaves a decoy that foes in the radius act on (blows land on it); standing on the decoy still gets you hit and ends the shadow; the first swing out is an ambush crit; backstab x1.5 on a foe facing away; the base Blade untouched', Object.values(rogue).every(v => v === true || typeof v === 'number'), rogue);
 
   // --- 0.97.76 (decision 020, HD-020): Shade rework: reach 76 / arc 120, the ambush opens a crit window, larger of crit and backstab, proc limits ---
@@ -2263,6 +2359,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
   check('Binder 0.97.67 (decision 014): RMB spends all Charge on a demon (life and damage scale with it); it walks to a foe and strikes (logged as ally damage); its kills heal for at most healCap kills per summon (0.97.77); bosses take half; it leaves when its time is up and with the room; the base Staff untouched', Object.values(summ).every(v => v === true), summ);
 
   // --- 0.97.77 (decision 020, HD-022): Binder: demon blows are Special hits (boons apply, crit meter, no G.rng), foes go for it, guards give no riposte, bolts 6 ---
+  await page.evaluate(() => { CONFIG.crypt.own = false; });   // fixed coordinates: the scene plays in the old rooms
   const summ2 = await page.evaluate(() => {
     const G = HD.G, C = HD.CONFIG, S = C.variants.summoner, D = S.demon, A = S.aggro, r = {}; HD.Save.reset(); HD.Pact.reset(); HD.setGod(false);
     HD.Save.data.upgrades.sorcery = 1; HD.Pact.data.best.staff = { lv: 3, time: 900, ranks: {}, v: 't', date: '' }; HD.Save.data.vbought = { summoner: true };
@@ -2303,6 +2400,7 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
     r.plainBolts = (HD.Save.data.upgrades.sorcery = 1, HD.setWeapon('staff'), HD.newRun(70), G.variant === null && !demonAggroOn());
     return r;
   });
+  await page.evaluate(() => { CONFIG.crypt.own = true; });
   check('Binder 0.97.77 (decision 020): bolts 6; demon blows are Special hits (Cinder Burst burns, Hoarfrost slows, logged as ally), crits from the meter without G.rng; a foe nearer the demon goes for it and its blow drains the demon, not you; bosses never; foes come back when it expires; a guarded demon blow gives no riposte', Object.values(summ2).every(v => v === true), summ2);
 
   // --- 0.97.68 (decision 014, HD-021): ranged III, Downpour: a delayed rain of arrows at a marked spot ---
@@ -2806,8 +2904,8 @@ const timing = () => {   // printed before the verdict, so ALL PASSED stays the 
       HD.clearPact(); HD.Pact.reset();
       return { cost: m.cost, max, lv, steps: HD.CONFIG.goals.steps.slice(-1)[0], ruleset: HD.CONFIG.week.ruleset, kept };
     });
-    check('Anointed 0.97.90 (HD-008): 1 point per rank, max Pact 27, the last goal step = the max, Weekly ruleset 10, an older record keeps its level',
-      an.cost === 1 && an.max === 27 && an.lv === 5 && an.steps === an.max && an.ruleset === 10 && an.kept, an);
+    check('Anointed 0.97.90 (HD-008): 1 point per rank, max Pact 27, the last goal step = the max, Weekly ruleset 11, an older record keeps its level',
+      an.cost === 1 && an.max === 27 && an.lv === 5 && an.steps === an.max && an.ruleset === 11 && an.kept, an);
   }
 
   // --- 0.97.91 (HD-089): the riposte row of the calibration log (guard age, press time, held, outcome); log only ---
