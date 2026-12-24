@@ -1,0 +1,19 @@
+// HD-101: the bot plays the same chambers with today's waves and with each goal; HP taken and time per room. A single room, no boons: G.metaDmg stands in for the build.
+// node prototypes/hd101/goals-bot.js <page.html> [seeds=24] [filter]   (page: game-proto.py with hd101/goals.js only)
+const path = require('path'), ROOT = path.join(__dirname, '..', '..'), { chromium } = require(path.join(ROOT, 'node_modules', 'playwright'));
+(async () => {
+  const b = await chromium.launch(), N = +(process.argv[3] || 24), jobs = [];
+  const rows = [['totem ch4: today', 4, {}], ['totem A (shots die on the circle)', 4, { kind: 'totem', veil: 'all' }], ['totem B (only the totem)', 4, { kind: 'totem', veil: 'totem' }],
+    ['totem, no veil', 4, { kind: 'totem', veil: 'off' }], ['hunt ch3: today', 3, {}], ['hunt A (hits harder, faster)', 3, { kind: 'hunt' }], ['hunt B (also takes half damage)', 3, { kind: 'hunt', shield: true }], ['hunt A, commander first', 3, { kind: 'hunt', bot: 'cmd' }], ['hunt B, commander first', 3, { kind: 'hunt', shield: true, bot: 'cmd' }], ['hunt, circle off', 3, { kind: 'hunt', buff: false }]];
+  const use = rows.filter(r => !process.argv[4] || r[0].includes(process.argv[4]));
+  for (const biome of [0, 1, 2]) for (const weapon of ['blade', 'bow', 'staff']) jobs.push([biome, weapon]);
+  const out = [], one = async () => { while (jobs.length) { const [biome, weapon] = jobs.shift(), page = await b.newPage(); page.on('pageerror', e => console.log('PAGEERR', biome, weapon, e.message)); await page.goto('file://' + path.resolve(process.argv[2])); await page.waitForTimeout(300);
+    const q = await page.evaluate(`(([biome, weapon, rows, N]) => { HD.setManual(true); Object.assign(HD.Save.data.upgrades, { arsenal: 1, sorcery: 1 }); HD.setWeapon(weapon); if (HD.Save.data.weapon !== weapon) throw new Error('weapon locked'); const res = [], log = [], K = HD101K;
+      for (const [name, ch, k] of rows) { const c = biome === 3 && ch === 3 ? 6 : ch; let t = 0, dmg = 0, out = 0, kills = 0, tot = 0, nt = 0; K.stat = {};
+        for (let s = 0; s < N; s++) { Object.assign(K, { kind: null, veil: 'all', stop: true, buff: true, shield: false, bot: 'near' }, k); HD.newRun(300 + s); HD.setPersona({ name: 'm', miss: 0.3, seed: s + 1 }); HD.setBot(true, 0.25); G.state = 'play'; G.biome = biome; G.biomeCleared = c - 1; G.metaDmg = [1, 1.6, 2.2, 2.8][biome];
+          enterRoom({ kind: 'combat', reward: 'boon' }); const p = G.player; p.maxHp = p.hp = 99999; G.stats.healOnKill = 0; const k0 = G.kills; let i = 0, broke = 0;
+          while (i < 60 * 180 && G.state === 'play' && (G.room.phase === 'intro' || G.room.phase === 'fighting')) { HD.step(1); i++; if (!broke && G.goal && G.goal.e && G.goal.e.dead) broke = i; }
+          if (i >= 60 * 180) { out++; const e = G.goal && G.goal.e; log.push([biome, weapon, name, 'seed', 300 + s, 'p', Math.round(p.x), Math.round(p.y), e ? e.type + ' ' + e.hp + (e.dead ? ' dead' : '') + ' at ' + Math.round(e.x) + ' ' + Math.round(e.y) : '', G.enemies.map(q => q.type + ' ' + Math.round(q.x) + ' ' + Math.round(q.y) + ' ' + q.state).join(', '), G.arena.template].join(' | ')); } t += i / 60; dmg += 99999 - p.hp; kills += G.kills - k0; if (broke) { tot += broke / 60; nt++; } }
+        res.push({ biome, weapon, name, time: +(t / N).toFixed(1), dmg: +(dmg / N).toFixed(0), kills: +(kills / N).toFixed(1), down: nt ? +(tot / nt).toFixed(1) : '', summons: +(((K.stat.summons || 0) + (K.stat.calls || 0)) / N).toFixed(1), led: K.stat.guardT ? Math.round(100 * (K.stat.ledT || 0) / K.stat.guardT) + '%' : '', stuck: out }); } return { res, log }; })(${JSON.stringify([biome, weapon, use, N])})`); out.push(...q.res); q.log.forEach(l => console.log('NOT FINISHED', l)); await page.close(); } };
+  await Promise.all([1, 2, 3, 4, 5].map(one)); out.sort((x, y) => x.biome - y.biome || x.weapon.localeCompare(y.weapon)); console.table(out); await b.close();
+})();
