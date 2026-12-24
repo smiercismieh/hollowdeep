@@ -1,9 +1,10 @@
 # Hollowdeep: how to work on this project
 
 A Hades-inspired top-down action roguelite. The deliverable is ONE self-contained
-`dist/hollowdeep.html`: vanilla ES2020 + Canvas 2D, no libraries, CDNs, network or asset
-files, desktop keyboard + mouse. Original IP only: no names, characters or designs from
-Hades, Dark Souls or other games.
+`dist/hollowdeep.html`: vanilla ES2020 + Canvas 2D, no libraries, CDNs or asset files,
+desktop keyboard + mouse. The network is allowed for remote co-op only (two players, room codes;
+Maciej, 2026-12-24, `docs/decisions/034-coop.md`). Original IP only: no names, characters or
+designs from Hades, Dark Souls or other games.
 
 This file holds what most tasks need. The rules of one area live in `docs/rules/` (table at the end):
 **read the file of an area before you change that area.**

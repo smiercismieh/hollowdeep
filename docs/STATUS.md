@@ -54,6 +54,9 @@ Patch notes for Maciej (one file per version, English since 0.97.48): the `patch
 The development board (CLAUDE.md, "Development board") is the index: one card per thread, decision question and later plan. This section only
 says where things stand; the reasoning of older threads is in `docs/STATUS_HISTORY.md` (the backlog as it stood on 2026-10-25), the decisions in `docs/decisions/`.
 
+**Now (2026-12-24):** Cinderworks' own rooms (HD-098, every pick made: today's blocks but fewer, four arrangements, wall nozzles one at a time, thin steam; the build is next), then a prototype of remote co-op for two on its own
+branch (HD-099, `docs/decisions/034-coop.md`). New content goes before balance (HD-097).
+
 **Waiting for Maciej** (decisions of 2026-10-31: `docs/decisions/018-decisions-2026-10-31.md`; the TEST_BACKLOG shrank from about 70 open items to 7):
 - Nothing is blocked on his runs. He cannot play many; W1 and W2 were decided without the heavy-rank Blade runs.
 - Left in TEST_BACKLOG: hub class cards and the strip under variant cards (0.97.64), Warded decimals and the REPLACES band click (0.97.55), Michał's bench on the RTX 3070 (HD-015), two questions (Volley / Glyphs, meta goals).
