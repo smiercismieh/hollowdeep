@@ -17,6 +17,7 @@ tools/meleesum.py melee analysis of the exported logs per weapon (room / boss da
 tools/offersim.js offer simulation with the real offer code + a pick model fitted to the logs (node tools/offersim.js 900 '[{"name":"now"}]');
                 a variant's "sim" block adds a harness-only Passive / combo capacity rule; a second variant prints a paired table (R-001-D2)
 tools/botbatch.js bot batch runs (0.97.56, D3): persona x weapon x Pact ranks x seeds, or one biome from a logged run (--stage-from maciej); fresh page per run, --check, --out (meleesum.py --bot)
+tools/botwatch.js      a copy of the built game that plays itself in real time (Claude outputs/hollowdeep-bot.html), with a panel: weapon, skill, speed, jump to a totem / hunt / risk door / current / brambles / boss; save in memory only
 tests/regression.js   headless regression suite (--balance adds bot balance table; since 0.97.92 every balance run in a fresh page, n = 3 seeds per cell = a smoke test)
 ```
 
