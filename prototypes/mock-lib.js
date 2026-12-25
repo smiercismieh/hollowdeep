@@ -36,27 +36,30 @@ const MK = {};
   let ready = false;
   function pose(sc) {
     if (!ready) { HD.setManual(true); HD.setWeapon('blade'); HD.newRun(44); G.state = 'play'; HD.setGod(true); G.biomeCleared = 2; ready = true; }
-    S0 = null; G.state = 'play'; HD.setGod(false); G.rng = new RNG(12); G.biome = sc.biome; HD.enterRoom({ kind: 'combat', reward: 'boon' }); G.vents = null; G.room.phase = 'intro'; HD.step(24); G.room.phase = 'fighting'; G.banner = G.tip = null; G.fade = 0; G.spawns.length = 0; G.wave = 2; G.waveCount = 3; G.kills = 41; G.runTime = 402; initAmbient();
+    S0 = null; G.state = 'play'; HD.setGod(false); G.rng = new RNG(12); G.biome = sc.biome; HD.enterRoom({ kind: 'combat', reward: 'boon' }); G.vents = G.flows = G.goal = null; G.room.phase = 'intro'; HD.step(24); G.room.phase = 'fighting'; G.banner = G.tip = null; G.fade = 0; G.spawns.length = 0; G.wave = 2; G.waveCount = 3; G.kills = 41; G.runTime = 402; initAmbient();
     S0 = sc.today ? null : sc;
     const obstacles = sc.rects.map((r, i) => ({ ...r, glyph: i % 4 })); G.arena = { template: 'mockup', obstacles, rects: WALL_RECTS.concat(obstacles) };
     const p = G.player; p.x = p.px = sc.player[0]; p.y = p.py = sc.player[1]; p.aim = sc.player[2] || 0; p.vx = p.vy = 0; p.atk = p.dash = null; G.weapon = sc.weapon || 'blade'; for (const [type, x, y, t] of sc.spawns || []) G.spawns.push({ type, x, y, t, dur: CONFIG.waves.spawnTelegraph });
     const free = (x, y) => { for (const q of sc.rects) if (x + 26 > q.x && x - 26 < q.x + q.w && y + 26 > q.y && y - 26 < q.y + q.h) return [x, q.y + q.h + 32]; return [x, y]; };
     G.enemies.length = 0; for (const [type, x0, y0, ed] of sc.foes) { const [x, y] = free(x0, y0), e = makeEnemy(type, x, y); e.age = 5; e.t = 0.2; if (ed) Object.assign(e, ed); e.px = e.x; e.py = e.y; G.enemies.push(e); }
-    G.hazards.length = G.particles.length = G.texts.length = G.toasts.length = 0; G.trauma = 0; G.hurtFlash = 0; if (sc.pose && !sc.today) sc.pose(); buildStatic();
+    G.hazards.length = G.particles.length = G.texts.length = G.toasts.length = 0; G.trauma = 0; G.hurtFlash = 0; G.vents = G.flows = G.goal = null; if (sc.pose && (!sc.today || sc.poseToday)) sc.pose(); buildStatic();
   }
-  function grab(sc) {
-    pose(sc); const cv = canvas, k = View.scale * View.dpr;
-    try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1280, 720); ctx.clip(); drawWorld(1); const say = text; if (sc.goal && !sc.today) text = (t, ...a) => say(typeof t === 'string' && t.startsWith('Wave ') ? sc.goal : t, ...a); try { drawHUD(); } finally { text = say; } if (sc.hud && !sc.today) sc.hud(); ctx.restore(); }
+  function grab(sc, z) {   // z: a close-up round sc.focus, rendered at that size (not scaled up)
+    const vs = View.scale, Z = z && sc.focus ? sc.focus[2] || 2.6 : 1; View.scale = vs * Z; try { return shot(sc, Z, vs); } finally { View.scale = vs; View.staticDirty = true; }
+  }
+  function shot(sc, Z, vs) {
+    pose(sc); const cv = canvas, k = vs * View.dpr, ox = Z > 1 ? clamp(sc.focus[0] - 640 / Z, 0, 1280 - 1280 / Z) : 0, oy = Z > 1 ? clamp(sc.focus[1] - 360 / Z, 0, 720 - 720 / Z) : 0;
+    try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(k * Z, 0, 0, k * Z, -ox * k * Z, -oy * k * Z); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1280, 720); ctx.clip(); drawWorld(1); const say = text; if (sc.goal && !sc.today) text = (t, ...a) => say(typeof t === 'string' && t.startsWith('Wave ') ? sc.goal : t, ...a); try { if (Z === 1) drawHUD(); } finally { text = say; } if (sc.hud && !sc.today && Z === 1) sc.hud(); ctx.restore(); }
     catch (e) { canvas.width = canvas.width; throw e; }
     const o = document.createElement('canvas'); o.width = Math.round(1280 * k); o.height = Math.round(720 * k); o.getContext('2d').drawImage(cv, 0, 0, o.width, o.height, 0, 0, o.width, o.height); S0 = null; return o;
   }
   window.MOCK = M => {
-    const PICK = {}, ST = { page: 'list', full: null, phase: 0, err: '', copied: 0 }, CACHE = {}, HIT = []; let pending = false;
+    const PICK = {}, ST = { page: 'list', full: null, phase: 0, zoom: !!M.zoom, err: '', copied: 0 }, CACHE = {}, HIT = []; let pending = false;
     for (const t of M.topics) PICK[t.id] = t.multi ? {} : null;
     MK.pick = id => PICK[id];
     const need = (key, f) => { if (CACHE[key]) return CACHE[key]; if (pending || ST.err) return null; pending = true; setTimeout(() => { try { const ks = Object.keys(CACHE); if (ks.length > 40) delete CACHE[ks[0]]; CACHE[key] = f(); } catch (e) { ST.err = String(e && e.message || e); console.error(e); } G.state = 'title'; pending = false; }, 20); return null; };
     const topic = id => M.topics.find(t => t.id === id), phases = t => t.phases || M.phases;
-    const img = (t, k, ph) => need([t.id, k, ph, t.multi && t.uses ? PICK[t.uses] : ''].join('|'), () => grab(k === 'today' ? { ...t.today(), today: true } : t.scene(k, ph)));
+    const img = (t, k, ph) => need([t.id, k, ph, t.multi && t.uses ? PICK[t.uses] : '', ST.zoom && t.zoom ? 'z' : ''].join('|'), () => grab(k === 'today' ? { ...t.today(ph), today: true } : t.scene(k, ph), ST.zoom && t.zoom)), tph = t => t.todayPh ? ST.phase : 0;
     const btn = (id, label, x, y, w, h, on, size = 12, key = '') => {
       HIT.push({ id, x, y, w, h }); const hov = Input.mouseX >= x && Input.mouseX < x + w && Input.mouseY >= y && Input.mouseY < y + h;
       ctx.fillStyle = on ? 'rgba(255,224,138,0.22)' : hov ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.06)'; ctx.fillRect(x, y, w, h); ctx.strokeStyle = on ? '#ffe08a' : 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
@@ -83,11 +86,11 @@ const MK = {};
       wrap(M.rec, 24, y, 1232, 12, '#c9d3e6', 16);
     }
     function page(t) {
-      fitText(`${t.name}. Klik w obraz: cały pokój 1:1.${t.multi ? ' Weź tyle, ile chcesz.' : ''}`, 24, 66, 1000, 14, '#ffffff', 'left', '800'); btn('phase', `Stan: ${phases(t)[ST.phase]}`, 1064, 48, 192, 26, ST.phase > 0, 12, 'P');
+      fitText(`${t.name}. Klik w obraz: cały ekran.${t.multi ? ' Weź tyle, ile chcesz.' : ''}`, 24, 66, 1000, 14, '#ffffff', 'left', '800'); btn('phase', `Stan: ${phases(t)[ST.phase]}`, 1064, 48, 192, 26, ST.phase > 0, 12, 'P'); if (t.zoom) btn('zoom', ST.zoom ? 'Zbliżenie' : 'Cały pokój', 900, 48, 156, 26, ST.zoom, 12, 'Z');
       const n = t.opts.length, IW = 448, IH = 252; t.opts.forEach((o, i) => { const x = 24 + (i % 2) * 626, yy = 82 + (i >> 1) * 296, st = state(t, o.k); show(img(t, o.k, ST.phase), x, yy, IW, IH, st === true); HIT.push({ id: `full|${t.id}|${o.k}`, x, y: yy, w: IW, h: IH });
         if (t.multi) { btn(`set|${t.id}|${o.k}|1`, 'biorę', x + IW + 10, yy, 70, 28, st === true, 12); btn(`set|${t.id}|${o.k}|0`, 'odpada', x + IW + 88, yy, 70, 28, st === false, 12); } else btn(`pick|${t.id}|${o.k}`, o.k + (st ? '  ✓' : ''), x + IW + 10, yy, 148, 28, st === true, 13, String(i + 1));
         const r = wrap(`${o.k} · ${o.name}`, x + IW + 12, yy + 50, 146, 12.5, st === false ? '#7f8ca6' : '#ffe08a', 16); wrap(o.long || o.pl, x + IW + 12, yy + 56 + r * 16, 146, 11, '#c9d3e6', 14.5); });
-      if (n < 4 && t.today) { const x = 24 + (n % 2) * 626, yy = 82 + (n >> 1) * 296; show(img(t, 'today', 0), x, yy, IW, IH, false); HIT.push({ id: `full|${t.id}|today`, x, y: yy, w: IW, h: IH }); wrap('Dziś (do porównania)', x + IW + 12, yy + 20, 146, 12.5, '#c9d3e6', 16); }
+      if (n < 4 && t.today) { const x = 24 + (n % 2) * 626, yy = 82 + (n >> 1) * 296; show(img(t, 'today', tph(t)), x, yy, IW, IH, false); HIT.push({ id: `full|${t.id}|today`, x, y: yy, w: IW, h: IH }); wrap('Dziś (do porównania)', x + IW + 12, yy + 20, 146, 12.5, '#c9d3e6', 16); }
     }
     const TABS = [['list', 'Lista'], ...M.topics.map((t, i) => [t.id, `${i + 1} ${t.tab}`])], tw = Math.min(170, 1232 / TABS.length - 8);
     render = function () {
@@ -95,25 +98,26 @@ const MK = {};
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#05030a'; ctx.fillRect(0, 0, canvas.width, canvas.height); const s = View.scale * View.dpr; ctx.setTransform(s, 0, 0, s, View.offX * View.dpr, View.offY * View.dpr);
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1280, 720); ctx.clip(); ctx.fillStyle = '#0d0a16'; ctx.fillRect(0, 0, 1280, 720);
       if (ST.full) {
-        const F = ST.full, t = topic(F.t), td = F.k === 'today', o = td ? null : t.opts.find(q => q.k === F.k), st = td ? undefined : state(t, F.k); show(img(t, F.k, td ? 0 : ST.phase), 0, 0, 1280, 720, false);
-        ctx.fillStyle = 'rgba(10,8,18,0.9)'; ctx.fillRect(330, 664, 926, 52); fitText(td ? 'Dziś' : `${o.k} · ${o.name}: ${st === true ? (t.multi ? '✓ biorę' : '✓ wybrane') : st === false ? '✗ odpada' : 'bez decyzji'} · ${phases(t)[ST.phase]}`, 793, 684, 910, 13, '#ffe08a', 'center', '800');
-        fitText(`← → następna · ${t.multi ? '1 biorę · 2 odpada' : 'Enter wybiera'} · P ${phases(t).join(' / ')}${t.today ? ' · 0 dziś' : ''} · Esc wróć`, 793, 705, 910, 11.5, '#c9d3e6', 'center', '700');
+        const F = ST.full, t = topic(F.t), td = F.k === 'today', o = td ? null : t.opts.find(q => q.k === F.k), st = td ? undefined : state(t, F.k); show(img(t, F.k, td ? tph(t) : ST.phase), 0, 0, 1280, 720, false);
+        ctx.fillStyle = 'rgba(10,8,18,0.9)'; ctx.fillRect(330, 664, 926, 52); fitText(td ? (t.todayPh ? `Dziś · ${phases(t)[ST.phase]}` : 'Dziś') : `${o.k} · ${o.name}: ${st === true ? (t.multi ? '✓ biorę' : '✓ wybrane') : st === false ? '✗ odpada' : 'bez decyzji'} · ${phases(t)[ST.phase]}`, 793, 684, 910, 13, '#ffe08a', 'center', '800');
+        fitText(`← → następna · ${t.multi ? '1 biorę · 2 odpada' : 'Enter wybiera'} · P ${phases(t).join(' / ')}${t.zoom ? ' · Z zbliżenie' : ''}${t.today ? ' · 0 dziś' : ''} · Esc wróć`, 793, 705, 910, 11.5, '#c9d3e6', 'center', '700');
       } else {
         TABS.forEach(([p, n], i) => btn('page|' + p, n, 24 + i * (tw + 8), 12, tw, 28, ST.page === p, 12)); if (ST.page === 'list') list(); else page(topic(ST.page));
         ctx.fillStyle = '#15101f'; ctx.fillRect(0, 674, 1280, 46); fitText(copyLine(), 24, 692, 1070, 11.5, '#ffe08a', 'left', '800'); btn('copy', ST.copied > 0 ? 'Skopiowano ✓' : 'Kopiuj wybór', 1110, 678, 146, 24, ST.copied > 0, 12, 'C');
-        fitText('Tab = następna zakładka · P = stan · Esc = lista · C = kopiuj', 24, 712, 1070, 11, '#7f8ca6', 'left', '700');
+        fitText('Tab = następna zakładka · P = stan · Z = zbliżenie · Esc = lista · C = kopiuj', 24, 712, 1070, 11, '#7f8ca6', 'left', '700');
       }
       drawCursor(); ctx.restore();
     };
     function act(id) {
       const [c, t, k, v] = id.split('|'), T = t && topic(t);
-      if (c === 'page') { ST.page = t; ST.phase = 0; } else if (c === 'phase') ST.phase = (ST.phase + 1) % (ST.page !== 'list' ? phases(topic(ST.page)).length : 1); else if (c === 'full') ST.full = { t, k }; else if (c === 'copy') copyPicks();
+      if (c === 'page') { ST.page = t; ST.phase = 0; } else if (c === 'phase') ST.phase = (ST.phase + 1) % (ST.page !== 'list' ? phases(topic(ST.page)).length : 1); else if (c === 'full') ST.full = { t, k }; else if (c === 'zoom') ST.zoom = !ST.zoom; else if (c === 'copy') copyPicks();
       else if (c === 'pick') { if (T.multi) { const p = PICK[t]; p[k] = p[k] === undefined ? true : p[k] ? false : undefined; } else PICK[t] = PICK[t] === k ? null : k; } else if (c === 'set') PICK[t][k] = PICK[t][k] === (v === '1') ? undefined : v === '1';
     }
     canvas.addEventListener('mousedown', e => { if (ST.full) { ST.full = null; return; } const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left - View.offX) / View.scale, y = (e.clientY - r.top - View.offY) / View.scale, h = [...HIT].reverse().find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); if (h) act(h.id); });
     window.addEventListener('resize', () => { for (const k in CACHE) delete CACHE[k]; ST.err = ''; });
     window.addEventListener('keydown', e => {
       if (e.target && e.target.id === 'mockcopy') return; const c = e.code, F = ST.full; e.stopImmediatePropagation(); if (c === 'Tab') e.preventDefault();
+      if (c === 'KeyZ') { ST.zoom = !ST.zoom; return; }
       if (F) { const t = topic(F.t), ks = t.opts.map(o => o.k), i = ks.indexOf(F.k); if (c === 'Escape' || c === 'KeyF') ST.full = null; else if (c === 'ArrowRight') F.k = ks[(i + 1) % ks.length]; else if (c === 'ArrowLeft') F.k = ks[(Math.max(i, 0) + ks.length - 1) % ks.length]; else if (c === 'Digit0' && t.today) F.k = F.k === 'today' ? ks[0] : 'today'; else if (c === 'KeyP') ST.phase = (ST.phase + 1) % phases(t).length; else if (F.k !== 'today') { if (t.multi && c === 'Digit1') act(`set|${t.id}|${F.k}|1`); else if (t.multi && c === 'Digit2') act(`set|${t.id}|${F.k}|0`); else if (!t.multi && c === 'Enter') act(`pick|${t.id}|${F.k}`); } return; }
       if (c === 'Escape') act('page|list'); else if (c === 'Tab') act('page|' + TABS[(TABS.findIndex(q => q[0] === ST.page) + 1) % TABS.length][0]); else if (c === 'KeyC') copyPicks(); else if (c === 'KeyP') act('phase'); else if (ST.page !== 'list' && !topic(ST.page).multi && /^Digit[1-4]$/.test(c)) { const o = topic(ST.page).opts[+c[5] - 1]; if (o) act(`pick|${ST.page}|${o.k}`); }
     }, true);
